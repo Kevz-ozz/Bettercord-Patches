@@ -2567,11 +2567,6 @@
         fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone.")
     };
     const CLIENT_ONLY_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
-    function featureCapabilityTag(key) {
-        if (RISKY_FEATURES[key]) return "risky";
-        if (CLIENT_ONLY_FEATURES[key]) return "client_only";
-        return "safe";
-    }
     function CapabilityDescription(props) {
         useLanguage();
         const Text = inspectedExport(5919, "Text");
@@ -3169,13 +3164,14 @@
             useSettings("performanceBoost");
             return (enabled("performanceBoost") ? tr("Booster ON") + " \u00b7 " : "") + dlogHeap();
         };
-        route("BETTERCORD_HEALTH", "Patch Health & Self-Test", [], "BETTERCORD_GENERAL", bcIcon(7930, "CircleCheckIcon", icon));
-        next.BETTERCORD_HEALTH.screen.getComponent = () => PatchHealthPage;
-        next.BETTERCORD_HEALTH.useDescription = function () { useSettings("health"); return patchHealthSummary(); };
         route("BETTERCORD_PRESETS", "Presets & Quick Setup", [], "BETTERCORD_GENERAL", bcIcon(13355, "SparklesIcon", icon));
         next.BETTERCORD_PRESETS.screen.getComponent = () => PresetsSettings;
-        next.BETTERCORD_GENERAL.useTitle = () => { useLanguage(); return tr("Patch Health, Backup & About"); };
-        next.BETTERCORD_GENERAL.useDescription = function () { useSettings("health"); return patchHealthSummary(); };
+        next.BETTERCORD_GENERAL.useTitle = () => { useLanguage(); return tr("About & Troubleshooting"); };
+        next.BETTERCORD_GENERAL.useDescription = function () {
+            useSettings();
+            const keys = Object.keys(FEATURE_ICONS).filter(k => features[k]);
+            return tr("{on} of {total} turned on", {on:keys.filter(k => settings[k]).length, total:keys.length});
+        };
         // Language & Backup stay registered for Discord's settings search and sub-navigation from Hub/About.
         route("BETTERCORD_LANGUAGE", "Language", [], "BETTERCORD_GENERAL", bcIcon(10505, "LanguageIcon", icon));
         next.BETTERCORD_LANGUAGE.screen.getComponent = () => LanguageSettings;
@@ -3222,17 +3218,17 @@
         entry.at = Date.now();
         if (entry.count === 1) {
             dlog("E", "guard", tag + " threw: " + msg);
-            notify("health");
+            notify("diag");
         } else if (entry.count === HOOK_BREAKER_LIMIT && !entry.tripped) {
             entry.tripped = true;
             dlog("E", "guard", tag + " circuit breaker tripped after " + HOOK_BREAKER_LIMIT + " errors (bypassing to stock Discord)");
-            notify("health");
+            notify("diag");
         }
         return entry;
     }
     function resetRuntimeErrors() {
         debugLog.runtimeErrors.clear();
-        notify("health");
+        notify("diag");
     }
     const diag = {last:null, busy:"", sentStrings:""};
     // Sent every second during calls and voice previews: 146 of a reporter's 550 lines, pushing out everything that mattered.
@@ -3731,10 +3727,6 @@
             Object.keys(vals).forEach(k => { applied[k] = setSetting(k, vals[k]); });
             return {applied, settings:Object.assign({}, settings)};
         }
-        if (op === "selftest") {
-            const res = runPatchSelfTest(true);
-            return {results:res, hits:Object.assign({}, patchHits)};
-        }
         if (op === "mod") {
             const mod = global.__r ? global.__r(Number(req.moduleId)) : null;
             if (!mod) return {found:false};
@@ -3840,7 +3832,11 @@
             Row ? el(Row, {key:"copy", label:tr("Copy logs"), subLabel:tr("Paste them into a message or an issue on GitHub."),
                 icon:rowIcon(6023, "CopyIcon"), disabled:!!busy, onPress:() => debugLogExport(true)}) : null,
             Row ? el(Row, {key:"clear", label:tr("Clear logs"), subLabel:tr("Removes the recorded logs and the last crash."),
-                icon:rowIcon(6030, "TrashIcon"), onPress:debugLogClear}) : null);
+                icon:rowIcon(6030, "TrashIcon"), onPress:debugLogClear}) : null,
+            Row && debugLog.runtimeErrors.size > 0 ? el(Row, {key:"guard-reset", label:tr("Reset Hook Guards"),
+                subLabel:tr("Clears tripped circuit breakers and re-enables guarded hooks."),
+                icon:rowIcon(12100, "ArrowsUpDownIcon"),
+                onPress:() => { haptic("IMPACT_LIGHT"); resetRuntimeErrors(); reviewToast(ui, tr("Hook guards reset"), bcIcon(7930, "CircleCheckIcon")); }}) : null);
     }
     const ABOUT_DARK = {hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:20, alignItems:"center", gap:6},
         logo:{width:64, height:64, borderRadius:32, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2", marginBottom:6},
@@ -3884,7 +3880,6 @@
                         "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
                     text(aboutText(), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14}))),
             el(Group, {key:"tools", title:tr("Tools & Settings")},
-                navRow("health", "Patch Health & Self-Test", patchHealthSummary(), "BETTERCORD_HEALTH", 7930, "CircleCheckIcon"),
                 navRow("lang", "Language", languageLabel(settings.language), "BETTERCORD_LANGUAGE", 10505, "LanguageIcon"),
                 navRow("backup", "Backup and restore", backup.last ? backupAgo() : tr("Save your settings or bring them back."), "BETTERCORD_BACKUP", 12100, "ArrowsUpDownIcon"),
                 Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(12100, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
@@ -31951,7 +31946,6 @@
             features.unlockStreamQuality ? {label:tr("Screen Share Quality"), IconComponent:bcIcon(10467, "ScreenIcon"), onPress:goRoute("BETTERCORD_STREAMQUALITY")} : null,
             features.customWallpaper ? {label:tr("Custom Wallpapers"), IconComponent:bcIcon(8085, "ImageIcon"), onPress:goRoute("BETTERCORD_CUSTOMWALLPAPER")} : null,
             features.privacyQuickPanel ? {label:tr("Quick Privacy Controls"), IconComponent:bcIcon(11224, "ShieldIcon"), onPress:goRoute("BETTERCORD_PRIVACYPANEL")} : null,
-            {label:tr("Patch Health & Self-Test"), IconComponent:bcIcon(7930, "CircleCheckIcon"), onPress:goRoute("BETTERCORD_HEALTH")},
             {label:tr("Backup & Restore"), IconComponent:bcIcon(6025, "DownloadIcon"), onPress:goRoute("BETTERCORD_BACKUP")}
         ].filter(Boolean);
         return openSimpleSheet("BettercordQuickJump", tr("Quick Jump"), opts);
@@ -31977,7 +31971,6 @@
         const activeCount = keys.filter(k => settings[k]).length;
         const pinned = pinnedFeatureKeys();
         const recent = recentFeatureKeys().filter(k => k !== "customAddons");
-        const errCount = debugLog.runtimeErrors.size;
         const s = useThemed("hub", c => ({
             hero:{backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderRadius:16, padding:18, gap:10},
             chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:12, paddingVertical:8, borderRadius:14, backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"},
@@ -32024,7 +32017,6 @@
                     quickChip("qa-search", tr("All Patches"), 19684, "PuzzlePieceIcon", () => { featureList.category = "all"; featureList.status = "all"; go("BETTERCORD_PLUGINS")(); }),
                     quickChip("qa-better", tr("Better X"), 13355, "SparklesIcon", () => { featureList.category = "all"; featureList.status = "better"; go("BETTERCORD_PLUGINS")(); }),
                     (features.questRewardsBadge && enabled("questRewardsBadge") && questClaimableList().length > 0) ? quickChip("qa-qclaim", tr("Claim {n} Quests", {n:questClaimableList().length}), 11817, "GiftIcon", go("BETTERCORD_QUESTS"), s.chipOk, "#45d483") : null,
-                    quickChip("qa-health", errCount ? tr("Errors ({n})", {n:errCount}) : tr("Health OK"), 7930, "CircleCheckIcon", go("BETTERCORD_HEALTH"), errCount ? s.chipErr : s.chipOk, errCount ? "#f57376" : "#45d483"),
                     quickChip("qa-pause", settings.masterPause ? tr("Resume patches") : tr("Pause all"), 12557, "TimerIcon", () => { haptic("SELECTION"); setSetting("masterPause", !settings.masterPause); }, settings.masterPause ? s.chipErr : s.chip, settings.masterPause ? "#f57376" : undefined)),
                 el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", alignItems:"center", gap:8, paddingTop:2}},
                     quickChip("hub-on", tr("Active ({n})", {n:activeCount}), 7897, "CheckmarkSmallIcon", () => { featureList.category = "all"; featureList.status = "on"; go("BETTERCORD_PLUGINS")(); }),
@@ -32069,7 +32061,6 @@
                 features.localBookmarks && Row ? el(Row, {key:"bms", label:tr("Saved Bookmarks"), subLabel:pl(bmCount, "{n} bookmark saved", "{n} bookmarks saved"), icon:rowIcon(11917, "BookmarkIcon"), arrow:true, onPress:go("BETTERCORD_BOOKMARKS_LIST")}) : null,
                 features.userNotif && Row ? el(Row, {key:"actlog", label:tr("Activity Log"), subLabel:tr("Status, typing, and message alerts"), icon:rowIcon(10996, "BellIcon"), arrow:true, onPress:go("BETTERCORD_USERNOTIF_LOG")}) : null),
             el(Group, {key:"sys", title:tr("System")},
-                Row ? el(Row, {key:"health", label:tr("Patch Health & Self-Test"), subLabel:patchHealthSummary(), icon:rowIcon(7930, "CircleCheckIcon"), arrow:true, onPress:go("BETTERCORD_HEALTH")}) : null,
                 Row ? el(Row, {key:"trim", label:tr("Trim RAM & Image Cache"), subLabel:dlogHeap(), icon:rowIcon(12990, "SpeedometerIcon"), onPress:runTrimNow}) : null,
                 features.performanceBoost && Row ? el(Row, {key:"perf", label:tr("Performance & Speed"), subLabel:tr("Trackers, animated GIFs & idle trimming"), icon:rowIcon(12990, "SpeedometerIcon"), arrow:true, onPress:go("BETTERCORD_PERFORMANCE")}) : null,
                 Row ? el(Row, {key:"backup", label:tr("Backup and restore"), subLabel:backup.last ? backupAgo() : tr("Export or import all Bettercord settings."), icon:rowIcon(6025, "DownloadIcon"), arrow:true, onPress:go("BETTERCORD_BACKUP")}) : null,
@@ -32133,316 +32124,6 @@
         ].filter(Boolean));
     }
 
-    // Real, non-hardcoded module contracts verified on-device by Patch Health & Self-Test (85+ features).
-    const PATCH_CONTRACTS = {
-        // Core & Messages
-        noDelete:[[572, "default"], [6362, "default"], [9159, "default"], [8660, "default"]],
-        bulkDelete:[[572, "default"], [9159, "default"], [12633, "default"], [12461, "MessagesHandlers"]],
-        hideBlocked:[[572, "default"], [5248, "default"], [9156, "default"], [14561, "default"], [19773, "default"]],
-        messageHighlight:[[9159, "default"], [572, "default"]],
-        translate:[[572, "default"], [9159, "default"], [12633, "default"]],
-        gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "MessagesHandlers"]],
-        fullImages:[[1414, "default"], [1495, "getMobileOptimizedSrc"], [8633, "isValidImageAttachment"]],
-        quickDelete:[[6259, "default"], [1113, "intl"]],
-        noConfirmPin:[[6259, "default"], [1113, "intl"]],
-        voiceDownload:[[9159, "default"], [12461, "MessagesHandlers"]],
-        dndBanners:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
-        alwaysTrust:[[7655, "default"], [12511, "isSuspiciousDownload"]],
-        jumpToTop:[[14675, "default"], [14676, "default"]],
-        favouriteAnything:[[15207, "default"], [11339, "addFavoriteGIF"], [11342, "useFavoriteGIFsMobile"]],
-        localBookmarks:[[12633, "default"]],
-        partialCopy:[[12633, "default"], [8725, "default"], [9004, "default"]],
-        messageTimestamps:[[9159, "default"], [14561, "default"]],
-        hideSystemMessages:[[14561, "default"], [1072, "MessageTypes"]],
-        disableStickerAutopreview:[[6782, "shouldAnimateSticker"]],
-        whoReacted:[[8862, "default"], [8863, "getReactors"]],
-        copyEmbeds:[[12633, "default"]],
-        revealMaskedLinks:[[9159, "default"], [14561, "default"]],
-        confirmReactions:[[8863, "addReaction"]],
-        keywordAlerts:[[572, "default"], [9159, "default"], [14561, "default"]],
-        quoteForward:[[7240, "default"], [8660, "default"], [12633, "default"]],
-        // Sending
-        freeNitro:[[2174, "default"], [8660, "default"], [7225, "getStickerSendability"]],
-        tenorGifs:[[1285, "HTTP"], [11340, "getSearchPlaceholder"]],
-        fixEmbeds:[[8660, "default"]],
-        splitMessages:[[11157, "default"], [8660, "default"]],
-        cleanLinks:[[5998, "default"], [8660, "default"], [7946, "Clipboard"]],
-        noTyping:[[14603, "default"]],
-        anonFiles:[[8660, "default"]],
-        clickableMentions:[[13808, "default"]],
-        expandBar:[[13808, "default"], [13809, "default"], [14641, "default"], [14570, "default"]],
-        compressUploads:[[8889, "targetResolution"], [9025, "getPreCompressionFileSize"]],
-        quietReplies:[[12643, "createPendingReply"], [12643, "createShallowPendingReply"]],
-        silentEdit:[[8660, "default"]],
-        silentDelete:[[8660, "default"]],
-        localEdit:[[9159, "default"], [12633, "default"]],
-        silentMessages:[[8660, "default"]],
-        textTransforms:[[8660, "default"], [12633, "default"]],
-        bypassSlowmode:[[8792, "default"], [8793, "canBypassSlowmode"], [8660, "default"]],
-        noVoiceCancel:[[14572, "setVoiceMessageAnimationState"], [14573, "VoiceMessageAnimationState"], [14664, "endAudioRecording"]],
-        cleanComposer:[[14646, "default"], [14650, "default"], [14654, "default"], [14662, "default"]],
-        // People & Profiles
-        pastelize:[[9159, "default"], [5218, "default"], [1251, "v3"]],
-        platformIndicators:[[6058, "default"], [6063, "default"], [15469, "DisplayName"], [15643, "default"]],
-        staffTag:[[9159, "default"], [5177, "default"], [5238, "default"]],
-        removedAlerts:[[572, "default"], [8137, "default"], [8404, "default"]],
-        validUser:[[572, "default"], [1388, "default"]],
-        copyBios:[[15481, "default"]],
-        silentLeave:[[8134, "default"]],
-        timeoutDuration:[[9159, "default"], [5218, "default"]],
-        reviewDB:[[15774, "default"], [16481, "ContextMenuPopout"], [16428, "default"]],
-        userNotif:[[572, "default"], [6058, "default"], [5248, "default"]],
-        accountSwitcher:[[14835, "switchAccount"], [19155, "default"]],
-        listenAlong:[[15751, "PlayOnSpotifyButton"]],
-        customIdle:[[1072, "NONE"]],
-        mutualGroupDMs:[[15872, "default"]],
-        platformSpoof:[[16119, "handleIdentify"]],
-        typingNames:[[14576, "useTypingUserIdsForDisplay"], [14580, "default"]],
-        quickBlockIgnore:[[12055, "default"], [12056, "default"]],
-        pinDMs:[[7240, "default"], [10895, "default"]],
-        creationDate:[[15872, "default"], [19068, "default"]],
-        friendInvites:[[20170, "revokeAllFriendInvites"]],
-        copyProfileDetails:[[15675, "default"], [7085, "default"], [7352, "default"]],
-        friendConfirm:[[12123, "confirmRemoveFriend"], [12123, "confirmCancelFriendRequest"]],
-        showMeYourName:[[9159, "default"], [14561, "default"]],
-        roleMembers:[[7940, "default"], [5218, "default"]],
-        saveMediaAssets:[[15675, "default"], [19068, "default"]],
-        reverseImageSearch:[[12633, "default"], [1414, "default"], [15675, "default"], [19068, "default"]],
-        // Servers & Channels
-        readAll:[[19074, "default"]],
-        hiddenChannels:[[5238, "default"], [5236, "default"], [18951, "default"], [1099, "transitionTo"]],
-        serverInfo:[[19068, "default"], [5177, "default"]],
-        serverEdit:[[19068, "default"], [5177, "default"], [1414, "default"]],
-        cloneExpressions:[[11299, "default"], [11375, "default"]],
-        cleanChannels:[[5944, "computeChannelName"], [6344, "getChannel"], [8786, "createParserState"]],
-        guildLurk:[[15081, "default"]],
-        pauseInvites:[[19068, "default"]],
-        fastDeleteChannels:[[10895, "default"], [6259, "default"]],
-        skipOnboarding:[[7865, "openAndWaitForOnboarding"], [7865, "isOnboardingActiveForGuild"]],
-        permissionsViewer:[[5238, "default"], [5243, "computePermissions"], [1083, "Permissions"], [19068, "default"], [10895, "default"], [15675, "default"]],
-        memberCount:[[5526, "default"], [19068, "default"]],
-        voiceChannelStatus:[[19201, "canSetVoiceChannelStatus"], [10895, "default"]],
-        // Appearance & Declutter
-        systemEmoji:[[7894, "default"]],
-        hideAnything:[[17062, "SETTING_RENDERER_CONFIG"]],
-        youBarSettings:[[19174, "default"]],
-        hideUpsells:[[14114, "useShouldShowInlineGuildCapUpsell"], [11177, "default"], [18492, "ShopNitroUpsellBanner"], [6880, "default"], [10074, "default"], [15472, "default"], [15661, "default"]],
-        hideCosmetics:[[9159, "default"], [7027, "useAvatarDecoration"], [8409, "shouldDisplayGuildTag"], [9191, "createDisplayNameStylesMobile"]],
-        reduceAnimations:[[5911, "default"], [5264, "useBurstReactionAnimationSource"], [14579, "useCustomTypingIndicatorConfig"]],
-        landscapeFull:[[5485, "getChatLayout"]],
-        nitroThemes:[[572, "default"], [2174, "canUseClientThemes"], [5330, "isPreview"], [17634, "resetBackgroundGradientPreset"], [17891, "gradientPreset"]],
-        // Quests, Voice, Streams & Advanced
-        quests:[[572, "default"], [8808, "default"]],
-        badges:[[572, "default"], [8547, "default"], [7316, "default"]],
-        experiments:[[572, "default"], [1404, "isStaffEnv"]],
-        voiceOptions:[[572, "default"], [6925, "default"], [11033, "playSound"]],
-        fakeDeafen:[[16161, "default"], [20117, "DeafenSwitch"]],
-        viewRaw:[[12633, "default"], [10895, "default"], [19068, "default"], [15675, "default"], [7940, "default"], [7948, "showSimpleActionSheet"]],
-        bypassGates:[[6847, "currentUserCanSeeNSFW"], [6848, "shouldShowSpoilerGateForChannelId"], [12422, "default"], [9159, "default"]],
-        externalBrowser:[[6034, "browserManagerOpenUrl"], [6034, "useBrowserManagerSupportsInAppBrowser"]],
-        callConfirm:[[6890, "guardPrivateCallForChannel"], [15638, "confirmStartCall"]],
-        unlockStreamQuality:[[6100, "VideoQualityManager"], [6242, "getMaxQuality"], [12985, "default"], [12985, "canStreamWithPreset"], [12985, "getApplicationStreamPresetValues"], [12986, "default"], [12988, "default"], [12989, "default"], [15636, "VideoGuardExperiment"], [2174, "default"]],
-        unlockSoundboard:[[13023, "canUseSoundboardSound"], [19226, "useSoundboardSoundLock"], [2174, "default"], [17026, "default"]],
-        unlockSpotifyFree:[[7311, "isSpotifyPremium"], [7311, "ensureSpotifyPremium"]],
-        alwaysDeveloperMode:[[5131, "DeveloperMode"], [18167, "default"]],
-        performanceBoost:[[1257, "setCurrentImpression"], [6328, "trackImpression"], [6880, "default"], [6881, "surveyFetch"], [6782, "shouldAnimateSticker"]],
-        callTimer:[[16106, "default"], [6061, "default"], [572, "default"]],
-        openSpotifyInApp:[[7653, "handleClick"], [6034, "browserManagerOpenUrl"], [12688, "openUrl"]],
-        startupTimings:[[10, "default"]],
-        customRPC:[[572, "default"], [5131, "ShowCurrentGame"], [7313, "getAssetIds"]],
-        textMacros:[[8660, "default"]],
-        autoVoiceMute:[[572, "default"], [6215, "default"], [2133, "default"], [5155, "default"], [5209, "default"]],
-        voiceLogger:[[572, "default"], [5971, "default"], [5209, "default"], [1388, "default"]],
-        forceKrisp:[[16569, "default"]],
-        // Previously uncovered runtime features -> 100% contract coverage
-        appIcons:[[2174, "canUsePremiumAppIcons"], [10082, "canUserUse"], [11179, "getIcons"], [15316, "useAppIcons"], [20182, "validateAndResetIfNeeded"]],
-        backgroundMedia:[[8857, "default"]],
-        customThemes:[[577, "_private"], [1192, "default"]],
-        hypeSquad:[[1285, "HTTP"]],
-        iconPacks:[[6009, "BaseIconImage"], [1192, "default"], [84, "getAssetByID"], [13114, "RootThemeContextProvider"]],
-        materialYou:[[577, "_private"], [1192, "default"]],
-        noHandsfree:[[572, "default"]],
-        picker:[[414, "default"]],
-        systemFont:[[1149, "default"]],
-        voice:[[1285, "HTTP"], [8846, "getAttachmentPayload"]],
-        // Phase 10 QoL & Branding Suite
-        inAppBranding:[[12408, "createList"], [13808, "default"]],
-        statusPresets:[[9537, "ClearAfterValues"], [9540, "default"], [5131, "StatusSetting"]],
-        keepScreenAwake:[[12897, "default"], [5209, "default"], [572, "default"]],
-        autoMuteNewGuilds:[[572, "default"], [5177, "default"], [7883, "default"]],
-        translateOutgoing:[[8660, "default"]],
-        saveExpressions:[[11299, "default"], [11375, "default"], [8633, "downloadMediaAsset"]],
-        spotifyShare:[[15675, "default"], [6058, "default"], [8633, "downloadMediaAsset"]],
-        expandBios:[[15481, "default"]],
-        autoSpoilerUploads:[[8846, "getAttachmentPayload"], [8899, "getUploadPayload"]],
-        noteIndicators:[[15776, "default"], [9159, "default"], [12633, "default"]],
-        recentChannels:[[572, "default"], [5209, "default"], [1099, "transitionTo"], [10895, "default"]],
-        callVibration:[[572, "default"], [1072, "RTCConnectionStates"], [5971, "default"], [5544, "triggerHapticFeedback"]],
-        // Phase 11 Verified QoL Suite
-        charCounter:[[572, "default"], [8725, "default"], [13808, "default"], [14570, "default"]],
-        persistentDrafts:[[572, "default"], [8725, "default"], [9004, "default"]],
-        privacyQuickPanel:[[5131, "ShowCurrentGame"], [5131, "StatusSetting"], [14603, "default"]],
-        amoledPreset:[[577, "_private"], [579, "_private"], [1192, "default"]],
-        quietHours:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
-        shareAsQuote:[[12633, "default"]],
-        voiceVolumeBoost:[[13019, "default"], [15762, "TableSliderRow"], [12408, "createVolumeSlider"], [17875, "default"], [16576, "updatePendingSettings"], [6215, "default"], [2133, "default"], [6098, "default"]],
-        // Phase 12 QoL & Upgrades
-        voiceSleepTimer:[[572, "default"], [5209, "default"], [6925, "default"]],
-        copyCodeBlocks:[[12633, "default"]],
-        messageLinkPreview:[[12633, "default"], [6362, "default"], [1285, "HTTP"], [1099, "transitionTo"]],
-        favoriteChannels:[[10895, "default"], [5155, "default"], [5177, "default"], [1099, "transitionTo"]],
-        serverEmojiBrowser:[[19068, "default"], [6970, "default"], [7011, "default"]],
-        achievements:[[572, "default"]],
-        wordFilter:[[14561, "default"]],
-        unreadJump:[[7015, "default"], [5155, "default"], [5177, "default"], [1099, "transitionTo"]],
-        quickReplies:[[12633, "default"], [8660, "default"], [9004, "default"]],
-        invitePreview:[[1285, "HTTP"], [12633, "default"]],
-        smoothAnimations:[[5541, "timingStandard"], [5930, "springStandard"], [18723, "ANDROID_PANELS_ANIMATION_CONFIG"], [18741, "HOME_DRAWER_SETTLE_TIMING"], [5557, "ACTION_SHEET_SPRING_CONFIG"], [18647, "StackNavigationAnimationSettings"]],
-        chatExport:[[10895, "default"], [6362, "default"], [1149, "default"]],
-        cleanUsernames:[[9159, "default"], [14561, "default"], [15469, "DisplayName"], [8409, "shouldDisplayGuildTag"], [9191, "createDisplayNameStylesMobile"]],
-        localNicknames:[[9159, "default"], [14561, "default"], [12633, "default"], [15675, "default"]],
-        userTimezones:[[9159, "default"], [14561, "default"], [12633, "default"], [15675, "default"]],
-        guardLeaveGroup:[[8134, "default"]],
-        noBandwidthKick:[[20194, "default"], [20195, "shouldDisableCallIdleDisconnect"]],
-        messageReminders:[[572, "default"], [12633, "default"], [1099, "transitionTo"]],
-        timestampBuilder:[[9004, "default"]],
-        customWallpaper:[[12004, "default"], [17038, "default"], [10895, "default"], [19068, "default"], [11113, "pick"]],
-        customAddons:[[572, "default"], [1149, "default"], [11113, "pick"]],
-        linkShortener:[[8660, "default"], [12633, "default"]],
-        questRewardsBadge:[[572, "default"], [8808, "default"]],
-        stickerConfirm:[[8660, "default"]],
-        inviteConfirm:[[7660, "default"]],
-        noSwipeToReply:[[12403, "useIsMessageSwipeActionsEnabled"]],
-        noAutoEmoji:[[5131, "InlineEmojiSuggestionsEnabled"]],
-        imageEditor:[[11153, "default"], [8873, "CloudUpload"], [12633, "default"]],
-        betterMessageMenu:[[12633, "default"]],
-        betterMediaViewer:[[15206, "MediaModalOverlayHeader"]],
-        betterComposer:[[14570, "default"], [9004, "default"]],
-        betterProfile:[[15872, "default"]],
-        betterVoicePanel:[[20117, "DeafenSwitch"]],
-        betterChannelMenu:[[10895, "default"]],
-        betterServerMenu:[[19068, "default"]],
-        betterSettingsNav:[[19174, "default"]]
-    };
-    const healthProbe = {ran:false, results:[]};
-    function featureDisplayName(key) {
-        const row = featureSearch.rows.find(x => x && x.key === key);
-        return row && row.title ? tr(row.title) : key;
-    }
-    function runPatchSelfTest(silent) {
-        const out = [];
-        const keys = Object.keys(PATCH_CONTRACTS).filter(k => features[k]);
-        for (let i = 0; i < keys.length; i++) {
-            const key = keys[i], pairs = PATCH_CONTRACTS[key];
-            let ok = 0, lazy = 0, failed = [];
-            for (let j = 0; j < pairs.length; j++) {
-                const [mid, exp] = pairs[j];
-                if (debugLog.hookFailed.has(mid)) { failed.push("#" + mid + " error"); continue; }
-                const loaded = debugLog.hooked.has(mid);
-                if (!loaded) { lazy++; continue; }
-                let val = inspectedExport(mid, exp);
-                if (val == null && exp !== "default") {
-                    const def = inspectedExport(mid, "default");
-                    if (def && def[exp] != null) val = def[exp];
-                }
-                if (val == null) failed.push("#" + mid + "." + exp + " missing");
-                else ok++;
-            }
-            out.push({key, on:!!settings[key], ok, lazy, total:pairs.length, failed, hits:patchHits[key] || 0});
-        }
-        healthProbe.ran = true;
-        healthProbe.results = out;
-        if (!silent) notify("health");
-        return out;
-    }
-    function patchHealthSummary() {
-        if (safeModeState.active) return tr("Safe Mode active \u00b7 hooks paused");
-        const hookErrs = debugLog.hookFailed.size, runErrs = debugLog.runtimeErrors.size;
-        let tripped = 0;
-        debugLog.runtimeErrors.forEach(e => { if (e && e.tripped) tripped++; });
-        if (hookErrs > 0 || runErrs > 0) {
-            return tr("{hook} hook errors \u00b7 {run} guarded exceptions \u00b7 {tripped} tripped", {hook:hookErrs, run:runErrs, tripped});
-        }
-        let totalHits = 0;
-        for (const k in patchHits) totalHits += patchHits[k];
-        return tr("{hooked} modules hooked \u00b7 {hits} live triggers \u00b7 0 errors", {hooked:debugLog.hooked.size, hits:totalHits});
-    }
-    function PatchHealthPage() {
-        useSettings();
-        useSettings("health");
-        useSettings("safemode");
-        useLanguage();
-        const [ssDiag, setSsDiag] = React.useState(null);
-        React.useEffect(() => {
-            let alive = true;
-            if (!healthProbe.ran) runPatchSelfTest(false);
-            screenshareDiagSnapshot().then(d => { if (alive && d) setSsDiag(d); });
-            return () => { alive = false; };
-        }, []);
-        const ui = reviewUI();
-        if (!React || !RN) return null;
-        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const results = healthProbe.ran ? healthProbe.results : [];
-        const runtimeEntries = Array.from(debugLog.runtimeErrors.entries());
-        const trippedCount = runtimeEntries.filter(([, e]) => e && e.tripped).length;
-        const failCount = results.filter(r => r.failed.length > 0).length + debugLog.hookFailed.size + trippedCount;
-        const loadedCount = results.filter(r => r.failed.length === 0 && r.ok > 0).length;
-        const firedCount = results.filter(r => r.hits > 0).length;
-        const ssSummary = ssDiag ? tr("SDK {sdk} \u00b7 FGS: {fgs} ({type}) \u00b7 Mic: {mic} \u00b7 MediaProj: {mp} \u00b7 Notif: {notif}", {
-            sdk:ssDiag.sdkInt || "?", fgs:ssDiag.fgsRunning ? "Running" : "Idle", type:ssDiag.fgsType || "none",
-            mic:ssDiag.recordAudio ? "Granted" : "Denied", mp:ssDiag.fgsMediaProjection ? "Granted" : "Missing",
-            notif:ssDiag.postNotifications ? "Granted" : "Denied"
-        }) : tr("Reading Android ForegroundService & permission state...");
-        return settingsBody(ui, [
-            el(SafeModeBanner, {key:"safemode"}),
-            el(ReloadBanner, {key:"reload"}),
-            statusCard("summary", patchHealthSummary(), {
-                title:failCount > 0 ? tr("{n} issue(s) found", {n:failCount}) : tr("{loaded} contracts loaded \u00b7 {fired} hooks fired", {loaded:loadedCount, fired:firedCount}),
-                IconComponent:bcIcon(failCount > 0 ? 8160 : 7930, failCount > 0 ? "WarningIcon" : "CircleCheckIcon"),
-                accent:failCount === 0
-            }),
-            el(Group, {key:"guard", title:tr("Runtime Hook Guard")},
-                Row ? el(Row, {key:"guard-status", label:tr("Crash-Loop Safe Mode & Fault Isolation"),
-                    subLabel:tr("Safe Mode: {sm} \u00b7 {errs} runtime hook errors \u00b7 {tripped} circuit breakers tripped", {
-                        sm:safeModeState.active ? tr("Active") : tr("Standby"), errs:runtimeEntries.length, tripped:trippedCount
-                    }),
-                    icon:rowIcon(trippedCount > 0 ? 8160 : 11224, trippedCount > 0 ? "WarningIcon" : "ShieldIcon")}) : null,
-                Row && runtimeEntries.length > 0 ? runtimeEntries.map(([tag, info]) => el(Row, {
-                    key:"err-" + tag,
-                    label:tag + (info.tripped ? " \u00b7 TRIPPED" : " \u00b7 x" + info.count),
-                    subLabel:info.last || "Unknown error",
-                    icon:rowIcon(7629, "CircleXIcon")
-                })) : null,
-                Row && runtimeEntries.length > 0 ? el(Row, {key:"guard-reset", label:tr("Reset Hook Guards"),
-                    subLabel:tr("Clears tripped circuit breakers and re-enables guarded hooks."),
-                    icon:rowIcon(12100, "ArrowsUpDownIcon"),
-                    onPress:() => { haptic("IMPACT_LIGHT"); resetRuntimeErrors(); reviewToast(ui, "Hook guards reset", bcIcon(7930, "CircleCheckIcon")); }}) : null),
-            el(Group, {key:"actions", title:tr("Live Diagnostics")},
-                Row ? el(Row, {key:"run", label:tr("Re-run Live Self-Test"), subLabel:tr("Inspects real loaded Metro modules, exports, hook errors, and trigger counts."),
-                    icon:rowIcon(7930, "CircleCheckIcon"), onPress:() => { haptic("IMPACT_LIGHT"); runPatchSelfTest(false); screenshareDiagSnapshot().then(d => d && setSsDiag(d)); reviewToast(ui, "Self-test updated", bcIcon(7930, "CircleCheckIcon")); }}) : null,
-                Row ? el(Row, {key:"ssdiag", label:tr("Android Screenshare Service Status"), subLabel:ssSummary,
-                    icon:rowIcon(10467, "ScreenIcon"), onPress:() => { haptic("IMPACT_LIGHT"); screenshareDiagSnapshot().then(d => { if (d) { setSsDiag(d); reviewToast(ui, "Screenshare status refreshed", bcIcon(10467, "ScreenIcon")); } }); }}) : null,
-                Row ? el(Row, {key:"copylog", label:tr("Copy Diagnostic Report"), subLabel:tr("Copies logs, crash report, and active patch telemetry to clipboard."),
-                    icon:rowIcon(6023, "CopyIcon"), onPress:() => debugLogExport(true)}) : null,
-                Row ? el(Row, {key:"exportlog", label:tr("Export Debug Log (.txt)"), subLabel:tr("Saves a shareable diagnostic log file without your Discord token."),
-                    icon:rowIcon(6025, "DownloadIcon"), onPress:() => debugLogExport(false)}) : null,
-                Row ? el(Row, {key:"reportbug", label:tr("Report Bug on GitHub"), subLabel:tr("Opens the Bettercord issue form (paste your copied diagnostic report)."),
-                    icon:rowIcon(13324, "BugIcon"), arrow:true, onPress:() => openLink(REPO + "/issues/new/choose")}) : null,
-                Row ? el(Row, {key:"restart", label:tr("Restart Discord"), subLabel:tr("Reloads all hooks cleanly from startup."),
-                    icon:rowIcon(12100, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
-            el(Group, {key:"list", title:tr("Contract & Trigger Telemetry ({n})", {n:results.length})},
-                Row ? results.map(r => {
-                    const cap = featureCapabilityTag(r.key);
-                    const capLabel = cap === "risky" ? "Account Risk" : cap === "client_only" ? "Client-Only" : "Safe";
-                    const state = r.failed.length ? tr("FAIL: {err}", {err:r.failed.join(", ")}) :
-                        r.ok > 0 ? tr("{cap} \u00b7 Contracts {ok}/{total} \u00b7 {hits} fired", {cap:capLabel, ok:r.ok, total:r.total, hits:r.hits}) :
-                        tr("{cap} \u00b7 Standby (module not loaded yet) \u00b7 {hits} fired", {cap:capLabel, hits:r.hits});
-                    return el(Row, {key:r.key, label:featureDisplayName(r.key) + (r.on ? " \u00b7 ON" : " \u00b7 OFF"), subLabel:state,
-                        icon:rowIcon(r.failed.length ? 7629 : r.hits > 0 ? 7930 : 6027, r.failed.length ? "CircleXIcon" : r.hits > 0 ? "CircleCheckIcon" : "CircleInformationIcon")});
-                }) : null),
-            footnote("note", "All statuses and trigger counts are measured directly from live Metro module hooks with zero hardcoded badges.")
-        ].filter(Boolean));
-    }
     // HypeSquad, Custom idle, Pause invites, Fast delete channels, Mutual group DMs and Platform spoof (issue #129 and the
     // requests that came with it). HypeSquad and Pause invites are plain API calls; Custom idle swaps Discord's idle time
     // for a live value; Fast delete skips the channel delete alert and adds a row to the channel menu; Mutual group DMs adds
@@ -35553,5 +35234,5 @@
     if (typeof existing === "function") defineValue(decorateDefine(existing));
     else holdDefine(existing);
     // Local diagnostics/test API; not a network endpoint and no client-mod globals.
-    global.__bettercordPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord });
+    global.__bettercordPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, reopenDiscord });
 })(globalThis);

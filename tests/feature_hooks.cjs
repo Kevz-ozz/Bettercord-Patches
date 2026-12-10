@@ -715,9 +715,9 @@ function createHarness(opts = {}) {
         resumedEmoji.forceTextEmoji === true,
         'masterPause disables hooks non-destructively while keeping toggles, and unpausing restores them');
 
-    // G. Full 163-feature contract, hook, UI, and behavioral matrix
-    const pcMatch = src.match(/const PATCH_CONTRACTS\s*=\s*\{([\s\S]*?)\n\s*\};/);
-    const allContractKeys = pcMatch ? [...pcMatch[1].matchAll(/^\s*([A-Za-z0-9_]+)\s*:\s*\[/gm)].map(m => m[1]) : [];
+    // G. Full 178-feature contract, hook, UI, and behavioral matrix
+    const patchContracts = JSON.parse(fs.readFileSync(path.join(__dirname, 'patch_contracts.json'), 'utf8'));
+    const allContractKeys = Object.keys(patchContracts);
     const uniqContractKeys = [...new Set(allContractKeys)];
     const initialAllOn = {};
     for (const k of uniqContractKeys) initialAllOn[k] = true;

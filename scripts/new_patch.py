@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Zero-mistake Bettercord feature scaffolder (bootstrap.js + DiscordPatches.kt + feature_hooks.cjs)."""
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "patches" / "src" / "main" / "resources" / "bettercord" / "bootstrap.js"
 DISCORD_PATCHES = ROOT / "patches" / "src" / "main" / "kotlin" / "app" / "bettercord" / "patches" / "DiscordPatches.kt"
 FEATURE_HOOKS = ROOT / "tests" / "feature_hooks.cjs"
+PATCH_CONTRACTS = ROOT / "tests" / "patch_contracts.json"
 VALID_CATEGORIES = ("appearance", "messages", "sending", "people", "servers", "quests", "advanced")
 
 
@@ -75,11 +77,12 @@ def main():
         )
     else:
         ui_code = f'    toggle("{args.category}", "{key}", "{args.title}", "{args.desc}");\n'
-    bs_next = insert_before(bs_next, '    const PATCH_CONTRACTS = {', ui_code, "UI registration")
+    bs_next = insert_before(bs_next, "    function ExtensionsSettings()", ui_code, "UI registration")
 
-    # 4. PATCH_CONTRACTS
-    contracts = ", ".join(f'[{m}, "default"]' for m in mod_ids)
-    bs_next = insert_before(bs_next, "        // Appearance", f"        {key}:[{contracts}],\n", "PATCH_CONTRACTS")
+    # 4. tests/patch_contracts.json
+    contracts = [[m, "default"] for m in mod_ids]
+    pc_obj = json.loads(PATCH_CONTRACTS.read_text(encoding="utf-8"))
+    pc_obj[key] = contracts
 
     # 5. activatePlugins case stubs for any module ID not already handled
     act_idx = bs_next.find("function activatePlugins(")
@@ -123,6 +126,7 @@ def main():
         return
 
     BOOTSTRAP.write_text(bs_next, encoding="utf-8", newline="\n")
+    PATCH_CONTRACTS.write_text(json.dumps(pc_obj, indent=2) + "\n", encoding="utf-8", newline="\n")
     DISCORD_PATCHES.write_text(dp_next, encoding="utf-8", newline="\n")
     FEATURE_HOOKS.write_text(fh_next, encoding="utf-8", newline="\n")
     subprocess.run(["node", "--check", str(BOOTSTRAP)], check=True)

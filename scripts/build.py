@@ -333,7 +333,7 @@ function lazyCoreRuntime(code) {
 
     const stage2Items = items.filter(it => !eagerSet.has(it.idx));
     let stage2Code = stage2Items.map(it => it.src).join('\n') +
-        '\nreturn{listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
+        '\nreturn{listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,reopenDiscord:reopenDiscord};';
     let nrStr = null;
     const nrAst = acorn.parse('(function(){' + stage2Code + '})', {ecmaVersion: 'latest'});
     const nrBody = nrAst.body[0].expression.body.body;
@@ -372,7 +372,7 @@ function lazyCoreRuntime(code) {
         .replace(/activateModule\(/g, '$core().activateModule(');
 
     let eagerFooter = ddSrc + items[hdIdx].src + items[dvIdx].src + items[exIdx].src + items[exIdx + 1].src;
-    eagerFooter += 'global.__bettercordPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)},get patchHits(){return $core().patchHits},get pendingReload(){return $core().pendingReload},runPatchSelfTest:function(){return $core().runPatchSelfTest()},reopenDiscord:function(){return $core().reopenDiscord()}});';
+    eagerFooter += 'global.__bettercordPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)},get patchHits(){return $core().patchHits},get pendingReload(){return $core().pendingReload},reopenDiscord:function(){return $core().reopenDiscord()}});';
 
     const out = '(function(global){' + eagerHeader + eagerFooter + '})(globalThis);';
     checkEagerScope(acorn, out, stage2Items);

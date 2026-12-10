@@ -55,7 +55,7 @@ Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) an
 
 ## Risk Levels & Transparency
 
-Every feature starts **disabled** until you turn it on inside Discord. Patches are grouped into three explicit tiers across Morphe patch descriptions, in-app settings cards, and Patch Health:
+Every feature starts **disabled** until you turn it on inside Discord. Patches are grouped into three explicit tiers across Morphe patch descriptions and in-app settings cards:
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Area | What's Included |
 | :--- | :--- |
-| **Bettercord Hub & Presets** | Collapsible **Features & Patches** browser with 1-tap category filters & typo-tolerant search, **Presets & Quick Setup** (9 built-in profiles, preview, undo & custom presets), and live **Patch Health & Self-Test**. |
+| **Bettercord Hub & Presets** | Collapsible **Features & Patches** browser with 1-tap category filters & typo-tolerant search, and **Presets & Quick Setup** (9 built-in profiles, preview, undo & custom presets). |
 | **Achievements & Social** | **Discord Achievements v2** (43 Bronze–Platinum trophies across 6 categories, secret milestones, daily streaks, per-account progress, share cards & offline `bc1:` **Friend Compare**). |
 | **Rich Presence Studio** | Custom Playing / Streaming / Listening / Watching / Competing statuses with external image URLs, 2 clickable buttons, party size, timers, saved profiles & Activity Sharing checks. |
 | **Custom Branding & AMOLED** | **APK-level:** Custom app name, side-by-side package (`com.discord.bettercord`), 16 icon colors, custom PNG/JPG/WebP icons & notification color.<br/>**In-app:** Built-in **Pitch-black AMOLED**, Custom Themes, Material You, Icon Packs & live branding. |

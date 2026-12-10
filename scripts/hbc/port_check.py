@@ -877,19 +877,20 @@ def audit_bootstrap_exports(B):
                 prop = pm.group(1)
                 if prop not in exps and prop not in ('default', 'prototype', '__esModule', 'length', 'call', 'apply', 'bind', 'toString'):
                     errs.append(f"keyless #{mid}.{prop} ({var}) not in exports {exps[:8]}")
-    # Also audit PATCH_CONTRACTS pairs against B.exports(mid)
-    cm = re.search(r'const PATCH_CONTRACTS\s*=\s*\{([\s\S]*?)\n    \};', src)
-    if cm:
-        for pm in re.finditer(r'\[(\d{2,5}),\s*"([^"]+)"\]', cm.group(1)):
-            mid, exp = int(pm.group(1)), pm.group(2)
-            if mid not in B.modules:
-                errs.append(f"PATCH_CONTRACTS #{mid}.{exp}: module not in bundle")
-                continue
-            exps = B.exports(mid)
-            if not exps or set(exps) <= {'exports'}:
-                continue
-            if exp not in exps and not (exp != 'default' and 'default' in exps):
-                errs.append(f"PATCH_CONTRACTS #{mid}.{exp} not in exports {exps[:8]}")
+    # Also audit offline tests/patch_contracts.json pairs against B.exports(mid)
+    contracts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tests/patch_contracts.json')
+    if os.path.isfile(contracts_path):
+        import json
+        for _feat, pairs in json.load(open(contracts_path, encoding='utf-8')).items():
+            for mid, exp in pairs:
+                if mid not in B.modules:
+                    errs.append(f"patch_contracts #{mid}.{exp}: module not in bundle")
+                    continue
+                exps = B.exports(mid)
+                if not exps or set(exps) <= {'exports'}:
+                    continue
+                if exp not in exps and not (exp != 'default' and 'default' in exps):
+                    errs.append(f"patch_contracts #{mid}.{exp} not in exports {exps[:8]}")
     return errs
 
 

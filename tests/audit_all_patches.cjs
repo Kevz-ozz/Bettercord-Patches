@@ -20,11 +20,10 @@ function check(cond, msg) {
     if (!cond) failures.push(msg);
 }
 
-// 1. Parse PATCH_CONTRACTS
-const pcMatch = /const PATCH_CONTRACTS\s*=\s*\{([\s\S]*?)\n\s*\};/.exec(bs);
-assert(pcMatch, "PATCH_CONTRACTS block not found");
-const contractKeys = [...pcMatch[1].matchAll(/^\s*([A-Za-z0-9_]+)\s*:\s*\[/gm)].map(m => m[1]);
-assert(contractKeys.length >= 170, `Expected >=170 PATCH_CONTRACTS entries, got ${contractKeys.length}`);
+// 1. Parse offline patch_contracts.json
+const patchContracts = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "patch_contracts.json"), "utf8"));
+const contractKeys = Object.keys(patchContracts);
+assert(contractKeys.length >= 170, `Expected >=170 patch_contracts.json entries, got ${contractKeys.length}`);
 
 // 2. Check activatePlugins(id, exports) for duplicate numeric cases
 const apStart = bs.indexOf("function activatePlugins(id, exports)");
