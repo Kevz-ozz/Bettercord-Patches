@@ -97,7 +97,7 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "lab40"
+    private const val LAB_BUILD = "beta.4"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"
@@ -464,40 +464,71 @@ object Diagnostics {
                 ai.metaData?.get("com.discord.phoenix.build_kind")?.toString() ?: "(missing)"
             } catch (_: Throwable) { "(unavailable)" }
             line(out, "phoenix.build_kind", buildKind)
+            val mainPhoenixState = try {
+                val cn = android.content.ComponentName(c.packageName, "com.discord.main.MainPhoenix")
+                when (c.packageManager.getComponentEnabledSetting(cn)) {
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> "DEFAULT"
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> "ENABLED"
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> "DISABLED"
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER -> "DISABLED_USER"
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED -> "DISABLED_UNTIL_USED"
+                    else -> "UNKNOWN"
+                }
+            } catch (_: Throwable) { "(unavailable)" }
+            line(out, "activity-alias:com.discord.main.MainPhoenix", mainPhoenixState)
             val prefMatches = java.util.TreeSet<String>()
             val keyPat = Pattern.compile("name=\"([^\"]+)\"")
             val hitPat = Pattern.compile("phoenix|fat_client|nativeapp", Pattern.CASE_INSENSITIVE)
+            val unhealthyPat = Pattern.compile("name=\"unhealthy_phoenix_launches\"[^>]*?(?:value=\"([^\"]*)\"|>([^<]*)<)")
+            var unhealthyPhoenix = "(not set)"
+            var prefsTruncated = false
             try {
                 val dir = File(c.applicationInfo.dataDir, "shared_prefs")
                 val files = dir.listFiles()
                 if (files != null) {
-                    for (f in files) {
-                        if (!f.isFile) continue
+                    val ordered = java.util.ArrayList<File>(files.size)
+                    for (f in files) if (f.isFile && hitPat.matcher(f.name).find()) ordered.add(f)
+                    for (f in files) if (f.isFile && !hitPat.matcher(f.name).find()) ordered.add(f)
+                    for (f in ordered) {
                         val fname = f.name
                         if (hitPat.matcher(fname).find()) prefMatches.add(fname)
-                        if (f.length() > 512 * 1024L) continue
+                        if (f.length() > 512 * 1024L) { prefsTruncated = true; continue }
                         val reader = BufferedReader(InputStreamReader(FileInputStream(f), StandardCharsets.UTF_8))
                         try {
                             var ln = reader.readLine()
                             var count = 0
-                            while (ln != null && count < 2000 && prefMatches.size < 40) {
-                                val m = keyPat.matcher(ln)
-                                if (m.find()) {
-                                    val k = m.group(1)
-                                    if (k != null && hitPat.matcher(k).find()) {
-                                        prefMatches.add(fname + ":" + k)
+                            while (ln != null && count < 2000) {
+                                if (prefMatches.size < 40) {
+                                    val m = keyPat.matcher(ln)
+                                    if (m.find()) {
+                                        val k = m.group(1)
+                                        if (k != null && hitPat.matcher(k).find()) {
+                                            prefMatches.add(fname + ":" + k)
+                                        }
+                                    }
+                                } else {
+                                    prefsTruncated = true
+                                }
+                                if (unhealthyPhoenix == "(not set)") {
+                                    val um = unhealthyPat.matcher(ln)
+                                    if (um.find()) {
+                                        val v = um.group(1) ?: um.group(2) ?: ""
+                                        if (v.isNotEmpty()) unhealthyPhoenix = v + " (" + fname + ")"
                                     }
                                 }
                                 ln = reader.readLine()
                                 count++
                             }
+                            if (ln != null) prefsTruncated = true
                         } finally {
                             try { reader.close() } catch (_: Throwable) { }
                         }
                     }
                 }
             } catch (_: Throwable) { }
-            line(out, "Prefs keys (redacted)", if (prefMatches.size > 0) TextUtils.join(", ", prefMatches) else "(none)")
+            line(out, "unhealthy_phoenix_launches", if (unhealthyPhoenix == "(not set)" && prefsTruncated) "(not set; scan truncated)" else unhealthyPhoenix)
+            val prefsSummary = if (prefMatches.size > 0) TextUtils.join(", ", prefMatches) + (if (prefsTruncated) " [truncated]" else "") else if (prefsTruncated) "(none; scan truncated)" else "(none)"
+            line(out, "Prefs keys (redacted)", prefsSummary)
 
             val soSet = java.util.TreeSet<String>()
             val soPat = Pattern.compile("discord|discore|phoenix|hermes|reactnative|librn|libapp|worklets|jsi|rive|rust|leyline|folly|reanimated", Pattern.CASE_INSENSITIVE)
@@ -937,7 +968,7 @@ object Diagnostics {
     private fun filterLogcat(raw: String, bettercordOnly: Boolean, filterNoise: Boolean): String {
         if (raw.length == 0 || (!bettercordOnly && !filterNoise)) return raw
         val out = java.lang.StringBuilder(raw.length)
-        val noise = arrayOf("Kumiho-Kumiho:", "AdrenoVK-0", "CCodec", "VRI[", "PlayCore", "BufferQueueProducer", "SurfaceFlinger", "libEGL", "InsetsController", "ImeTracker", "setRequestedFrameRate")
+        val noise = arrayOf("Kumiho-Kumiho:", "AdrenoVK-0", "CCodec", "VRI[", "PlayCore", "BufferQueueProducer", "SurfaceFlinger", "libEGL", "InsetsController", "ImeTracker", "setRequestedFrameRate", "Draw requested for a non-attached controller", "Metric Monitor", "PlayAssetDelivery")
         val bcTags = arrayOf("bettercord", "Bettercord", "ReactNativeJS", "Hermes", "AndroidRuntime", "FATAL EXCEPTION", "BETTERCORD_", "quests.web")
         val lines = (raw as java.lang.String).split("\n")
         var i = 0

@@ -1,25 +1,25 @@
 ## [0.0.14-beta.4](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.3...v0.0.14-beta.4) (2026-12-19)
 
-> **Pre-release testing note:** Statically verified and CI built against Discord **`359.20 - Stable`** (`188 / 188` patches applied, `check_dex_refs.py: PASS`, all 105 `HbcPrivacy` targets verified, `495 / 495` UI renders OFF+ON, `105 / 105` feature hooks). **On-device verification is still pending.** If you need to stay on `358.15`, keep `v0.0.14-beta.3` (or lab build `lab-58`).
+### 🚀 Updated App Support
 
-### ✨ Discord `359.20 - Stable` Port
-
-* **Discord `359.20 - Stable` (`359020`):** Updated HBC98 prelude offsets (`HbcPrelude.kt`), all 105 `HbcPrivacy.kt` targets (incl. Sentry `send`), Metro module IDs across `00_core.js` and feature modules, R8 DEX fingerprints (`LOADER_TASK`, `SURROGATES`, `USER_AGENT_INTERCEPTOR`, `COLOR_UTILS`, `MEDIA_VIEW_LIFECYCLE`, `HIGHLIGHT_DRAWER`, `MATERIAL_YOU_DIRECT_READS`, and `PrivacyPatches.kt`), and `NOTICE` version references (`355.10` → `359.20`)
-* **Project Phoenix Diagnostics (`359.20`):** Updated Phoenix checks for `MainPhoenix`, 6 new `Rn*` classes, `libkrisp_module.so`, and 5 new Hermes flags
+* **Discord - 359.20 Stable Port (188 patches):** Updated HBC98 prelude offsets, all 105 privacy targets, Metro module IDs, R8 DEX fingerprints, and Phoenix diagnostics (`MainPhoenix`, 6 `Rn*` classes, `libkrisp_module.so`, and 5 Hermes flags)
+* **Discord - Russian Localization (`#61`):** Expanded `ru.json` to 4,244 keys (extra keys haven't all been reviewed on-screen yet)
 
 ### 🐛 Bug Fixes
 
-* **Discord - Metro `global.__c()` Wipe Crash (`#67`):** Removed `global.__c()` (Metro `clear()`) usage that wiped module entries and triggered `Requiring unknown module "287"` / `"190"` `SIGABRT` crashes and empty debug logs
-* **Discord - Badges Safe Mode Bypass (`#65`, `#62`):** Fixed the `!headers` Safe Mode bypass in Badges
-* **Discord - Web Quest Runner 401 Preflight (`#64`):** Added `/users/@me` `401` preflight check with graceful `Skipped` status
-* **Discord - Hide Ignored & Blocked (`#63`):** Added row hooks and `RelationshipStore` fallbacks
-* **Discord - Account Switcher Hardening (`#57`):** Added re-entrancy guard, `invalidTokens` filter, and `dlog` tracing
-* **Discord - Android 17 PiP Fallback (`#32`):** Added `TextureView` fallback for Picture-in-Picture on Android 17
-* **Discord - Stale RPC Clear (`#59`):** Cleared stale RPC state on `CONNECTION_OPEN`
+* **Discord - Orion-Style Desktop-Only Quest Skip:** Fixed Web Quest Runner to immediately skips `PLAY_ON_DESKTOP`, `PLAY_ON_DESKTOP_V2`, `STREAM_ON_DESKTOP`, and `STREAM_ON_DESKTOP_V2` with zero heartbeats or `api#` probes (avoiding HTTP 401 / code 40001 and logout risk), excludes desktop-only quests from auto-enroll, and removes the **Open Web Quest Runner** prompt on desktop-only quest menus — use official Discord Desktop for those
+* **Discord - Web Quest Runner Reliability (`#64`):** Fixed REST detection, validates `st.api` once during preflight and locks `fetchApi` on failure, shares a bounded bad-candidate cache across concurrent quests and repeat runs, lowers fallback probe timeouts from 12s to 3s, and clarifies HTTP 401/403 skip messages (main Discord login unaffected)
+* **Discord - Auth Safety & Logout Hardening (`#68`):** Fixed logout/auth edge cases with shared `handleAutomationFailure` / `badgePausedForAuth()` guards to pause automation cleanly on 401/403/Safe Mode, added Safe Mode gating for quest executable lookups, stopped repeated `/activities` calls for 404'd games via a bounded `Set` cleared on logout, and updated Badge pause messaging
+* **Discord - Crash & Stability Fixes (`#67`, `#65`, `#62`, `#63`, `#57`, `#32`, `#59`):** Fixed crashes by removing `global.__c()` wipe crashes, fixed Badges Safe Mode bypass, hardened Hide Ignored/Blocked and Account Switcher, added Android 17 PiP `TextureView` fallback, and cleared stale RPC on `CONNECTION_OPEN`
 
-### 🌍 Localization
+### 🔧 Improvements
 
-* **Russian (`#61`):** Expanded Russian translation bundle (`ru.json`) to `4,244` keys
+* **Discord - Read First (Pre-release Note):** Sorry for any bugs — I haven't had much time to test every feature on-device, so please expect some rough edges and attach a Troubleshooting log if something breaks
+* **Discord - Account Safety Warnings:** Automation features (Quests, Badges, and similar tools) stay off by default and carry account risk; keep **Safe Mode** handy if Discord behaves unexpectedly
+* **Discord - Hub UI, Risk Labels & Accessibility (`#69`):** Replaced overlapping risk badges with clean Caution / Local-only filters and themed status colors, prevented chip clipping, improved Hub tile wrapping, and added accessibility labels
+* **Discord - Diagnostics & Logging:** Added `classic-fallback` Phoenix reporting, filtered noisy Fresco/Metric Monitor/PlayAssetDelivery logcat lines, chunked `patched in:` / `turned on:` boot headers, and refreshed JS boot breadcrumbs cleanly while preserving real crash records
+* **Discord - Not Fully Tested & Known Limitations:** Verified via CI checks and a single-device Android spot-test; video/activity quest completions, long-running Badges / auth-stop paths, and varied Android versions/toggles aren't fully verified yet; optional hooks across 21 shifted `359.20` IDs (including `ZodType`, `createParserState`, and `expand message bar` worklets) safely bail out instead of guessing module IDs
+* **Discord - Thanks:** Big thanks to `@PopSmokeThe2nd`, `@A1692jk`, `@PittePat`, `@ilickft`, `@AbsentS0ul`, `@turtlelua`, `@Obegg`, and everyone who tested builds, sent logs, and reported issues
 
 ## [0.0.14-beta.3](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.2...v0.0.14-beta.3) (2026-12-18)
 

@@ -7,7 +7,7 @@
         const ui = reviewUI();
         const HUB_DARK = {
             hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:12},
-            studioCard:{minWidth:140, flexGrow:1, width:"48%", minHeight:56, backgroundColor:"#2b2d31", borderRadius:14, padding:12, gap:6, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
+            studioCard:{minWidth:148, flexGrow:1, flexBasis:"46%", minHeight:56, backgroundColor:"#2b2d31", borderRadius:14, padding:12, gap:6, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
             studioCardAccent:{borderColor:"#5865f2"},
             studioTitle:{color:"#f2f3f5", fontSize:13, fontWeight:"700", flex:1},
             studioSub:{color:"#949ba4", fontSize:12, fontWeight:"500"},
@@ -16,10 +16,10 @@
             textStrong:{color:"#f2f3f5", fontSize:12, fontWeight:"600"},
             textMuted:{color:"#949ba4", fontSize:12},
             heroTitle:{color:"#f2f3f5", fontSize:18, fontWeight:"700"},
-            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#4e50584d"},
-            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#f23f4329"},
-            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#23a55a26"},
-            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#f0b23226"},
+            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#4e50584d"},
+            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f23f4329"},
+            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#23a55a26"},
+            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f0b23226"},
             chipOkText:{color:"#45d483", fontSize:12, fontWeight:"600"},
             chipWarnText:{color:"#f0b232", fontSize:12, fontWeight:"600"},
             chipErrText:{color:"#f57376", fontSize:12, fontWeight:"600"},
@@ -63,7 +63,9 @@
         const availPresets = availablePresetMeta();
         const activeCount = keys.filter(k => settings[k]).length;
         const pinned = pinnedFeatureKeys();
-        const quickChip = (key, label, iconId, iconName, onPress, styleOverride, colorOverride) => el(Press, {key, hitSlop:{top:6, bottom:6, left:2, right:2}, style:styleOverride || s.chip, onPress, accessibilityRole:"button"},
+        const rowMetaByKey = new Map();
+        if (featureSearch && Array.isArray(featureSearch.rows)) featureSearch.rows.forEach(e => { if (e && e.key) rowMetaByKey.set(e.key, e); });
+        const quickChip = (key, label, iconId, iconName, onPress, styleOverride, colorOverride) => el(Press, {key, hitSlop:{top:4, bottom:4, left:4, right:4}, style:styleOverride || s.chip, onPress, accessibilityRole:"button", accessibilityLabel:tr(label)},
             el(bcIcon(iconId, iconName), colorOverride ? {size:"xs", color:colorOverride} : {size:"xs"}),
             Text && !colorOverride ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr(label)) : el(RN.Text, {style:colorOverride ? {color:colorOverride, fontSize:12, fontWeight:"600"} : s.textStrong}, tr(label)));
         const openOrToggleFeature = k => () => {
@@ -142,7 +144,7 @@
                     el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub)))) : null,
             pinned.length && Row ? el(Group, {key:"pinned", title:tr("Pinned Favorites")},
                 pinned.map(pk => {
-                    const rowMeta = featureSearch.rows.find(e => e.key === pk);
+                    const rowMeta = rowMetaByKey.get(pk);
                     const ic = FEATURE_ICONS[pk] || [9891, "StarIcon"];
                     const pOn = !!settings[pk];
                     return el(Row, {key:"pin:" + pk, label:tr(rowMeta ? rowMeta.title : pk),

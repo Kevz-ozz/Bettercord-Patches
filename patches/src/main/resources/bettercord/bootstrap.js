@@ -189,7 +189,7 @@
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12090, 12982]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18083, 18114, 8351, 8394, 10132, 6040, 9552, 17180, 8364, 6030]);
-    const revision = "0.0.14-beta.4";
+    const revision = "0.0.14-beta.3";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.20";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -2065,6 +2065,7 @@
             if (!p) return "unknown";
             if (p.phoenixActive) return "phoenix";
             if (p.hasConfig && p.hasSettingsList && p.hasCreateList) return "classic";
+            if (p.fallbackActive) return "classic-fallback";
             return "unknown";
         },
         capabilities() {
@@ -2963,8 +2964,10 @@
         const betaCount = keys.filter(key => BETA_FEATURES.has(key)).length;
         const betterCount = keys.filter(key => /^better[A-Z]/.test(key)).length;
         const riskyCount = keys.filter(key => !!RISKY_FEATURES[key]).length;
+        const cautionCount = keys.filter(key => !RISKY_FEATURES[key] && !!CAUTION_FEATURES[key]).length;
+        const localCount = keys.filter(key => !RISKY_FEATURES[key] && !CAUTION_FEATURES[key]).length;
         const allExpanded = FEATURE_GROUPS.every(([g]) => featureList.expanded.has(g));
-        const chip = (key, label, active, onPress, Icon) => el(Press, {key, onPress, hitSlop:{top:6, bottom:6, left:2, right:2}, accessibilityRole:"button", accessibilityState:{selected:active}, style:active ? s.filterActive : s.filterChip},
+        const chip = (key, label, active, onPress, Icon) => el(Press, {key, onPress, hitSlop:{top:6, bottom:6, left:4, right:4}, accessibilityRole:"button", accessibilityLabel:label, accessibilityState:{selected:active}, style:active ? s.filterActive : s.filterChip},
             Icon ? el(Icon, {size:"xxs", color:active ? "#ffffff" : (s.chipText && s.chipText.color)}) : null,
             Text ? el(Text, {variant:"text-xs/semibold", color:active ? "always-white" : "text-strong", style:active ? {color:"#ffffff", fontSize:12} : {fontSize:12}}, label) :
                 el(RN.Text, {style:active ? {color:"#ffffff", fontSize:12, fontWeight:"600"} : s.chipText}, label));
@@ -2983,6 +2986,8 @@
             pinCount > 0 ? chip("st-pin", tr("Starred ({n})", {n:pinCount}), featureList.status === "pinned", () => setFeatureFilterStatus(featureList.status === "pinned" ? "all" : "pinned"), bcIcon(9891, "StarIcon")) : null,
             recentCount > 0 ? chip("st-rec", tr("Recent ({n})", {n:recentCount}), featureList.status === "recent", () => setFeatureFilterStatus(featureList.status === "recent" ? "all" : "recent"), bcIcon(5980, "ClockIcon")) : null,
             riskyCount > 0 ? chip("st-risk", tr("Account Risk ({n})", {n:riskyCount}), featureList.status === "risky", () => setFeatureFilterStatus(featureList.status === "risky" ? "all" : "risky"), bcIcon(8104, "WarningIcon")) : null,
+            cautionCount > 0 ? chip("st-caution", tr("Caution ({n})", {n:cautionCount}), featureList.status === "caution", () => setFeatureFilterStatus(featureList.status === "caution" ? "all" : "caution"), bcIcon(8104, "WarningIcon")) : null,
+            localCount > 0 ? chip("st-local", tr("Local ({n})", {n:localCount}), featureList.status === "local", () => setFeatureFilterStatus(featureList.status === "local" ? "all" : "local"), bcIcon(5975, "CircleInformationIcon")) : null,
             hasFilter ? chip("act-reset", tr("Reset"), false, () => { featureList.category = "all"; featureList.status = "all"; featureSearch.query = ""; featureListChanged(); }, bcIcon(17256, "UndoIcon")) : null
         ];
         const catPills = showCats ? FEATURE_GROUPS.map(([group, label, iconId, iconName]) => {
@@ -3055,6 +3060,8 @@
                 if (st === "new" && !NEW_FEATURES.has(k)) return false;
                 if (st === "pinned" && pinned.indexOf(k) < 0) return false;
                 if (st === "risky" && !RISKY_FEATURES[k]) return false;
+                if (st === "caution" && (RISKY_FEATURES[k] || !CAUTION_FEATURES[k])) return false;
+                if (st === "local" && (RISKY_FEATURES[k] || CAUTION_FEATURES[k])) return false;
                 return true;
             };
             const sections = [];
@@ -3140,20 +3147,50 @@
         silentEdit:() => tr("Re-sends your edited text as a brand-new message and deletes the original, changing the message ID and making extra API calls."),
         fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone.")
     };
-    const CLIENT_ONLY_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
+    const CLIENT_ONLY_FEATURES = {nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
+    // #69 starter: compact non-blocking risk metadata distinguishing local/cosmetic tweaks from server-touching toggles.
+    const CAUTION_FEATURES = {
+        accountSwitcher: "Stores multi-account session tokens locally and switches active accounts with Discord servers.",
+        hypeSquad: "Sends an API request to Discord servers to change or clear your HypeSquad house.",
+        fakeDeafen: "Sends spoofed voice mute/deafen state to Discord voice servers while keeping audio open locally.",
+        customRPC: "Publishes custom Rich Presence activity data to Discord Gateway servers.",
+        unlockStreamQuality: "Overrides client-side Nitro stream quality caps and sends higher-bitrate params to voice servers.",
+        unlockSoundboard: "Attempts cross-server soundboard playback checks that Discord servers may still reject.",
+        unlockSpotifyFree: "Bypasses client-side Spotify Premium checks; Spotify API limits still apply."
+    };
+    const RISK_CHIP_CAUTION_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
+            backgroundColor:"#f0b23229"}, text:{color:"#f0b232", fontSize:12, fontWeight:"600"}};
+    const RISK_CHIP_CLIENT_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
+            backgroundColor:"#5865f224"}, text:{color:"#8ea1ff", fontSize:12, fontWeight:"600"}};
+    function featureRiskMeta(key) {
+        if (!key || typeof key !== "string") return {level:"local", label:"Local Only", scope:"Local · Stays on this device"};
+        if (RISKY_FEATURES[key]) return {level:"account-risk", label:"Account Risk", scope:"Account Risk · Talks to Discord API"};
+        if (CAUTION_FEATURES[key]) return {level:"caution", label:"Server Caution", scope:"Caution · Touches Discord servers or spoofs state"};
+        if (CLIENT_ONLY_FEATURES[key]) return {level:"client", label:"Client-Only", scope:"Client-Only · Local to this device"};
+        return {level:"local", label:"Local Only", scope:"Safe · Local to this device"};
+    }
     function CapabilityDescription(props) {
         useLanguage();
         const Text = inspectedExport(5762, "Text");
-        const badgeBg = "#5865f224";
-        const badgeFg = "#8ea1ff";
-        const label = tr("Client-Only");
-        const Icon = bcIcon(5975, "CircleInformationIcon");
-        return el(RN.View, {accessible:true, accessibilityLabel:label + ". " + tr(props.hint)},
-            el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4}},
-                el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10, backgroundColor:badgeBg}},
-                    el(Icon, {size:"xxs", color:badgeFg}),
-                    el(RN.Text, {numberOfLines:1, style:{color:badgeFg, fontSize:12, fontWeight:"600"}}, label))),
-            Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, tr(props.hint)) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, tr(props.hint)));
+        const isCaution = !!(props && props.caution);
+        const s = isCaution
+            ? useThemed("riskChipCaution", c => ({row:RISK_CHIP_CAUTION_DARK.row,
+                chip:Object.assign({}, RISK_CHIP_CAUTION_DARK.chip, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
+                text:Object.assign({}, RISK_CHIP_CAUTION_DARK.text, {color:c.TEXT_FEEDBACK_WARNING || "#f0b232"})}), RISK_CHIP_CAUTION_DARK)
+            : useThemed("riskChipClient", c => ({row:RISK_CHIP_CLIENT_DARK.row,
+                chip:Object.assign({}, RISK_CHIP_CLIENT_DARK.chip, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f224"}),
+                text:Object.assign({}, RISK_CHIP_CLIENT_DARK.text, {color:c.TEXT_LINK || "#8ea1ff"})}), RISK_CHIP_CLIENT_DARK);
+        const label = tr(isCaution ? "Server Caution" : "Client-Only");
+        const Icon = isCaution ? bcIcon(8104, "WarningIcon") : bcIcon(5975, "CircleInformationIcon");
+        const hintText = props && props.hint ? tr(props.hint) : "";
+        return el(RN.View, {accessible:true, accessibilityLabel:label + (hintText ? ". " + hintText : "")},
+            el(RN.View, {style:s.row},
+                el(RN.View, {style:s.chip},
+                    el(Icon, {size:"xxs", color:s.text.color}),
+                    el(RN.Text, {numberOfLines:1, style:s.text}, label))),
+            Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, hintText) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, hintText));
     }
     function featureActiveNote(key) {
         if (!settings[key]) return "";
@@ -3202,15 +3239,21 @@
         performanceBoost: "Blocks JS trackers & /science beacons and trims caches; native C++ renderer is unchanged"
     };
     function featureHonestScope(key) {
-        if (FEATURE_SCOPE_NOTES[key]) return tr(FEATURE_SCOPE_NOTES[key]);
-        const tags = [RISKY_FEATURES[key] ? tr("Account Risk · Talks to Discord API") : CLIENT_ONLY_FEATURES[key] ? tr("Client-Only · Local to this device") : tr("Safe · Local to this device")];
-        if (RELOAD_REQUIRED_KEYS.has(key)) tags.push(tr("Requires restart"));
+        const note = key && FEATURE_SCOPE_NOTES[key] ? tr(FEATURE_SCOPE_NOTES[key]) : "";
+        const caution = key && CAUTION_FEATURES[key] ? tr(CAUTION_FEATURES[key]) : "";
+        if (caution && note) return caution + " \u00b7 " + note;
+        if (note) return note;
+        if (caution) return caution;
+        const meta = featureRiskMeta(key);
+        const tags = [tr(meta.scope)];
+        if (key && RELOAD_REQUIRED_KEYS.has(key)) tags.push(tr("Requires restart"));
         return tags.join(" \u00b7 ");
     }
     function descriptionHookFor(key, hint) {
         if (!hint) return undefined;
-        if (RISKY_FEATURES[key]) return () => el(RiskyDescription, {hint});
-        if (CLIENT_ONLY_FEATURES[key]) return () => el(CapabilityDescription, {hint});
+        if (key && RISKY_FEATURES[key]) return () => el(RiskyDescription, {hint});
+        if (key && CAUTION_FEATURES[key]) return () => el(CapabilityDescription, {hint, caution:true});
+        if (key && CLIENT_ONLY_FEATURES[key]) return () => el(CapabilityDescription, {hint});
         return () => {
             useSettings(key);
             const extra = featureActiveNote(key);
@@ -3242,7 +3285,7 @@
     }
     // Soft tinted pills in sentence case: they flag the risk without shouting over the rest of the list.
     const RISK_CHIP_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
-        chip:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10,
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
             backgroundColor:"#f23f431f"}, text:{color:"#f57376", fontSize:12, fontWeight:"600"}};
     // The row's description with the Account Risk chip above it, tinted in Discord's danger red.
     function RiskyDescription(props) {
@@ -3266,15 +3309,23 @@
     }
     // The top of an Account Risk feature's page: a red-tinted card that names the risk clearly.
     const RISK_CARD_DARK = {card:{borderRadius:16, borderWidth:1, borderColor:"#f23f4355", backgroundColor:"#f23f4318", paddingHorizontal:16, paddingVertical:14, gap:8,
-        flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}};
+        flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"},
+        accent:{color:"#f23f43"}};
     function BettercordRiskCard(props) {
-        const s = useRiskChips(), c = useThemed("riskCard", t => ({card:Object.assign({}, RISK_CARD_DARK.card, {
-            borderColor:"#f23f4355", backgroundColor:"#f23f4318"}), badge:RISK_CARD_DARK.badge}), RISK_CARD_DARK);
+        const s = useRiskChips(), c = useThemed("riskCard", t => {
+            const critText = t.TEXT_FEEDBACK_CRITICAL || t.TEXT_DANGER || "#f23f43";
+            const critBg = t.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4318";
+            return {
+                card:Object.assign({}, RISK_CARD_DARK.card, {borderColor:t.BORDER_FEEDBACK_CRITICAL || critText, backgroundColor:critBg}),
+                badge:Object.assign({}, RISK_CARD_DARK.badge, {backgroundColor:critBg}),
+                accent:{color:critText}
+            };
+        }, RISK_CARD_DARK);
         const Warn = bcIcon(8104, "WarningIcon");
         return el(RN.View, {key:props.key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:tr("Account Risk") + ". " + tr(props.body)},
-            el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:"#f23f43"})),
+            el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:c.accent.color})),
             el(RN.View, {style:{flex:1, gap:4}},
-                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700", color:"#f23f43"}]}, tr("Account Risk")),
+                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700", color:c.accent.color}]}, tr("Account Risk")),
                 badgeText(tr(props.body), "text-sm/medium", "text-default", {fontSize:14})));
     }
     function riskCard(key, body) {
@@ -3338,11 +3389,21 @@
             icon:Object.assign({}, FEATURE_SHELL_DARK.icon, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
             iconOn:Object.assign({}, FEATURE_SHELL_DARK.iconOn, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f229"}),
             tag:Object.assign({}, FEATURE_SHELL_DARK.tag, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            tagOn:FEATURE_SHELL_DARK.tagOn, tagRisk:FEATURE_SHELL_DARK.tagRisk,
-            tagClient:FEATURE_SHELL_DARK.tagClient, tagBeta:FEATURE_SHELL_DARK.tagBeta, tagWarn:FEATURE_SHELL_DARK.tagWarn,
+            tagOn:Object.assign({}, FEATURE_SHELL_DARK.tagOn, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
+            tagRisk:Object.assign({}, FEATURE_SHELL_DARK.tagRisk, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
+            tagClient:Object.assign({}, FEATURE_SHELL_DARK.tagClient, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f226"}),
+            tagBeta:Object.assign({}, FEATURE_SHELL_DARK.tagBeta, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#8045dd2e"}),
+            tagWarn:Object.assign({}, FEATURE_SHELL_DARK.tagWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
             btn:Object.assign({}, FEATURE_SHELL_DARK.btn, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            btnPin:FEATURE_SHELL_DARK.btnPin
-        }), FEATURE_SHELL_DARK);
+            btnPin:Object.assign({}, FEATURE_SHELL_DARK.btnPin, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
+            fgStrong:{color:c.TEXT_STRONG || "#f2f3f5"},
+            fgMuted:{color:c.TEXT_MUTED || "#949ba4"},
+            fgOn:{color:c.TEXT_POSITIVE || "#45d483"},
+            fgRisk:{color:c.TEXT_FEEDBACK_CRITICAL || c.TEXT_DANGER || "#f57376"},
+            fgClient:{color:c.TEXT_LINK || "#94a8ff"},
+            fgBeta:{color:c.TEXT_BRAND || "#c59bff"},
+            fgWarn:{color:c.TEXT_FEEDBACK_WARNING || c.TEXT_WARNING || "#f0b232"}
+        }), Object.assign({}, FEATURE_SHELL_DARK, {fgStrong:{color:"#f2f3f5"}, fgMuted:{color:"#949ba4"}, fgOn:{color:"#45d483"}, fgRisk:{color:"#f57376"}, fgClient:{color:"#94a8ff"}, fgBeta:{color:"#c59bff"}, fgWarn:{color:"#f0b232"}}));
         if (!React || !RN) return null;
         const InnerPage = props.InnerPage;
         const Text = inspectedExport(5762, "Text");
@@ -3350,9 +3411,11 @@
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         const on = !!settings[key], pinned = featurePinned(key), subDefs = featureSubDefaults(key);
         const scope = featureHonestScope(key);
-        const tier = RISKY_FEATURES[key] ? ["Account Risk", s.tagRisk, "#f57376"] :
-            CLIENT_ONLY_FEATURES[key] ? ["Client-Only", s.tagClient, "#94a8ff"] :
-            ["Safe", s.tagOn, "#45d483"];
+        const riskMeta = featureRiskMeta(key);
+        const tier = riskMeta.level === "account-risk" ? [riskMeta.label, s.tagRisk, s.fgRisk.color] :
+            riskMeta.level === "caution" ? [riskMeta.label, s.tagWarn, s.fgWarn.color] :
+            riskMeta.level === "client" ? [riskMeta.label, s.tagClient, s.fgClient.color] :
+            [riskMeta.label, s.tagOn, s.fgOn.color];
         const chipTag = (ck, lbl, st, clr) => el(RN.View, {key:ck, style:st},
             el(RN.Text, {style:{color:clr, fontSize:12, fontWeight:"700"}}, tr(lbl)));
         const doReset = () => {
@@ -3370,7 +3433,7 @@
             } else applyReset();
         };
         const foundIcon = FEATURE_ICONS[key];
-        const iconEl = foundIcon ? el(bcIcon(foundIcon[0], foundIcon[1]), on ? {size:"sm", color:"#94a8ff"} : {size:"sm"}) : null;
+        const iconEl = foundIcon ? el(bcIcon(foundIcon[0], foundIcon[1]), on ? {size:"sm", color:s.fgClient.color} : {size:"sm"}) : null;
         return el(RN.View, {style:{flex:1}},
             el(RN.View, {key:"shell-bar", style:s.bar},
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:10}},
@@ -3382,17 +3445,17 @@
                         onValueChange:value => { if (RISKY_FEATURES[key]) { turnOnAsking(key, value); return; } animateLayout(); setSetting(key, value); }}) : null),
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
                     el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6, flex:1}},
-                        chipTag("st", on ? "Active" : "Off", on ? s.tagOn : s.tag, on ? "#45d483" : "#949ba4"),
+                        chipTag("st", on ? "Active" : "Off", on ? s.tagOn : s.tag, on ? s.fgOn.color : s.fgMuted.color),
                         chipTag("tier", tier[0], tier[1], tier[2]),
-                        BETA_FEATURES.has(key) ? chipTag("beta", "BETA", s.tagBeta, "#c59bff") : null,
-                        RELOAD_REQUIRED_KEYS.has(key) ? chipTag("rel", "Restart needed", s.tagWarn, "#f0b232") : null),
+                        BETA_FEATURES.has(key) ? chipTag("beta", "BETA", s.tagBeta, s.fgBeta.color) : null,
+                        RELOAD_REQUIRED_KEYS.has(key) ? chipTag("rel", "Restart needed", s.tagWarn, s.fgWarn.color) : null),
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
                         el(Press, {key:"pin", onPress:() => setFeaturePinned(key, !pinned), style:pinned ? s.btnPin : s.btn,
-                            accessibilityRole:"button", accessibilityLabel:tr(pinned ? "Unpin from Hub" : "Pin to Hub"), hitSlop:{top:6, bottom:6, left:6, right:6}},
-                            el(bcIcon(9891, "StarIcon"), {size:"xs", color:pinned ? "#f0b232" : "#949ba4"})),
+                            accessibilityRole:"button", accessibilityLabel:tr(pinned ? "Unpin from Hub" : "Pin to Hub"), hitSlop:{top:8, bottom:8, left:8, right:8}},
+                            el(bcIcon(9891, "StarIcon"), {size:"xs", color:pinned ? s.fgWarn.color : s.fgMuted.color})),
                         subDefs ? el(Press, {key:"rst", onPress:doReset, style:s.btn,
-                            accessibilityRole:"button", accessibilityLabel:tr("Reset options"), hitSlop:{top:6, bottom:6, left:6, right:6}},
-                            el(bcIcon(13932, "RefreshIcon"), {size:"xs", color:"#949ba4"})) : null)),
+                            accessibilityRole:"button", accessibilityLabel:tr("Reset options"), hitSlop:{top:8, bottom:8, left:8, right:8}},
+                            el(bcIcon(13932, "RefreshIcon"), {size:"xs", color:s.fgMuted.color})) : null)),
                 scope ? (Text ? el(Text, {variant:"text-xs/medium", color:"text-muted"}, scope) :
                     el(RN.Text, {style:{color:"#949ba4", fontSize:12}}, scope)) : null),
             el(RN.View, {style:{flex:1}}, el(InnerPage, props.innerProps || {})));
@@ -3988,8 +4051,27 @@
         if (!settings.debugLog && !debugLog.early) return;
         let text = "";
         for (let i = 2; i < arguments.length; i++) text += (i > 2 ? " " : "") + dlogText(arguments[i]);
-        const line = (dlogStamp(Date.now()) + " " + level + " [" + tag + "] " + text).slice(0, 2400);
-        if (!settings.debugLog) { if (debugLog.early.length < DEBUG_LOG_EARLY) debugLog.early.push(line); return; }
+        const body = (level + " [" + tag + "] " + text).slice(0, 2360);
+        const line = (dlogStamp(Date.now()) + " " + body).slice(0, 2400);
+        if (!settings.debugLog) {
+            if (debugLog.early.length && debugLog.lastEarlyKey === body && debugLog.lastEarlyCount < 500) {
+                debugLog.lastEarlyCount++;
+                debugLog.early[debugLog.early.length - 1] = (line + " (x" + debugLog.lastEarlyCount + ")").slice(0, 2400);
+                return;
+            }
+            debugLog.lastEarlyKey = body;
+            debugLog.lastEarlyCount = 1;
+            if (debugLog.early.length < DEBUG_LOG_EARLY) debugLog.early.push(line);
+            return;
+        }
+        if (debugLog.lines.length && debugLog.lastKey === body && debugLog.lastCount < 500) {
+            debugLog.lastCount++;
+            debugLog.lines[debugLog.lines.length - 1] = (line + " (x" + debugLog.lastCount + ")").slice(0, 2400);
+            debugLogSchedule(level === "E" ? 400 : 5000);
+            return;
+        }
+        debugLog.lastKey = body;
+        debugLog.lastCount = 1;
         debugLog.lines.push(line);
         if (debugLog.counts[level] !== undefined) debugLog.counts[level]++;
         if (debugLog.lines.length > DEBUG_LOG_MAX + 200) { const extra = debugLog.lines.length - DEBUG_LOG_MAX; debugLog.lines.splice(0, extra); debugLog.dropped += extra; }
@@ -4028,28 +4110,68 @@
             }).catch(() => {});
         } catch (_) { void _; }
     }
-    function debugLogFlush() {
-        if (!files || typeof files.writeFile !== "function" || !debugLog.dirty || status.storage === "waiting" || status.storage === "loading") return Promise.resolve();
+    function debugLogFlush(force) {
+        const hasEarly = Array.isArray(debugLog.early) && debugLog.early.length > 0;
+        const canForce = !!force && (!!settings.debugLog || hasEarly);
+        if (!files || typeof files.writeFile !== "function" || (!canForce && (!debugLog.dirty || status.storage === "waiting" || status.storage === "loading"))) return Promise.resolve();
         debugLog.dirty = false;
+        const lines = Array.isArray(debugLog.early) && debugLog.early.length ? debugLog.early.concat(debugLog.lines) : debugLog.lines;
         const head = "Bettercord " + revision + "+" + labBuild + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
             (debugLog.dropped ? ", " + debugLog.dropped + " older lines left out" : "") +
             ", " + debugLog.counts.E + " errors and " + debugLog.counts.W + " warnings so far" + "\n" +
             (debugLog.lastBoundary ? "Last ErrorBoundary: " + debugLog.lastBoundary + "\n" : "") +
             "Levels: E error, W warning, I what happened, D detail. Times are this phone's clock.\n";
-        const text = head + debugLog.lines.join("\n") + "\n";
+        const text = head + lines.join("\n") + "\n";
         return Promise.resolve().then(() => files.writeFile("documents", DEBUG_LOG_FILE, text, "utf8")).catch(() => { debugLog.dirty = true; });
+    }
+    function refreshBootBreadcrumb() {
+        try {
+            if (!files || typeof files.writeFile !== "function") return;
+            const writeFresh = () => {
+                if (breadcrumbs.lastAction && breadcrumbs.lastAction.indexOf("boundary:") === 0) return;
+                breadcrumbs.labBuild = labBuild;
+                breadcrumbs.lastAction = "boot:" + labBuild;
+                breadcrumbs.at = Date.now();
+                Promise.resolve().then(() => files.writeFile("documents", BREADCRUMBS_FILE, JSON.stringify(breadcrumbs), "utf8")).catch(() => {});
+            };
+            if (typeof files.readFile === "function") {
+                Promise.resolve().then(() => files.readFile("documents", BREADCRUMBS_FILE, "utf8")).then(text => {
+                    try {
+                        const prev = typeof text === "string" && text ? JSON.parse(text) : null;
+                        if (prev && typeof prev.lastAction === "string" && prev.lastAction.indexOf("boundary:") === 0) return;
+                    } catch (_) { void _; }
+                    writeFresh();
+                }).catch(() => writeFresh());
+            } else {
+                writeFresh();
+            }
+        } catch (_) { void _; }
     }
     function debugLogReady() {
         loadLastBoundary();
+        refreshBootBreadcrumb();
         if (settings.debugLog) { debugLog.lines = debugLog.early.concat(debugLog.lines); debugLog.early = null; debugLogStart(); }
         else { debugLog.early = null; debugLog.lines = []; debugLog.dirty = false; }
         diagSendStrings();
     }
     function dlogEnvironment() {
         const on = Object.keys(settings).filter(key => settings[key] === true);
-        dlog("I", "bettercord", "Bettercord " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
-        dlog("I", "bettercord", "patched in: " + Object.keys(features).filter(key => features[key]).join(", "));
-        dlog("I", "bettercord", "turned on: " + (on.length ? on.join(", ") : "nothing"));
+        const patched = Object.keys(features).filter(key => features[key]);
+        const logChunked = (label, list, emptyText) => {
+            if (!list.length) { dlog("I", "bettercord", label + ": " + emptyText); return; }
+            const chunks = []; let cur = "";
+            for (let i = 0; i < list.length; i++) {
+                const item = list[i], add = cur ? ", " + item : item;
+                if (cur && cur.length + add.length > 220) { chunks.push(cur); cur = item; }
+                else { cur += add; }
+            }
+            if (cur) chunks.push(cur);
+            if (chunks.length === 1) dlog("I", "bettercord", label + ": " + chunks[0]);
+            else { for (let i = 0; i < chunks.length; i++) dlog("I", "bettercord", label + " (" + (i + 1) + "/" + chunks.length + "): " + chunks[i]); }
+        };
+        dlog("I", "bettercord", "Bettercord " + revision + "+" + labBuild + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
+        logChunked("patched in", patched, "none");
+        logChunked("turned on", on, "nothing");
         try {
             const c = RN && RN.Platform && RN.Platform.constants || {};
             dlog("I", "device", (c.Manufacturer || "") + " " + (c.Model || "") + " (" + (c.Brand || "") + "), Android " + (c.Release || "?") + " API " + (RN.Platform.Version || "?") +
@@ -4400,8 +4522,8 @@
         recordBreadcrumb("lastAction", toClipboard ? "report:copy" : "report:export");
         try { phoenixBridge.logSnapshot("report"); } catch (_) { void _; }
         if (settings.debugLog) dlogSummary();
-        debugLog.dirty = debugLog.dirty || settings.debugLog;
-        debugLogFlush().then(() => diagCall("report", JSON.stringify({device:settings.reportDevice!==false,memory:settings.reportMemory!==false,settings:settings.reportSettings!==false,debugLog:settings.reportDebugLog!==false,threads:settings.reportThreads!==false,logcat:settings.reportLogcat!==false,logcatBettercordOnly:!!settings.reportLogcatBettercordOnly,logcatFilterNoise:settings.reportLogcatFilterNoise!==false}))).then(text => {
+        debugLog.dirty = debugLog.dirty || !!settings.debugLog;
+        debugLogFlush(!!settings.debugLog).catch(() => {}).then(() => diagCall("report", JSON.stringify({device:settings.reportDevice!==false,memory:settings.reportMemory!==false,settings:settings.reportSettings!==false,debugLog:settings.reportDebugLog!==false,threads:settings.reportThreads!==false,logcat:settings.reportLogcat!==false,logcatBettercordOnly:!!settings.reportLogcatBettercordOnly,logcatFilterNoise:settings.reportLogcatFilterNoise!==false}))).then(text => {
             if (typeof text !== "string" || !text) throw new Error("empty report");
             const copy = () => {
                 (reviewUI().clipboard || RN.Clipboard).setString(text);
@@ -4448,14 +4570,14 @@
             Row ? el(Row, {key:"export", label:busy === "export" ? tr("Saving…") : tr("Export logs"),
                 subLabel:tr("A text file with the logs, your phone's details and which features are on. Sign-ins are left out."),
                 icon:rowIcon(5973, "DownloadIcon"), disabled:!!busy, onPress:() => debugLogExport(false)}) : null,
-            Row ? el(Row, {key:"copy", label:tr("Copy logs"), subLabel:tr("Paste them into a message or an issue on GitHub."),
+            Row ? el(Row, {key:"copy", label:busy === "copy" ? tr("Copying…") : tr("Copy diagnostic report"), subLabel:tr("Paste into a message or GitHub issue. Sign-ins and passwords are left out."),
                 icon:rowIcon(5971, "CopyIcon"), disabled:!!busy, onPress:() => debugLogExport(true)}) : null,
             Row ? el(Row, {key:"clear", label:tr("Clear logs"), subLabel:tr("Removes the recorded logs and the last crash."),
                 icon:rowIcon(5978, "TrashIcon"), onPress:debugLogClear}) : null,
-            Row && settings.betaFeatures ? el(Row, {key:"phoenix-probe", label:tr("Project Phoenix Diagnostic"),
-                subLabel:(() => { const p = phoenixBridge.lastProbe; return p ? ((p.phoenixActive ? "Phoenix" : "Stock") + " \u00b7 cfg:" + (p.hasConfig ? "ok" : "fallback") + " \u00b7 list:" + (p.hasSettingsList ? "ok" : "miss") + " \u00b7 createList:" + (p.hasCreateList ? "ok" : "miss")) : tr("Tap to probe Phoenix launch state"); })(),
+            Row ? el(Row, {key:"phoenix-probe", label:tr("Settings engine health"),
+                subLabel:(() => { const p = phoenixBridge.lastProbe; if (!p) return tr("Tap to check Phoenix vs. Stock Settings state."); const parts = [p.phoenixActive ? tr("Phoenix active") : tr("Stock Settings")]; parts.push(p.hasConfig ? tr("Config OK") : tr("Config fallback")); parts.push(p.hasSettingsList ? tr("List OK") : tr("List missing")); return parts.join(" \u00b7 "); })(),
                 icon:rowIcon(18031, "SparklesIcon"),
-                onPress:() => { haptic("SELECTION"); const p = phoenixBridge.probe(); reviewToast(ui, p && p.phoenixActive ? tr("Phoenix active") : tr("Phoenix probe refreshed"), bcIcon(18031, "SparklesIcon")); }}) : null,
+                onPress:() => { haptic("SELECTION"); const p = phoenixBridge.probe(); reviewToast(ui, p && p.phoenixActive ? tr("Phoenix active") : tr("Settings health refreshed"), bcIcon(18031, "SparklesIcon")); }}) : null,
             Row && debugLog.runtimeErrors.size > 0 ? el(Row, {key:"guard-reset", label:tr("Reset Hook Guards"),
                 subLabel:tr("Clears tripped circuit breakers and re-enables guarded hooks."),
                 icon:rowIcon(13156, "ArrowsUpDownIcon"),
@@ -7998,9 +8120,10 @@
     }
     async function questExecutable(applicationId) {
         if (quest.executables.has(applicationId)) return quest.executables.get(applicationId);
+        if (settings.questSafeMode) return null;
         let path = null;
         try {
-            const response = await questRequest("/applications/public?application_ids=" + applicationId, undefined, true, "get");
+            const response = await questRequest("/applications/public?application_ids=" + applicationId, undefined, false, "get");
             const list = response && response.body, app = Array.isArray(list) ? list.find(a => a && String(a.id) === applicationId) : null;
             const exe = questExecutableName(app);
             if (exe) path = questExecutablePath(app, exe);
@@ -8306,7 +8429,7 @@
         const completed = !!(item.userStatus && item.userStatus.completedAt);
         const claimed = !!(item.userStatus && item.userStatus.claimedAt);
         const cfg = item && item.config, tc = cfg && (cfg.taskConfigV2 || cfg.taskConfig), tMap = tc && tc.tasks;
-        const hasDesktopOrActivity = !!(tMap && (tMap.PLAY_ON_DESKTOP || tMap.STREAM_ON_DESKTOP || tMap.PLAY_ACTIVITY));
+        const hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY || tMap.PLAY_ACTIVITY_V2 || tMap.WATCH_VIDEO || tMap.WATCH_VIDEO_ON_MOBILE));
         const opts = [];
         if (!enrolled && !completed) opts.push({label:tr("Enroll in Quest"), IconComponent:bcIcon(7683, "CircleCheckIcon"), onPress:() => {
             reviewToast(ui, "Enrolling in Quest...", bcIcon(14655, "QuestsIcon"));
@@ -8318,7 +8441,7 @@
             questsSchedule(200);
             reviewToast(ui, tr("Prioritized: {name}", {name:questName(item)}), bcIcon(7966, "PlayIcon"));
         }});
-        if (!completed && hasDesktopOrActivity && typeof onOpenWeb === "function") opts.push({label:tr("Open Web Quest Runner"), IconComponent:bcIcon(7924, "GameControllerIcon"), onPress:() => {
+        if (!completed && hasWebRunnable && typeof onOpenWeb === "function") opts.push({label:tr("Open Web Quest Runner"), IconComponent:bcIcon(7924, "GameControllerIcon"), onPress:() => {
             hideReviewSheet(ui, "BettercordQuestItem");
             onOpenWeb();
         }});
@@ -8347,7 +8470,7 @@
         "function getReq(){var orig=window.$;try{delete window.$;}catch(_){void _;}var req=window.webpackChunkdiscord_app&&window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);try{if(window.webpackChunkdiscord_app)window.webpackChunkdiscord_app.pop();}catch(_){void _;}if(orig)window.$=orig;return req;}" +
         "function findAny(req,fn){var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;try{if(fn(ex))return ex;}catch(_){void _;}var keys=[];try{keys=Object.keys(ex);}catch(_){keys=[];}for(var k=0;k<keys.length;k++){try{var v=ex[keys[k]];if(v&&(typeof v==='object'||typeof v==='function')&&fn(v))return v;}catch(_){void _;}}}return null;}" +
         "function isI18nLike(m){return !!(m&&typeof m==='object'&&('locale' in m||'ast' in m||'currentLocale' in m||'messages' in m));}" +
-        "function isBadRestResult(res){return !!(res&&typeof res==='object'&&('locale' in res||'ast' in res)&&!('status' in res)&&!('statusCode' in res)&&!('body' in res));}" +
+        "function isBadRestResult(res){if(!res||typeof res!=='object')return true;if(('locale' in res||'ast' in res)&&!('status' in res)&&!('statusCode' in res)&&!('body' in res))return true;return !('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res);}" +
         "function isRest(m){if(!m||(typeof m!=='object'&&typeof m!=='function')||isI18nLike(m))return false;return typeof m.get==='function'&&typeof m.post==='function'&&(typeof m.del==='function'||typeof m.patch==='function'||typeof m.put==='function');}" +
         "function isStrongRest(m){return isRest(m)&&typeof m.get==='function'&&typeof m.post==='function'&&typeof m.put==='function'&&typeof m.patch==='function'&&typeof m.del==='function';}" +
         "function isGoodToken(t){if(typeof t!=='string')return false;var s=t.replace(/^\"|\"$/g,'').trim();if(!s||s==='null'||s==='undefined'||/\\s/.test(s))return false;return (s.split('.').length===3&&s.length>=40)||s.length>=50;}" +
@@ -8355,7 +8478,7 @@
         "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'1.0.9265',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
         "function findAll(req,fn){var out=[],seen=[];var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;try{if(fn(ex)&&seen.indexOf(ex)<0){seen.push(ex);out.push(ex);}}catch(_){void _;}var keys=[];try{keys=Object.keys(ex);}catch(_){keys=[];}for(var k=0;k<keys.length;k++){try{var v=ex[keys[k]];if(v&&(typeof v==='object'||typeof v==='function')&&fn(v)&&seen.indexOf(v)<0){seen.push(v);out.push(v);}}catch(_){void _;}}}return out;}" +
         "function findApi(req){var exact=findAny(req,function(m){return isRest(m)&&(typeof m.getAPIBaseURL==='function'||typeof m.setToken==='function');});if(exact)return exact;var httpWrap=findAny(req,function(m){return m&&m.HTTP&&isRest(m.HTTP);});if(httpWrap)return httpWrap.HTTP;var strong=findAny(req,isStrongRest);if(strong)return strong;var any=findAny(req,isRest);return any||makeFetchApi(req);}" +
-        "async function postQuestApi(st,payload){if(st&&st.preferFetch&&st.fetchApi){var fr0=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);return {res:fr0,via:'fetch'};}var cands=[];if(st&&st.api&&typeof st.api.post==='function')cands.push(st.api);if(st&&st.req){var all=findAll(st.req,function(m){return isStrongRest(m)||isRest(m);});for(var i=0;i<all.length;i++){if(cands.indexOf(all[i])<0)cands.push(all[i]);}}var lastRes=null,lastErr=null;for(var c=0;c<cands.length;c++){var cand=cands[c];try{var r=await withTimeout(cand.post(payload),12000,'api#'+c+' '+payload.url);if(isBadRestResult(r)){lastRes=r;post('checkpoint','skip api#'+c+' bad result for '+payload.url);continue;}if(st&&cand!==st.api)st.api=cand;return {res:r,via:'api'};}catch(err){lastErr=err;var es=err&&(err.status!=null?err.status:err.statusCode);if(es===401||es===403)throw err;post('checkpoint','api#'+c+' failed ('+describe(err)+') for '+payload.url);}}if(st&&st.fetchApi){var fr=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);st.preferFetch=true;post('checkpoint','switched to fetchApi for '+payload.url);return {res:fr,via:'fetch'};}if(lastErr)throw lastErr;return {res:lastRes,via:'api'};}" +
+        "async function postQuestApi(st,payload){if(st&&st.preferFetch&&st.fetchApi){var fr0=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);return {res:fr0,via:'fetch'};}var gBad=window.__bcQuestBadApi||(window.__bcQuestBadApi=[]);var bad=st?(st.badApi||(st.badApi=gBad)):gBad;var cands=[];if(st&&st.api&&typeof st.api.post==='function'&&bad.indexOf(st.api)<0)cands.push(st.api);if(st&&st.req){var all=findAll(st.req,function(m){return isStrongRest(m)||isRest(m);});for(var i=0;i<all.length;i++){if(cands.indexOf(all[i])<0&&bad.indexOf(all[i])<0)cands.push(all[i]);}}var lastRes=null,lastErr=null,skippedBad=0;for(var c=0;c<cands.length;c++){var cand=cands[c];var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;try{var r=await withTimeout(cand.post(payload),pMs,'api#'+c+' '+payload.url);if(isBadRestResult(r)){lastRes=r;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);skippedBad++;continue;}if(st){st.api=cand;st.apiVerified=true;}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);return {res:r,via:'api'};}catch(err){lastErr=err;var es=err&&(err.status!=null?err.status:err.statusCode);if(es===401||es===403)throw err;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);post('checkpoint','api#'+c+' failed ('+describe(err)+') for '+payload.url);}}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);if(st&&st.fetchApi){var fr=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);st.preferFetch=true;st.api=st.fetchApi;st.apiVerified=true;post('checkpoint','switched to fetchApi for '+payload.url);return {res:fr,via:'fetch'};}if(lastErr)throw lastErr;return {res:lastRes,via:'api'};}" +
         "function unwrapItem(x){if(Array.isArray(x)&&x.length===2&&(typeof x[0]==='string'||typeof x[0]==='number')&&x[1]&&typeof x[1]==='object')return x[1];return x;}" +
         "function toList(col,depth){depth=depth||0;if(!col||depth>3)return [];var arr=null;if(Array.isArray(col)){arr=col;}else if(typeof col.values==='function'){try{arr=Array.from(col.values());}catch(_){arr=null;}}if(!arr&&typeof col.entries==='function'){try{arr=Array.from(col.entries());}catch(_){arr=null;}}if(!arr&&typeof col.forEach==='function'){try{var tmp=[];col.forEach(function(v){tmp.push(v);});arr=tmp;}catch(_){arr=null;}}if(!arr&&typeof Symbol!=='undefined'&&col[Symbol.iterator]){try{arr=Array.from(col);}catch(_){arr=null;}}if(!arr&&typeof col==='object'){if(col.quests!=null&&typeof col.quests==='object'&&col.id==null)return toList(col.quests,depth+1);arr=Object.values(col);}if(!arr)return [];var out=[];for(var i=0;i<arr.length;i++){var u=unwrapItem(arr[i]);if(u&&typeof u==='object'){if(u.id==null&&u.quests!=null&&typeof u.quests==='object'){var sub=toList(u.quests,depth+1);for(var j=0;j<sub.length;j++)out.push(sub[j]);}else{out.push(u);}}}return out;}" +
         "function normQuest(q){if(!q||typeof q!=='object')return null;var cfg=q.config;if(!cfg||typeof cfg!=='object')return null;var tcObj=cfg.taskConfigV2||cfg.task_config_v2||cfg.taskConfig||cfg.task_config;var us=q.userStatus||q.user_status||null;var normUs=us?Object.assign({},us,{enrolledAt:us.enrolledAt||us.enrolled_at||null,completedAt:us.completedAt||us.completed_at||null,streamProgressSeconds:us.streamProgressSeconds!=null?us.streamProgressSeconds:(us.stream_progress_seconds!=null?us.stream_progress_seconds:0)}):null;var normCfg=Object.assign({},cfg,{expiresAt:cfg.expiresAt||cfg.expires_at||null,taskConfigV2:tcObj||cfg.taskConfigV2||null,taskConfig:tcObj||cfg.taskConfig||null});return Object.assign({},q,{config:normCfg,userStatus:normUs});}" +
@@ -8365,22 +8488,22 @@
         "function statsOf(list){var s={total:list.length,enrolled:0,eligible:0,completed:0,expired:0,noTask:0};var now=Date.now();for(var i=0;i<list.length;i++){var q=list[i],us=q&&q.userStatus,exp=q&&q.config&&q.config.expiresAt;if(us&&us.enrolledAt)s.enrolled++;if(us&&us.completedAt){s.completed++;continue;}if(exp&&new Date(exp).getTime()<=now){s.expired++;continue;}var t=tc(q)&&tc(q).tasks;if(!t||!TASKS.some(function(n){return t[n]!=null;})){s.noTask++;continue;}if(us&&us.enrolledAt)s.eligible++;}return s;}" +
         "function dedupeQuests(raw){var seen={},out=[];for(var i=0;i<raw.length;i++){var n=normQuest(raw[i]);if(!n||n.id==null)continue;var id=String(n.id);if(seen[id]){if(!seen[id].userStatus&&n.userStatus){seen[id]=n;}}else{seen[id]=n;out.push(n);}}return out.map(function(q){return seen[String(q.id)]||q;});}" +
         "async function collectQuests(st,req){var source='QuestsStore';var raw=readStoreQuests(st.quests);var list=dedupeQuests(raw);var stats=statsOf(list);if(!stats.eligible){var scanned=[];var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;var cands=[ex];try{var ks=Object.keys(ex);for(var k=0;k<ks.length;k++)cands.push(ex[ks[k]]);}catch(_){void _;}for(var c=0;c<cands.length;c++){var m=cands[c];if(!m||(typeof m!=='object'&&typeof m!=='function'))continue;if(m===st.quests)continue;if(m.quests!=null||typeof m.getQuests==='function'||m.enrolledQuests!=null||typeof m.getEnrolledQuests==='function'||m.questDeliveryOverride!=null){var sq=readStoreQuests(m);if(sq.length){for(var x=0;x<sq.length;x++)scanned.push(sq[x]);}}}}if(scanned.length){var sList=dedupeQuests(list.concat(scanned));var sStats=statsOf(sList);if(sStats.eligible||!list.length){list=sList;stats=sStats;source='store-scan';}}}if(!stats.eligible){var api=st.api||makeFetchApi(req);if(api&&typeof api.get==='function'){try{var r=await withTimeout(api.get({url:'/quests/@me'}),10000,'GET /quests/@me');var body=r&&r.body;var apiRaw=Array.isArray(body)?body:(body&&Array.isArray(body.quests)?body.quests:(body&&body.quests?toList(body.quests,0):toList(body,0)));var filtered=[];for(var a=0;a<apiRaw.length;a++){if(isQuestObj(apiRaw[a]))filtered.push(apiRaw[a]);}if(filtered.length){list=dedupeQuests(list.concat(filtered));stats=statsOf(list);source='/quests/@me';}}catch(e){post('status','Quest API fallback failed: '+describe(e));}}}return {list:list,source:source,stats:stats};}" +
-        "function loadMods(){var req=getReq();if(!req||!req.c||Object.keys(req.c).length<10)throw new Error('Discord web is still loading. Wait a moment and tap Run Quests again.');var quests=findAny(req,function(m){return (typeof m.getQuest==='function'||(m.__proto__&&typeof m.__proto__.getQuest==='function'))&&(m.quests!=null||typeof m.getQuests==='function'||m.enrolledQuests!=null||typeof m.getEnrolledQuests==='function'||(m.__proto__&&typeof m.__proto__.getQuests==='function'));})||findAny(req,function(m){return typeof m.getQuest==='function'||(m.__proto__&&typeof m.__proto__.getQuest==='function');});var channels=findAny(req,function(m){return typeof m.getSortedPrivateChannels==='function'||(m.__proto__&&typeof m.__proto__.getAllThreadsForParent==='function');});var guilds=findAny(req,function(m){return typeof m.getSFWDefaultChannel==='function'||(typeof m.getAllGuilds==='function'&&typeof m.getGuilds==='function');});var games=findAny(req,function(m){return typeof m.getRunningGames==='function'&&typeof m.getGameForPID==='function';});var streams=findAny(req,function(m){return typeof m.getStreamerActiveStreamMetadata==='function';});var flux=findAny(req,function(m){return typeof m.dispatch==='function'&&typeof m.subscribe==='function'&&typeof m.flushWaitQueue==='function';});var users=findAny(req,function(m){return typeof m.getCurrentUser==='function';});var api=findApi(req);var fetchApi=makeFetchApi(req);if(!quests)throw new Error('Sign in to discord.com below first, then tap Run Quests.');if(!api||typeof api.post!=='function')throw new Error('Discord web REST API unavailable — reload discord.com below and retry.');return {req:req,quests:quests,channels:channels,guilds:guilds,games:games,streams:streams,flux:flux,users:users,api:api,fetchApi:fetchApi};}" +
+        "function loadMods(){var req=getReq();if(!req||!req.c||Object.keys(req.c).length<10)throw new Error('Discord web is still loading. Wait a moment and tap Run Quests again.');var quests=findAny(req,function(m){return (typeof m.getQuest==='function'||(m.__proto__&&typeof m.__proto__.getQuest==='function'))&&(m.quests!=null||typeof m.getQuests==='function'||m.enrolledQuests!=null||typeof m.getEnrolledQuests==='function'||(m.__proto__&&typeof m.__proto__.getQuests==='function'));})||findAny(req,function(m){return typeof m.getQuest==='function'||(m.__proto__&&typeof m.__proto__.getQuest==='function');});var channels=findAny(req,function(m){return typeof m.getSortedPrivateChannels==='function'||(m.__proto__&&typeof m.__proto__.getAllThreadsForParent==='function');});var guilds=findAny(req,function(m){return typeof m.getSFWDefaultChannel==='function'||(typeof m.getAllGuilds==='function'&&typeof m.getGuilds==='function');});var games=findAny(req,function(m){return typeof m.getRunningGames==='function'&&typeof m.getGameForPID==='function';});var streams=findAny(req,function(m){return typeof m.getStreamerActiveStreamMetadata==='function';});var flux=findAny(req,function(m){return typeof m.dispatch==='function'&&typeof m.subscribe==='function'&&typeof m.flushWaitQueue==='function';});var users=findAny(req,function(m){return typeof m.getCurrentUser==='function';});var api=findApi(req);var fetchApi=makeFetchApi(req);var gBad=window.__bcQuestBadApi||(window.__bcQuestBadApi=[]);var isExactApi=!!(api&&api!==fetchApi&&isRest(api)&&(isStrongRest(api)||typeof api.getAPIBaseURL==='function'||typeof api.setToken==='function'));var preferFetch=!!(fetchApi&&!isExactApi);if(preferFetch)api=fetchApi;if(!quests)throw new Error('Sign in to discord.com below first, then tap Run Quests.');if(!api||typeof api.post!=='function')throw new Error('Discord web REST API unavailable — reload discord.com below and retry.');return {req:req,quests:quests,channels:channels,guilds:guilds,games:games,streams:streams,flux:flux,users:users,api:api,fetchApi:fetchApi,preferFetch:preferFetch,apiVerified:preferFetch||isExactApi,badApi:gBad};}" +
         "function activeFromList(list){return list.filter(function(q){var us=q&&q.userStatus,exp=q&&q.config&&q.config.expiresAt;if(!us||!us.enrolledAt||us.completedAt)return false;if(exp&&new Date(exp).getTime()<=Date.now())return false;var t=tc(q)&&tc(q).tasks;return !!t&&TASKS.some(function(n){return t[n]!=null;});});}" +
-        "function availableFromList(list){return list.filter(function(q){var us=q&&q.userStatus,exp=q&&q.config&&q.config.expiresAt;if(us&&(us.enrolledAt||us.completedAt))return false;if(exp&&new Date(exp).getTime()<=Date.now())return false;var t=tc(q)&&tc(q).tasks;return !!t&&TASKS.some(function(n){return t[n]!=null;});});}" +
+        "function availableFromList(list){return list.filter(function(q){var us=q&&q.userStatus,exp=q&&q.config&&q.config.expiresAt;if(us&&(us.enrolledAt||us.completedAt))return false;if(exp&&new Date(exp).getTime()<=Date.now())return false;var t=tc(q)&&tc(q).tasks;return !!t&&TASKS.some(function(n){return t[n]!=null&&!isPlay(n)&&!isStream(n);});});}" +
         "function toState(q){var cfg=tc(q);var t=(cfg&&cfg.tasks)||{};var type=TASKS.find(function(n){return t[n]!=null;})||'WATCH_VIDEO';var tEntry=t[type]||{};var need=Number(tEntry.target)||0;var us=(q&&q.userStatus)||{};var cur=(us.progress&&us.progress[type]&&us.progress[type].value)||us.streamProgressSeconds||0;var appId=(q&&q.config&&q.config.application&&q.config.application.id)||(Array.isArray(tEntry.applications)&&tEntry.applications[0]&&tEntry.applications[0].id)||'';var appName=(q&&q.config&&q.config.application&&q.config.application.name)||(q&&q.config&&q.config.messages&&(q.config.messages.gameTitle||q.config.messages.game_title))||'Game';var enr=us.enrolledAt?new Date(us.enrolledAt).getTime():Date.now();return {quest:q,type:type,need:need,cur:cur,baseCur:cur,enrolledAt:isFinite(enr)?enr:Date.now(),startedAt:Date.now(),lastTickAt:Date.now(),done:cur>=need,failed:false,skipped:false,appId:appId,appName:appName,exePath:'',zeroBeats:0,name:(q&&q.config&&q.config.messages&&(q.config.messages.questName||q.config.messages.quest_name))||(q&&q.id)||'Quest'};}" +
         "function emit(s){post('update',{id:s.quest.id,name:s.name,type:s.type,progress:Math.floor(s.cur),target:s.need,completed:s.done,failed:!!s.failed,skipped:!!s.skipped,state:s.done?'done':(s.skipped?'skipped':(s.failed?'failed':'running')),note:s.lastNote||''});}" +
         "function tryParseJson(t){if(typeof t!=='string'||!t)return null;try{return JSON.parse(t);}catch(_){return {text:t.slice(0,120)};}}" +
         "function normRes(res){if(res==null)return {status:'?',body:null,rawType:String(res)};var st=res.status!=null?res.status:(res.statusCode!=null?res.statusCode:(res.ok===true?200:'?'));var b=res.body!==undefined?res.body:(typeof res.text==='string'?tryParseJson(res.text):(typeof res==='object'&&!('status' in res)&&!('statusCode' in res)?res:null));var ks='';if(st==='?'&&b==null&&typeof res==='object'){try{ks=Object.keys(res).slice(0,8).join(',');}catch(_){void _;}}return {status:st,body:b,rawType:typeof res,keys:ks};}" +
         "function readProgress(res,s){var nr=normRes(res);var b=nr.body;if(!b||typeof b!=='object')return s.cur;var pr=b.progress;if(pr&&typeof pr==='object'){var v=pr[s.type]&&pr[s.type].value;if(typeof v==='number'&&isFinite(v))return v;var ks=Object.keys(pr);for(var i=0;i<ks.length;i++){var av=pr[ks[i]]&&pr[ks[i]].value;if(typeof av==='number'&&isFinite(av))return av;}}if(typeof b.stream_progress_seconds==='number'&&isFinite(b.stream_progress_seconds))return b.stream_progress_seconds;if(typeof b.video_progress==='number'&&isFinite(b.video_progress))return b.video_progress;return s.cur;}" +
         "function pickChannelKey(s,st){var ch=st.channels&&st.channels.getSortedPrivateChannels&&st.channels.getSortedPrivateChannels()[0];var id=ch&&ch.id;if(!id&&st.guilds&&st.guilds.getAllGuilds){var gs=toList(st.guilds.getAllGuilds(),0);for(var i=0;i<gs.length;i++){if(gs[i]&&gs[i].VOCAL&&gs[i].VOCAL.length>0&&gs[i].VOCAL[0]&&gs[i].VOCAL[0].channel){id=gs[i].VOCAL[0].channel.id;break;}}}return id?('call:'+id+':1'):('call:'+s.quest.id+':1');}" +
-        "async function prepPlay(s,st){if(!s.appId||s.exePath)return null;var exe='game.exe';try{if(st.api&&typeof st.api.get==='function'){var r=await withTimeout(st.api.get({url:'/applications/public?application_ids='+encodeURIComponent(s.appId)}),10000,'GET /applications/public');var app=Array.isArray(r&&r.body)?r.body[0]:null;var w32=app&&Array.isArray(app.executables)&&app.executables.find(function(x){return x&&x.os==='win32'&&x.name;});if(w32&&w32.name)exe=String(w32.name).replace(/^>/,'');s.appName=(app&&app.name)||s.appName;}}catch(_){void _;}var cleanExe=String(exe).replace(/\\\\/g,'/').toLowerCase();var safeName=String(s.appName||'Game');var cleanDir=safeName.toLowerCase().replace(/[\\\\/:*?\"<>|]/g,'').trim()||'game';var parts=cleanExe.split('/').filter(Boolean);s.exePath=parts.length>=2?parts.slice(-2).join('/'):(cleanDir+'/'+(parts[0]||'game.exe'));var fullWin='C:\\\\Program Files\\\\'+safeName.replace(/[\\\\/:*?\"<>|]/g,'')+'\\\\'+exe;var pid=Math.floor(1000+Math.random()*30000);var fake={id:s.appId,name:safeName,pid:pid,pidPath:[pid],processName:safeName,exeName:exe,exePath:fullWin,cmdLine:fullWin,hidden:false,isLauncher:false,start:Date.now()};if(!st.games)return null;var ogGet=st.games.getRunningGames,ogPid=st.games.getGameForPID;st.games.getRunningGames=function(){return [fake];};st.games.getGameForPID=function(p){return p===pid?fake:null;};try{st.flux&&st.flux.dispatch({type:'RUNNING_GAMES_CHANGE',removed:[],added:[fake],games:[fake]});}catch(_){void _;}return function(){try{st.games.getRunningGames=ogGet;st.games.getGameForPID=ogPid;st.flux&&st.flux.dispatch({type:'RUNNING_GAMES_CHANGE',removed:[fake],added:[],games:[]});}catch(_){void _;}};}" +
+        "async function prepPlay(s,st){if(!s.appId||s.exePath)return null;var exe='game.exe';try{var pApi=(st.preferFetch&&st.fetchApi)?st.fetchApi:st.api;if(pApi&&typeof pApi.get==='function'){var r=await withTimeout(pApi.get({url:'/applications/public?application_ids='+encodeURIComponent(s.appId)}),10000,'GET /applications/public');var app=Array.isArray(r&&r.body)?r.body[0]:null;var w32=app&&Array.isArray(app.executables)&&app.executables.find(function(x){return x&&x.os==='win32'&&x.name;});if(w32&&w32.name)exe=String(w32.name).replace(/^>/,'');s.appName=(app&&app.name)||s.appName;}}catch(_){void _;}var cleanExe=String(exe).replace(/\\\\/g,'/').toLowerCase();var safeName=String(s.appName||'Game');var cleanDir=safeName.toLowerCase().replace(/[\\\\/:*?\"<>|]/g,'').trim()||'game';var parts=cleanExe.split('/').filter(Boolean);s.exePath=parts.length>=2?parts.slice(-2).join('/'):(cleanDir+'/'+(parts[0]||'game.exe'));var fullWin='C:\\\\Program Files\\\\'+safeName.replace(/[\\\\/:*?\"<>|]/g,'')+'\\\\'+exe;var pid=Math.floor(1000+Math.random()*30000);var fake={id:s.appId,name:safeName,pid:pid,pidPath:[pid],processName:safeName,exeName:exe,exePath:fullWin,cmdLine:fullWin,hidden:false,isLauncher:false,start:Date.now()};if(!st.games)return null;var ogGet=st.games.getRunningGames,ogPid=st.games.getGameForPID;st.games.getRunningGames=function(){return [fake];};st.games.getGameForPID=function(p){return p===pid?fake:null;};try{st.flux&&st.flux.dispatch({type:'RUNNING_GAMES_CHANGE',removed:[],added:[fake],games:[fake]});}catch(_){void _;}return function(){try{st.games.getRunningGames=ogGet;st.games.getGameForPID=ogPid;st.flux&&st.flux.dispatch({type:'RUNNING_GAMES_CHANGE',removed:[fake],added:[],games:[]});}catch(_){void _;}};}" +
         "function prepStream(s,st){if(!st.streams||!s.appId)return null;var uid=(st.users&&st.users.getCurrentUser&&st.users.getCurrentUser()&&st.users.getCurrentUser().id)||'0';var ogMeta=st.streams.getStreamerActiveStreamMetadata;st.streams.getStreamerActiveStreamMetadata=function(){return {id:s.appId,pid:1001,sourceName:s.appName,userId:uid};};return function(){try{st.streams.getStreamerActiveStreamMetadata=ogMeta;}catch(_){void _;}};}" +
         "function bodySnippet(nr){try{if(nr&&nr.body!=null){var t=JSON.stringify(nr.body);return t&&t.length>140?t.slice(0,140)+'...':String(t);}return 'type='+((nr&&nr.rawType)||'?')+(nr&&nr.keys?' keys=['+nr.keys+']':'');}catch(_){return '';}}" +
         "async function runVideo(s,st){var now=Date.now();var maxFuture=Math.floor((now-Math.min(s.enrolledAt,now))/1000)+10;var realDt=Math.max(1,Math.min(7,(now-(s.lastTickAt||s.startedAt))/1000));var step=Math.min(7,realDt);var target=s.cur+step;if(maxFuture>s.cur)target=Math.min(target,maxFuture);else target=s.cur+1;var next=Math.min(s.need,Math.round(target*100)/100);if(next<=s.cur&&s.cur<s.need)next=Math.min(s.need,Math.round((s.cur+1)*100)/100);var prev=s.cur;var payload={url:'/quests/'+s.quest.id+'/video-progress',body:{timestamp:next}};var pr=await postQuestApi(st,payload);var res=pr&&pr.res;var usedFallback=pr&&pr.via==='fetch';s.lastTickAt=Date.now();var nr=normRes(res);if(!s._loggedVideoShape&&(nr.status==='?'&&nr.body==null||isBadRestResult(res))){s._loggedVideoShape=true;var ak='';try{ak=st&&st.api?Object.keys(st.api).slice(0,10).join(','):'';}catch(_){void _;}post('status',s.name+': video-progress opaque (ts='+next+', via='+(usedFallback?'fetch':'api')+', apiKeys=['+ak+'], '+bodySnippet(nr)+')');}var p=readProgress(res,s);var completed=!!(nr.body&&nr.body.completed_at!=null);if(typeof p==='number'&&isFinite(p))s.cur=Math.min(s.need,Math.max(0,p));var hasSrvProg=!!(nr.body&&typeof nr.body==='object'&&((nr.body.progress&&typeof nr.body.progress==='object')||typeof nr.body.stream_progress_seconds==='number'||typeof nr.body.video_progress==='number'));var ok2xx=!isBadRestResult(res)&&typeof nr.status==='number'&&nr.status>=200&&nr.status<300;if(s.cur<=prev&&ok2xx&&!hasSrvProg&&!completed){s.cur=Math.min(s.need,Math.max(s.cur,next));}var viaStr=usedFallback?'fetch':'api';if(completed||s.cur>=s.need){s.cur=completed?s.need:s.cur;s.done=true;s.zeroBeats=0;s.lastNote='';post('checkpoint',s.name+': video-progress done ts='+next+' server='+Math.floor(s.cur)+'s/'+s.need+'s (via='+viaStr+')');emit(s);return;}if(s.cur<=prev){s.zeroBeats++;var stCode=nr.status;var snip=bodySnippet(nr);var note='ts='+next+' -> '+stCode+' '+snip+' ('+s.zeroBeats+'/4, server='+Math.floor(s.cur)+'s/'+s.need+'s)';s.lastNote=note;post('status',s.name+': video-progress '+note);if(s.zeroBeats>=4)throw new Error('Discord did not credit video progress (video-progress '+note+').');}else{s.zeroBeats=0;s.lastNote='';if(!s._loggedFirstVideo||(now-(s._lastCheckpointAt||0)>=25000)){s._loggedFirstVideo=true;s._lastCheckpointAt=now;post('checkpoint',s.name+': video-progress ts='+next+' -> server='+Math.floor(s.cur)+'s/'+s.need+'s (via='+viaStr+')');}}emit(s);}" +
         "async function runBeat(s,st){var body={terminal:false};if(isPlay(s.type)&&s.appId){body.application_id=s.appId;if(s.exePath)body.executable_path=s.exePath;}else if(isActivity(s.type)&&s.appId){body.application_id=s.appId;}else{body.stream_key=pickChannelKey(s,st);}var prev=s.cur;var br=await postQuestApi(st,{url:'/quests/'+s.quest.id+'/heartbeat',body:body});var res=br&&br.res;var via=(br&&br.via)||'?';var nr=normRes(res);var p=readProgress(res,s);var completed=!!(nr.body&&nr.body.completed_at!=null);s.cur=Math.min(s.need,Math.max(0,p));s.done=s.cur>=s.need||completed;if(!s.done&&s.cur<=prev){s.zeroBeats++;var bnote='heartbeat '+nr.status+' '+bodySnippet(nr)+' (beat '+s.zeroBeats+'/3, via='+via+', server='+Math.floor(s.cur)+'s/'+s.need+'s)';s.lastNote=bnote;post('checkpoint',s.name+': '+bnote);post('status',s.name+': 0s credited by Discord ('+bnote+')');if(s.zeroBeats>=3&&(isPlay(s.type)||isStream(s.type)))throw new Error('Discord rejected '+s.type+' from WebView (desktop client required; '+bnote+').');}else{s.zeroBeats=0;s.lastNote='';var nowB=Date.now();if(s.done||!s._loggedFirstBeat||(nowB-(s._lastBeatLogAt||0)>=25000)){s._loggedFirstBeat=true;s._lastBeatLogAt=nowB;post('checkpoint',s.name+': heartbeat '+nr.status+' -> server='+Math.floor(s.cur)+'s/'+s.need+'s (via='+via+(s.done?', done':'')+')');}}emit(s);}" +
-        "async function runOne(s,st,cfg){var fails=0;var hm=cfg&&cfg.humanMode!==false;var undo=null;var exitReason='loop-end';try{post('checkpoint','start '+s.name+' type='+s.type+' cur='+Math.floor(s.cur)+'/'+s.need+' done='+s.done+' hm='+hm);if(isPlay(s.type))undo=await prepPlay(s,st);else if(isStream(s.type))undo=prepStream(s,st);emit(s);if(s.type.indexOf('WATCH_VIDEO')===0&&!s.done){s.lastTickAt=Date.now();var initMs=Math.round(hm?(6500+Math.random()*1500):6000);post('checkpoint',s.name+': initial video wait '+initMs+'ms');await sleep(initMs);}var tick=0;while(!s.done&&!window.__bcQuestStop){tick++;try{if(s.type.indexOf('WATCH_VIDEO')===0){post('checkpoint',s.name+': tick #'+tick+' POST video-progress (cur='+Math.floor(s.cur)+'/'+s.need+')');await runVideo(s,st);if(!s.done){var vMs=Math.round(hm?(6500+Math.random()*1500):(6000+Math.random()*1000));post('checkpoint',s.name+': next tick in '+vMs+'ms');await sleep(vMs);}}else{post('checkpoint',s.name+': tick #'+tick+' POST heartbeat (cur='+Math.floor(s.cur)+'/'+s.need+')');await runBeat(s,st);if(!s.done){var bMs=Math.round(hm?(55000+Math.random()*9000):(20000+Math.random()*2000));post('checkpoint',s.name+': next beat in '+bMs+'ms');await sleep(bMs);}}fails=0;}catch(e){fails++;var ed=describe(e);post('quest_error',s.name+' (tick #'+tick+', fail '+fails+'/3): '+ed);var em=String(e&&e.message||'');var es=e&&(e.status!=null?e.status:e.statusCode);if((es===401||es===403)&&(isPlay(s.type)||isStream(s.type))){s.skipped=true;s.lastNote='Skipped: desktop client required';exitReason='skipped:'+ed;emit(s);return false;}if((es&&es>=400&&es<404)||em.indexOf('desktop client required')>=0||em.indexOf('did not credit video progress')>=0||fails>=3){s.failed=true;s.lastNote=ed;exitReason='error:'+ed;emit(s);return false;}await sleep(5000);}}exitReason=window.__bcQuestStop?'stopped':(s.done?'completed':'ended');return !s.failed&&s.done;}finally{post('checkpoint','exit '+s.name+' ok='+(!s.failed&&s.done)+' failed='+!!s.failed+' skipped='+!!s.skipped+' done='+!!s.done+' stop='+!!window.__bcQuestStop+' reason='+exitReason);if(typeof undo==='function')undo();}}" +
-        "(async function(){try{var cfg=window.__bcQuestCfg||{};var st=loadMods();var preApi=st.api||st.fetchApi;if(preApi&&typeof preApi.get==='function'){try{await withTimeout(preApi.get({url:'/users/@me'}),10000,'GET /users/@me');}catch(pe){var ps=pe&&(pe.status!=null?pe.status:pe.statusCode);if(ps===401){post('done','Web session expired — sign in again below.');return;}post('checkpoint','preflight /users/@me non-401 ('+describe(pe)+'), continuing');}}var found=await collectQuests(st,st.req);post('checkpoint','found quests source='+found.source+' total='+found.stats.total+' enrolled='+found.stats.enrolled+' eligible='+found.stats.eligible+' completed='+found.stats.completed+' expired='+found.stats.expired+' noTask='+found.stats.noTask);if(cfg.autoEnroll){var avail=availableFromList(found.list);post('checkpoint','autoEnroll candidates='+avail.length);for(var j=0;j<avail.length&&!window.__bcQuestStop;j++){var qname=(avail[j].config&&avail[j].config.messages&&(avail[j].config.messages.questName||avail[j].config.messages.quest_name))||avail[j].id;try{post('status','Accepting '+qname+'...');var eRes=await postQuestApi(st,{url:'/quests/'+avail[j].id+'/enroll',body:{location:11,metadata_sealed:null,traffic_metadata_sealed:null}});var er=eRes&&eRes.res;var enr=normRes(er);var eVia=(eRes&&eRes.via)||'?';var eAt=enr.body&&(enr.body.enrolled_at||enr.body.enrolledAt);var eOk=!isBadRestResult(er)&&((typeof enr.status==='number'&&enr.status>=200&&enr.status<300)||!!eAt);post('checkpoint','enroll '+qname+' -> HTTP '+enr.status+' ok='+eOk+' (via='+eVia+')'+(eOk?'':' '+bodySnippet(enr)));if(!eOk){post('quest_error','Enroll not confirmed for '+qname+' (HTTP '+enr.status+', '+bodySnippet(enr)+')');continue;}if(!avail[j].userStatus)avail[j].userStatus={enrolledAt:eAt||new Date().toISOString()};else if(!avail[j].userStatus.enrolledAt)avail[j].userStatus.enrolledAt=eAt||new Date().toISOString();await sleep(1800+Math.random()*2200);}catch(e){var msg=describe(e);post('quest_error','Enroll failed ('+qname+'): '+msg);if(e&&e.status===429)break;if(/captcha/i.test(msg))break;}}found.stats=statsOf(found.list);}var states=activeFromList(found.list).map(toState);if(!states.length){var d=found.stats;post('done','No enrolled Quests found (source='+found.source+', total='+d.total+', enrolled='+d.enrolled+', eligible='+d.eligible+', completed='+d.completed+', expired='+d.expired+', noTask='+d.noTask+'). Accept a Quest below, then tap Run Quests.');return;}post('status',(cfg.simultaneous?'Running '+states.length+' Quest(s) simultaneously':'Running '+states.length+' Quest(s)')+' ('+found.source+')...');var okCount=0,failCount=0,skipCount=0;if(cfg.simultaneous){var runnerTasks=states.map(function(s){return runOne(s,st,cfg).then(function(ok){if(ok)okCount++;else if(s.skipped)skipCount++;else if(s.failed)failCount++;},function(){failCount++;});});if(typeof Promise.allSettled==='function')await Promise.allSettled(runnerTasks);else await Promise.all(runnerTasks);}else{for(var i=0;i<states.length;i++){if(window.__bcQuestStop)break;try{var ok=await runOne(states[i],st,cfg);if(ok)okCount++;else if(states[i].skipped)skipCount++;else if(states[i].failed)failCount++;}catch(_){failCount++;}if(i+1<states.length&&cfg.humanMode!==false&&!window.__bcQuestStop)await sleep(4000+Math.random()*5000);}}var _doneSent=true;var doneMsg=window.__bcQuestStop?'Stopped.':(failCount||skipCount?'Finished: '+okCount+'/'+states.length+' completed'+(skipCount?', '+skipCount+' skipped':'')+(failCount?', '+failCount+' failed':'')+'.':'All queued Quests completed! Claim rewards in Discord.');post('done',doneMsg);}catch(e){post('error',describe(e));}finally{window.__bcQuestRunning=false;if(typeof _doneSent==='undefined')post('checkpoint','runner exited without done event');}})();" +
+        "async function runOne(s,st,cfg){var fails=0;var hm=cfg&&cfg.humanMode!==false;var undo=null;var exitReason='loop-end';try{post('checkpoint','start '+s.name+' type='+s.type+' cur='+Math.floor(s.cur)+'/'+s.need+' done='+s.done+' hm='+hm);if((isPlay(s.type)||isStream(s.type))&&!s.done){s.skipped=true;s.lastNote='Skipped: needs official Discord Desktop (not supported on mobile)';exitReason='skipped:desktop-only';post('checkpoint',s.name+': skipped '+s.type+' (needs official Discord Desktop)');emit(s);return false;}emit(s);if(s.type.indexOf('WATCH_VIDEO')===0&&!s.done){s.lastTickAt=Date.now();var initMs=Math.round(hm?(6500+Math.random()*1500):6000);post('checkpoint',s.name+': initial video wait '+initMs+'ms');await sleep(initMs);}var tick=0;while(!s.done&&!window.__bcQuestStop){tick++;try{if(s.type.indexOf('WATCH_VIDEO')===0){post('checkpoint',s.name+': tick #'+tick+' POST video-progress (cur='+Math.floor(s.cur)+'/'+s.need+')');await runVideo(s,st);if(!s.done){var vMs=Math.round(hm?(6500+Math.random()*1500):(6000+Math.random()*1000));post('checkpoint',s.name+': next tick in '+vMs+'ms');await sleep(vMs);}}else{post('checkpoint',s.name+': tick #'+tick+' POST heartbeat (cur='+Math.floor(s.cur)+'/'+s.need+')');await runBeat(s,st);if(!s.done){var bMs=Math.round(hm?(55000+Math.random()*9000):(20000+Math.random()*2000));post('checkpoint',s.name+': next beat in '+bMs+'ms');await sleep(bMs);}}fails=0;}catch(e){fails++;var ed=describe(e);post('quest_error',s.name+' (tick #'+tick+', fail '+fails+'/3): '+ed);var em=String(e&&e.message||'');var es=e&&(e.status!=null?e.status:e.statusCode);if((es===401||es===403)&&(isPlay(s.type)||isStream(s.type))){s.skipped=true;s.lastNote='Skipped: WebView quest request got HTTP '+es+' (main Discord login unaffected)';exitReason='skipped:'+ed;emit(s);return false;}if((es&&es>=400&&es<404)||em.indexOf('desktop client required')>=0||em.indexOf('did not credit video progress')>=0||fails>=3){s.failed=true;s.lastNote=ed;exitReason='error:'+ed;emit(s);return false;}await sleep(5000);}}exitReason=window.__bcQuestStop?'stopped':(s.done?'completed':'ended');return !s.failed&&s.done;}finally{post('checkpoint','exit '+s.name+' ok='+(!s.failed&&s.done)+' failed='+!!s.failed+' skipped='+!!s.skipped+' done='+!!s.done+' stop='+!!window.__bcQuestStop+' reason='+exitReason);if(typeof undo==='function')undo();}}" +
+        "(async function(){try{var cfg=window.__bcQuestCfg||{};var st=loadMods();var preApi=st.api||st.fetchApi;if(preApi&&typeof preApi.get==='function'){try{var preRes=await withTimeout(preApi.get({url:'/users/@me'}),10000,'GET /users/@me');if(isBadRestResult(preRes)&&st.fetchApi&&preApi!==st.fetchApi){st.badApi=st.badApi||[];if(st.api&&st.badApi.indexOf(st.api)<0)st.badApi.push(st.api);st.preferFetch=true;st.api=st.fetchApi;post('checkpoint','preflight /users/@me non-REST result, locked fetchApi');}}catch(pe){var ps=pe&&(pe.status!=null?pe.status:pe.statusCode);if(ps===401){post('done','Web session expired — sign in again below.');return;}if(st.fetchApi&&preApi!==st.fetchApi){st.badApi=st.badApi||[];if(st.api&&st.badApi.indexOf(st.api)<0)st.badApi.push(st.api);st.preferFetch=true;st.api=st.fetchApi;post('checkpoint','preflight /users/@me failed ('+describe(pe)+'), locked fetchApi');}else{post('checkpoint','preflight /users/@me non-401 ('+describe(pe)+'), continuing');}}}var found=await collectQuests(st,st.req);post('checkpoint','found quests source='+found.source+' total='+found.stats.total+' enrolled='+found.stats.enrolled+' eligible='+found.stats.eligible+' completed='+found.stats.completed+' expired='+found.stats.expired+' noTask='+found.stats.noTask);if(cfg.autoEnroll){var avail=availableFromList(found.list);post('checkpoint','autoEnroll candidates='+avail.length);for(var j=0;j<avail.length&&!window.__bcQuestStop;j++){var qname=(avail[j].config&&avail[j].config.messages&&(avail[j].config.messages.questName||avail[j].config.messages.quest_name))||avail[j].id;try{post('status','Accepting '+qname+'...');var eRes=await postQuestApi(st,{url:'/quests/'+avail[j].id+'/enroll',body:{location:11,metadata_sealed:null,traffic_metadata_sealed:null}});var er=eRes&&eRes.res;var enr=normRes(er);var eVia=(eRes&&eRes.via)||'?';var eAt=enr.body&&(enr.body.enrolled_at||enr.body.enrolledAt);var eOk=!isBadRestResult(er)&&((typeof enr.status==='number'&&enr.status>=200&&enr.status<300)||!!eAt);post('checkpoint','enroll '+qname+' -> HTTP '+enr.status+' ok='+eOk+' (via='+eVia+')'+(eOk?'':' '+bodySnippet(enr)));if(!eOk){post('quest_error','Enroll not confirmed for '+qname+' (HTTP '+enr.status+', '+bodySnippet(enr)+')');continue;}if(!avail[j].userStatus)avail[j].userStatus={enrolledAt:eAt||new Date().toISOString()};else if(!avail[j].userStatus.enrolledAt)avail[j].userStatus.enrolledAt=eAt||new Date().toISOString();await sleep(1800+Math.random()*2200);}catch(e){var msg=describe(e);post('quest_error','Enroll failed ('+qname+'): '+msg);if(e&&e.status===429)break;if(/captcha/i.test(msg))break;}}found.stats=statsOf(found.list);}var states=activeFromList(found.list).map(toState);if(!states.length){var d=found.stats;post('done','No enrolled Quests found (source='+found.source+', total='+d.total+', enrolled='+d.enrolled+', eligible='+d.eligible+', completed='+d.completed+', expired='+d.expired+', noTask='+d.noTask+'). Accept a Quest below, then tap Run Quests.');return;}post('status',(cfg.simultaneous?'Running '+states.length+' Quest(s) simultaneously':'Running '+states.length+' Quest(s)')+' ('+found.source+')...');var okCount=0,failCount=0,skipCount=0;if(cfg.simultaneous){var runnerTasks=states.map(function(s){return runOne(s,st,cfg).then(function(ok){if(ok)okCount++;else if(s.skipped)skipCount++;else if(s.failed)failCount++;},function(){failCount++;});});if(typeof Promise.allSettled==='function')await Promise.allSettled(runnerTasks);else await Promise.all(runnerTasks);}else{for(var i=0;i<states.length;i++){if(window.__bcQuestStop)break;try{var ok=await runOne(states[i],st,cfg);if(ok)okCount++;else if(states[i].skipped)skipCount++;else if(states[i].failed)failCount++;}catch(_){failCount++;}if(i+1<states.length&&cfg.humanMode!==false&&!window.__bcQuestStop)await sleep(4000+Math.random()*5000);}}var _doneSent=true;var doneMsg=window.__bcQuestStop?'Stopped.':(failCount||skipCount?'Finished: '+okCount+'/'+states.length+' completed'+(skipCount?', '+skipCount+' skipped':'')+(failCount?', '+failCount+' failed':'')+'.':'All queued Quests completed! Claim rewards in Discord.');post('done',doneMsg);}catch(e){post('error',describe(e));}finally{window.__bcQuestRunning=false;if(typeof _doneSent==='undefined')post('checkpoint','runner exited without done event');}})();" +
         "})();true;";
 
     let questWebLastStartAt = 0;
@@ -9224,29 +9347,63 @@
             executable_path:g.exePath, voice_channel_id:null, voice_channel_type:null, voice_channel_bitrate:null, voice_channel_guild_id:null,
             distributor_game_id:g.sku || null, hidden_by_distributor:false, game_metadata:null});
     }
+    function isAuthOrSafeModeError(error) {
+        if (!error) return false;
+        if (error.code === "SAFE_MODE_BLOCKED") return "SAFE_MODE_BLOCKED";
+        const status = error.status;
+        if (status === 401 || status === 403) return status;
+        return false;
+    }
+    function handleAutomationFailure(scope, error) {
+        const terminal = isAuthOrSafeModeError(error);
+        if (scope === "badges") {
+            if (terminal) {
+                badges.error = terminal;
+                badgeStopTimers();
+                dlog("W", "badges", "paused due to " + terminal);
+                notify("badges");
+                return true;
+            }
+            const status = error && error.status;
+            badges.error = status || "offline";
+            notify("badges");
+            return false;
+        }
+        return !!terminal;
+    }
+    function badgePausedForAuth() {
+        return badges.error === "SAFE_MODE_BLOCKED" || badges.error === 401 || badges.error === 403;
+    }
     async function badgeScience(events, user) {
         user = user || badges.user;
+        if (settings.questSafeMode) {
+            const err = new Error("Safe Mode blocked badge science request");
+            err.code = "SAFE_MODE_BLOCKED";
+            throw err;
+        }
+        if (badgePausedForAuth()) {
+            const err = new Error("Badges paused after auth/Safe Mode failure");
+            err.code = badges.error === "SAFE_MODE_BLOCKED" ? "SAFE_MODE_BLOCKED" : undefined;
+            err.status = typeof badges.error === "number" ? badges.error : undefined;
+            throw err;
+        }
         // Taken before anything waits, so a switch that starts meanwhile can't hand these to the next account.
         const authorization = badgeAuth(user);
         if (!authorization) throw badgeAuthError();
         const token = await badgeAnalyticsToken(user, authorization);
         await questRequest("/science", {token, events}, true, "post", undefined, {authorization});
     }
-    // A report that didn't go through is said once, quietly, and tried again with the next heartbeat.
+    // Terminal 401/403/Safe Mode pauses timers immediately; transient errors retry on next heartbeat.
     function badgeProblem(error) {
-        if (error && error.code === "SAFE_MODE_BLOCKED") {
-            badges.error = "SAFE_MODE_BLOCKED";
-            notify("badges");
-            return;
-        }
-        const status = error && error.status;
-        badges.error = status || "offline";
-        notify("badges");
+        handleAutomationFailure("badges", error);
     }
     // Play time on your game stats, the same POST /activities body as ActivityTrackingStore.updateActivity.
+    const badgeActivity404 = new Set();
     async function badgeActivity(entry, closed) {
         const user = entry.user, authorization = badgeAuth(user);
         if (!authorization || !closed && user !== badges.user) return false;
+        const gId = entry.game && entry.game.id != null ? String(entry.game.id) : "";
+        if (gId && badgeActivity404.has(gId)) return false;
         const now = Date.now(), elapsed = entry.activityAt != null ? now - entry.activityAt : 0;
         const duration = elapsed > 0 && elapsed <= BADGE_MAX_DURATION_MS ? Math.floor(elapsed / 1000) : 0;
         entry.activityAt = now;
@@ -9264,9 +9421,15 @@
             if (typeof token === "string" && token) entry.token = token;
             badges.secondsSession += duration;
             return true;
-        } catch (_) {
-            // Discord answers 404 for games it no longer tracks play time for; the analytics above still count.
+        } catch (error) {
             entry.token = null;
+            if (isAuthOrSafeModeError(error)) {
+                badgeProblem(error);
+                return false;
+            }
+            const errStatus = error && (error.status != null ? error.status : error.statusCode);
+            if (errStatus === 404 && gId && badgeActivity404.size < 64) badgeActivity404.add(gId);
+            // Discord answers 404 for games it no longer tracks play time for; the analytics above still count.
             return false;
         }
     }
@@ -9292,22 +9455,22 @@
     // One timer for every game: a game that starts or switches joins the next batch, so a switch never pushes back the
     // heartbeats of the games that keep running.
     function badgeScheduleHeartbeat() {
-        if (!badgeEntries().length || badges.heartbeatTimer !== undefined) return;
+        if (!badgeEntries().length || !badges.user || badgePausedForAuth() || badges.heartbeatTimer !== undefined) return;
         badges.heartbeatTimer = later(() => {
             badges.heartbeatTimer = undefined;
             const all = badgeEntries();
-            if (!all.length) return;
+            if (!all.length || !badges.user || badgePausedForAuth()) return;
             const user = all[0].user;
             badgeScience(all.map(entry => badgeHeartbeat(entry, false, false)), user).then(() => { badgeMarkLiveDay(user); if (badges.error) { badges.error = ""; notify("badges"); } }, badgeProblem);
-            badgeScheduleHeartbeat();
+            if (!badgePausedForAuth()) badgeScheduleHeartbeat();
         }, BADGE_HEARTBEAT_MS, false);
         if (badges.activityTimer !== undefined) return;
         badges.activityTimer = later(function again() {
             badges.activityTimer = undefined;
             const all = badgeEntries();
-            if (!all.length) return;
+            if (!all.length || !badges.user || badgePausedForAuth()) return;
             all.forEach(entry => badgeActivity(entry, false));
-            badges.activityTimer = later(again, BADGE_ACTIVITY_MS, false);
+            if (!badgePausedForAuth()) badges.activityTimer = later(again, BADGE_ACTIVITY_MS, false);
         }, BADGE_ACTIVITY_MS, false);
     }
     function badgeScheduleCycle(entry) {
@@ -9325,6 +9488,7 @@
     async function badgeStopGame(entry, slot) {
         if (!entry) return;
         badgePresence(null, slot);
+        if (settings.questSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;
         const final = badgeHeartbeat(entry, false, true);
         await Promise.all([badgeScience([final], entry.user).catch(() => {}), badgeActivity(entry, true)]);
     }
@@ -9418,7 +9582,7 @@
         if (badges.attached || !dispatcher || typeof dispatcher.subscribe !== "function") return;
         badges.attached = true;
         dispatcher.subscribe("CONNECTION_OPEN", badgesConnected);
-        dispatcher.subscribe("LOGOUT", () => { badgesStop(); badgeSetUser(null); });
+        dispatcher.subscribe("LOGOUT", () => { badgeActivity404.clear(); badgesStop(); badgeSetUser(null); });
         // Discord's account switcher sends this before it swaps the token. Games stop here, while their final reports can
         // still go out as their own account, and nothing new is sent until the next account's CONNECTION_OPEN.
         dispatcher.subscribe("MULTI_ACCOUNT_SWITCH_START", () => {
@@ -9778,7 +9942,8 @@
         if (badges.played.size) lines.push(pl(badges.played.size, "{n} game played so far.", "{n} games played so far."));
         if (badges.granting) lines.push(tr("Adding {done} of {total} hours.", {done:badges.granting.done, total:badges.granting.total}));
         if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Blocked by Quest Safe Mode — desktop headers disabled on mobile token."));
-        else if (badges.error) lines.push(tr("Couldn't report to Discord. Trying again soon."));
+        else if (badges.error === 401 || badges.error === 403) lines.push(tr("Paused for sign-in ({code}). Re-toggle after signing in.", {code:badges.error}));
+        else if (badges.error) lines.push(tr("Couldn't report to Discord. Will retry on the next heartbeat."));
         const leading = url && RN.Image ? el(RN.Image, {source:{uri:url, width:40, height:40}, style:s.art, accessibilityIgnoresInvertColors:true}) : null;
         const share = badgeVarietyDone() ? null : badgeShare();
         return statusCard("status", lines.join("\n"), {title:entry ? tr("Playing {name}", {name:game.name}) : badgeNeedsGame() ? tr("Getting a game ready") : tr("No games playing"),
@@ -35510,7 +35675,7 @@
         const ui = reviewUI();
         const HUB_DARK = {
             hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:12},
-            studioCard:{minWidth:140, flexGrow:1, width:"48%", minHeight:56, backgroundColor:"#2b2d31", borderRadius:14, padding:12, gap:6, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
+            studioCard:{minWidth:148, flexGrow:1, flexBasis:"46%", minHeight:56, backgroundColor:"#2b2d31", borderRadius:14, padding:12, gap:6, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
             studioCardAccent:{borderColor:"#5865f2"},
             studioTitle:{color:"#f2f3f5", fontSize:13, fontWeight:"700", flex:1},
             studioSub:{color:"#949ba4", fontSize:12, fontWeight:"500"},
@@ -35519,10 +35684,10 @@
             textStrong:{color:"#f2f3f5", fontSize:12, fontWeight:"600"},
             textMuted:{color:"#949ba4", fontSize:12},
             heroTitle:{color:"#f2f3f5", fontSize:18, fontWeight:"700"},
-            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#4e50584d"},
-            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#f23f4329"},
-            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#23a55a26"},
-            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:12, paddingVertical:8, borderRadius:18, backgroundColor:"#f0b23226"},
+            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#4e50584d"},
+            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f23f4329"},
+            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#23a55a26"},
+            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f0b23226"},
             chipOkText:{color:"#45d483", fontSize:12, fontWeight:"600"},
             chipWarnText:{color:"#f0b232", fontSize:12, fontWeight:"600"},
             chipErrText:{color:"#f57376", fontSize:12, fontWeight:"600"},
@@ -35566,7 +35731,9 @@
         const availPresets = availablePresetMeta();
         const activeCount = keys.filter(k => settings[k]).length;
         const pinned = pinnedFeatureKeys();
-        const quickChip = (key, label, iconId, iconName, onPress, styleOverride, colorOverride) => el(Press, {key, hitSlop:{top:6, bottom:6, left:2, right:2}, style:styleOverride || s.chip, onPress, accessibilityRole:"button"},
+        const rowMetaByKey = new Map();
+        if (featureSearch && Array.isArray(featureSearch.rows)) featureSearch.rows.forEach(e => { if (e && e.key) rowMetaByKey.set(e.key, e); });
+        const quickChip = (key, label, iconId, iconName, onPress, styleOverride, colorOverride) => el(Press, {key, hitSlop:{top:4, bottom:4, left:4, right:4}, style:styleOverride || s.chip, onPress, accessibilityRole:"button", accessibilityLabel:tr(label)},
             el(bcIcon(iconId, iconName), colorOverride ? {size:"xs", color:colorOverride} : {size:"xs"}),
             Text && !colorOverride ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr(label)) : el(RN.Text, {style:colorOverride ? {color:colorOverride, fontSize:12, fontWeight:"600"} : s.textStrong}, tr(label)));
         const openOrToggleFeature = k => () => {
@@ -35645,7 +35812,7 @@
                     el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub)))) : null,
             pinned.length && Row ? el(Group, {key:"pinned", title:tr("Pinned Favorites")},
                 pinned.map(pk => {
-                    const rowMeta = featureSearch.rows.find(e => e.key === pk);
+                    const rowMeta = rowMetaByKey.get(pk);
                     const ic = FEATURE_ICONS[pk] || [9891, "StarIcon"];
                     const pOn = !!settings[pk];
                     return el(Row, {key:"pin:" + pk, label:tr(rowMeta ? rowMeta.title : pk),

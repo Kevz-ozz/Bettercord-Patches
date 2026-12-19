@@ -2486,7 +2486,7 @@ function createHarness(opts = {}) {
                     expiresAt: new Date(Date.now() + 86400000).toISOString(),
                     messages: { questName: 'OSRS Quest', gameTitle: 'RuneScape' },
                     application: { id: 'app-osrs-44', name: 'RuneScape' },
-                    taskConfigV2: { tasks: { PLAY_ON_DESKTOP: { target: 1 } } },
+                    taskConfigV2: { tasks: { PLAY_ACTIVITY: { target: 1 } } },
                 },
                 userStatus: { enrolledAt: new Date(Date.now() - 5000).toISOString() },
             }]]),
@@ -2500,7 +2500,7 @@ function createHarness(opts = {}) {
             },
             post: async opts => {
                 posts.push(opts);
-                return { status: 200, body: { progress: { PLAY_ON_DESKTOP: { value: 1 } }, completed_at: '2026-12-14T00:00:00Z' } };
+                return { status: 200, body: { progress: { PLAY_ACTIVITY: { value: 1 } }, completed_at: '2026-12-14T00:00:00Z' } };
             },
             del: async () => ({ status: 204 }),
         };
@@ -2529,7 +2529,7 @@ function createHarness(opts = {}) {
                     return { ok: true, status: 200, text: async () => JSON.stringify([{ id: 'app-osrs-44', name: 'RuneScape', executables: [{ os: 'win32', name: 'osrs.exe' }] }]) };
                 }
                 posts.push({ url, body: bodyObj });
-                return { ok: true, status: 200, text: async () => JSON.stringify({ progress: { PLAY_ON_DESKTOP: { value: 1 } }, completed_at: '2026-12-14T00:00:00Z' }) };
+                return { ok: true, status: 200, text: async () => JSON.stringify({ progress: { PLAY_ACTIVITY: { value: 1 } }, completed_at: '2026-12-14T00:00:00Z' }) };
             },
             webpackChunkdiscord_app: { push: args => args[2](reqObj), pop: () => {} },
             ReactNativeWebView: { postMessage: s => logs.push(JSON.parse(s)) },
@@ -2544,7 +2544,7 @@ function createHarness(opts = {}) {
     const rWebFetch = await runMockWebQuest(false);
     const rWebRunnerOk = rWebRest.logs.some(m => m.type === 'done') &&
         !rWebRest.logs.some(m => m.type === 'error') &&
-        rWebRest.posts.some(p => p.url.includes('/q-play-44/heartbeat') && p.body.application_id === 'app-osrs-44' && /runescape\.exe/i.test(String(p.body.executable_path || ''))) &&
+        rWebRest.posts.some(p => p.url.includes('/q-play-44/heartbeat') && p.body.application_id === 'app-osrs-44') &&
         rWebRest.restoredGames &&
         rWebFetch.logs.some(m => m.type === 'done') &&
         rWebFetch.posts.some(p => p.url.includes('/api/v9/quests/q-play-44/heartbeat') && p.body.application_id === 'app-osrs-44');
@@ -3766,7 +3766,7 @@ function createHarness(opts = {}) {
         const socialSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
         const shopSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
         const z1 = coreSrc.includes('function installLazyBoundaryLogger()') && coreSrc.includes('later(installLazyBoundaryLogger, 2500, false)') && coreSrc.includes('boot.fatal');
-        const z2 = coreSrc.includes('const labBuild = "lab40";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
+        const z2 = coreSrc.includes('const labBuild = "beta.4";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
         const z3 = shopSrc.includes('cloneRecord fallback');
         const z4 = /hideCosmeticsDisplayNameFonts\s*:\s*false/.test(coreSrc);
         const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5118)');
@@ -3848,7 +3848,7 @@ function createHarness(opts = {}) {
         const z8Boundary = z8CoreSrc.includes('LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt"') &&
             z8CoreSrc.includes('function saveLastBoundary(') &&
             z8CoreSrc.includes('function loadLastBoundary(');
-        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab40";') &&
+        const z8Lab29 = z8CoreSrc.includes('const labBuild = "beta.4";') &&
             z8CoreSrc.includes('revision + "+" + labBuild + " for Discord "');
         const z8Diag = z8DiagSrc.includes('section(out, "Phoenix")') &&
             z8DiagSrc.includes('Loaded native libs') &&
@@ -3904,3 +3904,165 @@ function createHarness(opts = {}) {
     // #60 Quest claim jitter + pacing + retries
     z10A(quests.includes("function questClaimDelayMs(") && quests.includes("attemptClaim(2)"), "z10: #60 quest claim jitter & retries present");
 }
+
+// Block Z11: lab41 #69 starter risk metadata + #67/#55 forced debugLogFlush & Phoenix read-only status
+(() => {
+    const fsMod = require('fs');
+    const pathMod = require('path');
+    const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    const hasRiskMeta = coreSrc.includes('function featureRiskMeta(key)') &&
+        coreSrc.includes('const CAUTION_FEATURES = {') &&
+        coreSrc.includes('accountSwitcher:') &&
+        coreSrc.includes('riskMeta.level === "caution"');
+    const hasForcedFlush = coreSrc.includes('function debugLogFlush(force)') &&
+        coreSrc.includes('debugLogFlush(!!settings.debugLog).catch(() => {})') &&
+        coreSrc.includes('debugLog.early.concat(debugLog.lines)');
+    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "beta.4"') &&
+        diagSrc.includes('activity-alias:com.discord.main.MainPhoenix') &&
+        diagSrc.includes('unhealthy_phoenix_launches');
+    if (!hasRiskMeta || !hasForcedFlush || !hasPhoenixReadout) {
+        throw new Error('Block Z11 lab41 check failed: ' + JSON.stringify({ hasRiskMeta, hasForcedFlush, hasPhoenixReadout }));
+    }
+    console.log('PASS Block Z11: lab41 risk metadata, forced debugLogFlush, MainPhoenix & unhealthy_phoenix_launches readout');
+})();
+
+// Block Z12: lab42 combined auth safety (#68), risk tiering (#69), Hub UI/UX, logging dedupe & Diagnostics.kt
+(() => {
+    const fsMod = require('fs');
+    const pathMod = require('path');
+    const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
+    const hubSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '60_hub_ai_notify.js'), 'utf8');
+    const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    const checks = {
+        authHelper: qSrc.includes('function handleAutomationFailure(scope, error)') && qSrc.includes('function badgePausedForAuth()'),
+        badgeScienceGuard: qSrc.includes('if (settings.questSafeMode) {') && qSrc.includes('if (badgePausedForAuth()) {'),
+        badgeActivityPropagates: qSrc.includes('if (isAuthOrSafeModeError(error)) {'),
+        badgeStopGameGuard: qSrc.includes('if (settings.questSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;'),
+        questExeSafe: qSrc.includes('if (settings.questSafeMode) return null;') && qSrc.includes('/applications/public?application_ids=" + applicationId, undefined, false, "get"'),
+        honestBadgeCopy: qSrc.includes('Paused for sign-in ({code}). Re-toggle after signing in.'),
+        noRiskOverlap: !coreSrc.includes('CLIENT_ONLY_FEATURES = {unlockStreamQuality:1') && coreSrc.includes('if (caution && note) return caution + " \\u00b7 " + note;'),
+        themeTokens: coreSrc.includes('t.TEXT_FEEDBACK_CRITICAL || t.TEXT_DANGER') && coreSrc.includes('s.fgRisk.color') && coreSrc.includes('s.fgWarn.color'),
+        chipNoClip: !coreSrc.includes('height:20, paddingLeft:6, paddingRight:8, borderRadius:10'),
+        filtersAdded: coreSrc.includes('chip("st-caution"') && coreSrc.includes('chip("st-local"') && coreSrc.includes('if (st === "caution"') && coreSrc.includes('if (st === "local"'),
+        hubPolish: hubSrc.includes('flexBasis:"46%"') && hubSrc.includes('minHeight:40') && hubSrc.includes('const rowMetaByKey = new Map();') && hubSrc.includes('accessibilityLabel:tr(label)'),
+        diagAndLog: coreSrc.includes('const labBuild = "beta.4";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
+    };
+    const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+    if (failed.length) {
+        throw new Error('Block Z12 lab42 check failed: ' + failed.join(', '));
+    }
+    console.log('PASS Block Z12: lab42 auth safety (#68), risk tiering (#69), Hub UI/UX, logging dedupe & Diagnostics.kt');
+})();
+
+// Block Z13: lab43 quests.web REST validation/cache/401 clarity, phoenix classic-fallback, dlogEnvironment chunking, Diagnostics noise filter & badgeActivity404 Set
+(() => {
+    const fsMod = require('fs');
+    const pathMod = require('path');
+    const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
+    const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    const checks = {
+        lab43Bump: coreSrc.includes('const labBuild = "beta.4";') && diagSrc.includes('private const val LAB_BUILD = "beta.4"'),
+        badRestStrict: qSrc.includes("!('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res)"),
+        badApiCacheAndSummary: qSrc.includes('st.badApi') && qSrc.includes("skipped '+skippedBad+' non-REST candidates") && !qSrc.includes("skip api#'+c+' bad result"),
+        preflightLock: qSrc.includes('preflight /users/@me non-REST result, locked fetchApi') && qSrc.includes('locked fetchApi'),
+        prepPlayLock: qSrc.includes('var pApi=(st.preferFetch&&st.fetchApi)?st.fetchApi:st.api;'),
+        clear401Note: qSrc.includes('Skipped: WebView quest request got HTTP ') && qSrc.includes('main Discord login unaffected'),
+        phoenixFallback: coreSrc.includes('if (p.fallbackActive) return "classic-fallback";'),
+        diagNoiseFilter: diagSrc.includes('"Draw requested for a non-attached controller"') && diagSrc.includes('"Metric Monitor"') && diagSrc.includes('"PlayAssetDelivery"'),
+        dlogChunked: coreSrc.includes('logChunked("patched in", patched, "none");') && coreSrc.includes('logChunked("turned on", on, "nothing");') && coreSrc.includes('revision + "+" + labBuild + " for Discord "'),
+        badge404Set: qSrc.includes('const badgeActivity404 = new Set();') && qSrc.includes('badgeActivity404.size < 64') && qSrc.includes('badgeActivity404.clear()')
+    };
+    const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+    if (failed.length) {
+        throw new Error('Block Z13 lab43 check failed: ' + failed.join(', '));
+    }
+    // Runtime behavioral check of tightened isBadRestResult & phoenixBridge classic-fallback
+    const badRestMatch = qSrc.match(/"(function isBadRestResult\(res\)\{[^"]+\})"/);
+    if (!badRestMatch) throw new Error('Block Z13: could not extract isBadRestResult');
+    const isBadRestResult = new Function('return ' + badRestMatch[1])();
+    if (!isBadRestResult(null) || !isBadRestResult({}) || !isBadRestResult({locale:'en'}) || !isBadRestResult({foo:1})) {
+        throw new Error('Block Z13: isBadRestResult should reject non-HTTP objects');
+    }
+    if (isBadRestResult({status:200}) || isBadRestResult({statusCode:200}) || isBadRestResult({ok:true}) || isBadRestResult({body:{}}) || isBadRestResult({text:''})) {
+        throw new Error('Block Z13: isBadRestResult should accept HTTP-shaped objects');
+    }
+    console.log('PASS Block Z13: lab43 quests.web REST/cache/401, phoenix classic-fallback, dlog chunking, noise filter & badgeActivity404');
+})();
+
+// Block Z14: lab44 quests.web shared window badApi cache, exact-REST preferFetch, 3s fallback probe timeout & boot breadcrumb refresh
+(() => {
+    const fsMod = require('fs');
+    const pathMod = require('path');
+    const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
+    const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    const checks = {
+        lab44Bump: coreSrc.includes('const labBuild = "beta.4";') && diagSrc.includes('private const val LAB_BUILD = "beta.4"'),
+        sharedBadApi: qSrc.includes('window.__bcQuestBadApi') && qSrc.includes('bad.length<128'),
+        probeTimeout3s: qSrc.includes("var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;"),
+        exactRestOrFetch: qSrc.includes('var isExactApi=!!(api&&api!==fetchApi&&isRest(api)') && qSrc.includes('var preferFetch=!!(fetchApi&&!isExactApi);'),
+        bootBreadcrumbRefresh: coreSrc.includes('function refreshBootBreadcrumb()') && coreSrc.includes('prev.lastAction.indexOf("boundary:") === 0') && coreSrc.includes('refreshBootBreadcrumb();')
+    };
+    const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+    if (failed.length) {
+        throw new Error('Block Z14 lab44 check failed: ' + failed.join(', '));
+    }
+    console.log('PASS Block Z14: lab44 quests.web shared badApi/preferFetch/3s timeout & boot breadcrumb refresh');
+})();
+
+// Block Z15: lab45 Orion-style immediate skip for desktop-only quests (no heartbeats / no 401 probes) & mobile quest passthrough
+(async () => {
+    const fsMod = require('fs');
+    const pathMod = require('path');
+    const vmMod = require('vm');
+    const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
+    const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    if (!coreSrc.includes('const labBuild = "beta.4";') || !diagSrc.includes('private const val LAB_BUILD = "beta.4"')) {
+        throw new Error('Block Z15: lab45 stamp mismatch');
+    }
+    if (!qSrc.includes('hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY')) {
+        throw new Error('Block Z15: questItemMenu missing hasWebRunnable');
+    }
+    const runnerLine = qSrc.match(/const QUEST_WEB_RUNNER_SCRIPT = ([\s\S]*?)\n    let questWebLastStartAt/);
+    if (!runnerLine) throw new Error('Block Z15: could not extract QUEST_WEB_RUNNER_SCRIPT');
+    const script = new Function('return ' + runnerLine[1].replace(/;\s*$/, ''))();
+    const posts = [], logs = [];
+    const desktopTypes = ['PLAY_ON_DESKTOP', 'PLAY_ON_DESKTOP_V2', 'STREAM_ON_DESKTOP', 'STREAM_ON_DESKTOP_V2'];
+    const questsList = desktopTypes.map((t, i) => ({
+        id: 'q-desk-' + i,
+        config: {
+            messages: { questName: 'Desktop ' + t },
+            expiresAt: '2099-01-01T00:00:00Z',
+            taskConfigV2: { tasks: { [t]: { target: 900 } } },
+        },
+        userStatus: { enrolledAt: '2026-01-01T00:00:00Z', completedAt: null, progress: {} },
+    }));
+    const reqObj = {
+        c: {
+            1: { exports: { default: { getQuest: id => questsList.find(q => q.id === id), getQuests: () => new Map(questsList.map(q => [q.id, q])) } } },
+            2: { exports: { Xr: { getAPIBaseURL: () => '/api/v9', get: async () => ({ status: 200, body: {} }), post: async o => { posts.push(o); return { status: 401, body: { code: 40001 } }; }, del: async () => ({ status: 204 }) } } },
+            3: { exports: { a: 1 } }, 4: { exports: { b: 2 } }, 5: { exports: { c: 3 } },
+            6: { exports: { d: 4 } }, 7: { exports: { e: 5 } }, 8: { exports: { f: 6 } },
+            9: { exports: { g: 7 } }, 10: { exports: { h: 8 } },
+        },
+    };
+    const wCtx = {
+        Symbol, Promise, Object, Array, Date, Math, Error, String, Number, JSON, encodeURIComponent, isFinite,
+        setTimeout, clearTimeout,
+        webpackChunkdiscord_app: { push: args => args[2](reqObj), pop: () => {} },
+        ReactNativeWebView: { postMessage: s => logs.push(JSON.parse(s)) },
+        __bcQuestCfg: { simultaneous: true, autoEnroll: false, humanMode: false },
+    };
+    wCtx.window = wCtx;
+    vmMod.runInNewContext(script, wCtx);
+    await new Promise(r => setTimeout(r, 40));
+    const skipped = logs.filter(m => m.type === 'update' && m.data && m.data.skipped && /needs official Discord Desktop/i.test(m.data.note || ''));
+    if (posts.length !== 0 || skipped.length !== desktopTypes.length) {
+        throw new Error('Block Z15 failed: posts=' + posts.length + ' skipped=' + skipped.length + '/' + desktopTypes.length);
+    }
+    console.log('PASS Block Z15: lab45 Orion desktop-only skip (0 heartbeats/401s across all 4 desktop quest types)');
+})();

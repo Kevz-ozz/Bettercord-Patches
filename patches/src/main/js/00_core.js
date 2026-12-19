@@ -189,7 +189,7 @@
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12090, 12982]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18083, 18114, 8351, 8394, 10132, 6040, 9552, 17180, 8364, 6030]);
-    const revision = "0.0.14-beta.4";
+    const revision = "0.0.14-beta.3";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.20";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -2065,6 +2065,7 @@
             if (!p) return "unknown";
             if (p.phoenixActive) return "phoenix";
             if (p.hasConfig && p.hasSettingsList && p.hasCreateList) return "classic";
+            if (p.fallbackActive) return "classic-fallback";
             return "unknown";
         },
         capabilities() {
@@ -2963,8 +2964,10 @@
         const betaCount = keys.filter(key => BETA_FEATURES.has(key)).length;
         const betterCount = keys.filter(key => /^better[A-Z]/.test(key)).length;
         const riskyCount = keys.filter(key => !!RISKY_FEATURES[key]).length;
+        const cautionCount = keys.filter(key => !RISKY_FEATURES[key] && !!CAUTION_FEATURES[key]).length;
+        const localCount = keys.filter(key => !RISKY_FEATURES[key] && !CAUTION_FEATURES[key]).length;
         const allExpanded = FEATURE_GROUPS.every(([g]) => featureList.expanded.has(g));
-        const chip = (key, label, active, onPress, Icon) => el(Press, {key, onPress, hitSlop:{top:6, bottom:6, left:2, right:2}, accessibilityRole:"button", accessibilityState:{selected:active}, style:active ? s.filterActive : s.filterChip},
+        const chip = (key, label, active, onPress, Icon) => el(Press, {key, onPress, hitSlop:{top:6, bottom:6, left:4, right:4}, accessibilityRole:"button", accessibilityLabel:label, accessibilityState:{selected:active}, style:active ? s.filterActive : s.filterChip},
             Icon ? el(Icon, {size:"xxs", color:active ? "#ffffff" : (s.chipText && s.chipText.color)}) : null,
             Text ? el(Text, {variant:"text-xs/semibold", color:active ? "always-white" : "text-strong", style:active ? {color:"#ffffff", fontSize:12} : {fontSize:12}}, label) :
                 el(RN.Text, {style:active ? {color:"#ffffff", fontSize:12, fontWeight:"600"} : s.chipText}, label));
@@ -2983,6 +2986,8 @@
             pinCount > 0 ? chip("st-pin", tr("Starred ({n})", {n:pinCount}), featureList.status === "pinned", () => setFeatureFilterStatus(featureList.status === "pinned" ? "all" : "pinned"), bcIcon(9891, "StarIcon")) : null,
             recentCount > 0 ? chip("st-rec", tr("Recent ({n})", {n:recentCount}), featureList.status === "recent", () => setFeatureFilterStatus(featureList.status === "recent" ? "all" : "recent"), bcIcon(5980, "ClockIcon")) : null,
             riskyCount > 0 ? chip("st-risk", tr("Account Risk ({n})", {n:riskyCount}), featureList.status === "risky", () => setFeatureFilterStatus(featureList.status === "risky" ? "all" : "risky"), bcIcon(8104, "WarningIcon")) : null,
+            cautionCount > 0 ? chip("st-caution", tr("Caution ({n})", {n:cautionCount}), featureList.status === "caution", () => setFeatureFilterStatus(featureList.status === "caution" ? "all" : "caution"), bcIcon(8104, "WarningIcon")) : null,
+            localCount > 0 ? chip("st-local", tr("Local ({n})", {n:localCount}), featureList.status === "local", () => setFeatureFilterStatus(featureList.status === "local" ? "all" : "local"), bcIcon(5975, "CircleInformationIcon")) : null,
             hasFilter ? chip("act-reset", tr("Reset"), false, () => { featureList.category = "all"; featureList.status = "all"; featureSearch.query = ""; featureListChanged(); }, bcIcon(17256, "UndoIcon")) : null
         ];
         const catPills = showCats ? FEATURE_GROUPS.map(([group, label, iconId, iconName]) => {
@@ -3055,6 +3060,8 @@
                 if (st === "new" && !NEW_FEATURES.has(k)) return false;
                 if (st === "pinned" && pinned.indexOf(k) < 0) return false;
                 if (st === "risky" && !RISKY_FEATURES[k]) return false;
+                if (st === "caution" && (RISKY_FEATURES[k] || !CAUTION_FEATURES[k])) return false;
+                if (st === "local" && (RISKY_FEATURES[k] || CAUTION_FEATURES[k])) return false;
                 return true;
             };
             const sections = [];
@@ -3140,20 +3147,50 @@
         silentEdit:() => tr("Re-sends your edited text as a brand-new message and deletes the original, changing the message ID and making extra API calls."),
         fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone.")
     };
-    const CLIENT_ONLY_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
+    const CLIENT_ONLY_FEATURES = {nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
+    // #69 starter: compact non-blocking risk metadata distinguishing local/cosmetic tweaks from server-touching toggles.
+    const CAUTION_FEATURES = {
+        accountSwitcher: "Stores multi-account session tokens locally and switches active accounts with Discord servers.",
+        hypeSquad: "Sends an API request to Discord servers to change or clear your HypeSquad house.",
+        fakeDeafen: "Sends spoofed voice mute/deafen state to Discord voice servers while keeping audio open locally.",
+        customRPC: "Publishes custom Rich Presence activity data to Discord Gateway servers.",
+        unlockStreamQuality: "Overrides client-side Nitro stream quality caps and sends higher-bitrate params to voice servers.",
+        unlockSoundboard: "Attempts cross-server soundboard playback checks that Discord servers may still reject.",
+        unlockSpotifyFree: "Bypasses client-side Spotify Premium checks; Spotify API limits still apply."
+    };
+    const RISK_CHIP_CAUTION_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
+            backgroundColor:"#f0b23229"}, text:{color:"#f0b232", fontSize:12, fontWeight:"600"}};
+    const RISK_CHIP_CLIENT_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
+            backgroundColor:"#5865f224"}, text:{color:"#8ea1ff", fontSize:12, fontWeight:"600"}};
+    function featureRiskMeta(key) {
+        if (!key || typeof key !== "string") return {level:"local", label:"Local Only", scope:"Local · Stays on this device"};
+        if (RISKY_FEATURES[key]) return {level:"account-risk", label:"Account Risk", scope:"Account Risk · Talks to Discord API"};
+        if (CAUTION_FEATURES[key]) return {level:"caution", label:"Server Caution", scope:"Caution · Touches Discord servers or spoofs state"};
+        if (CLIENT_ONLY_FEATURES[key]) return {level:"client", label:"Client-Only", scope:"Client-Only · Local to this device"};
+        return {level:"local", label:"Local Only", scope:"Safe · Local to this device"};
+    }
     function CapabilityDescription(props) {
         useLanguage();
         const Text = inspectedExport(5762, "Text");
-        const badgeBg = "#5865f224";
-        const badgeFg = "#8ea1ff";
-        const label = tr("Client-Only");
-        const Icon = bcIcon(5975, "CircleInformationIcon");
-        return el(RN.View, {accessible:true, accessibilityLabel:label + ". " + tr(props.hint)},
-            el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4}},
-                el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10, backgroundColor:badgeBg}},
-                    el(Icon, {size:"xxs", color:badgeFg}),
-                    el(RN.Text, {numberOfLines:1, style:{color:badgeFg, fontSize:12, fontWeight:"600"}}, label))),
-            Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, tr(props.hint)) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, tr(props.hint)));
+        const isCaution = !!(props && props.caution);
+        const s = isCaution
+            ? useThemed("riskChipCaution", c => ({row:RISK_CHIP_CAUTION_DARK.row,
+                chip:Object.assign({}, RISK_CHIP_CAUTION_DARK.chip, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
+                text:Object.assign({}, RISK_CHIP_CAUTION_DARK.text, {color:c.TEXT_FEEDBACK_WARNING || "#f0b232"})}), RISK_CHIP_CAUTION_DARK)
+            : useThemed("riskChipClient", c => ({row:RISK_CHIP_CLIENT_DARK.row,
+                chip:Object.assign({}, RISK_CHIP_CLIENT_DARK.chip, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f224"}),
+                text:Object.assign({}, RISK_CHIP_CLIENT_DARK.text, {color:c.TEXT_LINK || "#8ea1ff"})}), RISK_CHIP_CLIENT_DARK);
+        const label = tr(isCaution ? "Server Caution" : "Client-Only");
+        const Icon = isCaution ? bcIcon(8104, "WarningIcon") : bcIcon(5975, "CircleInformationIcon");
+        const hintText = props && props.hint ? tr(props.hint) : "";
+        return el(RN.View, {accessible:true, accessibilityLabel:label + (hintText ? ". " + hintText : "")},
+            el(RN.View, {style:s.row},
+                el(RN.View, {style:s.chip},
+                    el(Icon, {size:"xxs", color:s.text.color}),
+                    el(RN.Text, {numberOfLines:1, style:s.text}, label))),
+            Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, hintText) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, hintText));
     }
     function featureActiveNote(key) {
         if (!settings[key]) return "";
@@ -3202,15 +3239,21 @@
         performanceBoost: "Blocks JS trackers & /science beacons and trims caches; native C++ renderer is unchanged"
     };
     function featureHonestScope(key) {
-        if (FEATURE_SCOPE_NOTES[key]) return tr(FEATURE_SCOPE_NOTES[key]);
-        const tags = [RISKY_FEATURES[key] ? tr("Account Risk · Talks to Discord API") : CLIENT_ONLY_FEATURES[key] ? tr("Client-Only · Local to this device") : tr("Safe · Local to this device")];
-        if (RELOAD_REQUIRED_KEYS.has(key)) tags.push(tr("Requires restart"));
+        const note = key && FEATURE_SCOPE_NOTES[key] ? tr(FEATURE_SCOPE_NOTES[key]) : "";
+        const caution = key && CAUTION_FEATURES[key] ? tr(CAUTION_FEATURES[key]) : "";
+        if (caution && note) return caution + " \u00b7 " + note;
+        if (note) return note;
+        if (caution) return caution;
+        const meta = featureRiskMeta(key);
+        const tags = [tr(meta.scope)];
+        if (key && RELOAD_REQUIRED_KEYS.has(key)) tags.push(tr("Requires restart"));
         return tags.join(" \u00b7 ");
     }
     function descriptionHookFor(key, hint) {
         if (!hint) return undefined;
-        if (RISKY_FEATURES[key]) return () => el(RiskyDescription, {hint});
-        if (CLIENT_ONLY_FEATURES[key]) return () => el(CapabilityDescription, {hint});
+        if (key && RISKY_FEATURES[key]) return () => el(RiskyDescription, {hint});
+        if (key && CAUTION_FEATURES[key]) return () => el(CapabilityDescription, {hint, caution:true});
+        if (key && CLIENT_ONLY_FEATURES[key]) return () => el(CapabilityDescription, {hint});
         return () => {
             useSettings(key);
             const extra = featureActiveNote(key);
@@ -3242,7 +3285,7 @@
     }
     // Soft tinted pills in sentence case: they flag the risk without shouting over the rest of the list.
     const RISK_CHIP_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
-        chip:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10,
+        chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
             backgroundColor:"#f23f431f"}, text:{color:"#f57376", fontSize:12, fontWeight:"600"}};
     // The row's description with the Account Risk chip above it, tinted in Discord's danger red.
     function RiskyDescription(props) {
@@ -3266,15 +3309,23 @@
     }
     // The top of an Account Risk feature's page: a red-tinted card that names the risk clearly.
     const RISK_CARD_DARK = {card:{borderRadius:16, borderWidth:1, borderColor:"#f23f4355", backgroundColor:"#f23f4318", paddingHorizontal:16, paddingVertical:14, gap:8,
-        flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}};
+        flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"},
+        accent:{color:"#f23f43"}};
     function BettercordRiskCard(props) {
-        const s = useRiskChips(), c = useThemed("riskCard", t => ({card:Object.assign({}, RISK_CARD_DARK.card, {
-            borderColor:"#f23f4355", backgroundColor:"#f23f4318"}), badge:RISK_CARD_DARK.badge}), RISK_CARD_DARK);
+        const s = useRiskChips(), c = useThemed("riskCard", t => {
+            const critText = t.TEXT_FEEDBACK_CRITICAL || t.TEXT_DANGER || "#f23f43";
+            const critBg = t.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4318";
+            return {
+                card:Object.assign({}, RISK_CARD_DARK.card, {borderColor:t.BORDER_FEEDBACK_CRITICAL || critText, backgroundColor:critBg}),
+                badge:Object.assign({}, RISK_CARD_DARK.badge, {backgroundColor:critBg}),
+                accent:{color:critText}
+            };
+        }, RISK_CARD_DARK);
         const Warn = bcIcon(8104, "WarningIcon");
         return el(RN.View, {key:props.key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:tr("Account Risk") + ". " + tr(props.body)},
-            el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:"#f23f43"})),
+            el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:c.accent.color})),
             el(RN.View, {style:{flex:1, gap:4}},
-                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700", color:"#f23f43"}]}, tr("Account Risk")),
+                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700", color:c.accent.color}]}, tr("Account Risk")),
                 badgeText(tr(props.body), "text-sm/medium", "text-default", {fontSize:14})));
     }
     function riskCard(key, body) {
@@ -3338,11 +3389,21 @@
             icon:Object.assign({}, FEATURE_SHELL_DARK.icon, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
             iconOn:Object.assign({}, FEATURE_SHELL_DARK.iconOn, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f229"}),
             tag:Object.assign({}, FEATURE_SHELL_DARK.tag, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            tagOn:FEATURE_SHELL_DARK.tagOn, tagRisk:FEATURE_SHELL_DARK.tagRisk,
-            tagClient:FEATURE_SHELL_DARK.tagClient, tagBeta:FEATURE_SHELL_DARK.tagBeta, tagWarn:FEATURE_SHELL_DARK.tagWarn,
+            tagOn:Object.assign({}, FEATURE_SHELL_DARK.tagOn, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
+            tagRisk:Object.assign({}, FEATURE_SHELL_DARK.tagRisk, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
+            tagClient:Object.assign({}, FEATURE_SHELL_DARK.tagClient, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f226"}),
+            tagBeta:Object.assign({}, FEATURE_SHELL_DARK.tagBeta, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#8045dd2e"}),
+            tagWarn:Object.assign({}, FEATURE_SHELL_DARK.tagWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
             btn:Object.assign({}, FEATURE_SHELL_DARK.btn, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            btnPin:FEATURE_SHELL_DARK.btnPin
-        }), FEATURE_SHELL_DARK);
+            btnPin:Object.assign({}, FEATURE_SHELL_DARK.btnPin, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23229"}),
+            fgStrong:{color:c.TEXT_STRONG || "#f2f3f5"},
+            fgMuted:{color:c.TEXT_MUTED || "#949ba4"},
+            fgOn:{color:c.TEXT_POSITIVE || "#45d483"},
+            fgRisk:{color:c.TEXT_FEEDBACK_CRITICAL || c.TEXT_DANGER || "#f57376"},
+            fgClient:{color:c.TEXT_LINK || "#94a8ff"},
+            fgBeta:{color:c.TEXT_BRAND || "#c59bff"},
+            fgWarn:{color:c.TEXT_FEEDBACK_WARNING || c.TEXT_WARNING || "#f0b232"}
+        }), Object.assign({}, FEATURE_SHELL_DARK, {fgStrong:{color:"#f2f3f5"}, fgMuted:{color:"#949ba4"}, fgOn:{color:"#45d483"}, fgRisk:{color:"#f57376"}, fgClient:{color:"#94a8ff"}, fgBeta:{color:"#c59bff"}, fgWarn:{color:"#f0b232"}}));
         if (!React || !RN) return null;
         const InnerPage = props.InnerPage;
         const Text = inspectedExport(5762, "Text");
@@ -3350,9 +3411,11 @@
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         const on = !!settings[key], pinned = featurePinned(key), subDefs = featureSubDefaults(key);
         const scope = featureHonestScope(key);
-        const tier = RISKY_FEATURES[key] ? ["Account Risk", s.tagRisk, "#f57376"] :
-            CLIENT_ONLY_FEATURES[key] ? ["Client-Only", s.tagClient, "#94a8ff"] :
-            ["Safe", s.tagOn, "#45d483"];
+        const riskMeta = featureRiskMeta(key);
+        const tier = riskMeta.level === "account-risk" ? [riskMeta.label, s.tagRisk, s.fgRisk.color] :
+            riskMeta.level === "caution" ? [riskMeta.label, s.tagWarn, s.fgWarn.color] :
+            riskMeta.level === "client" ? [riskMeta.label, s.tagClient, s.fgClient.color] :
+            [riskMeta.label, s.tagOn, s.fgOn.color];
         const chipTag = (ck, lbl, st, clr) => el(RN.View, {key:ck, style:st},
             el(RN.Text, {style:{color:clr, fontSize:12, fontWeight:"700"}}, tr(lbl)));
         const doReset = () => {
@@ -3370,7 +3433,7 @@
             } else applyReset();
         };
         const foundIcon = FEATURE_ICONS[key];
-        const iconEl = foundIcon ? el(bcIcon(foundIcon[0], foundIcon[1]), on ? {size:"sm", color:"#94a8ff"} : {size:"sm"}) : null;
+        const iconEl = foundIcon ? el(bcIcon(foundIcon[0], foundIcon[1]), on ? {size:"sm", color:s.fgClient.color} : {size:"sm"}) : null;
         return el(RN.View, {style:{flex:1}},
             el(RN.View, {key:"shell-bar", style:s.bar},
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:10}},
@@ -3382,17 +3445,17 @@
                         onValueChange:value => { if (RISKY_FEATURES[key]) { turnOnAsking(key, value); return; } animateLayout(); setSetting(key, value); }}) : null),
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
                     el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6, flex:1}},
-                        chipTag("st", on ? "Active" : "Off", on ? s.tagOn : s.tag, on ? "#45d483" : "#949ba4"),
+                        chipTag("st", on ? "Active" : "Off", on ? s.tagOn : s.tag, on ? s.fgOn.color : s.fgMuted.color),
                         chipTag("tier", tier[0], tier[1], tier[2]),
-                        BETA_FEATURES.has(key) ? chipTag("beta", "BETA", s.tagBeta, "#c59bff") : null,
-                        RELOAD_REQUIRED_KEYS.has(key) ? chipTag("rel", "Restart needed", s.tagWarn, "#f0b232") : null),
+                        BETA_FEATURES.has(key) ? chipTag("beta", "BETA", s.tagBeta, s.fgBeta.color) : null,
+                        RELOAD_REQUIRED_KEYS.has(key) ? chipTag("rel", "Restart needed", s.tagWarn, s.fgWarn.color) : null),
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
                         el(Press, {key:"pin", onPress:() => setFeaturePinned(key, !pinned), style:pinned ? s.btnPin : s.btn,
-                            accessibilityRole:"button", accessibilityLabel:tr(pinned ? "Unpin from Hub" : "Pin to Hub"), hitSlop:{top:6, bottom:6, left:6, right:6}},
-                            el(bcIcon(9891, "StarIcon"), {size:"xs", color:pinned ? "#f0b232" : "#949ba4"})),
+                            accessibilityRole:"button", accessibilityLabel:tr(pinned ? "Unpin from Hub" : "Pin to Hub"), hitSlop:{top:8, bottom:8, left:8, right:8}},
+                            el(bcIcon(9891, "StarIcon"), {size:"xs", color:pinned ? s.fgWarn.color : s.fgMuted.color})),
                         subDefs ? el(Press, {key:"rst", onPress:doReset, style:s.btn,
-                            accessibilityRole:"button", accessibilityLabel:tr("Reset options"), hitSlop:{top:6, bottom:6, left:6, right:6}},
-                            el(bcIcon(13932, "RefreshIcon"), {size:"xs", color:"#949ba4"})) : null)),
+                            accessibilityRole:"button", accessibilityLabel:tr("Reset options"), hitSlop:{top:8, bottom:8, left:8, right:8}},
+                            el(bcIcon(13932, "RefreshIcon"), {size:"xs", color:s.fgMuted.color})) : null)),
                 scope ? (Text ? el(Text, {variant:"text-xs/medium", color:"text-muted"}, scope) :
                     el(RN.Text, {style:{color:"#949ba4", fontSize:12}}, scope)) : null),
             el(RN.View, {style:{flex:1}}, el(InnerPage, props.innerProps || {})));
@@ -3988,8 +4051,27 @@
         if (!settings.debugLog && !debugLog.early) return;
         let text = "";
         for (let i = 2; i < arguments.length; i++) text += (i > 2 ? " " : "") + dlogText(arguments[i]);
-        const line = (dlogStamp(Date.now()) + " " + level + " [" + tag + "] " + text).slice(0, 2400);
-        if (!settings.debugLog) { if (debugLog.early.length < DEBUG_LOG_EARLY) debugLog.early.push(line); return; }
+        const body = (level + " [" + tag + "] " + text).slice(0, 2360);
+        const line = (dlogStamp(Date.now()) + " " + body).slice(0, 2400);
+        if (!settings.debugLog) {
+            if (debugLog.early.length && debugLog.lastEarlyKey === body && debugLog.lastEarlyCount < 500) {
+                debugLog.lastEarlyCount++;
+                debugLog.early[debugLog.early.length - 1] = (line + " (x" + debugLog.lastEarlyCount + ")").slice(0, 2400);
+                return;
+            }
+            debugLog.lastEarlyKey = body;
+            debugLog.lastEarlyCount = 1;
+            if (debugLog.early.length < DEBUG_LOG_EARLY) debugLog.early.push(line);
+            return;
+        }
+        if (debugLog.lines.length && debugLog.lastKey === body && debugLog.lastCount < 500) {
+            debugLog.lastCount++;
+            debugLog.lines[debugLog.lines.length - 1] = (line + " (x" + debugLog.lastCount + ")").slice(0, 2400);
+            debugLogSchedule(level === "E" ? 400 : 5000);
+            return;
+        }
+        debugLog.lastKey = body;
+        debugLog.lastCount = 1;
         debugLog.lines.push(line);
         if (debugLog.counts[level] !== undefined) debugLog.counts[level]++;
         if (debugLog.lines.length > DEBUG_LOG_MAX + 200) { const extra = debugLog.lines.length - DEBUG_LOG_MAX; debugLog.lines.splice(0, extra); debugLog.dropped += extra; }
@@ -4028,28 +4110,68 @@
             }).catch(() => {});
         } catch (_) { void _; }
     }
-    function debugLogFlush() {
-        if (!files || typeof files.writeFile !== "function" || !debugLog.dirty || status.storage === "waiting" || status.storage === "loading") return Promise.resolve();
+    function debugLogFlush(force) {
+        const hasEarly = Array.isArray(debugLog.early) && debugLog.early.length > 0;
+        const canForce = !!force && (!!settings.debugLog || hasEarly);
+        if (!files || typeof files.writeFile !== "function" || (!canForce && (!debugLog.dirty || status.storage === "waiting" || status.storage === "loading"))) return Promise.resolve();
         debugLog.dirty = false;
+        const lines = Array.isArray(debugLog.early) && debugLog.early.length ? debugLog.early.concat(debugLog.lines) : debugLog.lines;
         const head = "Bettercord " + revision + "+" + labBuild + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
             (debugLog.dropped ? ", " + debugLog.dropped + " older lines left out" : "") +
             ", " + debugLog.counts.E + " errors and " + debugLog.counts.W + " warnings so far" + "\n" +
             (debugLog.lastBoundary ? "Last ErrorBoundary: " + debugLog.lastBoundary + "\n" : "") +
             "Levels: E error, W warning, I what happened, D detail. Times are this phone's clock.\n";
-        const text = head + debugLog.lines.join("\n") + "\n";
+        const text = head + lines.join("\n") + "\n";
         return Promise.resolve().then(() => files.writeFile("documents", DEBUG_LOG_FILE, text, "utf8")).catch(() => { debugLog.dirty = true; });
+    }
+    function refreshBootBreadcrumb() {
+        try {
+            if (!files || typeof files.writeFile !== "function") return;
+            const writeFresh = () => {
+                if (breadcrumbs.lastAction && breadcrumbs.lastAction.indexOf("boundary:") === 0) return;
+                breadcrumbs.labBuild = labBuild;
+                breadcrumbs.lastAction = "boot:" + labBuild;
+                breadcrumbs.at = Date.now();
+                Promise.resolve().then(() => files.writeFile("documents", BREADCRUMBS_FILE, JSON.stringify(breadcrumbs), "utf8")).catch(() => {});
+            };
+            if (typeof files.readFile === "function") {
+                Promise.resolve().then(() => files.readFile("documents", BREADCRUMBS_FILE, "utf8")).then(text => {
+                    try {
+                        const prev = typeof text === "string" && text ? JSON.parse(text) : null;
+                        if (prev && typeof prev.lastAction === "string" && prev.lastAction.indexOf("boundary:") === 0) return;
+                    } catch (_) { void _; }
+                    writeFresh();
+                }).catch(() => writeFresh());
+            } else {
+                writeFresh();
+            }
+        } catch (_) { void _; }
     }
     function debugLogReady() {
         loadLastBoundary();
+        refreshBootBreadcrumb();
         if (settings.debugLog) { debugLog.lines = debugLog.early.concat(debugLog.lines); debugLog.early = null; debugLogStart(); }
         else { debugLog.early = null; debugLog.lines = []; debugLog.dirty = false; }
         diagSendStrings();
     }
     function dlogEnvironment() {
         const on = Object.keys(settings).filter(key => settings[key] === true);
-        dlog("I", "bettercord", "Bettercord " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
-        dlog("I", "bettercord", "patched in: " + Object.keys(features).filter(key => features[key]).join(", "));
-        dlog("I", "bettercord", "turned on: " + (on.length ? on.join(", ") : "nothing"));
+        const patched = Object.keys(features).filter(key => features[key]);
+        const logChunked = (label, list, emptyText) => {
+            if (!list.length) { dlog("I", "bettercord", label + ": " + emptyText); return; }
+            const chunks = []; let cur = "";
+            for (let i = 0; i < list.length; i++) {
+                const item = list[i], add = cur ? ", " + item : item;
+                if (cur && cur.length + add.length > 220) { chunks.push(cur); cur = item; }
+                else { cur += add; }
+            }
+            if (cur) chunks.push(cur);
+            if (chunks.length === 1) dlog("I", "bettercord", label + ": " + chunks[0]);
+            else { for (let i = 0; i < chunks.length; i++) dlog("I", "bettercord", label + " (" + (i + 1) + "/" + chunks.length + "): " + chunks[i]); }
+        };
+        dlog("I", "bettercord", "Bettercord " + revision + "+" + labBuild + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
+        logChunked("patched in", patched, "none");
+        logChunked("turned on", on, "nothing");
         try {
             const c = RN && RN.Platform && RN.Platform.constants || {};
             dlog("I", "device", (c.Manufacturer || "") + " " + (c.Model || "") + " (" + (c.Brand || "") + "), Android " + (c.Release || "?") + " API " + (RN.Platform.Version || "?") +
@@ -4400,8 +4522,8 @@
         recordBreadcrumb("lastAction", toClipboard ? "report:copy" : "report:export");
         try { phoenixBridge.logSnapshot("report"); } catch (_) { void _; }
         if (settings.debugLog) dlogSummary();
-        debugLog.dirty = debugLog.dirty || settings.debugLog;
-        debugLogFlush().then(() => diagCall("report", JSON.stringify({device:settings.reportDevice!==false,memory:settings.reportMemory!==false,settings:settings.reportSettings!==false,debugLog:settings.reportDebugLog!==false,threads:settings.reportThreads!==false,logcat:settings.reportLogcat!==false,logcatBettercordOnly:!!settings.reportLogcatBettercordOnly,logcatFilterNoise:settings.reportLogcatFilterNoise!==false}))).then(text => {
+        debugLog.dirty = debugLog.dirty || !!settings.debugLog;
+        debugLogFlush(!!settings.debugLog).catch(() => {}).then(() => diagCall("report", JSON.stringify({device:settings.reportDevice!==false,memory:settings.reportMemory!==false,settings:settings.reportSettings!==false,debugLog:settings.reportDebugLog!==false,threads:settings.reportThreads!==false,logcat:settings.reportLogcat!==false,logcatBettercordOnly:!!settings.reportLogcatBettercordOnly,logcatFilterNoise:settings.reportLogcatFilterNoise!==false}))).then(text => {
             if (typeof text !== "string" || !text) throw new Error("empty report");
             const copy = () => {
                 (reviewUI().clipboard || RN.Clipboard).setString(text);
@@ -4448,14 +4570,14 @@
             Row ? el(Row, {key:"export", label:busy === "export" ? tr("Saving…") : tr("Export logs"),
                 subLabel:tr("A text file with the logs, your phone's details and which features are on. Sign-ins are left out."),
                 icon:rowIcon(5973, "DownloadIcon"), disabled:!!busy, onPress:() => debugLogExport(false)}) : null,
-            Row ? el(Row, {key:"copy", label:tr("Copy logs"), subLabel:tr("Paste them into a message or an issue on GitHub."),
+            Row ? el(Row, {key:"copy", label:busy === "copy" ? tr("Copying…") : tr("Copy diagnostic report"), subLabel:tr("Paste into a message or GitHub issue. Sign-ins and passwords are left out."),
                 icon:rowIcon(5971, "CopyIcon"), disabled:!!busy, onPress:() => debugLogExport(true)}) : null,
             Row ? el(Row, {key:"clear", label:tr("Clear logs"), subLabel:tr("Removes the recorded logs and the last crash."),
                 icon:rowIcon(5978, "TrashIcon"), onPress:debugLogClear}) : null,
-            Row && settings.betaFeatures ? el(Row, {key:"phoenix-probe", label:tr("Project Phoenix Diagnostic"),
-                subLabel:(() => { const p = phoenixBridge.lastProbe; return p ? ((p.phoenixActive ? "Phoenix" : "Stock") + " \u00b7 cfg:" + (p.hasConfig ? "ok" : "fallback") + " \u00b7 list:" + (p.hasSettingsList ? "ok" : "miss") + " \u00b7 createList:" + (p.hasCreateList ? "ok" : "miss")) : tr("Tap to probe Phoenix launch state"); })(),
+            Row ? el(Row, {key:"phoenix-probe", label:tr("Settings engine health"),
+                subLabel:(() => { const p = phoenixBridge.lastProbe; if (!p) return tr("Tap to check Phoenix vs. Stock Settings state."); const parts = [p.phoenixActive ? tr("Phoenix active") : tr("Stock Settings")]; parts.push(p.hasConfig ? tr("Config OK") : tr("Config fallback")); parts.push(p.hasSettingsList ? tr("List OK") : tr("List missing")); return parts.join(" \u00b7 "); })(),
                 icon:rowIcon(18031, "SparklesIcon"),
-                onPress:() => { haptic("SELECTION"); const p = phoenixBridge.probe(); reviewToast(ui, p && p.phoenixActive ? tr("Phoenix active") : tr("Phoenix probe refreshed"), bcIcon(18031, "SparklesIcon")); }}) : null,
+                onPress:() => { haptic("SELECTION"); const p = phoenixBridge.probe(); reviewToast(ui, p && p.phoenixActive ? tr("Phoenix active") : tr("Settings health refreshed"), bcIcon(18031, "SparklesIcon")); }}) : null,
             Row && debugLog.runtimeErrors.size > 0 ? el(Row, {key:"guard-reset", label:tr("Reset Hook Guards"),
                 subLabel:tr("Clears tripped circuit breakers and re-enables guarded hooks."),
                 icon:rowIcon(13156, "ArrowsUpDownIcon"),
