@@ -229,7 +229,7 @@ object BackgroundMedia {
     private fun isTrue(value: Any?) = value is Boolean && value
     private fun longOf(value: Any?) = if (value is Long) value else 0L
     private fun coreOf(player: Any?): Any? {
-        // Lkg/q (357.17) stores Les/x1 in field `a` directly and uses `c` for callbacks;
+        // Llg/s (357.17) stores Lfs/x1 in field `a` directly and uses `c` for callbacks;
         // Lkg/b still keeps its core wrapper Lig/f in `c`.
         val directExo = fieldOf(player, "a")
         if (directExo != null && fieldOf(directExo, "i") != null) return null
@@ -279,7 +279,7 @@ object BackgroundMedia {
         return isTrue(call(player, "hasEnded"))
     }
     private fun playPlayer(player: Any?) {
-        // Lkg/q & Lkg/b (357.17): p() plays (D(true)), b() pauses (D(false)).
+        // Llg/s & Lkg/b (357.17): p() plays (D(true)), b() pauses (D(false)).
         if (callVoid(player, "p") || callVoid(player, "g0") || callVoid(player, "N") || callVoid(player, "play")) return
         if (exoOf(player) == null && coreOf(player) == null) callVoid(player, "d")
     }
@@ -502,11 +502,15 @@ object BackgroundMedia {
                 } else {
                     val exoClass = classOf(if (core != null) MEDIA3_PLAYER_VIEW else EXO_PLAYER_VIEW)
                         ?: classOf(EXO_PLAYER_VIEW)
-                        ?: throw IllegalStateException("PlayerView missing")
-                    val pv = exoClass.getConstructor(Context::class.java).newInstance(activity) as View
-                    call(pv, "setUseController", false)
-                    call(pv, "setResizeMode", 0)
-                    pv
+                    if (exoClass != null) {
+                        val pv = exoClass.getConstructor(Context::class.java).newInstance(activity) as View
+                        call(pv, "setUseController", false)
+                        call(pv, "setResizeMode", 0)
+                        // PlayerView(Context) defaults to SurfaceView, which renders black in PiP on Android 17 (#32).
+                        if (call(pv, "getVideoSurfaceView") is android.view.SurfaceView) android.view.TextureView(activity) else pv
+                    } else {
+                        android.view.TextureView(activity)
+                    }
                 }
                 overlay.addView(surface, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
                 decor.addView(overlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -530,6 +534,11 @@ object BackgroundMedia {
 
     private fun attachExoSurface(player: Any?, playerView: Any?) {
         val exo = exoOf(player) ?: return
+        if (playerView is android.view.TextureView) {
+            if (!callVoid(exo, "Z", playerView) && !callVoid(exo, "Y", playerView) && !callVoid(exo, "V0", playerView))
+                callVoid(exo, "setVideoTextureView", playerView)
+            return
+        }
         val vs = call(playerView, "getVideoSurfaceView")
         if (vs is android.view.SurfaceView) {
             if (!callVoid(exo, "w", vs) && !callVoid(exo, "y", vs)) call(exo, "T", vs)
@@ -542,7 +551,7 @@ object BackgroundMedia {
         call(playerView, "setPlayer", exo)
     }
 
-    /** Detaches the PiP overlay surface from Les/x1 (357.17: s=clearVideoTextureView, R=clearVideoSurfaceView). */
+    /** Detaches the PiP overlay surface from Lfs/x1 (357.17: s=clearVideoTextureView, R=clearVideoSurfaceView). */
     private fun clearExoSurface(player: Any?, overlay: FrameLayout?) {
         val exo = exoOf(player) ?: return
         val child = if (overlay != null && overlay.childCount > 0) overlay.getChildAt(0) else null

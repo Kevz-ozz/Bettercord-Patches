@@ -97,7 +97,7 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "beta.3"
+    private const val LAB_BUILD = "lab40"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"
@@ -500,7 +500,7 @@ object Diagnostics {
             line(out, "Prefs keys (redacted)", if (prefMatches.size > 0) TextUtils.join(", ", prefMatches) else "(none)")
 
             val soSet = java.util.TreeSet<String>()
-            val soPat = Pattern.compile("discord|discore|phoenix|hermes|reactnative|librn|worklets|jsi|rive|rust|leyline|folly|reanimated", Pattern.CASE_INSENSITIVE)
+            val soPat = Pattern.compile("discord|discore|phoenix|hermes|reactnative|librn|libapp|worklets|jsi|rive|rust|leyline|folly|reanimated", Pattern.CASE_INSENSITIVE)
             try {
                 val maps = BufferedReader(InputStreamReader(FileInputStream(File("/proc/self/maps")), StandardCharsets.UTF_8))
                 try {
@@ -1705,7 +1705,7 @@ object Diagnostics {
         var fgsRunning = false
         var fgsType = "none"
         try {
-            val fgsManager = Class.forName("pe.c")
+            val fgsManager = Class.forName("qe.c")
             val refField = fgsManager.getDeclaredField("b")
             refField.isAccessible = true
             val ref = refField.get(null) as? WeakReference<*>

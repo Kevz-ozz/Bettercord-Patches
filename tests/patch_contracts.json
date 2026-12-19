@@ -5,15 +5,15 @@
       "default"
     ],
     [
-      6449,
+      6168,
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ]
   ],
@@ -23,15 +23,15 @@
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      12086,
+      11945,
       "MessagesHandlers"
     ]
   ],
@@ -41,25 +41,25 @@
       "default"
     ],
     [
-      5043,
+      5186,
       "default"
     ],
     [
-      9133,
+      12010,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ],
     [
-      19326,
+      19904,
       "default"
     ]
   ],
   "messageHighlight": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
@@ -73,145 +73,145 @@
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "gestures": [
     [
-      9608,
+      8480,
       "handleAddDefaultDoubleTapReaction"
     ],
     [
-      12086,
+      11945,
       "MessagesHandlers"
     ]
   ],
   "fullImages": [
     [
-      1414,
+      1416,
       "default"
     ],
     [
-      1495,
+      1499,
       "getMobileOptimizedSrc"
     ],
     [
-      8868,
+      8921,
       "isValidImageAttachment"
     ]
   ],
   "quickDelete": [
     [
-      6105,
+      5670,
       "default"
     ],
     [
-      1112,
+      1113,
       "intl"
     ]
   ],
   "noConfirmPin": [
     [
-      6105,
+      5670,
       "default"
     ],
     [
-      1112,
+      1113,
       "intl"
     ]
   ],
   "voiceDownload": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      12086,
+      11945,
       "MessagesHandlers"
     ]
   ],
   "dndBanners": [
     [
-      10663,
+      10929,
       "shouldNotify"
     ],
     [
-      10692,
+      10948,
       "playInAppMessageSound"
     ]
   ],
   "alwaysTrust": [
     [
-      7872,
+      7982,
       "default"
     ],
     [
-      8897,
+      8699,
       "isSuspiciousDownload"
     ]
   ],
   "jumpToTop": [
     [
-      13291,
+      13265,
       "default"
     ],
     [
-      13292,
+      13266,
       "default"
     ]
   ],
   "favouriteAnything": [
     [
-      14198,
+      14788,
       "default"
     ],
     [
-      10868,
+      11202,
       "addFavoriteGIF"
     ],
     [
-      10871,
+      11207,
       "useFavoriteGIFsMobile"
     ]
   ],
   "localBookmarks": [
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "partialCopy": [
     [
-      12271,
+      12090,
       "default"
     ],
-    [
-      8175,
-      "default"
-    ],
-    [
-      8238,
-      "default"
-    ]
-  ],
-  "messageTimestamps": [
     [
       8282,
       "default"
     ],
     [
-      13013,
+      8305,
+      "default"
+    ]
+  ],
+  "messageTimestamps": [
+    [
+      8416,
+      "default"
+    ],
+    [
+      12973,
       "default"
     ]
   ],
   "hideSystemMessages": [
     [
-      13013,
+      12973,
       "default"
     ],
     [
@@ -221,51 +221,51 @@
   ],
   "disableStickerAutopreview": [
     [
-      6837,
+      6555,
       "shouldAnimateSticker"
     ],
     [
-      19515,
+      19920,
       "default"
     ],
     [
-      16749,
+      17237,
       "trackPlayableEvent"
     ],
     [
-      19840,
+      20442,
       "default"
     ]
   ],
   "whoReacted": [
     [
-      12299,
+      8456,
       "default"
     ],
     [
-      9149,
+      8457,
       "getReactors"
     ]
   ],
   "copyEmbeds": [
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "revealMaskedLinks": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ]
   ],
   "confirmReactions": [
     [
-      9149,
+      8457,
       "addReaction"
     ]
   ],
@@ -275,273 +275,273 @@
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ]
   ],
   "quoteForward": [
     [
-      7636,
+      5429,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "freeNitro": [
     [
-      2175,
+      2180,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      10892,
+      11227,
       "getStickerSendability"
     ],
     [
-      9881,
+      12182,
       "canUseEmojisEverywhere"
     ],
     [
-      9881,
+      12182,
       "canUseAnimatedEmojis"
     ]
   ],
   "tenorGifs": [
     [
-      1286,
+      1287,
       "HTTP"
     ],
     [
-      10869,
+      11203,
       "getSearchPlaceholder"
     ]
   ],
   "fixEmbeds": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "splitMessages": [
     [
-      9699,
+      9984,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "cleanLinks": [
     [
-      5776,
+      5946,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      7599,
+      7704,
       "Clipboard"
     ]
   ],
   "noTyping": [
     [
-      13057,
+      13013,
       "default"
     ]
   ],
   "anonFiles": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "clickableMentions": [
     [
-      13274,
+      13247,
       "default"
     ]
   ],
   "expandBar": [
     [
-      13274,
+      13247,
       "default"
     ],
     [
-      13062,
+      13018,
       "default"
     ],
     [
-      13061,
+      13017,
       "default"
     ],
     [
-      13024,
+      12982,
       "default"
     ]
   ],
   "compressUploads": [
     [
-      8205,
+      6605,
       "targetResolution"
     ],
     [
-      10841,
+      11082,
       "getPreCompressionFileSize"
     ]
   ],
   "quietReplies": [
     [
-      12282,
+      12099,
       "createPendingReply"
     ],
     [
-      12282,
+      12099,
       "createShallowPendingReply"
     ]
   ],
   "silentEdit": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "silentDelete": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "localEdit": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "silentMessages": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "textTransforms": [
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "bypassSlowmode": [
     [
-      8409,
+      9986,
       "default"
     ],
     [
-      8410,
+      9048,
       "canBypassSlowmode"
     ],
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "noVoiceCancel": [
     [
-      13026,
+      12984,
       "setVoiceMessageAnimationState"
     ],
     [
-      13027,
+      12985,
       "VoiceMessageAnimationState"
     ],
     [
-      13280,
+      13254,
       "endAudioRecording"
     ]
   ],
   "cleanComposer": [
     [
-      13256,
+      13229,
       "default"
     ],
     [
-      13262,
+      13235,
       "default"
     ],
     [
-      13266,
+      13239,
       "default"
     ],
     [
-      13278,
+      13252,
       "default"
     ]
   ],
   "pastelize": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      5013,
+      5156,
       "default"
     ],
     [
-      1252,
+      1253,
       "v3"
     ]
   ],
   "platformIndicators": [
     [
-      6072,
+      5623,
       "default"
     ],
     [
-      5911,
+      5444,
       "default"
     ],
     [
-      9867,
+      14836,
       "DisplayName"
     ],
     [
-      14157,
+      14747,
       "default"
     ]
   ],
   "staffTag": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      5033,
+      5176,
       "default"
     ]
   ],
@@ -551,11 +551,11 @@
       "default"
     ],
     [
-      7908,
+      8020,
       "default"
     ],
     [
-      8632,
+      9251,
       "default"
     ]
   ],
@@ -565,43 +565,43 @@
       "default"
     ],
     [
-      1388,
+      1389,
       "default"
     ]
   ],
   "copyBios": [
     [
-      13934,
+      14847,
       "default"
     ]
   ],
   "silentLeave": [
     [
-      7905,
+      8017,
       "default"
     ]
   ],
   "timeoutDuration": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      5013,
+      5156,
       "default"
     ]
   ],
   "reviewDB": [
     [
-      15023,
+      15865,
       "default"
     ],
     [
-      15530,
+      15540,
       "ContextMenuPopout"
     ],
     [
-      15461,
+      15470,
       "default"
     ]
   ],
@@ -611,27 +611,27 @@
       "default"
     ],
     [
-      6072,
+      5623,
       "default"
     ],
     [
-      5043,
+      5186,
       "default"
     ]
   ],
   "accountSwitcher": [
     [
-      13456,
+      13432,
       "switchAccount"
     ],
     [
-      18239,
+      18763,
       "default"
     ]
   ],
   "listenAlong": [
     [
-      15001,
+      15844,
       "PlayOnSpotifyButton"
     ]
   ],
@@ -643,253 +643,253 @@
   ],
   "mutualGroupDMs": [
     [
-      15135,
+      15979,
       "default"
     ]
   ],
   "platformSpoof": [
     [
-      15170,
+      15582,
       "handleIdentify"
     ],
     [
-      1350,
+      1351,
       "getSuperProperties"
     ],
     [
-      20434,
+      21038,
       "default"
     ]
   ],
   "typingNames": [
     [
-      13031,
+      12988,
       "useTypingUserIdsForDisplay"
     ],
     [
-      12526,
+      12486,
       "default"
     ]
   ],
   "quickBlockIgnore": [
     [
-      11912,
+      11765,
       "default"
     ],
     [
-      11913,
+      11768,
       "default"
     ]
   ],
   "pinDMs": [
     [
-      7636,
+      5429,
       "default"
     ],
     [
-      11467,
+      10683,
       "default"
     ]
   ],
   "creationDate": [
     [
-      15135,
+      15979,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "friendInvites": [
     [
-      19727,
+      20325,
       "revokeAllFriendInvites"
     ]
   ],
   "copyProfileDetails": [
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      7520,
+      7476,
       "default"
     ],
     [
-      6221,
+      7852,
       "default"
     ]
   ],
   "friendConfirm": [
     [
-      13685,
+      13661,
       "confirmRemoveFriend"
     ],
     [
-      13685,
+      13661,
       "confirmCancelFriendRequest"
     ]
   ],
   "showMeYourName": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ]
   ],
   "roleMembers": [
     [
-      7593,
+      7697,
       "default"
     ],
     [
-      5013,
+      5156,
       "default"
     ]
   ],
   "saveMediaAssets": [
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "reverseImageSearch": [
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      1414,
+      1416,
       "default"
     ],
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "readAll": [
     [
-      18153,
+      18675,
       "default"
     ]
   ],
   "hiddenChannels": [
     [
-      5033,
+      5176,
       "default"
     ],
     [
-      5031,
+      5174,
       "default"
     ],
     [
-      18026,
+      18530,
       "default"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ]
   ],
   "serverInfo": [
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ]
   ],
   "serverEdit": [
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      1414,
+      1416,
       "default"
     ]
   ],
   "cloneExpressions": [
     [
-      9815,
+      11162,
       "default"
     ],
     [
-      10909,
+      11244,
       "default"
     ]
   ],
   "cleanChannels": [
     [
-      5717,
+      5858,
       "computeChannelName"
     ],
     [
-      7138,
+      6737,
       "getChannel"
     ],
     [
-      8403,
+      8650,
       "createParserState"
     ]
   ],
   "guildLurk": [
     [
-      13820,
+      13798,
       "default"
     ]
   ],
   "pauseInvites": [
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "fastDeleteChannels": [
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      6105,
+      5670,
       "default"
     ]
   ],
   "skipOnboarding": [
     [
-      7508,
+      7465,
       "openAndWaitForOnboarding"
     ],
     [
-      7508,
+      7465,
       "isOnboardingActiveForGuild"
     ]
   ],
   "permissionsViewer": [
     [
-      5033,
+      5176,
       "default"
     ],
     [
-      5038,
+      5181,
       "computePermissions"
     ],
     [
@@ -897,173 +897,173 @@
       "Permissions"
     ],
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      14926,
+      15639,
       "default"
     ]
   ],
   "memberCount": [
     [
-      5722,
+      5622,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "voiceChannelStatus": [
     [
-      18287,
+      18819,
       "canSetVoiceChannelStatus"
     ],
     [
-      11467,
+      10683,
       "default"
     ]
   ],
   "systemEmoji": [
     [
-      7546,
+      7633,
       "default"
     ]
   ],
   "hideAnything": [
     [
-      16092,
+      16566,
       "SETTING_RENDERER_CONFIG"
     ]
   ],
   "youBarSettings": [
     [
-      18258,
+      18782,
       "default"
     ]
   ],
   "hideUpsells": [
     [
-      7619,
+      7723,
       "useShouldShowInlineGuildCapUpsell"
     ],
     [
-      9652,
+      10030,
       "default"
     ],
     [
-      11359,
+      14860,
       "default"
     ],
     [
-      7914,
+      8027,
       "default"
     ],
     [
-      9695,
+      10079,
       "default"
     ],
     [
-      9912,
+      14839,
       "default"
     ],
     [
-      9693,
+      10077,
       "default"
     ],
     [
-      9636,
+      11561,
       "Coachmark"
     ],
     [
-      19202,
+      19777,
       "default"
     ],
     [
-      19387,
+      19975,
       "default"
     ],
     [
-      16103,
+      16577,
       "default"
     ],
     [
-      14051,
+      14200,
       "default"
     ],
     [
-      14065,
+      14214,
       "default"
     ],
     [
-      14067,
+      14216,
       "default"
     ],
     [
-      17590,
+      18095,
       "default"
     ],
     [
-      17591,
+      18096,
       "default"
     ],
     [
-      18224,
+      18748,
       "useIsCheckpointRelaunchCoachmarkEligible"
     ],
     [
-      18225,
+      18749,
       "useIsCheckpointRelaunchCoachmarkEligible"
     ],
     [
-      16631,
+      17149,
       "default"
     ],
     [
-      14093,
+      14242,
       "default"
     ]
   ],
   "hideCosmetics": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      7002,
+      9939,
       "useAvatarDecoration"
     ],
     [
-      8637,
+      8722,
       "shouldDisplayGuildTag"
     ],
     [
-      12069,
+      8475,
       "createDisplayNameStylesMobile"
     ]
   ],
   "reduceAnimations": [
     [
-      5684,
+      11475,
       "default"
     ],
     [
-      5059,
+      5202,
       "useBurstReactionAnimationSource"
     ],
     [
-      13032,
-      "useCustomTypingIndicatorConfig"
+      13001,
+      "default"
     ]
   ],
   "landscapeFull": [
     [
-      5280,
+      5418,
       "getChatLayout"
     ]
   ],
@@ -1073,27 +1073,27 @@
       "default"
     ],
     [
-      2175,
+      2180,
       "canUseClientThemes"
     ],
     [
-      5125,
+      5268,
       "isPreview"
     ],
     [
-      16680,
+      17334,
       "resetBackgroundGradientPreset"
     ],
     [
-      16952,
+      17450,
       "gradientPreset"
     ],
     [
-      9881,
+      12182,
       "canUseClientThemes"
     ],
     [
-      5307,
+      16008,
       "isNitroGatedMobileTheme"
     ]
   ],
@@ -1103,15 +1103,15 @@
       "default"
     ],
     [
-      8433,
+      9702,
       "default"
     ],
     [
-      9954,
+      9738,
       "claimQuestReward"
     ],
     [
-      9954,
+      9738,
       "claimQuestSeriesReward"
     ]
   ],
@@ -1121,11 +1121,11 @@
       "default"
     ],
     [
-      6441,
+      8907,
       "default"
     ],
     [
-      7712,
+      7802,
       "default"
     ]
   ],
@@ -1135,7 +1135,7 @@
       "default"
     ],
     [
-      1404,
+      1405,
       "isStaffEnv"
     ]
   ],
@@ -1145,225 +1145,225 @@
       "default"
     ],
     [
-      6855,
+      6074,
       "default"
     ],
     [
-      10358,
+      10950,
       "playSound"
     ]
   ],
   "fakeDeafen": [
     [
-      15210,
+      15620,
       "default"
     ],
     [
-      19674,
+      20270,
       "DeafenSwitch"
     ]
   ],
   "viewRaw": [
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      7593,
+      7697,
       "default"
     ],
     [
-      7601,
+      7706,
       "showSimpleActionSheet"
     ]
   ],
   "bypassGates": [
     [
-      6906,
+      5932,
       "currentUserCanSeeNSFW"
     ],
     [
-      6907,
+      5933,
       "shouldShowSpoilerGateForChannelId"
     ],
     [
-      8911,
+      8927,
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ]
   ],
   "externalBrowser": [
     [
-      5812,
+      5982,
       "browserManagerOpenUrl"
     ],
     [
-      5812,
+      5982,
       "useBrowserManagerSupportsInAppBrowser"
     ]
   ],
   "callConfirm": [
     [
-      8508,
+      9129,
       "guardPrivateCallForChannel"
     ],
     [
-      14152,
+      14740,
       "confirmStartCall"
     ]
   ],
   "unlockStreamQuality": [
     [
-      5940,
+      5486,
       "VideoQualityManager"
     ],
     [
-      6086,
+      5640,
       "getMaxQuality"
     ],
     [
-      10419,
+      12317,
       "default"
     ],
     [
-      10419,
+      12317,
       "canStreamWithPreset"
     ],
     [
-      10419,
+      12317,
       "getApplicationStreamPresetValues"
     ],
     [
-      10420,
+      12318,
       "default"
     ],
     [
-      10422,
+      12320,
       "default"
     ],
     [
-      10434,
+      12321,
       "default"
     ],
     [
-      14150,
+      14738,
       "VideoGuardExperiment"
     ],
     [
-      2175,
+      2180,
       "default"
     ],
     [
-      9881,
+      12182,
       "canStreamQuality"
     ]
   ],
   "unlockSoundboard": [
     [
-      10464,
+      14483,
       "canUseSoundboardSound"
     ],
     [
-      18312,
+      18869,
       "useSoundboardSoundLock"
     ],
     [
-      2175,
+      2180,
       "default"
     ],
     [
-      16054,
+      16527,
       "default"
     ],
     [
-      9881,
+      12182,
       "canUseSoundboardEverywhere"
     ],
     [
-      9711,
+      10095,
       "isSoundboardSectionNitroLocked"
     ],
     [
-      18316,
+      18873,
       "default"
     ]
   ],
   "unlockSpotifyFree": [
     [
-      12342,
+      12257,
       "isSpotifyPremium"
     ],
     [
-      12342,
+      12257,
       "ensureSpotifyPremium"
     ]
   ],
   "alwaysDeveloperMode": [
     [
-      4926,
+      5068,
       "DeveloperMode"
     ],
     [
-      17227,
+      17732,
       "default"
     ]
   ],
   "performanceBoost": [
     [
-      1258,
+      1259,
       "setCurrentImpression"
     ],
     [
-      6174,
+      5769,
       "trackImpression"
     ],
     [
-      7914,
+      8027,
       "default"
     ],
     [
-      7915,
+      8028,
       "surveyFetch"
     ],
     [
-      6837,
+      6555,
       "shouldAnimateSticker"
     ],
     [
-      19515,
+      19920,
       "default"
     ],
     [
-      16749,
+      17237,
       "trackPlayableEvent"
     ],
     [
-      19840,
+      20442,
       "default"
     ]
   ],
   "callTimer": [
     [
-      14419,
+      14713,
       "default"
     ],
     [
-      5909,
+      5449,
       "default"
     ],
     [
@@ -1373,15 +1373,15 @@
   ],
   "openSpotifyInApp": [
     [
-      7870,
+      7980,
       "handleClick"
     ],
     [
-      5812,
+      5982,
       "browserManagerOpenUrl"
     ],
     [
-      12341,
+      12256,
       "openUrl"
     ]
   ],
@@ -1397,17 +1397,17 @@
       "default"
     ],
     [
-      4926,
+      5068,
       "ShowCurrentGame"
     ],
     [
-      7709,
+      7799,
       "getAssetIds"
     ]
   ],
   "textMacros": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
@@ -1417,19 +1417,19 @@
       "default"
     ],
     [
-      6054,
+      5602,
       "default"
     ],
     [
-      2133,
+      2137,
       "default"
     ],
     [
-      4950,
+      5093,
       "default"
     ],
     [
-      5004,
+      5147,
       "default"
     ]
   ],
@@ -1439,53 +1439,53 @@
       "default"
     ],
     [
-      5749,
+      5445,
       "default"
     ],
     [
-      5004,
+      5147,
       "default"
     ],
     [
-      1388,
+      1389,
       "default"
     ]
   ],
   "forceKrisp": [
     [
-      15618,
+      16090,
       "default"
     ]
   ],
   "appIcons": [
     [
-      2175,
+      2180,
       "canUsePremiumAppIcons"
     ],
     [
-      9882,
+      12183,
       "canUserUse"
     ],
     [
-      9717,
+      10100,
       "getIcons"
     ],
     [
-      13968,
+      14106,
       "useAppIcons"
     ],
     [
-      19739,
+      20337,
       "validateAndResetIfNeeded"
     ],
     [
-      9881,
+      12182,
       "canUsePremiumAppIcons"
     ]
   ],
   "backgroundMedia": [
     [
-      10415,
+      11077,
       "default"
     ]
   ],
@@ -1495,23 +1495,23 @@
       "_private"
     ],
     [
-      1192,
+      1193,
       "default"
     ]
   ],
   "hypeSquad": [
     [
-      1286,
+      1287,
       "HTTP"
     ]
   ],
   "iconPacks": [
     [
-      5787,
+      5957,
       "BaseIconImage"
     ],
     [
-      1192,
+      1193,
       "default"
     ],
     [
@@ -1519,7 +1519,7 @@
       "getAssetByID"
     ],
     [
-      10649,
+      14587,
       "RootThemeContextProvider"
     ]
   ],
@@ -1529,7 +1529,7 @@
       "_private"
     ],
     [
-      1192,
+      1193,
       "default"
     ]
   ],
@@ -1547,51 +1547,51 @@
   ],
   "systemFont": [
     [
-      1148,
+      1149,
       "default"
     ]
   ],
   "voice": [
     [
-      1286,
+      1287,
       "HTTP"
     ],
     [
-      8186,
+      6571,
       "getAttachmentPayload"
     ]
   ],
   "inAppBranding": [
     [
-      12030,
+      11884,
       "createList"
     ],
     [
-      13274,
+      13247,
       "default"
     ]
   ],
   "statusPresets": [
     [
-      9590,
+      14826,
       "ClearAfterValues"
     ],
     [
-      9593,
+      14829,
       "default"
     ],
     [
-      4926,
+      5068,
       "StatusSetting"
     ]
   ],
   "keepScreenAwake": [
     [
-      10308,
+      13691,
       "default"
     ],
     [
-      5004,
+      5147,
       "default"
     ],
     [
@@ -1605,75 +1605,75 @@
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      7534,
+      7621,
       "default"
     ]
   ],
   "translateOutgoing": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "saveExpressions": [
     [
-      9815,
+      11162,
       "default"
     ],
     [
-      10909,
+      11244,
       "default"
     ],
     [
-      8868,
+      8921,
       "downloadMediaAsset"
     ]
   ],
   "spotifyShare": [
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      6072,
+      5623,
       "default"
     ],
     [
-      8868,
+      8921,
       "downloadMediaAsset"
     ]
   ],
   "expandBios": [
     [
-      13934,
+      14847,
       "default"
     ]
   ],
   "autoSpoilerUploads": [
     [
-      8186,
+      6571,
       "getAttachmentPayload"
     ],
     [
-      8215,
+      6617,
       "getUploadPayload"
     ]
   ],
   "noteIndicators": [
     [
-      15025,
+      15727,
       "default"
     ],
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
@@ -1683,15 +1683,15 @@
       "default"
     ],
     [
-      5004,
+      5147,
       "default"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ],
     [
-      11467,
+      10683,
       "default"
     ]
   ],
@@ -1705,11 +1705,11 @@
       "RTCConnectionStates"
     ],
     [
-      5749,
+      5445,
       "default"
     ],
     [
-      5317,
+      5673,
       "triggerHapticFeedback"
     ]
   ],
@@ -1719,15 +1719,15 @@
       "default"
     ],
     [
-      8175,
+      8282,
       "default"
     ],
     [
-      13274,
+      13247,
       "default"
     ],
     [
-      13024,
+      12982,
       "default"
     ]
   ],
@@ -1737,25 +1737,25 @@
       "default"
     ],
     [
-      8175,
+      8282,
       "default"
     ],
     [
-      8238,
+      8305,
       "default"
     ]
   ],
   "privacyQuickPanel": [
     [
-      4926,
+      5068,
       "ShowCurrentGame"
     ],
     [
-      4926,
+      5068,
       "StatusSetting"
     ],
     [
-      13057,
+      13013,
       "default"
     ]
   ],
@@ -1769,57 +1769,57 @@
       "_private"
     ],
     [
-      1192,
+      1193,
       "default"
     ]
   ],
   "quietHours": [
     [
-      10663,
+      10929,
       "shouldNotify"
     ],
     [
-      10692,
+      10948,
       "playInAppMessageSound"
     ]
   ],
   "shareAsQuote": [
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "voiceVolumeBoost": [
     [
-      10457,
+      14478,
       "default"
     ],
     [
-      15012,
+      15532,
       "TableSliderRow"
     ],
     [
-      12030,
+      11884,
       "createVolumeSlider"
     ],
     [
-      16936,
+      17434,
       "default"
     ],
     [
-      15625,
+      16097,
       "updatePendingSettings"
     ],
     [
-      6054,
+      5602,
       "default"
     ],
     [
-      2133,
+      2137,
       "default"
     ],
     [
-      5938,
+      5484,
       "default"
     ]
   ],
@@ -1829,67 +1829,67 @@
       "default"
     ],
     [
-      5004,
+      5147,
       "default"
     ],
     [
-      6855,
+      6074,
       "default"
     ]
   ],
   "copyCodeBlocks": [
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "messageLinkPreview": [
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      6449,
+      6168,
       "default"
     ],
     [
-      1286,
+      1287,
       "HTTP"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ]
   ],
   "favoriteChannels": [
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      4950,
+      5093,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ]
   ],
   "serverEmojiBrowser": [
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      6942,
+      6119,
       "default"
     ],
     [
-      6986,
+      6160,
       "default"
     ]
   ],
@@ -1901,167 +1901,167 @@
   ],
   "wordFilter": [
     [
-      13013,
+      12973,
       "default"
     ]
   ],
   "unreadJump": [
     [
-      6990,
+      5432,
       "default"
     ],
     [
-      4950,
+      5093,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ]
   ],
   "quickReplies": [
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      8238,
+      8305,
       "default"
     ]
   ],
   "invitePreview": [
     [
-      1286,
+      1287,
       "HTTP"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "smoothAnimations": [
     [
-      5314,
+      6696,
       "timingStandard"
     ],
     [
-      5703,
+      5779,
       "springStandard"
     ],
     [
-      17799,
+      18301,
       "ANDROID_PANELS_ANIMATION_CONFIG"
     ],
     [
-      17817,
+      18319,
       "HOME_DRAWER_SETTLE_TIMING"
     ],
     [
-      5330,
+      7654,
       "ACTION_SHEET_SPRING_CONFIG"
     ],
     [
-      17723,
+      18228,
       "StackNavigationAnimationSettings"
     ]
   ],
   "chatExport": [
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      6449,
+      6168,
       "default"
     ],
     [
-      1148,
+      1149,
       "default"
     ]
   ],
   "cleanUsernames": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ],
     [
-      9867,
+      14836,
       "DisplayName"
     ],
     [
-      8637,
+      8722,
       "shouldDisplayGuildTag"
     ],
     [
-      12069,
+      8475,
       "createDisplayNameStylesMobile"
     ]
   ],
   "localNicknames": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      14926,
+      15639,
       "default"
     ]
   ],
   "userTimezones": [
     [
-      8282,
+      8416,
       "default"
     ],
     [
-      13013,
+      12973,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      14926,
+      15639,
       "default"
     ],
     [
-      15135,
+      15979,
       "default"
     ]
   ],
   "guardLeaveGroup": [
     [
-      7905,
+      8017,
       "default"
     ]
   ],
   "noBandwidthKick": [
     [
-      19751,
+      20349,
       "default"
     ],
     [
-      19752,
+      20350,
       "shouldDisableCallIdleDisconnect"
     ]
   ],
@@ -2071,39 +2071,39 @@
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      1098,
+      1099,
       "transitionTo"
     ]
   ],
   "timestampBuilder": [
     [
-      8238,
+      8305,
       "default"
     ]
   ],
   "customWallpaper": [
     [
-      11868,
+      11710,
       "default"
     ],
     [
-      16066,
+      16540,
       "default"
     ],
     [
-      11467,
+      10683,
       "default"
     ],
     [
-      18147,
+      18669,
       "default"
     ],
     [
-      10762,
+      11025,
       "pick"
     ]
   ],
@@ -2113,21 +2113,21 @@
       "default"
     ],
     [
-      1148,
+      1149,
       "default"
     ],
     [
-      10762,
+      11025,
       "pick"
     ]
   ],
   "linkShortener": [
     [
-      8303,
+      6063,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
@@ -2137,105 +2137,105 @@
       "default"
     ],
     [
-      8433,
+      9702,
       "default"
     ],
     [
-      9954,
+      9738,
       "claimQuestReward"
     ],
     [
-      9954,
+      9738,
       "claimQuestSeriesReward"
     ]
   ],
   "stickerConfirm": [
     [
-      8303,
+      6063,
       "default"
     ]
   ],
   "inviteConfirm": [
     [
-      7877,
+      7988,
       "default"
     ]
   ],
   "noSwipeToReply": [
     [
-      12025,
+      11879,
       "useIsMessageSwipeActionsEnabled"
     ]
   ],
   "noAutoEmoji": [
     [
-      4926,
+      5068,
       "InlineEmojiSuggestionsEnabled"
     ]
   ],
   "imageEditor": [
     [
-      10122,
+      9988,
       "default"
     ],
     [
-      8183,
+      6568,
       "CloudUpload"
     ],
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "betterMessageMenu": [
     [
-      12271,
+      12090,
       "default"
     ]
   ],
   "betterMediaViewer": [
     [
-      14197,
+      14787,
       "MediaModalOverlayHeader"
     ]
   ],
   "betterComposer": [
     [
-      13024,
+      12982,
       "default"
     ],
     [
-      8238,
+      8305,
       "default"
     ]
   ],
   "betterProfile": [
     [
-      15135,
+      15979,
       "default"
     ]
   ],
   "betterVoicePanel": [
     [
-      19674,
+      20270,
       "DeafenSwitch"
     ]
   ],
   "betterChannelMenu": [
     [
-      11467,
+      10683,
       "default"
     ]
   ],
   "betterServerMenu": [
     [
-      18147,
+      18669,
       "default"
     ]
   ],
   "betterSettingsNav": [
     [
-      18258,
+      18782,
       "default"
     ]
   ],
@@ -2249,61 +2249,61 @@
       "default"
     ],
     [
-      1388,
+      1389,
       "default"
     ],
     [
-      4950,
+      5093,
       "default"
     ],
     [
-      4972,
+      5115,
       "default"
     ],
     [
-      5911,
+      5444,
       "default"
     ],
     [
-      7712,
+      7802,
       "default"
     ],
     [
-      10663,
+      10929,
       "shouldNotify"
     ],
     [
-      16354,
+      16849,
       "default"
     ],
     [
-      16537,
+      17047,
       "fetchAuthSessions"
     ]
   ],
   "aiReply": [
     [
-      4950,
+      5093,
       "default"
     ],
     [
-      6449,
+      6168,
       "default"
     ],
     [
-      8175,
+      8282,
       "default"
     ],
     [
-      8238,
+      8305,
       "default"
     ],
     [
-      12271,
+      12090,
       "default"
     ],
     [
-      13024,
+      12982,
       "default"
     ]
   ]

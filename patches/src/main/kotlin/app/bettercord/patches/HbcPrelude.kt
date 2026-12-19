@@ -9,13 +9,13 @@ import java.security.MessageDigest
 
 /** Single-load prelude for the SHA-256-pinned HBC98 asset. No rebundling or native JNI hooks. */
 internal object HbcPrelude {
-    // Pinned Discord 357.17 - Stable HBC98 bundle: function count, global function body and string IDs.
-    const val FUNCTION_COUNT = 143927
-    const val GLOBAL_OFFSET = 10989800
-    const val GLOBAL_SIZE = 678786
-    const val GLOBAL_SHA256 = "0a881b95939a532fad27efc608804468840e2fcc48d759500afddde9e51573c0"
-    const val JOIN_ID = 150
-    const val EVAL_ID = 13637
+    // Pinned Discord 359.20 - Stable HBC98 bundle: function count, global function body and string IDs.
+    const val FUNCTION_COUNT = 147470
+    const val GLOBAL_OFFSET = 10845388
+    const val GLOBAL_SIZE = 698758
+    const val GLOBAL_SHA256 = "86420cb22d657808e0f74cb9ae36622b1e8cfe8d9751678cd913125de11f5dad"
+    const val JOIN_ID = 148
+    const val EVAL_ID = 14562
     const val EMPTY_STRING_ID = 255
     /** Longest existing string reused as one prelude piece; longer ones barely shorten the prelude. */
     const val MAX_PIECE = 64
@@ -76,7 +76,7 @@ internal object HbcPrelude {
             raf.seek(offset.toLong())
             val original = ByteArray(size).also { raf.readFully(it) }
             checkSpec(hash(original) == GLOBAL_SHA256) {
-                "Discord global function SHA-256 mismatch; expected 355.10 - Stable"
+                "Discord global function SHA-256 mismatch; expected 359.20 - Stable"
             }
             val table = 128L + intAt(40).toLong() * 12 + intAt(44).toLong() * 4 + intAt(48).toLong() * 4
             val count = intAt(52)

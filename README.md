@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.13"><img src="https://img.shields.io/badge/Stable-v0.0.13-6366f1?style=flat" alt="Stable v0.0.13" /></a>
-  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.3"><img src="https://img.shields.io/badge/Pre--release-v0.0.14--beta.3-f59e0b?style=flat" alt="Pre-release v0.0.14-beta.3" /></a>
+  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4"><img src="https://img.shields.io/badge/Pre--release-v0.0.14--beta.4-f59e0b?style=flat" alt="Pre-release v0.0.14-beta.4" /></a>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest"><img src="https://img.shields.io/badge/Discord-357.17%20Stable-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord 357.17 Stable" /></a>
   <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-188-10b981?style=flat" alt="188 Morphe Patches" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-475569?style=flat" alt="License GPL-3.0" /></a>
@@ -44,7 +44,7 @@
 | Channel | Branch | Version | Notes |
 | :--- | :--- | :--- | :--- |
 | **Stable** | `main` | [`v0.0.13`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.13) | Recommended default — selected automatically in Morphe Manager. |
-| **Pre-release** | `dev` | [`v0.0.14-beta.3`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.3) | Early fixes and UI polish. Enable **Pre-release patches** in Morphe Manager (`refs/heads/dev/patches-bundle.json`). |
+| **Pre-release** | `dev` | [`v0.0.14-beta.4`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4) | Early fixes and UI polish. Enable **Pre-release patches** in Morphe Manager (`refs/heads/dev/patches-bundle.json`). |
 
 **Current status:** Targeting Discord **`357.17 - Stable` (`357017`)** with **`188` patches** signed via **`MorpheSig1` (Ed25519)**. Read-only diagnostics are being added to map Discord's upcoming native/Rust **Phoenix** UI (current JS patches do not run inside Phoenix yet).
 

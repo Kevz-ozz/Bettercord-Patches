@@ -1,3 +1,26 @@
+## [0.0.14-beta.4](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.3...v0.0.14-beta.4) (2026-12-19)
+
+> **Pre-release testing note:** Statically verified and CI built against Discord **`359.20 - Stable`** (`188 / 188` patches applied, `check_dex_refs.py: PASS`, all 105 `HbcPrivacy` targets verified, `495 / 495` UI renders OFF+ON, `105 / 105` feature hooks). **On-device verification is still pending.** If you need to stay on `358.15`, keep `v0.0.14-beta.3` (or lab build `lab-58`).
+
+### ✨ Discord `359.20 - Stable` Port
+
+* **Discord `359.20 - Stable` (`359020`):** Updated HBC98 prelude offsets (`HbcPrelude.kt`), all 105 `HbcPrivacy.kt` targets (incl. Sentry `send`), Metro module IDs across `00_core.js` and feature modules, R8 DEX fingerprints (`LOADER_TASK`, `SURROGATES`, `USER_AGENT_INTERCEPTOR`, `COLOR_UTILS`, `MEDIA_VIEW_LIFECYCLE`, `HIGHLIGHT_DRAWER`, `MATERIAL_YOU_DIRECT_READS`, and `PrivacyPatches.kt`), and `NOTICE` version references (`355.10` → `359.20`)
+* **Project Phoenix Diagnostics (`359.20`):** Updated Phoenix checks for `MainPhoenix`, 6 new `Rn*` classes, `libkrisp_module.so`, and 5 new Hermes flags
+
+### 🐛 Bug Fixes
+
+* **Discord - Metro `global.__c()` Wipe Crash (`#67`):** Removed `global.__c()` (Metro `clear()`) usage that wiped module entries and triggered `Requiring unknown module "287"` / `"190"` `SIGABRT` crashes and empty debug logs
+* **Discord - Badges Safe Mode Bypass (`#65`, `#62`):** Fixed the `!headers` Safe Mode bypass in Badges
+* **Discord - Web Quest Runner 401 Preflight (`#64`):** Added `/users/@me` `401` preflight check with graceful `Skipped` status
+* **Discord - Hide Ignored & Blocked (`#63`):** Added row hooks and `RelationshipStore` fallbacks
+* **Discord - Account Switcher Hardening (`#57`):** Added re-entrancy guard, `invalidTokens` filter, and `dlog` tracing
+* **Discord - Android 17 PiP Fallback (`#32`):** Added `TextureView` fallback for Picture-in-Picture on Android 17
+* **Discord - Stale RPC Clear (`#59`):** Cleared stale RPC state on `CONNECTION_OPEN`
+
+### 🌍 Localization
+
+* **Russian (`#61`):** Expanded Russian translation bundle (`ru.json`) to `4,244` keys
+
 ## [0.0.14-beta.3](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.2...v0.0.14-beta.3) (2026-12-18)
 
 ### ✨ New Features

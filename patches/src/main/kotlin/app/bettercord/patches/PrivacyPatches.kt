@@ -13,7 +13,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 /** Native entry-point guards; interfaces, constructors, cleanup and operational network APIs stay intact. */
 internal object NativePrivacy {
     enum class Result { VOID, TRUE, FALSE, NULL, SELF, EMPTY_STRING, PROMISE_NULL, PROMISE_TRUE, PROMISE_FALSE, PROMISE_EMPTY_ARRAY, NO_AD_ID, AF_SUCCESS, EMPTY_MAP, PROFILE_START, AD_ID_MAP, CALLBACK_NULL, CALLBACK_FALSE, CALLBACK_EMPTY_STRING, BOXED_FALSE, THROWABLE_STRING }
-    data class Target(val owner: String, val name: String, val parameters: List<String>, val returns: String, val result: Result) {
+    data class Target(val owner: String, val name: String, val parameters: List<String>, val returns: String, val result: Result, val optional: Boolean = false) {
         fun matches(method: Method) = method.definingClass == owner && method.name == name &&
             method.parameterTypes.map { it.toString() } == parameters && method.returnType == returns
         fun prefix(method: Method): String {
@@ -124,9 +124,10 @@ internal object NativePrivacy {
         Target("Lcom/discord/crash_reporting/CrashReportingModule;", "getSystemLog", listOf("Lcom/facebook/react/bridge/Callback;"), "V", Result.CALLBACK_EMPTY_STRING),
         Target("Lcom/discord/crash_reporting/CrashReportingModule;", "markCrashHandled", listOf("Ljava/lang/String;"), "V", Result.VOID),
         Target("Lio/sentry/d4;", "j", listOf(), "Ljava/lang/Boolean;", Result.BOXED_FALSE),
-        Target("Lox/p;", "e", listOf("Lcom/facebook/react/bridge/ReactApplicationContext;", "Ll00/b;"), "V", Result.VOID),
-        Target("Lqg/a;", "a", listOf("Ljava/lang/String;"), "V", Result.VOID),
-        Target("Lqg/a;", "b", listOf("[B"), "V", Result.VOID),
+        // 359.20: Lox/h1;->e(ReactApplicationContext, Lju/d0;)V no longer exists as a 2-arg RAC method; keep optional.
+        Target("Lox/h1;", "e", listOf("Lcom/facebook/react/bridge/ReactApplicationContext;", "Lju/d0;"), "V", Result.VOID, optional = true),
+        Target("Lug/a;", "a", listOf("Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lug/a;", "b", listOf("[B"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/d;", "a", listOf(), "Lcom/discord/crash_reporting/c;", Result.NULL),
         Target("Lcom/discord/crash_reporting/d;", "c", listOf("Lcom/discord/crash_reporting/c;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/WebrtcCrashReporting;", "reportWebrtcException", listOf("Ljava/lang/Throwable;"), "Ljava/lang/String;", Result.THROWABLE_STRING),
@@ -134,11 +135,11 @@ internal object NativePrivacy {
         Target("Lcom/discord/crash_reporting/CrashReporting;", "addBreadcrumbBatchBinary", listOf("Ljava/nio/ByteBuffer;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/CrashReporting;", "c", listOf("Ljava/lang/Throwable;", "Z"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/CrashReporting;", "e", listOf("Ljava/lang/String;", "Ljava/lang/String;", "Lcom/discord/crash_reporting/i;"), "V", Result.VOID),
-        Target("Lcom/discord/crash_reporting/CrashReporting;", "g", listOf("Lcom/discord/crash_reporting/h;", "Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
-        Target("Lcom/discord/crash_reporting/CrashReporting;", "h", listOf("J", "Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lcom/discord/crash_reporting/CrashReporting;", "h", listOf("Lcom/discord/crash_reporting/h;", "Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lcom/discord/crash_reporting/CrashReporting;", "i", listOf("J", "Ljava/lang/String;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/CrashReporting;", "libdiscoreAddBreadcrumb", listOf("Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/CrashReporting;", "libdiscoreEmitRustPanic", listOf("Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/String;"), "Ljava/lang/String;", Result.EMPTY_STRING),
-        Target("Lio/sentry/android/core/d1;", "b", listOf("Landroid/content/Context;", "Lio/sentry/android/core/j0;", "Lio/sentry/c4;"), "V", Result.VOID),
+        Target("Lio/sentry/android/core/d1;", "b", listOf("Landroid/content/Context;", "Lio/sentry/android/core/k0;", "Lio/sentry/c4;"), "V", Result.VOID),
         Target("Lio/sentry/android/core/SentryInitProvider;", "onCreate", listOf(), "Z", Result.TRUE),
         Target("Lcom/discord/crash_reporting/NativeCrashReporting\$Companion;", "initNative", listOf("Z"), "V", Result.VOID),
         Target("Lio/sentry/react/RNSentryModule;", "initNativeSdk", listOf("Lcom/facebook/react/bridge/ReadableMap;", "Lcom/facebook/react/bridge/Promise;"), "V", Result.PROMISE_FALSE),
@@ -161,19 +162,19 @@ internal object NativePrivacy {
         Target("Lio/sentry/react/RNSentryModule;", "stopProfiling", listOf(), "Lcom/facebook/react/bridge/WritableMap;", Result.EMPTY_MAP),
         Target("Lio/sentry/react/RNSentryModule;", "getCurrentReplayId", listOf(), "Ljava/lang/String;", Result.NULL),
         Target("Lio/sentry/react/RNSentryModule;", "setActiveSpanId", listOf("Ljava/lang/String;"), "Z", Result.FALSE),
-        Target("Lcom/discord/crash_reporting/q;", "d", listOf(), "V", Result.VOID),
+        Target("Lcom/discord/crash_reporting/p;", "d", listOf(), "V", Result.VOID),
     )
     val telemetry = listOf(
         Target("Lcom/discord/metric_monitor/MetricMonitorModule;", "addListener", listOf("Ljava/lang/String;"), "V", Result.VOID),
         Target("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;", "enableTouchLogging", listOf(), "V", Result.VOID),
         Target("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;", "disableTouchLogging", listOf(), "V", Result.VOID),
-        Target("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;", "onEventRecognized", listOf("Ly8/c;"), "V", Result.VOID),
-        Target("Ly8/d;", "c", listOf("Landroid/app/Activity;"), "V", Result.VOID),
-        Target("Ly8/d;", "b", listOf(), "V", Result.VOID),
-        Target("Ly8/d;", "h", listOf(), "V", Result.VOID),
-        Target("Ly8/d;", "f", listOf("Ly8/c;"), "V", Result.VOID),
-        Target("Ly8/d;", "g", listOf("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;"), "V", Result.VOID),
-        Target("Ly8/d;", "j", listOf("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;"), "V", Result.VOID),
+        Target("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;", "onEventRecognized", listOf("La9/c;"), "V", Result.VOID),
+        Target("La9/h;", "c", listOf("Landroid/app/Activity;"), "V", Result.VOID),
+        Target("La9/h;", "b", listOf(), "V", Result.VOID),
+        Target("La9/h;", "h", listOf(), "V", Result.VOID),
+        Target("La9/h;", "f", listOf("La9/c;"), "V", Result.VOID),
+        Target("La9/h;", "g", listOf("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;"), "V", Result.VOID),
+        Target("La9/h;", "j", listOf("Lcom/discord/analytics/touch/TouchEventAnalyticsModule;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/t;", "e", listOf("Landroid/content/ContextWrapper;", "Lcom/discord/crash_reporting/z;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/t;", "a", listOf("Ljava/lang/String;", "J", "Ljava/lang/String;", "Ljava/util/Map;", "Ljava/util/List;"), "V", Result.VOID),
         Target("Lcom/discord/crash_reporting/t;", "c", listOf("Lcom/discord/crash_reporting/y;"), "V", Result.VOID),
@@ -198,20 +199,20 @@ internal object NativePrivacy {
         // JankSessionRecorder spawns a background thread and opens two SharedPreferences stores on startup,
         // and JankScreenContext locks segmentLock on every screen change. Note: webview/d->run() is R8-merged
         // in 357.17 with WebView & Appearance Runnables, so disableTelemetry guards case 5 via [guardJankRunnable].
-        Target("Lmf/h;", "c", listOf(), "V", Result.VOID),
-        Target("Lmf/h;", "d", listOf("J"), "V", Result.VOID),
-        Target("Lmf/h;", "e", listOf("Lmf/g;", "Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
-        Target("Lmf/h;", "g", listOf("Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
-        Target("Lmf/h;", "h", listOf(), "V", Result.VOID),
-        Target("Lmf/h;", "i", listOf("Ljava/lang/String;"), "V", Result.VOID),
-        Target("Lmf/g;", "a", listOf("Lmf/g;"), "V", Result.VOID),
+        Target("Lpf/h;", "c", listOf(), "V", Result.VOID),
+        Target("Lpf/h;", "d", listOf("J"), "V", Result.VOID),
+        Target("Lpf/h;", "e", listOf("Lpf/g;", "Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lpf/h;", "g", listOf("Ljava/lang/String;", "Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lpf/h;", "h", listOf(), "V", Result.VOID),
+        Target("Lpf/h;", "i", listOf("Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lpf/g;", "a", listOf("Lpf/g;"), "V", Result.VOID),
         Target("Lcom/discord/jank_stats/JankSessionModule;", "hydrateLaunchId", listOf("Ljava/lang/String;"), "V", Result.VOID),
         Target("Lcom/discord/jank_stats/JankSessionModule;", "ackReports", listOf("Lcom/facebook/react/bridge/ReadableArray;"), "V", Result.VOID),
         Target("Lcom/discord/jank_stats/JankSessionModule;", "surfaceClosed", listOf("Ljava/lang/String;"), "V", Result.VOID),
         // Native startup markers and ART profile telemetry only feed TTI analytics.
-        Target("Lcom/discord/crash_reporting/q;", "logMarker", listOf("Lcom/facebook/react/bridge/ReactMarkerConstants;", "Ljava/lang/String;", "I"), "V", Result.VOID),
-        Target("Lcom/discord/tti_manager/TTIMetrics;", "a", listOf("J", "Ljava/lang/String;", "Ljava/lang/String;", "Z"), "V", Result.VOID),
-        Target("Lcom/discord/tti_manager/TTIMetrics;", "b", listOf("Lcom/discord/tti_manager/TTIMetrics;", "Ljava/lang/String;"), "V", Result.VOID),
+        Target("Lcom/discord/crash_reporting/p;", "logMarker", listOf("Lcom/facebook/react/bridge/ReactMarkerConstants;", "Ljava/lang/String;", "I"), "V", Result.VOID),
+        Target("Lcom/discord/tti_manager/TTIMetrics;", "a", listOf("J", "Ljava/lang/String;", "Ljava/lang/String;", "Z"), "V", Result.VOID, optional = true),
+        Target("Lcom/discord/tti_manager/TTIMetrics;", "b", listOf("Lcom/discord/tti_manager/TTIMetrics;", "Ljava/lang/String;"), "V", Result.VOID, optional = true),
         Target("Lcom/discord/tti_manager/TTIModule;", "getAndroidArtProfileTelemetry", listOf("Lcom/facebook/react/bridge/Promise;"), "V", Result.PROMISE_NULL),
         Target("Lcom/discord/tti_manager/TTIManagerModule;", "getAllNativeTimestamps", listOf("Lcom/facebook/react/bridge/Promise;"), "V", Result.PROMISE_EMPTY_ARRAY),
         Target("Lcom/discord/tti_manager/TTIManagerModule;", "trackTTILogged", listOf(), "V", Result.VOID),
@@ -224,7 +225,7 @@ internal object NativePrivacy {
         // The two places that actually ask Google Play services for the ID: Google's AdvertisingIdClient,
         // and AppsFlyer's own copy of it. AppsFlyer reads the ID itself, so this used to keep working
         // whenever Disable install attribution wasn't selected.
-        Target("Lnu/b;", "a", listOf("Landroid/content/Context;"), "Lnu/a;", Result.NO_AD_ID),
+        Target("Lpu/b;", "a", listOf("Landroid/content/Context;"), "Lpu/a;", Result.NO_AD_ID),
         Target("Lcom/appsflyer/internal/AFb1qSDK;", "AFAdRevenueData", listOf("Landroid/content/Context;"), "Lcom/appsflyer/internal/AFb1qSDK\$AFa1uSDK;", Result.NO_AD_ID),
     )
     val attribution = listOf(
@@ -278,7 +279,7 @@ private val telemetryProducers = rawResourcePatch {
     execute { HbcPrivacy.apply(get("assets/index.android.bundle"), HbcPrivacy.telemetry) }
 }
 
-private const val OKHTTP_CALL = "Lo90/h;"
+private const val OKHTTP_CALL = "Lq90/h;"
 internal const val JANK_RUNNABLE = "Lcom/reactnativecommunity/webview/d;"
 internal const val JANK_RUNNABLE_CASE = 5
 internal const val JANK_RUNNABLE_GUARD_SIZE = 6
@@ -310,7 +311,62 @@ internal fun guardJankRunnable(method: MutableMethod) {
     """.trimIndent())
 }
 
-private fun installOkHttpHostGuard(method: MutableMethod, suffix: String, domains: List<String>) {
+private data class OkHttpHostGuardTypes(
+    val urlType: String,
+    val builderType: String,
+    val protocolType: String,
+    val bodyType: String,
+    val emptyBodyHolder: String,
+    val emptyBodyType: String,
+)
+
+private fun app.morphe.patcher.patch.BytecodePatchContext.resolveOkHttpHostGuardTypes(): OkHttpHostGuardTypes {
+    var urlType: String? = null
+    var builderType: String? = null
+    var protocolType: String? = null
+    var bodyType: String? = null
+    classDefForEach { cls ->
+        if (cls.type == OKHTTP_REQUEST) {
+            urlType = cls.instanceFields.firstOrNull { it.name == "a" }?.type
+        }
+        val hasBuild = cls.methods.any { it.name == "a" && it.parameters.isEmpty() && it.returnType == OKHTTP_RESPONSE }
+        if (hasBuild) {
+            val fields = cls.instanceFields.associateBy { it.name }
+            if (fields["a"]?.type == OKHTTP_REQUEST && fields["c"]?.type == "I" && fields["d"]?.type == "Ljava/lang/String;" &&
+                fields["b"] != null && fields["g"] != null) {
+                builderType = cls.type
+                protocolType = fields["b"]!!.type
+                bodyType = fields["g"]!!.type
+            }
+        }
+    }
+    val resolvedUrl = urlType ?: throw PatchException("OkHttp HttpUrl field missing on $OKHTTP_REQUEST")
+    val resolvedBuilder = builderType ?: throw PatchException("OkHttp Response.Builder missing for $OKHTTP_RESPONSE")
+    val resolvedProtocol = protocolType ?: throw PatchException("OkHttp Protocol field missing on $resolvedBuilder")
+    val resolvedBody = bodyType ?: throw PatchException("OkHttp ResponseBody field missing on $resolvedBuilder")
+
+    var emptyBodyHolder: String? = null
+    var emptyBodyType: String? = null
+    classDefForEach { cls ->
+        val sfields = cls.staticFields.associateBy { it.name }
+        if (sfields["a"]?.type == "[B" && sfields["b"]?.type == OKHTTP_HEADERS && sfields["c"] != null) {
+            emptyBodyHolder = cls.type
+            emptyBodyType = sfields["c"]!!.type
+        }
+    }
+    val resolvedHolder = emptyBodyHolder ?: throw PatchException("OkHttp Util empty response body holder missing")
+    val resolvedEmptyBody = emptyBodyType ?: throw PatchException("OkHttp empty ResponseBody field missing on $resolvedHolder")
+    return OkHttpHostGuardTypes(
+        urlType = resolvedUrl,
+        builderType = resolvedBuilder,
+        protocolType = resolvedProtocol,
+        bodyType = resolvedBody,
+        emptyBodyHolder = resolvedHolder,
+        emptyBodyType = resolvedEmptyBody,
+    )
+}
+
+private fun installOkHttpHostGuard(method: MutableMethod, suffix: String, domains: List<String>, types: OkHttpHostGuardTypes) {
     val insns = method.implementation?.instructions?.toList()
         ?: throw PatchException("$OKHTTP_CALL->${method.name} has no code")
     if (method.definingClass != OKHTTP_CALL || method.returnType != OKHTTP_RESPONSE ||
@@ -335,9 +391,9 @@ private fun installOkHttpHostGuard(method: MutableMethod, suffix: String, domain
     method.addInstructions(0, """
         iget-object v0, p0, $OKHTTP_CALL->e:$OKHTTP_REQUEST
         if-eqz v0, :bettercord_net_ok_$suffix
-        iget-object v1, v0, $OKHTTP_REQUEST->a:Lk90/x;
+        iget-object v1, v0, $OKHTTP_REQUEST->a:${types.urlType}
         if-eqz v1, :bettercord_net_ok_$suffix
-        iget-object v1, v1, Lk90/x;->d:Ljava/lang/String;
+        iget-object v1, v1, ${types.urlType}->d:Ljava/lang/String;
         if-eqz v1, :bettercord_net_ok_$suffix
         sget-object v2, Ljava/util/Locale;->US:Ljava/util/Locale;
         invoke-virtual {v1, v2}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
@@ -345,18 +401,18 @@ private fun installOkHttpHostGuard(method: MutableMethod, suffix: String, domain
         $matchBlocks
         goto :bettercord_net_ok_$suffix
         :bettercord_net_block_$suffix
-        new-instance v2, Lk90/m0;
-        invoke-direct {v2}, Lk90/m0;-><init>()V
-        iput-object v0, v2, Lk90/m0;->a:$OKHTTP_REQUEST
-        sget-object v3, Lk90/g0;->i:Lk90/g0;
-        iput-object v3, v2, Lk90/m0;->b:Lk90/g0;
+        new-instance v2, ${types.builderType}
+        invoke-direct {v2}, ${types.builderType}-><init>()V
+        iput-object v0, v2, ${types.builderType}->a:$OKHTTP_REQUEST
+        sget-object v3, ${types.protocolType}->i:${types.protocolType}
+        iput-object v3, v2, ${types.builderType}->b:${types.protocolType}
         const/16 v3, 0xcc
-        iput v3, v2, Lk90/m0;->c:I
+        iput v3, v2, ${types.builderType}->c:I
         const-string v3, "No Content"
-        iput-object v3, v2, Lk90/m0;->d:Ljava/lang/String;
-        sget-object v3, Ll90/b;->c:Lk90/o0;
-        iput-object v3, v2, Lk90/m0;->g:Lk90/p0;
-        invoke-virtual {v2}, Lk90/m0;->a()$OKHTTP_RESPONSE
+        iput-object v3, v2, ${types.builderType}->d:Ljava/lang/String;
+        sget-object v3, ${types.emptyBodyHolder}->c:${types.emptyBodyType}
+        iput-object v3, v2, ${types.builderType}->g:${types.bodyType}
+        invoke-virtual {v2}, ${types.builderType}->a()$OKHTTP_RESPONSE
         move-result-object v0
         return-object v0
         :bettercord_net_ok_$suffix
@@ -373,13 +429,24 @@ val disableCrashReporting = bytecodePatch(
     section(PRIVACY)
     dependsOn(passkeyErrorHint, crashTransport)
     execute {
-        for (target in NativePrivacy.crash) target.install(Fingerprint(
-            definingClass = target.owner, name = target.name, parameters = target.parameters, returnType = target.returns
-        ).method)
+        for (target in NativePrivacy.crash) {
+            val fp = Fingerprint(
+                definingClass = target.owner, name = target.name, parameters = target.parameters, returnType = target.returns
+            )
+            val method = if (target.optional) fp.methodOrNull else fp.method
+            if (method == null) {
+                java.util.logging.Logger.getLogger("Bettercord").info(
+                    "Skipping optional crash target ${target.owner}->${target.name} (absent in this Discord build)"
+                )
+            } else {
+                target.install(method)
+            }
+        }
         installOkHttpHostGuard(
             Fingerprint(definingClass = OKHTTP_CALL, name = "h", returnType = OKHTTP_RESPONSE, parameters = listOf()).method,
             "crash",
-            listOf("sentry.io", "bugsnag.com")
+            listOf("sentry.io", "bugsnag.com"),
+            resolveOkHttpHostGuardTypes()
         )
     }
 }
@@ -393,16 +460,27 @@ val disableTelemetry = bytecodePatch(
     section(PRIVACY)
     dependsOn(passkeyErrorHint, telemetryProducers)
     execute {
-        for (target in NativePrivacy.telemetry) target.install(Fingerprint(
-            definingClass = target.owner, name = target.name, parameters = target.parameters, returnType = target.returns
-        ).method)
+        for (target in NativePrivacy.telemetry) {
+            val fp = Fingerprint(
+                definingClass = target.owner, name = target.name, parameters = target.parameters, returnType = target.returns
+            )
+            val method = if (target.optional) fp.methodOrNull else fp.method
+            if (method == null) {
+                java.util.logging.Logger.getLogger("Bettercord").info(
+                    "Skipping optional telemetry target ${target.owner}->${target.name} (absent in this Discord build)"
+                )
+                continue
+            }
+            target.install(method)
+        }
         guardJankRunnable(Fingerprint(
             definingClass = JANK_RUNNABLE, name = "run", parameters = listOf(), returnType = "V"
         ).method)
         installOkHttpHostGuard(
             Fingerprint(definingClass = OKHTTP_CALL, name = "h", returnType = OKHTTP_RESPONSE, parameters = listOf()).method,
             "telemetry",
-            listOf("app-measurement.com", "firebaselogging-pa.googleapis.com")
+            listOf("app-measurement.com", "firebaselogging-pa.googleapis.com"),
+            resolveOkHttpHostGuardTypes()
         )
     }
 }
@@ -422,7 +500,8 @@ val disableAttribution = bytecodePatch(
         installOkHttpHostGuard(
             Fingerprint(definingClass = OKHTTP_CALL, name = "h", returnType = OKHTTP_RESPONSE, parameters = listOf()).method,
             "attr",
-            listOf("appsflyer.com", "appsflyersdk.com")
+            listOf("appsflyer.com", "appsflyersdk.com"),
+            resolveOkHttpHostGuardTypes()
         )
     }
 }

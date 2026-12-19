@@ -61,14 +61,15 @@ test("Phoenix bridge findByProps rejects i18n decoys when present", () => {
   if (end < idx) throw new Error("Could not slice findByProps block");
   const body = "const obj = { " + src.slice(idx, end) + " }; module.exports = obj;";
   const fakeGlobal = {
-    __c: () => ({
-      1: { isInitialized: true, publicModule: { exports: { get: () => {}, post: () => {}, locale: "en-US", ast: {}, currentLocale: "en-US", messages: {} } } },
-      2: { isInitialized: false, publicModule: { exports: { get: () => {}, post: () => {} } } },
-      3: { isInitialized: true, publicModule: { exports: { default: { get: () => {}, post: () => {}, patch: () => {} } } } },
-    }),
+    __c: () => { throw new Error("global.__c() is Metro clear() and must never be called!"); },
   };
+  const fakeCaptured = new Map([
+    [1, { exports: { get: () => {}, post: () => {}, locale: "en-US", ast: {}, currentLocale: "en-US", messages: {} } }],
+    [2, null],
+    [3, { exports: { default: { get: () => {}, post: () => {}, patch: () => {} } } }],
+  ]);
   const m = { exports: {} };
-  new Function("global", "dlog", "dlogText", "module", body)(fakeGlobal, () => {}, e => String(e), m);
+  new Function("global", "capturedModules", "dlog", "dlogText", "module", body)(fakeGlobal, fakeCaptured, () => {}, e => String(e), m);
   const hit = m.exports.findByProps(["get", "post"], ["locale", "ast", "currentLocale", "messages"]);
   if (!hit || typeof hit.patch !== "function") {
     throw new Error("findByProps failed to reject i18n/uninitialized decoys");

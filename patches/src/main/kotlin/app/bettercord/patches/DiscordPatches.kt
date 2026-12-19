@@ -17,15 +17,15 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val INSTANCE = "Lcom/facebook/react/runtime/ReactInstance;"
-internal const val LOADER_TASK = "Lcq/m;"
+internal const val LOADER_TASK = "Leq/m;"
 internal val discord = Compatibility(
     packageName = "com.discord",
     name = "Discord",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x5865F2,
     targets = listOf(AppTarget(
-        version = "357.17 - Stable",
-        versionCode = 357017,
+        version = "359.20 - Stable",
+        versionCode = 359020,
         minSdk = 26
     ))
 )
@@ -178,7 +178,7 @@ private object BundleLoader : Fingerprint(
     definingClass = LOADER_TASK,
     name = "a",
     returnType = "Ljava/lang/Object;",
-    parameters = listOf("Ldq/g;"),
+    parameters = listOf("Lfq/g;"),
     strings = listOf("ReactInstance.loadJSBundle")
 )
 
@@ -198,12 +198,12 @@ internal val packagedDiscordBundle = bytecodePatch {
             definingClass = BUNDLE_UPDATER,
             name = "b",
             returnType = "Ljava/util/concurrent/Future;",
-            parameters = listOf("Lq9/a0;", "I", "Lo30/g;", "I")
+            parameters = listOf("Ls9/z;", "I", "Lmc/f1;", "I")
         ).method)
     }
 }
 
-internal const val BUNDLE_UPDATER = "Lq9/a0;"
+internal const val BUNDLE_UPDATER = "Ls9/z;"
 /** Instructions [skipLaunchOtaChecks] adds before Discord's own code, counting the nop its label lands on. */
 internal const val OTA_GUARD_SIZE = 4
 
@@ -218,7 +218,7 @@ internal const val OTA_GUARD_SIZE = 4
  */
 internal fun skipLaunchOtaChecks(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("OTA check has no code")
-    if (method.definingClass != BUNDLE_UPDATER || method.parameterTypes.map { it.toString() } != listOf("Lq9/a0;", "I", "Lo30/g;", "I") ||
+    if (method.definingClass != BUNDLE_UPDATER || method.parameterTypes.map { it.toString() } != listOf("Ls9/z;", "I", "Lmc/f1;", "I") ||
         method.returnType != "Ljava/util/concurrent/Future;" || implementation.registerCount - 4 < 1)
         throw PatchException("BundleUpdater.checkForUpdate ABI changed")
     requireLowRegisters(method)
@@ -253,7 +253,7 @@ internal fun pinPackagedDiscordBundle(method: app.morphe.patcher.util.proxy.muta
     val loaderReg = loadInsn.registerC
     val ctxCast = code.take(loadAt).lastOrNull { ins ->
         ins.opcode == com.android.tools.smali.dexlib2.Opcode.CHECK_CAST &&
-            ((ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() == "Lcq/f;")
+            ((ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() == "Leq/f;")
     } as? com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
         ?: throw PatchException("BridgelessReactContext register missing from $LOADER_TASK")
     val ctxReg = ctxCast.registerA
@@ -358,42 +358,52 @@ internal fun diagnosticsBridge(method: app.morphe.patcher.util.proxy.mutableType
     """)
 }
 
+/** Finds super.onCreate() at the top of MainApplication.onCreate (index 0, or index 1 after move-object/from16 when >16 regs). */
+private fun findAppSuperOnCreateIndex(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod): Int {
+    val insns = method.implementation?.instructions?.toList()
+        ?: throw PatchException("MainApplication.onCreate has no code")
+    val idx = insns.take(4).indexOfFirst { ins ->
+        (ins.opcode == com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER ||
+            ins.opcode == com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER_RANGE) &&
+            (ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() ==
+            "Landroid/app/Application;->onCreate()V"
+    }
+    if (idx < 0) throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
+    return idx
+}
+
 /** Inserts an Application.onCreate init call after super.onCreate() and after Diagnostics.init() if already installed. */
 internal fun insertAfterAppInit(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod, instruction: String) {
-    requireLowRegisters(method)
-    val insns = method.implementation?.instructions
-    val first = insns?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    val targetMethodRef = instruction.trim().substringAfter("}, ").trim()
-    if (insns.take(12).any {
+    val insns = method.implementation?.instructions?.toList()
+        ?: throw PatchException("MainApplication.onCreate has no code")
+    val superIdx = findAppSuperOnCreateIndex(method)
+    val safeInstruction = instruction.replace("invoke-static {p0},", "invoke-static/range {p0 .. p0},")
+    val targetMethodRef = safeInstruction.trim().substringAfter("}, ").trim()
+    if (insns.take(superIdx + 12).any {
             ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference)
                 ?.toString() == targetMethodRef
         }) {
         throw PatchException("${method.definingClass}->${method.name} already invokes $targetMethodRef")
     }
-    val secondRef = (insns.getOrNull(1) as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    val index = if (secondRef == "$DIAGNOSTICS->init(Landroid/content/Context;)V") 2 else 1
-    method.addInstructions(index, instruction)
+    val afterSuper = superIdx + 1
+    val nextRef = (insns.getOrNull(afterSuper) as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
+    val index = if (nextRef == "$DIAGNOSTICS->init(Landroid/content/Context;)V") afterSuper + 1 else afterSuper
+    method.addInstructions(index, safeInstruction)
 }
 
 /** Installs the crash catcher right after Application.onCreate's super call, before Discord starts anything else. */
 internal fun readDiagnostics(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    requireLowRegisters(method)
-    val insns = method.implementation?.instructions
-    val first = insns?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
+    val insns = method.implementation?.instructions?.toList()
+        ?: throw PatchException("MainApplication.onCreate has no code")
+    val superIdx = findAppSuperOnCreateIndex(method)
     val initRef = "$DIAGNOSTICS->init(Landroid/content/Context;)V"
-    if (insns.take(4).any {
+    if (insns.take(superIdx + 4).any {
             ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference)
                 ?.toString() == initRef
         }) {
         throw PatchException("${method.definingClass}->${method.name} already invokes $initRef")
     }
-    method.addInstructions(1, "invoke-static {p0}, $initRef")
+    method.addInstructions(superIdx + 1, "invoke-static/range {p0 .. p0}, $initRef")
 }
 
 /** Registers isolated :bettercord_restart trampoline Activity for BAL-safe cold restarts. */
@@ -429,21 +439,21 @@ internal val diagnostics = bytecodePatch {
         diagnosticsBridge(fingerprintMethod(FILE_MODULE, "clearFolder", "V", listOf("Ljava/lang/String;", "Ljava/lang/String;", PROMISE)))
         readDiagnostics(fingerprintMethod("Lcom/discord/MainApplication;", "onCreate", "V"))
         // Pause GIF animations during ChatListView fast flings (#27) when performanceBoost + perfPauseScrollGifs are ON.
-        val scrollMethod = fingerprintMethod("Lzb/f0;", "a", "V", listOf("Landroidx/recyclerview/widget/RecyclerView;", "I"))
+        val scrollMethod = fingerprintMethod("Lbc/u0;", "a", "V", listOf("Landroidx/recyclerview/widget/RecyclerView;", "I"))
         requireLowRegisters(scrollMethod)
         requireUnpatched(scrollMethod, "ScrollPerf")
         scrollMethod.addInstructions(0, "invoke-static {p1, p2}, Lapp/bettercord/diag/ScrollPerf;->onScrollStateChanged(Ljava/lang/Object;I)V")
 
         val draweeMethod = Fingerprint(
-            definingClass = "Lfo/a;",
-            name = "C",
+            definingClass = "Lir/a;",
+            name = "N",
             returnType = "V",
             parameters = listOf(
                 "Lcom/facebook/drawee/view/SimpleDraweeView;",
                 "Ljava/lang/String;",
                 "Ljava/lang/Boolean;",
                 "Ljava/lang/Boolean;",
-                "Lpm/h;",
+                "Lrm/h;",
                 "Ljava/lang/Integer;",
                 "Ljava/lang/Integer;",
                 "Ljava/lang/String;"
@@ -455,7 +465,7 @@ internal val diagnostics = bytecodePatch {
         val autoPlayIdx = draweeInsns.indexOfFirst { ins ->
             ins.opcode == Opcode.IPUT_BOOLEAN &&
                 ((ins as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference)?.let {
-                    it.definingClass == "Lpm/f;" && it.name == "g"
+                    it.definingClass == "Lrm/f;" && it.name == "g"
                 } == true
         }
         if (autoPlayIdx < 0) throw PatchException("Lfo/a;->C autoPlay field Lpm/f;->g missing")
@@ -477,7 +487,7 @@ internal val diagnostics = bytecodePatch {
 private val screenshareForegroundServiceFix = bytecodePatch {
     execute {
         val method = Fingerprint(
-            definingClass = "Lgj/d;",
+            definingClass = "Lgc/a0;",
             name = "invoke",
             returnType = "Ljava/lang/Object;",
             parameters = listOf("Ljava/lang/Object;"),
@@ -1054,7 +1064,7 @@ val hiddenChannels = bundledPlugin("hiddenChannels", "Show hidden channels", "Ch
 
 internal const val REPLY_PREVIEW = "Lcom/discord/chat/presentation/message/MessageViewReplyPreview;"
 internal const val REPLY_LAMBDA_CLASS = "Lcom/discord/crash_reporting/j;"
-internal const val REPLY_BINDING = "Lkb/b0;"
+internal const val REPLY_BINDING = "Lmb/d0;"
 internal const val BRIDGE_MESSAGE = "Lcom/discord/chat/bridge/Message;"
 /** Instructions [pastelReplyText] adds at index 0 of [REPLY_LAMBDA_CLASS]->invoke, counting the nop its label lands on. */
 internal const val PASTEL_REPLY_GUARD_SIZE = 27
@@ -1066,7 +1076,11 @@ internal const val PASTEL_REPLY_GUARD_SIZE = 27
  * when `d == 14` (`v` is [BRIDGE_MESSAGE], `i` is [REPLY_PREVIEW]), this sets `replyText` (`O`) to the replied
  * message's `textColor`, or Discord's theme default when null, using only `v0-v2` before Discord overwrites them.
  */
-internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
+internal fun pastelReplyText(
+    method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod,
+    themeManager: String = "Lel/m0;",
+    themeClass: String = "Lel/i;",
+) {
     val implementation = method.implementation ?: throw PatchException("Reply preview text has no code")
     if (method.definingClass != REPLY_LAMBDA_CLASS || method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/Object;") ||
         method.returnType != "Ljava/lang/Object;" || implementation.registerCount < 16)
@@ -1090,9 +1104,9 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         invoke-virtual {v2}, $BRIDGE_MESSAGE->getTextColor()Ljava/lang/Integer;
         move-result-object v1
         if-nez v1, :bettercord_reply_color
-        invoke-static {}, Lbl/l0;->a()Lbl/i;
+        invoke-static {}, $themeManager->a()$themeClass
         move-result-object v1
-        invoke-virtual {v1}, Lbl/i;->F()I
+        invoke-virtual {v1}, $themeClass->F()I
         move-result v1
         goto :bettercord_reply_set
         :bettercord_reply_color
@@ -1123,13 +1137,32 @@ val pastelize = bytecodePatch(
     dependsOn(bettercordSettings)
     execute {
         additionalSelections += "pastelize"
+        var themeManager: String? = null
+        var themeClass: String? = null
+        classDefForEach { cls ->
+            val hasInit = cls.methods.any { m ->
+                m.name == "b" && m.returnType == "V" &&
+                    m.parameterTypes.map { it.toString() } == listOf("Lcom/discord/MainApplication;")
+            }
+            if (hasInit) {
+                val getter = cls.methods.firstOrNull { m ->
+                    m.name == "a" && m.parameterTypes.isEmpty() && m.returnType.startsWith("L") && m.returnType != "Ljava/lang/Object;"
+                }
+                if (getter != null) {
+                    themeManager = cls.type
+                    themeClass = getter.returnType
+                }
+            }
+        }
+        val resolvedThemeManager = themeManager ?: throw PatchException("Discord ThemeManager class missing")
+        val resolvedThemeClass = themeClass ?: throw PatchException("Discord Theme class missing on $resolvedThemeManager")
         pastelReplyText(Fingerprint(
             definingClass = REPLY_LAMBDA_CLASS,
             name = "invoke",
             returnType = "Ljava/lang/Object;",
             parameters = listOf("Ljava/lang/Object;"),
             strings = listOf("getPaint(...)")
-        ).method)
+        ).method, resolvedThemeManager, resolvedThemeClass)
     }
 }
 
@@ -1148,8 +1181,8 @@ val serverInfo = bundledPlugin("serverInfo", "Server info", "Hold a server's ico
 @Suppress("unused")
 val serverEdit = bundledPlugin("serverEdit", "Edit servers locally", "Give any server your own name and icon. Only you see them. Based on EditServers by mwittrien.")
 
-internal const val FONT_MANAGER = "Lqo/c;"
-internal const val FONT_STYLE = "Lqo/b;"
+internal const val FONT_MANAGER = "Lso/c;"
+internal const val FONT_STYLE = "Lso/b;"
 internal const val SYSTEM_FONT = "Lapp/bettercord/font/SystemFont;"
 /** Instructions [useSystemFont] adds before Discord's own font lookup, counting the nop its label lands on. */
 internal const val SYSTEM_FONT_GUARD_SIZE = 16
@@ -1256,7 +1289,7 @@ val forceSystemFont = bytecodePatch(
     }
 }
 
-internal const val SURROGATES = "Lh7/t;"
+internal const val SURROGATES = "Lcom/facebook/imagepipeline/nativecode/c;"
 internal const val SYSTEM_EMOJI = "Lapp/bettercord/emoji/SystemEmoji;"
 /** Instructions [useSystemEmoji] adds before Discord's own emoji picture lookup, counting the nop its label lands on. */
 internal const val SYSTEM_EMOJI_GUARD_SIZE = 7
@@ -1331,7 +1364,7 @@ val forceSystemEmojis = bytecodePatch(
         additionalSelections += "systemEmoji"
         useSystemEmoji(Fingerprint(
             definingClass = SURROGATES,
-            name = "D",
+            name = "n0",
             returnType = "Ljava/lang/String;",
             parameters = listOf("Ljava/lang/String;"),
             strings = listOf("asset:///emoji-")
@@ -1547,11 +1580,11 @@ val messageHighlights = bytecodePatch(
     }
 }
 
-internal const val USER_AGENT_INTERCEPTOR = "Lcom/discord/nativeapp/modules/ea;"
-internal const val OKHTTP_CHAIN = "Lk90/y;"
-internal const val OKHTTP_REQUEST = "Lk90/h0;"
-internal const val OKHTTP_HEADERS = "Lk90/w;"
-internal const val OKHTTP_RESPONSE = "Lk90/n0;"
+internal const val USER_AGENT_INTERCEPTOR = "Lcom/discord/nativeapp/modules/da;"
+internal const val OKHTTP_CHAIN = "Lm90/y;"
+internal const val OKHTTP_REQUEST = "Lm90/i0;"
+internal const val OKHTTP_HEADERS = "Lm90/w;"
+internal const val OKHTTP_RESPONSE = "Lm90/o0;"
 /** The start of the Windows desktop User-Agent that Quest Completer sends Play and Activity heartbeats with. */
 internal const val QUEST_DESKTOP_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/"
 /** Instructions [keepDesktopQuestAgent] adds at index 0, counting the nop its label lands on. */
@@ -1675,7 +1708,7 @@ internal fun materialYouBridge(method: app.morphe.patcher.util.proxy.mutableType
     """)
 }
 
-internal const val COLOR_UTILS = "Lcl/c;"
+internal const val COLOR_UTILS = "Lfl/c;"
 /** Instructions [materialYouNativeColors] adds before Discord's saturation code, counting the nop its label lands on. */
 internal const val MATERIAL_YOU_NATIVE_SIZE = 5
 
@@ -1729,14 +1762,14 @@ internal fun materialYouDirectColors(method: app.morphe.patcher.util.proxy.mutab
 
 /** The native views that read brand colors directly: class, method name, parameter types. */
 internal val MATERIAL_YOU_DIRECT_READS = listOf(
-    Triple("Lkc/l;", "v",
-        listOf("Lcom/discord/core/DCDButton;", "Lea/c;", "J", "Ljava/lang/String;", "Lbk/c;")),
-    Triple("Lkc/d0;", "<init>",
+    Triple("Lmc/l;", "v",
+        listOf("Lcom/discord/core/DCDButton;", "Lga/c;", "J", "Ljava/lang/String;", "Lbd/p;")),
+    Triple("Lmc/b0;", "<init>",
         listOf("Landroid/content/Context;")),
     Triple("Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerView;", "h",
-        listOf("Lxc/j;")),
-    Triple("Lxc/m;", "<init>",
-        listOf("Landroid/content/Context;", "Lkb/c;"))
+        listOf("Lad/d0;")),
+    Triple("Lad/i0;", "<init>",
+        listOf("Landroid/content/Context;", "Lmb/c;"))
 )
 
 /** Loads the saved native Material You colors once, right after Application.onCreate's super call. */
@@ -1803,13 +1836,13 @@ internal val HANDSFREE_CALLS = mapOf(
  * Lh6/k + Lap/j/l run below Android 13 (SCO), Lh6/j + Lh6/i on Android 13 and newer (communication device).
  */
 internal val HANDSFREE_SITES = listOf(
-    Quad4("Le9/n;", "g", listOf("Z"), 3),
-    Quad4("Le9/n;", "k", listOf("Le9/q;"), 1),
+    Quad4("Lg9/n;", "f", listOf("Z"), 3),
+    Quad4("Lg9/n;", "k", listOf("Lg9/q;"), 1),
     Quad4("Lb4/f;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 1),
     Quad4("Lb4/h;", "onReceive", listOf("Landroid/content/Context;", "Landroid/content/Intent;"), 1),
-    Quad4("Le9/m;", "g", listOf("Z"), 2),
-    Quad4("Le9/m;", "A", listOf("Landroid/media/AudioDeviceInfo;"), 1),
-    Quad4("Le9/l;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 2)
+    Quad4("Lg9/m;", "f", listOf("Z"), 2),
+    Quad4("Lg9/m;", "A", listOf("Landroid/media/AudioDeviceInfo;"), 1),
+    Quad4("Lg9/l;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 2)
 )
 
 internal data class Quad4(val owner: String, val name: String, val parameters: List<String>, val calls: Int)
