@@ -1130,7 +1130,7 @@ def generate_patches_markdown():
         "",
         f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `{target_ver}`).",
         "",
-        "> Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).",
+        "> Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; in-app activation remains off by default with confirmation).",
         "",
         "| Patch | Risk | Default | Description |",
         "| --- | --- | --- | --- |",

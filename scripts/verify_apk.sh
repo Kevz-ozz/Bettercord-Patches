@@ -24,7 +24,7 @@ ln "$APKM" "$OUT/input.apkm" 2>/dev/null || ln -s "$(cd "$(dirname "$APKM")" && 
 CLI="${MORPHE_CLI:-$(python3 scripts/morphe_cli.py)}"
 echo "Patching with $(basename "$CLI")"
 status=0
-# Every patch, including Custom branding (off by default), so every hook is checked at once.
+# Every patch, including Custom branding, so every hook is checked at once.
 java -Xmx${MORPHE_HEAP:-1g} -jar "$CLI" patch -p "$MPP" -e "Custom branding" -t "$OUT/tmp" \
   -o "$OUT/patched.apk" ${UNSIGNED:+--unsigned} "$OUT/input.apkm" > "$OUT/patch.log" 2>&1 || status=$?
 grep -E "SEVERE|WARNING|failed" "$OUT/patch.log" || true

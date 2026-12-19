@@ -31,12 +31,12 @@
 </div>
 
 > [!NOTE]
-> **Personal hobby project.** Bettercord is built for fun, so expect occasional bugs and breakage across Discord updates. All feature toggles start **off** by default — you only turn on what you want. For a more polished daily driver, consider a community-maintained Android Discord client mod with a full plugin ecosystem.
+> **Personal hobby project.** Bettercord is built for fun, so expect occasional bugs and breakage across Discord updates. Morphe patch selection and in-app feature activation are separate — Bettercord runtime toggles still start **off** by default. For a more polished daily driver, consider a community-maintained Android Discord client mod with a full plugin ecosystem.
 
 ## Quick Install
 
 1. **Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases)** and tap **Add to Morphe** above (or add `https://github.com/Kevz-ozz/Bettercord-Patches` under **Sources → + → Remote**).
-2. **Select Discord `357.17 - Stable` (`357017`)** (`.apkm` from APKMirror). Turn on **Custom branding** if you want Bettercord installed side-by-side as `com.discord.bettercord` (**Disable Play Store updates** stays on by default for non-mount installs).
+2. **Select Discord `357.17 - Stable` (`357017`)** (`.apkm` from APKMirror). Select **Custom branding** for side-by-side installation as `com.discord.bettercord`, or deselect it to keep the stock package. On the development branch, compatible patches are preselected by default; mount installs still exclude branding and **Disable Play Store updates**.
 3. **Patch, install, and open Discord Settings → Bettercord → Bettercord Hub** to enable features one by one.
 
 ## Stable vs. Pre-release
@@ -67,7 +67,7 @@
 
 <br/>
 
-Every feature starts **disabled** until you turn it on inside Discord. Patches are grouped into three tiers across Morphe descriptions and in-app settings cards:
+The development branch preselects compatible patches in Morphe. Runtime feature toggles remain **off** until enabled inside Discord; APK-level changes can take effect at install time. Patches are grouped into three tiers across Morphe descriptions and in-app settings cards:
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
