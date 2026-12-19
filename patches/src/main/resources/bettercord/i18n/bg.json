@@ -4174,6 +4174,22 @@
     "{total} members ({online} online)": "{total} членове ({online} онлайн)",
     "{total} total · {online} online": "{total} общо · {online} онлайн",
     "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 и чертите около имената на категориите.",
-    "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и знамена, където и да са в името."
+    "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и знамена, където и да са в името.",
+    "Blocked by Quest Safe Mode — desktop headers disabled on mobile token.": "Blocked by Quest Safe Mode — desktop headers disabled on mobile token.",
+    "Caution ({n})": "Caution ({n})",
+    "Config OK": "Config OK",
+    "Config fallback": "Config fallback",
+    "Copying…": "Copying…",
+    "Couldn't report to Discord. Will retry on the next heartbeat.": "Couldn't report to Discord. Will retry on the next heartbeat.",
+    "List OK": "List OK",
+    "List missing": "List missing",
+    "Local ({n})": "Local ({n})",
+    "Paste into a message or GitHub issue. Sign-ins and passwords are left out.": "Paste into a message or GitHub issue. Sign-ins and passwords are left out.",
+    "Paused for sign-in ({code}). Re-toggle after signing in.": "Paused for sign-in ({code}). Re-toggle after signing in.",
+    "Server Caution": "Server Caution",
+    "Settings engine health": "Settings engine health",
+    "Settings health refreshed": "Settings health refreshed",
+    "Tap to check Phoenix vs. Stock Settings state.": "Tap to check Phoenix vs. Stock Settings state.",
+    "{count} skipped": "{count} skipped"
   }
 }
