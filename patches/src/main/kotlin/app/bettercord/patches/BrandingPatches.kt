@@ -142,7 +142,7 @@ val customBranding = resourcePatch(
     name = "Custom branding",
     description = "Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. " +
         "Leave OFF to keep the normal Discord name and package.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(CORE)
@@ -150,10 +150,9 @@ val customBranding = resourcePatch(
     // A root mount (#121) lays the patched APK over the installed Discord, and Android keeps reading that Discord's own
     // manifest: a new package name can't be mounted over com.discord, and a new name or icon would never show. Morphe's
     // own Custom branding patches are left out of mounts for the same reason.
-    // DISABLED means offered but unticked. This rule replaces Morphe's own, which turns `default` into ENABLED/DISABLED,
-    // so returning ENABLED here ticked Custom branding for everyone who added the source, despite default = false.
+    // Keep the installer override aligned with the patch default: selected for non-mount installs only.
     availability { installer, _ ->
-        if (installer == InstallerType.MOUNT) PatchAvailability.UNAVAILABLE else PatchAvailability.DISABLED
+        if (installer == InstallerType.MOUNT) PatchAvailability.UNAVAILABLE else PatchAvailability.ENABLED
     }
 
     val appName = stringOption(

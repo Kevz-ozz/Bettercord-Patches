@@ -87,7 +87,17 @@ private val recommendedDefaults = setOf(
     "noteIndicators", "callVibration", "quietHours", "chatExport", "localNicknames",
     "userTimezones", "messageReminders", "questRewardsBadge", "imageEditor",
     // #56: chat translation enabled by default
-    "translate", "translateOutgoing"
+    "translate", "translateOutgoing",
+    // Include the remaining existing runtime patches in Morphe; in-app toggles stay unchanged.
+    "alwaysTrust", "noConfirmPin", "silentLeave", "silentEdit", "silentDelete", "localEdit", "fastDeleteChannels",
+    "platformSpoof", "guildLurk", "callConfirm", "silentMessages", "bypassGates", "hideCosmetics",
+    "reduceAnimations", "externalBrowser", "unlockSpotifyFree", "bypassSlowmode", "hideSystemMessages",
+    "quickBlockIgnore", "skipOnboarding", "disableStickerAutopreview", "confirmReactions", "cleanComposer",
+    "quoteForward", "friendConfirm", "reverseImageSearch", "openSpotifyInApp", "cleanChannels", "fakeDeafen",
+    "quickDelete", "reviewDB", "hideAnything", "hideBlocked", "listenAlong", "autoVoiceMute", "forceKrisp",
+    "autoSpoilerUploads", "linkShortener", "stickerConfirm", "inviteConfirm", "noSwipeToReply", "noAutoEmoji",
+    "betterMessageMenu", "betterMediaViewer", "betterComposer", "betterProfile", "betterVoicePanel",
+    "betterChannelMenu", "betterServerMenu", "betterSettingsNav", "forceMobileNotifications"
 )
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE, "customAddons" to CORE,
@@ -889,7 +899,7 @@ val freeNitro = rawResourcePatch(
 val customVoiceMessages = bytecodePatch(
     name = "Send audio as voice messages",
     description = "Audio files are sent as voice messages. Android 10 or newer.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(VOICE_MEDIA)
@@ -1130,7 +1140,7 @@ internal fun pastelReplyText(
 val pastelize = bytecodePatch(
     name = "Pastel name colors",
     description = "Names without a role color get a soft pastel one.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1260,7 +1270,7 @@ internal fun systemFontBridge(method: app.morphe.patcher.util.proxy.mutableTypes
 val forceSystemFont = bytecodePatch(
     name = "Use your phone's font",
     description = "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1354,7 +1364,7 @@ internal fun readSystemEmojiSetting(method: app.morphe.patcher.util.proxy.mutabl
 val forceSystemEmojis = bytecodePatch(
     name = "Use your phone's emojis",
     description = "In chat, reactions and the emoji picker, or from an emoji font you import.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1560,7 +1570,7 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
 val messageHighlights = bytecodePatch(
     name = "Message highlights",
     description = "Pick bar width and colors for replies, mentions and deleted messages.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(CHAT)
@@ -1632,7 +1642,7 @@ internal fun keepDesktopQuestAgent(method: app.morphe.patcher.util.proxy.mutable
 val questCompleter = bytecodePatch(
     name = "Complete Quests automatically",
     description = "Account risk: Finishes Video Quests on mobile and includes an isolated Web Quest Runner for Play, Stream & Activity Quests without logging out. Discord may pause Quests or restrict accounts.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(ACCOUNT_RISK)
@@ -1657,7 +1667,7 @@ val questCompleter = bytecodePatch(
 val badgeCompleter = bytecodePatch(
     name = "Complete badges automatically",
     description = "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(ACCOUNT_RISK)
@@ -1781,7 +1791,7 @@ internal fun readMaterialYouColors(method: app.morphe.patcher.util.proxy.mutable
 val materialYou = bytecodePatch(
     name = "Material You colors",
     description = "Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1801,7 +1811,7 @@ val unlockExperiments = bundledPlugin("experiments", "Unlock Discord experiments
 val bulkDelete = bytecodePatch(
     name = "Bulk delete messages",
     description = "Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(CHAT)
@@ -2009,7 +2019,7 @@ val serverEmojiBrowser = bundledPlugin("serverEmojiBrowser", "Browse & save serv
 val keepBluetoothAudioClear = bytecodePatch(
     name = "Keep Bluetooth audio clear in calls",
     description = "Headphones stay in music quality in calls. Your phone's mic picks up your voice.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(discord)
     section(VOICE_MEDIA)
