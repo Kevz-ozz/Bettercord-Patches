@@ -45,15 +45,19 @@ def find_oxlint() -> str | None:
     return str(cand) if cand.is_file() else None
 
 
-def run_step(name, cmd, env):
+def run_step(name, cmd, env, failures=None):
     t0 = time.time()
     print(f"\n==> {name}", flush=True)
     res = subprocess.run(cmd, cwd=ROOT, env=env)
     dt = time.time() - t0
     if res.returncode != 0:
         print(f"[FAIL] {name} ({dt:.1f}s, exit {res.returncode})")
+        if failures is not None:
+            failures.append((name, res.returncode, dt))
+            return False
         sys.exit(res.returncode)
     print(f"[PASS] {name} ({dt:.1f}s)")
+    return True
 
 
 def check_i18n_parity(runner: str):
@@ -75,27 +79,47 @@ def check_i18n_parity(runner: str):
 
 
 def run_ci_suite(env):
-    """Exact authoritative preflight suite shared by GitHub Actions (build.yml) and local dev."""
+    """Exact authoritative preflight suite shared by GitHub Actions (build.yml) and local dev.
+
+    Collects exit codes across all gates so every failure is printed in a single run.
+    """
     py = sys.executable
-    run_step("Signing self-test", [py, "scripts/sign_bundle.py", "--self-test"], env)
-    run_step("JS syntax check (bootstrap.js)", ["node", "-c", "patches/src/main/resources/bettercord/bootstrap.js"], env)
-    run_step("Build Morphe bundle (.mpp)", [py, "scripts/build.py"], env)
-    run_step("Verify metadata parity", [py, "scripts/build.py", "--check-metadata"], env)
-    if env.get("MORPHE_SIGNING_KEY"):
-        mpps = sorted(str(p) for p in (ROOT / "patches" / "build" / "libs").glob("patches-*.mpp"))
-        if mpps:
-            run_step("Verify bundle signature", [py, "scripts/sign_bundle.py", "--verify", *mpps], env)
-    run_step("Modular JS sync", [py, "scripts/bc_tool.py", "check-sync"], env)
-    run_step("Release notes check", [py, "scripts/release_notes.py", "--check"], env)
-    run_step("Port check self-check", [py, "scripts/hbc/port_check.py", "--self-check"], env)
-    run_step("Drift checker self-test", [py, "scripts/check_drift.py", "--self-test"], env)
-    run_step("UI ratchet lint", ["node", "tests/ui_lint.cjs"], env)
-    run_step("Hotspot regression contracts", ["node", "tests/hotspots.cjs"], env)
-    run_step("Badge engine tests", ["node", "tests/badge_engine.cjs"], env)
-    run_step("Whole-suite patch audit", ["node", "tests/audit_all_patches.cjs"], env)
-    run_step("OFF passthrough frozen suite", ["node", "tests/off_passthrough.cjs"], env)
-    run_step("Feature hook tests", ["node", "tests/feature_hooks.cjs"], env)
-    run_step("Built bundle runtime audit", ["node", "scripts/hbc/runtime_audit.cjs", "--built"], env)
+    failures = []
+    run_step("Signing self-test", [py, "scripts/sign_bundle.py", "--self-test"], env, failures)
+    run_step("JS syntax check (bootstrap.js)", ["node", "-c", "patches/src/main/resources/bettercord/bootstrap.js"], env, failures)
+    run_step("Modular JS & version sync", [py, "scripts/bc_tool.py", "check-sync"], env, failures)
+    run_step("Release notes check", [py, "scripts/release_notes.py", "--check"], env, failures)
+    t0 = time.time()
+    print("\n==> i18n parity check", flush=True)
+    ok_i18n, msg_i18n = check_i18n_parity("node")
+    dt = time.time() - t0
+    if ok_i18n:
+        print(f"[PASS] i18n parity check ({dt:.1f}s): {msg_i18n}")
+    else:
+        print(f"[FAIL] i18n parity check ({dt:.1f}s)\n{msg_i18n}")
+        failures.append(("i18n parity check", 1, dt))
+    build_ok = run_step("Build Morphe bundle (.mpp)", [py, "scripts/build.py"], env, failures)
+    if build_ok:
+        run_step("Verify metadata parity", [py, "scripts/build.py", "--check-metadata"], env, failures)
+        if env.get("MORPHE_SIGNING_KEY"):
+            mpps = sorted(str(p) for p in (ROOT / "patches" / "build" / "libs").glob("patches-*.mpp"))
+            if mpps:
+                run_step("Verify bundle signature", [py, "scripts/sign_bundle.py", "--verify", *mpps], env, failures)
+    run_step("Port check self-check", [py, "scripts/hbc/port_check.py", "--self-check"], env, failures)
+    run_step("Drift checker self-test", [py, "scripts/check_drift.py", "--self-test"], env, failures)
+    run_step("UI ratchet lint", ["node", "tests/ui_lint.cjs"], env, failures)
+    run_step("Hotspot regression contracts", ["node", "tests/hotspots.cjs"], env, failures)
+    run_step("Badge engine tests", ["node", "tests/badge_engine.cjs"], env, failures)
+    run_step("Whole-suite patch audit", ["node", "tests/audit_all_patches.cjs"], env, failures)
+    run_step("OFF passthrough frozen suite", ["node", "tests/off_passthrough.cjs"], env, failures)
+    run_step("Feature hook tests", ["node", "tests/feature_hooks.cjs"], env, failures)
+    if build_ok:
+        run_step("Built bundle runtime audit", ["node", "scripts/hbc/runtime_audit.cjs", "--built"], env, failures)
+    if failures:
+        print(f"\nCI PREFLIGHT FAILED ({len(failures)} failing check(s)):")
+        for name, rc, elapsed in failures:
+            print(f"  - {name} (exit {rc}, {elapsed:.1f}s)")
+        sys.exit(1)
     print("\nALL CI PREFLIGHT GATES PASSED.")
 
 
