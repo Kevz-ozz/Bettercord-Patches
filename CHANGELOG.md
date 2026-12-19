@@ -7,13 +7,14 @@
 
 ### 🐛 Bug Fixes
 
-* **Discord - Orion-Style Desktop-Only Quest Skip:** Fixed Web Quest Runner to immediately skips `PLAY_ON_DESKTOP`, `PLAY_ON_DESKTOP_V2`, `STREAM_ON_DESKTOP`, and `STREAM_ON_DESKTOP_V2` with zero heartbeats or `api#` probes (avoiding HTTP 401 / code 40001 and logout risk), excludes desktop-only quests from auto-enroll, and removes the **Open Web Quest Runner** prompt on desktop-only quest menus — use official Discord Desktop for those
+* **Discord - Orion-Style Desktop-Only Quest Skip:** Fixed Web Quest Runner to immediately skip `PLAY_ON_DESKTOP`, `PLAY_ON_DESKTOP_V2`, `STREAM_ON_DESKTOP`, and `STREAM_ON_DESKTOP_V2` with zero heartbeats or `api#` probes (avoiding HTTP 401 / code 40001 and logout risk), excludes desktop-only quests from auto-enroll, and removes the **Open Web Quest Runner** prompt on desktop-only quest menus — use official Discord Desktop for those
 * **Discord - Web Quest Runner Reliability (`#64`):** Fixed REST detection, validates `st.api` once during preflight and locks `fetchApi` on failure, shares a bounded bad-candidate cache across concurrent quests and repeat runs, lowers fallback probe timeouts from 12s to 3s, and clarifies HTTP 401/403 skip messages (main Discord login unaffected)
 * **Discord - Auth Safety & Logout Hardening (`#68`):** Fixed logout/auth edge cases with shared `handleAutomationFailure` / `badgePausedForAuth()` guards to pause automation cleanly on 401/403/Safe Mode, added Safe Mode gating for quest executable lookups, stopped repeated `/activities` calls for 404'd games via a bounded `Set` cleared on logout, and updated Badge pause messaging
 * **Discord - Crash & Stability Fixes (`#67`, `#65`, `#62`, `#63`, `#57`, `#32`, `#59`):** Fixed crashes by removing `global.__c()` wipe crashes, fixed Badges Safe Mode bypass, hardened Hide Ignored/Blocked and Account Switcher, added Android 17 PiP `TextureView` fallback, and cleared stale RPC on `CONNECTION_OPEN`
 
 ### 🔧 Improvements
 
+* **Discord - Known Bug (Instant Logout with Complete Quests Automatically):** Even in `0.0.14-beta.4`, turning on **Complete Quests automatically** can still trigger an instant logout on launch (Discord rejects a Play/Activity session request, and Quests now pauses Play/Activity quests with *"Paused Play/Activity Quests after session rejection to protect your login"*) — keep **Complete Quests automatically** turned off if you hit logouts while we investigate the remaining background path
 * **Discord - Read First (Pre-release Note):** Sorry for any bugs — I haven't had much time to test every feature on-device, so please expect some rough edges and attach a Troubleshooting log if something breaks
 * **Discord - Account Safety Warnings:** Automation features (Quests, Badges, and similar tools) stay off by default and carry account risk; keep **Safe Mode** handy if Discord behaves unexpectedly
 * **Discord - Fake-Nitro Sticker Warning (`#69`):** Fake-nitro stickers (`freeNitro`) now carry a **Server Caution** label — repeated sticker links can trigger spam strikes (one user reported a 1-day mute/strike in a server), so keep that in mind before using them in servers
