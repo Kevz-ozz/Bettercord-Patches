@@ -16,10 +16,11 @@
 
 * **Discord - Read First (Pre-release Note):** Sorry for any bugs — I haven't had much time to test every feature on-device, so please expect some rough edges and attach a Troubleshooting log if something breaks
 * **Discord - Account Safety Warnings:** Automation features (Quests, Badges, and similar tools) stay off by default and carry account risk; keep **Safe Mode** handy if Discord behaves unexpectedly
+* **Discord - Fake-Nitro Sticker Warning (`#69`):** Fake-nitro stickers (`freeNitro`) now carry a **Server Caution** label — repeated sticker links can trigger spam strikes (one user reported a 1-day mute/strike in a server), so keep that in mind before using them in servers
 * **Discord - Hub UI, Risk Labels & Accessibility (`#69`):** Replaced overlapping risk badges with clean Caution / Local-only filters and themed status colors, prevented chip clipping, improved Hub tile wrapping, and added accessibility labels
 * **Discord - Diagnostics & Logging:** Added `classic-fallback` Phoenix reporting, filtered noisy Fresco/Metric Monitor/PlayAssetDelivery logcat lines, chunked `patched in:` / `turned on:` boot headers, and refreshed JS boot breadcrumbs cleanly while preserving real crash records
 * **Discord - Not Fully Tested & Known Limitations:** Verified via CI checks and a single-device Android spot-test; video/activity quest completions, long-running Badges / auth-stop paths, and varied Android versions/toggles aren't fully verified yet; optional hooks across 21 shifted `359.20` IDs (including `ZodType`, `createParserState`, and `expand message bar` worklets) safely bail out instead of guessing module IDs
-* **Discord - Thanks:** Big thanks to `@PopSmokeThe2nd`, `@A1692jk`, `@PittePat`, `@ilickft`, `@AbsentS0ul`, `@turtlelua`, `@Obegg`, and everyone who tested builds, sent logs, and reported issues
+* **Discord - Thanks:** Big thanks to `@PopSmokeThe2nd`, `@A1692jk`, `@PittePat`, `@ilickft`, `@AbsentS0ul`, `@turtlelua`, `@Obegg`, `@Hailey319` (for reporting the fake-nitro sticker strike on `#69`), and everyone who tested builds, sent logs, and reported issues
 
 ## [0.0.14-beta.3](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.2...v0.0.14-beta.3) (2026-12-18)
 

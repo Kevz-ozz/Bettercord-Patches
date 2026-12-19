@@ -189,7 +189,7 @@
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12090, 12982]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18083, 18114, 8351, 8394, 10132, 6040, 9552, 17180, 8364, 6030]);
-    const revision = "0.0.14-beta.3";
+    const revision = "0.0.14-beta.4";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.20";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -3147,7 +3147,7 @@
         silentEdit:() => tr("Re-sends your edited text as a brand-new message and deletes the original, changing the message ID and making extra API calls."),
         fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone.")
     };
-    const CLIENT_ONLY_FEATURES = {nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
+    const CLIENT_ONLY_FEATURES = {nitroThemes:1, appIcons:1, forceKrisp:1};
     // #69 starter: compact non-blocking risk metadata distinguishing local/cosmetic tweaks from server-touching toggles.
     const CAUTION_FEATURES = {
         accountSwitcher: "Stores multi-account session tokens locally and switches active accounts with Discord servers.",
@@ -3156,7 +3156,8 @@
         customRPC: "Publishes custom Rich Presence activity data to Discord Gateway servers.",
         unlockStreamQuality: "Overrides client-side Nitro stream quality caps and sends higher-bitrate params to voice servers.",
         unlockSoundboard: "Attempts cross-server soundboard playback checks that Discord servers may still reject.",
-        unlockSpotifyFree: "Bypasses client-side Spotify Premium checks; Spotify API limits still apply."
+        unlockSpotifyFree: "Bypasses client-side Spotify Premium checks; Spotify API limits still apply.",
+        freeNitro: "Sends fake-Nitro emojis and stickers as image links to Discord servers; repeated sticker links can trigger spam strikes (one user reported a 1-day mute/strike)."
     };
     const RISK_CHIP_CAUTION_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
         chip:{flexDirection:"row", alignItems:"center", gap:4, minHeight:22, paddingVertical:2, paddingLeft:6, paddingRight:8, borderRadius:11,
