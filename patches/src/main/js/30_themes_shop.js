@@ -1992,7 +1992,7 @@
         const messages = params.messages;
         if ((!blockedActive && !sysActive && !wordActive && !cleanActive && !nickMap && !tzMap) || !messages || typeof messages.forEach !== "function") {
             if (!force) return orig.call(self, params);
-            return orig.call(self, Object.assign({}, params, {forceRender:true}));
+            return orig.call(self, cloneRecord(params, {forceRender:true}));
         }
         const wrapped = Object.create(messages);
         wrapped.forEach = function (fn, thisArg) {
@@ -2035,7 +2035,7 @@
             if (hitTz) patchHit("userTimezones");
             return res;
         };
-        return orig.call(self, Object.assign({}, params, {messages:wrapped, forceRender:force || params.forceRender}));
+        return orig.call(self, cloneRecord(params, {messages:wrapped, forceRender:force || params.forceRender}));
     };
     // Close their DM (based on RemoveBlockedUsers): when you block someone, RelationshipStore gets RELATIONSHIP_ADD (or _UPDATE
     // for a friend) with type 2. Bettercord then closes your DM with them through Discord's own closePrivateChannel (7290), the

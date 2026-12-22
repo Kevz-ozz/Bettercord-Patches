@@ -796,9 +796,14 @@
                 if (features.noDelete) delOps.push(deleteMessage);
                 if (features.silentDelete) delOps.push(silentDelete);
                 if (features.hiddenChannels) actions = hookExport(actions, "fetchMessages", hiddenFetch);
+                if (features.textMacros) sendOps.push(textMacrosSend);
+                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
+                if (features.textTransforms) sendOps.push(textTransformsSend);
+                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
+                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
+                if (features.linkShortener) sendOps.push(linkShortenerSend);
                 if (features.freeNitro) {
                     sendOps.push(sendMessage);
-                    actions = hookExport(actions, "_sendMessage", sendMessage);
                     stickerOps.push(sendStickers);
                 }
                 if (features.splitMessages) {
@@ -806,14 +811,8 @@
                     editOps.push(splitEdit);
                     stickerOps.push(splitStickers);
                 }
-                if (features.silentEdit) editOps.push(silentEdit);
-                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
-                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
                 if (features.silentMessages) sendOps.push(silentMessagesSend);
-                if (features.textTransforms) sendOps.push(textTransformsSend);
-                if (features.textMacros) sendOps.push(textMacrosSend);
-                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
-                if (features.linkShortener) sendOps.push(linkShortenerSend);
+                if (features.silentEdit) editOps.push(silentEdit);
                 if (features.stickerConfirm) stickerOps.push(stickerConfirmSend);
                 if (features.bypassSlowmode) sendOps.push(bypassSlowmodeSend);
                 if (delOps.length) actions = hookExport(actions, "deleteMessage", composeMethodPipeline("deleteMessage", delOps));
