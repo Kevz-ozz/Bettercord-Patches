@@ -16,6 +16,10 @@ on:
       - '.nvmrc'
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 permissions:
   contents: write
 
@@ -81,6 +85,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bettercord-patches-mpp
+          retention-days: 7
           path: |
             patches/build/libs/*.mpp
             patches/build/libs/SHA256SUMS
