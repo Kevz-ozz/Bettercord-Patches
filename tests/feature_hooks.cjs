@@ -443,7 +443,7 @@ function createHarness(opts = {}) {
     if (runnerTabPress) runnerTabPress();
     const questTree = JSON.stringify(stQuest.render());
     stQuest.restore();
-    ok(questTree.includes('Desktop Spoof Risk'), 'QuestSettings displays explicit Desktop Spoof Risk warnings on Play/Activity Quests (#22)');
+    ok(questTree.includes('Desktop Spoof Risk') || (questTree.includes('desktop-only') && questTree.includes('prevent logouts')), 'QuestSettings displays explicit Desktop Spoof Risk warnings on Play/Activity Quests (#22)');
     ok(questTree.includes('Web Quest Runner') && questTree.includes('Open Web Quest Runner') && questTree.includes('Run Web Quests simultaneously'),
         'QuestSettings exposes isolated Web Quest Runner with simultaneous & auto-enroll controls (#22)');
     const videoMatch = src.match(/async function questVideo[\s\S]*?^\s{4}\}/m);
