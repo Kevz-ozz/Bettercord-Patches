@@ -1049,7 +1049,7 @@
     // changed. Each asset ID is resolved the first time it's drawn instead, then cached in iconPacks.table.
     const ICONPACK_MISS = Object.freeze({source:null, tint:""});
     function iconPacksAsset(id) {
-        const reg = iconPacks.registry || (iconPacks.registry = global.__r && global.__r(84));
+        const reg = iconPacks.registry || (iconPacks.registry = safeRequire(84));
         let a = null;
         try { a = reg && typeof reg.getAssetByID === "function" ? reg.getAssetByID(id) : null; } catch (_) { void _; }
         if (!a || a.type !== "png" && a.type !== "jpg" && a.type !== "webp" && a.type !== "gif") return null;
@@ -1872,7 +1872,7 @@
     // Hide blocked or ignored messages (#91, from Rain): filters hidden messages out of the stream createChannelStream
     // (12809) walks, before Discord groups messages or builds BLOCKED_GROUP / IGNORED_GROUP rows. MessageStore itself is
     // untouched, adjacent messages around a hidden one join into one group, and toggling an option redraws the open chat.
-    const hideBlocked = {relationships:null, references:null, version:0, dispatcher:null, lastErrAt:0};
+    const hideBlocked = {relationships:null, references:null, version:0, dispatcher:null, lastErrAt:0, checked:0, blockedHits:0, ignoredHits:0};
     function hideBlockedAuthorBlocked(msg) {
         if (!msg || typeof msg !== "object") return false;
         if (msg.blocked === true) return true;
@@ -1882,7 +1882,7 @@
             if (typeof rel.isBlockedForMessage === "function" && rel.isBlockedForMessage(msg)) return true;
             const authorId = (msg.author && msg.author.id) || msg.authorId || msg.author_id;
             if (authorId && typeof rel.isBlocked === "function" && rel.isBlocked(authorId)) return true;
-        } catch (_) { void _; }
+        } catch (err) { bcWarnOnce("hideBlocked.blocked", err); }
         return false;
     }
     function hideBlockedAuthorIgnored(msg) {
@@ -1932,11 +1932,15 @@
     }
     function hideBlockedShouldHide(msg) {
         if (!msg || typeof msg !== "object") return false;
-        if (settings.hideBlockedBlocked && hideBlockedAuthorBlocked(msg)) return true;
-        if (settings.hideBlockedIgnored && hideBlockedAuthorIgnored(msg)) return true;
+        hideBlocked.checked++;
+        if (settings.hideBlockedBlocked && hideBlockedAuthorBlocked(msg)) { hideBlocked.blockedHits++; return true; }
+        if (settings.hideBlockedIgnored && hideBlockedAuthorIgnored(msg)) { hideBlocked.ignoredHits++; return true; }
         if (settings.hideBlockedReplies) {
             const replied = hideBlockedReferencedMessage(msg);
-            if (replied && (hideBlockedAuthorBlocked(replied) || hideBlockedAuthorIgnored(replied))) return true;
+            if (replied) {
+                if (hideBlockedAuthorBlocked(replied)) { hideBlocked.blockedHits++; return true; }
+                if (hideBlockedAuthorIgnored(replied)) { hideBlocked.ignoredHits++; return true; }
+            }
         }
         return false;
     }
@@ -1992,7 +1996,7 @@
         const messages = params.messages;
         if ((!blockedActive && !sysActive && !wordActive && !cleanActive && !nickMap && !tzMap) || !messages || typeof messages.forEach !== "function") {
             if (!force) return orig.call(self, params);
-            return orig.call(self, Object.assign({}, params, {forceRender:true}));
+            return orig.call(self, cloneRecord(params, {forceRender:true}));
         }
         const wrapped = Object.create(messages);
         wrapped.forEach = function (fn, thisArg) {
@@ -2012,8 +2016,8 @@
                     if (cleanActive && settings.cleanUsernamesTags && (a.clan || a.primaryGuild)) {
                         a = cloneRecord(a, {clan:null, primaryGuild:null}); changed = true; hitClean = true;
                     }
-                    if (cleanActive && settings.cleanUsernamesFlair && a.collectibles) {
-                        a = cloneRecord(a, {collectibles:null}); changed = true; hitClean = true;
+                    if (cleanActive && settings.cleanUsernamesFlair && a.collectibles && a.collectibles.nameplate) {
+                        a = cloneRecord(a, {collectibles: cloneRecord(a.collectibles, {nameplate:null})}); changed = true; hitClean = true;
                     }
                     if (nickMap && uid && nickMap[uid]) {
                         a = cloneRecord(a, {globalName:nickMap[uid], username:nickMap[uid]}); changed = true; hitNick = true;
@@ -2035,7 +2039,7 @@
             if (hitTz) patchHit("userTimezones");
             return res;
         };
-        return orig.call(self, Object.assign({}, params, {messages:wrapped, forceRender:force || params.forceRender}));
+        return orig.call(self, cloneRecord(params, {messages:wrapped, forceRender:force || params.forceRender}));
     };
     // Close their DM (based on RemoveBlockedUsers): when you block someone, RelationshipStore gets RELATIONSHIP_ADD (or _UPDATE
     // for a friend) with type 2. Bettercord then closes your DM with them through Discord's own closePrivateChannel (7290), the

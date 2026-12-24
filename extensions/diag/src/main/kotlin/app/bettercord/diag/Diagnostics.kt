@@ -97,10 +97,11 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "beta.4"
+    private const val LAB_BUILD = "lab57"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"
+    private const val LAST_AUTH_FILE = "bettercord-last-auth.txt"
     @Volatile private var phoenixSaved = false
     @Volatile private var settledSnapSaved = false
     private const val BOOT_GUARD = "boot-guard.txt"
@@ -226,7 +227,8 @@ object Diagnostics {
             main.postDelayed(object : Runnable { override fun run() { showPending() } }, 700)
             try {
                 val cls = (activity.javaClass.name as java.lang.String).toLowerCase(Locale.US) as String
-                val isPhoenixAct = (cls as java.lang.String).indexOf("nativeapp") >= 0
+                val isPhoenixAct = (cls as java.lang.String).indexOf("nativeapp") >= 0 ||
+                    (cls as java.lang.String).indexOf("phoenix") >= 0
                 if (!phoenixSaved && isPhoenixAct) {
                     phoenixSaved = true
                     val ref = WeakReference(activity)
@@ -330,7 +332,8 @@ object Diagnostics {
         if (c != null) {
             line(out, "Bettercord", bettercordRevision(c))
             line(out, "Discord", discordVersion(c))
-            line(out, "Lab build", LAB_BUILD + " (pid=" + android.os.Process.myPid() + ")")
+            val abi = if (android.os.Build.SUPPORTED_ABIS.isNotEmpty()) android.os.Build.SUPPORTED_ABIS[0] else "unknown"
+            line(out, "Lab build", LAB_BUILD + " (pid=" + android.os.Process.myPid() + ", abi=" + abi + ", phoenixMode=" + phoenixSaved + ")")
         }
     }
 
@@ -438,6 +441,15 @@ object Diagnostics {
             if (saved.isFile && saved.length() > 0L) {
                 section(out, "Last Phoenix Session")
                 out.append(cap(read(saved), 24 * 1024))
+                if (out.length > 0 && out.get(out.length - 1) != '\n') out.append('\n')
+            }
+        } catch (_: Throwable) { }
+        try {
+            val primary = File(c.filesDir, LAST_AUTH_FILE)
+            val authFile = if (primary.isFile && primary.length() > 0L) primary else File(folder(c), LAST_AUTH_FILE)
+            if (authFile.isFile && authFile.length() > 0L) {
+                section(out, "Last Auth / Logout Event")
+                out.append(cap(read(authFile), 4 * 1024))
                 if (out.length > 0 && out.get(out.length - 1) != '\n') out.append('\n')
             }
         } catch (_: Throwable) { }

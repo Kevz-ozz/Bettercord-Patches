@@ -2899,7 +2899,7 @@
             case 14737: return hookComponent(exports, hideTree(dmSpot));
             case 15986: return hookComponent(exports, hideTree(profileSpot));
             case 18329: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
-            case 18328: return hookExport(exports, "default", messagesSpecs);
+            case 18328: return exports && typeof exports.default === "function" ? hookExport(exports, "default", messagesSpecs) : exports;
             case 18433: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
             case 13652: return hookComponent(exports, profileTabsBar, "Tabs");
             case 13653: return hookComponent(exports, segmentedItemMark, "TabItem");
@@ -2931,7 +2931,7 @@
             case 18435: return hookComponent(exports, channelStickyHeader);
             case 19716: return hookComponent(exports, detailsBar);
             case 19702: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
-            case 12168: return hookExport(exports, "default", memberListAction);
+            case 12168: return exports && typeof exports.default === "function" ? hookExport(exports, "default", memberListAction) : exports;
             case 12090: return hookComponent(exports, messageMenu);
             case 12129: return hookComponent(exports, quickReactions);
             case 17235: return hideQuestHooks(exports);
@@ -4278,7 +4278,7 @@
         const storeReady = !!store && store._isInitialized === true && accountSwitcherStorageReady();
         const me = enabled("accountSwitcher") && storeReady ? currentUser() : null;
         if (me && me.id) {
-            const rawTokenMod = global.__r && global.__r(1098);
+            const rawTokenMod = safeRequire(1098);
             const tokenMgr = rawTokenMod && typeof rawTokenMod.setToken === "function" ? rawTokenMod :
                 rawTokenMod && rawTokenMod.default && typeof rawTokenMod.default.setToken === "function" ? rawTokenMod.default : null;
             try {
@@ -4718,7 +4718,7 @@
         const me = currentUser();
         if (me && me.id === userId) return;
         accountSwitcherSync();
-        const rawActions = global.__r && global.__r(13432);
+        const rawActions = safeRequire(13432);
         const actions = rawActions && typeof rawActions.switchAccount === "function" ? rawActions : rawActions && rawActions.default;
         const locs = inspectedExport(13429, "MultiAccountSwitchLocation");
         const location = locs && (locs.MANAGE_ACCOUNTS_MODAL || locs.YOU_ACCOUNT_ACTION_SHEET) || "manage_accounts_modal";
@@ -4733,7 +4733,7 @@
         if (typeof userId !== "string" || !userId) return;
         const me = currentUser();
         if (me && me.id === userId) return;
-        const rawActions = global.__r && global.__r(13432);
+        const rawActions = safeRequire(13432);
         const actions = rawActions && typeof rawActions.removeAccount === "function" ? rawActions : rawActions && rawActions.default;
         try { if (actions && typeof actions.removeAccount === "function") actions.removeAccount(userId); } catch (_) { void _; }
         notify("accountSwitcher");
@@ -4760,7 +4760,7 @@
     // left alone, and Discord's own validateMultiAccountTokens then checks every new sign-in.
     const ACCOUNTS_KIND = "bettercord-accounts", ACCOUNTS_FORMAT = 1, ACCOUNT_ID = /^\d{17,20}$/;
     function accountTokens() {
-        const raw = global.__r && global.__r(1098);
+        const raw = safeRequire(1098);
         return raw && typeof raw.setToken === "function" ? raw : raw && raw.default && typeof raw.default.setToken === "function" ? raw.default : null;
     }
     function accountsReady() {
@@ -5243,7 +5243,7 @@
             if (React) useSettings("splitMessages");
             return maxLengthResult(orig.call(self));
         };
-        return hookExport(exports, "default", useBig);
+        return exports && typeof exports.default === "function" ? hookExport(exports, "default", useBig) : exports;
     }
     // The forum post composer (ForumComposer 9995) and the scheduled message editor (ScheduledMessageEditContentModal 13811)
     // also ask useMessageMaxLength, but neither sends through sendMessage: a forum post goes out with the thread

@@ -1,3 +1,24 @@
+## [0.0.14-beta.5](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.4...v0.0.14-beta.5) (2026-12-24)
+
+### ✨ New Features
+
+* **Discord - Phoenix Runtime & BC Hub v2 (Opt-In Beta, 189 patches):** Adds universal 4-ABI QuickJS-NG (`v0.9.0`, 16 KB page-aligned) runtime (`default = false`, opt-in in Morphe), a `MainPhoenix`-only draggable BC Hub pill with edge-snap and saved position, animated 3-tab Hub sheet (`Plugins` with Enable All/Disable All, `Tools`, Material You accent, BC Hub Diagnostics banner), and **17 starter QuickJS plugins** (anti-tracking headers, clean links, code fence lang, event logger, fix embeds, format helpers, link preview hint, no typing notice, quick replies, reveal masked links, silent messages, smart quotes, split messages, spoiler guard, text macros, timestamp builder, word filter). Classic `MainActivity` is untouched
+* **Discord - 120 Hz Motion Presets & Diagnostics:** Added 120 Hz Motion Preset chips (`Instant`, `Snappy Spring`, `Crisp 0.7x`, `Balanced`, `Silky`), unified `isPhoenixAct` detection (`phoenix` / `nativeapp`) with Project Phoenix notice banner, last-auth forensic recorder (`--- Last Auth / Logout Event ---`), and `app.morphe.manager` `<queries>` package visibility for Android 11–17 (`morphe=unknown` fix)
+
+### 🐛 Bug Fixes
+
+* **Discord - Hard Desktop Quest Logout Block (`#45`, `#57`):** Fixed the remaining HTTP 401 logout root cause where background `POST .../quests/.../heartbeat` requests revoked mobile tokens. `questTask()` now unconditionally filters `PLAY_ON_DESKTOP*` and desktop-only `PLAY_ACTIVITY`, and `questRequest()` hard-blocks `desktop=true` heartbeats even when Safe Mode is off. Mobile `WATCH_VIDEO` quests verified `200 OK` 3/3 with zero logout
+* **Discord - Message Highlights Bar Width (`#84`):** Replaced the stale `357.17` hardcoded `GUTTER_WIDTH_DIMEN` (`0x7f070377`) with dynamic `message_gutter_width` lookup on `359.20`
+* **Discord - Display Name Style Fonts (`#50`):** Fixed custom Nitro Display Name Style font visibility regression introduced after `0.0.12` (`lab57`)
+* **Discord - Gemini Nano Preview Fallback (`#79`, PR `#83`):** Added fallback to Gemini Nano preview model variants when the stable variant reports `status=0` unavailable
+* **Discord - Fake Nitro, `revealMaskedLinks` & `sendOps`:** Added Discord emoji/sticker CDN allowlist (`isDiscordMediaCdnUrl`) so `revealMaskedLinks` stops rewriting Fake Nitro links, reordered `sendOps` so text/link transforms run before Fake Nitro and splitting, removed duplicate `_sendMessage` hook, and swapped `Object.assign({})` calls to `cloneRecord` in hot paths
+* **Discord - Boot Warnings & PiP Diagnostics (`#32`):** Fixed `createParserState`, `expandBarHeights`, and Zod `default` hook warning noise via `bcWarnOnce`, replaced 8 raw `global.__r` calls with `safeRequire`, synced `QUEST_WEB_UA` to Chrome/148, and upgraded `BackgroundMedia.kt` PiP `Log.WARN` diagnostics
+
+### 🔧 Improvements
+
+* **Discord - Troubleshooting Docs & CI Hygiene (PR `#85`):** Added `TROUBLESHOOTING.md` (including the `#74`/`#76` `.apkx` + **Optimize for device architecture** workaround for `AppState TurboModule not found`), CI `concurrency`, and `retention-days: 7` artifact retention
+* **Discord - Hub UI Polish & Diagnostics:** Polished Hub UI layout (`lab57`), added `Diagnostics.kt` ABI/Phoenix/auth summary improvements, and cleaned up stray EOF lines
+
 ## [0.0.14-beta.4](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.3...v0.0.14-beta.4) (2026-12-19)
 
 ### 🚀 Updated App Support

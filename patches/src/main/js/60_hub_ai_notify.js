@@ -24,28 +24,34 @@
             chipWarnText:{color:"#f0b232", fontSize:12, fontWeight:"600"},
             chipErrText:{color:"#f57376", fontSize:12, fontWeight:"600"},
             betaPill:{paddingHorizontal:7, paddingVertical:2, borderRadius:8, backgroundColor:"#c59bff26"},
-            betaText:{color:"#c59bff", fontSize:12, fontWeight:"700"}
+            betaText:{color:"#c59bff", fontSize:12, fontWeight:"700"},
+            studioIconBox:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#4e505833"},
+            studioIconBoxAccent:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f22e"},
+            activeDot:{width:8, height:8, borderRadius:4, backgroundColor:"#23a55a"}
         };
         const s = useThemed("hub", c => ({
-            hero:Object.assign({}, HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"}),
-            studioCard:Object.assign({}, HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
+            hero:cloneRecord(HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"}),
+            studioCard:cloneRecord(HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
             studioCardAccent:{borderColor:c.BACKGROUND_BRAND || "#5865f2"},
-            studioTitle:Object.assign({}, HUB_DARK.studioTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            studioSub:Object.assign({}, HUB_DARK.studioSub, {color:c.TEXT_MUTED || "#949ba4"}),
-            studioSubAccent:Object.assign({}, HUB_DARK.studioSubAccent, {color:c.TEXT_POSITIVE || "#23a55a"}),
+            studioTitle:cloneRecord(HUB_DARK.studioTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            studioSub:cloneRecord(HUB_DARK.studioSub, {color:c.TEXT_MUTED || "#949ba4"}),
+            studioSubAccent:cloneRecord(HUB_DARK.studioSubAccent, {color:c.TEXT_POSITIVE || "#23a55a"}),
             accentIcon:{color:c.ICON_BRAND || c.TEXT_BRAND || "#c9cdfb"},
-            textStrong:Object.assign({}, HUB_DARK.textStrong, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            textMuted:Object.assign({}, HUB_DARK.textMuted, {color:c.TEXT_MUTED || "#949ba4"}),
-            heroTitle:Object.assign({}, HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            chip:Object.assign({}, HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            chipErr:Object.assign({}, HUB_DARK.chipErr, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
-            chipOk:Object.assign({}, HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
-            chipWarn:Object.assign({}, HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23226"}),
-            chipOkText:Object.assign({}, HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#23a55a"}),
-            chipWarnText:Object.assign({}, HUB_DARK.chipWarnText, {color:c.TEXT_WARNING || "#f0b232"}),
-            chipErrText:Object.assign({}, HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f23f43"}),
-            betaPill:Object.assign({}, HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#c59bff26"}),
-            betaText:Object.assign({}, HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c59bff"})
+            textStrong:cloneRecord(HUB_DARK.textStrong, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            textMuted:cloneRecord(HUB_DARK.textMuted, {color:c.TEXT_MUTED || "#949ba4"}),
+            heroTitle:cloneRecord(HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            chip:cloneRecord(HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
+            chipErr:cloneRecord(HUB_DARK.chipErr, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
+            chipOk:cloneRecord(HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
+            chipWarn:cloneRecord(HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23226"}),
+            chipOkText:cloneRecord(HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#23a55a"}),
+            chipWarnText:cloneRecord(HUB_DARK.chipWarnText, {color:c.TEXT_WARNING || "#f0b232"}),
+            chipErrText:cloneRecord(HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f23f43"}),
+            betaPill:cloneRecord(HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#c59bff26"}),
+            betaText:cloneRecord(HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c59bff"}),
+            studioIconBox:cloneRecord(HUB_DARK.studioIconBox, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e505833"}),
+            studioIconBoxAccent:cloneRecord(HUB_DARK.studioIconBoxAccent, {backgroundColor:c.MENTION_BACKGROUND || "#5865f22e"}),
+            activeDot:cloneRecord(HUB_DARK.activeDot, {backgroundColor:c.TEXT_POSITIVE || "#23a55a"})
         }), HUB_DARK);
         if (stackNavigation === undefined) stackNavigation = inspectedExport(1506, "useStackNavigation") || null;
         const nav = stackNavigation ? stackNavigation() : null;
@@ -135,13 +141,17 @@
                     betterKeys.length > 0 ? quickChip("qa-better", tr("Better X"), 18031, "SparklesIcon", () => { featureList.category = "all"; featureList.status = "better"; go("BETTERCORD_PLUGINS")(); }) : null,
                     (() => { try { const qc = (features.questRewardsBadge && enabled("questRewardsBadge")) ? questClaimableList().length : 0; return qc > 0 ? quickChip("qa-qclaim", tr("Claim {n} Quests", {n:qc}), 12616, "GiftIcon", go("BETTERCORD_QUESTS"), s.chipOk, s.chipOkText.color) : null; } catch (_) { return null; } })(),
                     pendingReload.needed ? quickChip("qa-reload", tr("Restart needed"), 13156, "ArrowsUpDownIcon", reopenDiscord, s.chipWarn, s.chipWarnText.color) : null,
+                    features.quests ? quickChip("qa-qsafe", settings.questsSafeMode !== false ? tr("Quest Safe") : tr("Safe Mode OFF"), 10895, "ShieldIcon", go("BETTERCORD_QUESTS"), settings.questsSafeMode !== false ? s.chipOk : s.chipWarn, settings.questsSafeMode !== false ? s.chipOkText.color : s.chipWarnText.color) : null,
+                    features.smoothAnimations ? quickChip("qa-motion", (settings.smoothAnimationsFeel === "crisp" ? tr("Crisp") : tr("Spring")) + " " + (settings.smoothAnimationsScale || "0.5") + "x", 18031, "SparklesIcon", go("BETTERCORD_SMOOTHANIMATIONS")) : null,
                     quickChip("qa-pause", settings.masterPause ? tr("Resume patches") : tr("Pause all"), 12197, "TimerIcon", () => { haptic("SELECTION"); setSetting("masterPause", !settings.masterPause); }, settings.masterPause ? s.chipErr : s.chip, settings.masterPause ? s.chipErrText.color : undefined)) : null),
-            studioCards.length ? el(RN.View, {key:"studio-grid", style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", gap:8, marginBottom:4}}, studioCards.map(c =>
+            studioCards.length ? el(BettercordReveal, {key:"studio-reveal", index:0}, el(RN.View, {key:"studio-grid", style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", gap:8, marginBottom:4}}, studioCards.map(c =>
                 el(Press, {key:c.key, onPress:go(c.route), accessibilityRole:"button", style:[s.studioCard, c.accent ? s.studioCardAccent : null]},
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
-                        el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.accent ? s.accentIcon.color : undefined}),
-                        el(RN.Text, {numberOfLines:2, style:s.studioTitle}, c.title)),
-                    el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub)))) : null,
+                        el(RN.View, {style:c.accent ? s.studioIconBoxAccent : s.studioIconBox},
+                            el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.accent ? s.accentIcon.color : undefined})),
+                        el(RN.Text, {numberOfLines:2, style:s.studioTitle}, c.title),
+                        c.accent ? el(RN.View, {style:s.activeDot}) : null),
+                    el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub))))) : null,
             pinned.length && Row ? el(Group, {key:"pinned", title:tr("Pinned Favorites")},
                 pinned.map(pk => {
                     const rowMeta = rowMetaByKey.get(pk);
@@ -1248,7 +1258,11 @@
             if (typeof origMax !== "function" || typeof origTiming !== "function" || typeof makeMutable !== "function" || !mc || !tc ||
                 typeof mc.getKeyboardStateWorklet !== "function" || typeof mc.getWindowDimensionsWorklet !== "function" || !mc.KeyboardTypes ||
                 typeof mc.MIN_HEIGHT !== "number" || typeof tc.withTiming !== "function" || !tc.Easing || typeof tc.timingFastDuration !== "number") {
-                if (settings.debugLog) dlog("W", "hooks", "expand message bar: the height worklets have changed, so the bar is left as it is");
+                if (settings.debugLog) {
+                    const mk = mc ? Object.keys(mc).join(",") : "none";
+                    const tk = tc ? Object.keys(tc).join(",") : "none";
+                    bcWarnOnce("expandBar.worklets", "expand message bar: worklet shape changed (max=[" + mk + "], timing=[" + tk + "])");
+                }
                 return exports;
             }
             const shared = expandBar.shared || (expandBar.shared = makeMutable(0));
@@ -4018,7 +4032,7 @@
             chipPrimary:Object.assign({}, AI_CHIP_DARK.chipPrimary, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BACKGROUND_BRAND || "#5865f2"}),
             chipBusy:Object.assign({}, AI_CHIP_DARK.chipBusy, {borderColor:c.TEXT_DANGER || "#f23f43"}),
             chipProof:Object.assign({}, AI_CHIP_DARK.chipProof, {borderColor:c.TEXT_POSITIVE || "#23a55a"}),
-            chipUndo:AI_CHIP_DARK.chipUndo,
+            chipUndo:Object.assign({}, AI_CHIP_DARK.chipUndo, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "rgba(242,169,59,0.16)", borderColor:c.TEXT_WARNING || "#f2a93b"}),
             text:Object.assign({}, AI_CHIP_DARK.text, {color:c.TEXT_DEFAULT || "#dbdee1"}),
             textAccent:Object.assign({}, AI_CHIP_DARK.textAccent, {color:c.TEXT_BRAND || "#c9cdfb"}),
             textBusy:Object.assign({}, AI_CHIP_DARK.textBusy, {color:c.TEXT_DANGER || "#f23f43"}),
@@ -4030,29 +4044,44 @@
         if (!chId || aiReplyIsChannelMuted(chId)) return null;
         const allowDraft = aiReplyChannelAllowed(chId);
         const draftLen = betterComposerReadDraft(chId).trim().length;
-        const hit = {top:6, bottom:6, left:2, right:2};
-        return el(RN.View, {key:"bc-ai-chip-row", style:{flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}},
-            allowDraft ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyState.busy ? aiReplyCancel() : aiReplyDraftToBox(chId, null),
-                style:aiReplyState.busy ? ac.chipBusy : ac.chipPrimary},
-                el(bcIcon(18031, "SparklesIcon"), {size:"xs", color:aiReplyState.busy ? ac.textBusy.color : ac.textAccent.color}),
-                el(RN.Text, {style:aiReplyState.busy ? ac.textBusy : ac.textAccent}, aiReplyState.busy ? tr("Cancel AI") : tr("AI Draft Reply"))) : null,
-            allowDraft && !aiReplyState.busy ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplySuggest3(chId, null),
+        const hit = {top:6, bottom:6, left:4, right:4};
+        let winW = 400, fontScale = 1;
+        try {
+            if (RN.Dimensions && typeof RN.Dimensions.get === "function") {
+                const win = RN.Dimensions.get("window");
+                if (win && win.width > 0) winW = win.width;
+                if (win && win.fontScale > 0) fontScale = win.fontScale;
+            }
+        } catch (_) { void _; }
+        const useScroll = !!(RN.ScrollView && (winW < 380 || fontScale >= 1.25));
+        const busy = !!aiReplyState.busy;
+        const chips = [
+            allowDraft ? el(RN.Pressable, {key:"draft", accessibilityRole:"button", accessibilityLabel:busy ? tr("Cancel AI draft generation") : tr("Generate AI draft reply"), accessibilityState:{busy}, hitSlop:hit, onPress:() => busy ? aiReplyCancel() : aiReplyDraftToBox(chId, null),
+                style:busy ? ac.chipBusy : ac.chipPrimary},
+                el(bcIcon(18031, "SparklesIcon"), {size:"xs", color:busy ? ac.textBusy.color : ac.textAccent.color}),
+                el(RN.Text, {style:busy ? ac.textBusy : ac.textAccent}, busy ? tr("Cancel AI") : tr("AI Draft Reply"))) : null,
+            allowDraft && !busy ? el(RN.Pressable, {key:"ideas", accessibilityRole:"button", accessibilityLabel:tr("Generate 3 AI reply ideas"), hitSlop:hit, onPress:() => aiReplySuggest3(chId, null),
                 style:ac.chipPrimary},
                 el(RN.Text, {style:ac.textAccent}, tr("3 Ideas"))) : null,
-            draftLen >= 6 && !aiReplyState.busy ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyPolishDraft(chId, "grammar"),
+            draftLen >= 6 && !busy ? el(RN.Pressable, {key:"proof", accessibilityRole:"button", accessibilityLabel:tr("Proofread current draft"), hitSlop:hit, onPress:() => aiReplyPolishDraft(chId, "grammar"),
                 style:ac.chipProof},
                 el(RN.Text, {style:ac.textProof}, tr("Proofread"))) : null,
-            el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => openAiToolsSheet(chId, null),
+            el(RN.Pressable, {key:"tools", accessibilityRole:"button", accessibilityLabel:tr("Open AI Tools"), hitSlop:hit, onPress:() => openAiToolsSheet(chId, null),
                 style:ac.chip},
                 el(bcIcon(17763, "WrenchIcon"), {size:"xs", color:ac.text.color}),
                 el(RN.Text, {style:ac.text}, tr("AI Tools"))),
-            el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => openAiPromptSheet(chId),
+            el(RN.Pressable, {key:"ask", accessibilityRole:"button", accessibilityLabel:tr("Ask AI anything"), hitSlop:hit, onPress:() => openAiPromptSheet(chId),
                 style:ac.chip},
                 el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"xs", color:ac.text.color}),
                 el(RN.Text, {style:ac.text}, tr("Ask AI"))),
-            aiReplyState.undoChannelId === chId ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyUndoDraft(chId),
+            aiReplyState.undoChannelId === chId ? el(RN.Pressable, {key:"undo", accessibilityRole:"button", accessibilityLabel:tr("Undo last AI draft"), hitSlop:hit, onPress:() => aiReplyUndoDraft(chId),
                 style:ac.chipUndo},
-                el(RN.Text, {style:ac.textUndo}, tr("Undo AI"))) : null);
+                el(RN.Text, {style:ac.textUndo}, tr("Undo AI"))) : null
+        ];
+        if (useScroll) {
+            return el(RN.ScrollView, {key:"bc-ai-chip-scroll", horizontal:true, showsHorizontalScrollIndicator:false, keyboardShouldPersistTaps:"always", contentContainerStyle:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}}, chips);
+        }
+        return el(RN.View, {key:"bc-ai-chip-row", style:{flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}}, chips);
     }
     function aiReplyComposerBarHook(orig, self, args) {
         const tree = orig.apply(self, args);

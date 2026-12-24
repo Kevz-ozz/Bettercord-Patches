@@ -189,7 +189,7 @@
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12090, 12982]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18083, 18114, 8351, 8394, 10132, 6040, 9552, 17180, 8364, 6030]);
-    const revision = "0.0.14-beta.4";
+    const revision = "0.0.14-beta.5";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.20";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -269,7 +269,7 @@
         unreadJump:false,
         quickReplies:false, quickRepliesList:"On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend:false, quickRepliesAction:"draft",
         invitePreview:false,
-        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true,
+        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true, smoothAnimationsFeel:"spring",
         chatExport:false, chatExportFormat:"txt", chatExportScope:"cached", chatExportFrom:"", chatExportTo:"",
         cleanUsernames:false, cleanUsernamesTags:true, cleanUsernamesFlair:true,
         localNicknames:false, localNicknamesMap:"",
@@ -368,7 +368,7 @@
             unreadJump: false,
             quickReplies: false, quickRepliesList: "On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend: false, quickRepliesAction: "draft",
             invitePreview: false,
-            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true,
+            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true, smoothAnimationsFeel: "spring",
             chatExport: false, chatExportFormat: "txt", chatExportScope: "cached", chatExportFrom: "", chatExportTo: "",
             cleanUsernames: false, cleanUsernamesTags: true, cleanUsernamesFlair: true,
             localNicknames: false, localNicknamesMap: "",
@@ -2084,6 +2084,14 @@
                 phoenixSessionImport: !!(p && p.nativeConstants && p.nativeConstants.PHOENIX_SESSION_IMPORT_STATE),
                 phoenixRolloutForced: !!(p && p.nativeConstants && p.nativeConstants.useIsPhoenixRolloutForced)
             };
+        },
+        phoenixNoticeText() {
+            const c = this.capabilities();
+            if (!c.phoenixActive) return "";
+            const parts = ["Project Phoenix UI is active — classic React Native Bettercord screens cannot mount in this mode."];
+            if (c.phoenixSwitchReady) parts.push("Switch flag detected.");
+            parts.push("Share phoenix_diag.txt from Troubleshooting to help map Phoenix support.");
+            return parts.join(" ");
         },
         logSnapshot(reason) {
             try {
@@ -3859,8 +3867,30 @@
     // Troubleshooting (About): the crash screen and Debug logging. Neither is a feature: Debug logging is on by default, so a
     // problem someone reports already has a log behind it, and records only on this phone. The crash catcher and the screen itself are
     // native (extensions/diag, Diagnostics.kt), reached through FileModule.clearFolder with a private prefix.
-    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
-    const labBuild = "beta.4";
+    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", LAST_AUTH_FILE = "bettercord-last-auth.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
+    const labBuild = "lab57";
+    const bcWarned = {};
+    const authEvents = [];
+    function bcWarnOnce(tag, err) {
+        try {
+            if (!tag || bcWarned[tag]) return;
+            bcWarned[tag] = true;
+            dlog("W", tag, dlogText(err));
+        } catch (_) { void _; }
+    }
+    function recordAuthEvent(kind, detail) {
+        try {
+            if (!kind) return;
+            const clean = String(detail || "").replace(/[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{24,}/g, "[redacted]").replace(/\s+/g, " ").trim().slice(0, 160);
+            const ts = new Date().toISOString();
+            const line = ts + " [" + labBuild + "] " + String(kind).slice(0, 32) + (clean ? ": " + clean : "");
+            authEvents.push(line);
+            if (authEvents.length > 8) authEvents.splice(0, authEvents.length - 8);
+            if (files && typeof files.writeFile === "function") {
+                Promise.resolve().then(() => files.writeFile("documents", LAST_AUTH_FILE, authEvents.join("\n") + "\n", "utf8")).catch(() => {});
+            }
+        } catch (_) { void _; }
+    }
     const breadcrumbs = {labBuild, lastAction:"", lastTimer:"", lastModuleProbe:"", lastPatchCallback:"", at:0};
     let bcWriteTimer = undefined;
     function recordBreadcrumb(kind, label) {
@@ -4335,7 +4365,9 @@
                         const ms = Date.now() - started, ok = r && r.ok;
                         let size = "", type = "";
                         try { const n = r.headers && r.headers.get("content-length"); if (n) size = ", " + dlogBytes(n); type = r.headers && r.headers.get("content-type") || ""; } catch (_) { void _; }
-                        const line = "fetch " + method + " " + url + " -> " + (r && r.status) + " in " + ms + " ms" + size + (type ? " (" + String(type).split(";")[0] + ")" : "") + (ms > 5000 ? ", slow" : "");
+                        const st = r && r.status;
+                        if (st === 401 || st === 403) recordAuthEvent("fetch-" + st, method + " " + url);
+                        const line = "fetch " + method + " " + url + " -> " + st + " in " + ms + " ms" + size + (type ? " (" + String(type).split(";")[0] + ")" : "") + (ms > 5000 ? ", slow" : "");
                         if (ok || !r || typeof r.clone !== "function" || !/json/.test(type)) { dlog(ok ? (ms > 5000 ? "W" : "D") : "W", "net", line); return; }
                         r.clone().text().then(body => dlog("W", "net", line + dlogApiError(body)), () => dlog("W", "net", line));
                     }, error => dlog("W", "net", "fetch " + method + " " + url + " failed after " + (Date.now() - started) + " ms: " + dlogText(error)));
@@ -4355,6 +4387,7 @@
                         xhr.addEventListener("readystatechange", () => {
                             if (xhr.readyState !== 4) return;
                             const ms = Date.now() - info.at, ok = xhr.status >= 200 && xhr.status < 400;
+                            if (xhr.status === 401 || xhr.status === 403) recordAuthEvent("xhr-" + xhr.status, info.method + " " + info.url);
                             let extra = "";
                             try {
                                 const size = xhr.getResponseHeader("content-length");
@@ -4380,7 +4413,9 @@
             const dispatcher = inspectedExport(572, "default");
             if (dispatcher && typeof dispatcher.addInterceptor === "function") try {
                 dispatcher.addInterceptor(action => {
-                    if (!settings.debugLog || !action || !action.type) return false;
+                    if (!action || !action.type) return false;
+                    if (action.type === "LOGOUT") recordAuthEvent("flux-logout", action.isSwitchingAccount ? "account-switch" : "session-logout");
+                    if (!settings.debugLog) return false;
                     if (DLOG_QUIET_ACTIONS.has(action.type)) {
                         const q = debugLog.quiet, now = Date.now();
                         if (!q.count) q.since = now;
@@ -7655,8 +7690,8 @@
     // headers: request headers of its own. Discord's prepareRequest only adds the signed-in token when the request
     // doesn't carry an Authorization header already, so Complete badges uses it to pin its account's token.
     function questRequest(url, body, desktop, method, active, headers) {
-        if (desktop && settings.questsSafeMode !== false) {
-            return Promise.reject(Object.assign(new Error("Desktop spoof blocked by Safe Mode — open Web Quest Runner instead."), {code:"SAFE_MODE_BLOCKED"}));
+        if (desktop && (settings.questsSafeMode !== false || /\/quests\/[^/]+\/heartbeat(?:$|\?)/.test(String(url || "")))) {
+            return Promise.reject(Object.assign(new Error("Desktop Only — Discord rejects mobile heartbeats with 401/40001. Use official Discord Desktop."), {code:"SAFE_MODE_BLOCKED"}));
         }
         const http = inspectedExport(1287, "HTTP"), send = http && http[method || "post"];
         if (typeof send !== "function") return Promise.reject(new Error("Discord's network client isn't ready"));
@@ -7809,26 +7844,19 @@
         const config = item && item.config, tasks = config && (config.taskConfigV2 || config.taskConfig);
         const all = tasks && tasks.tasks;
         if (!all || typeof all !== "object") return null;
-        const safeMode = settings.questsSafeMode !== false;
         if (settings.questsVideo) for (let i = 0; i < QUEST_VIDEO_TASKS.length; i++) {
             const type = QUEST_VIDEO_TASKS[i], entry = all[type], target = entry && Number(entry.target);
             if (target > 0) return {type, target, kind:"video"};
         }
-        // "Play <game> for 15 minutes": blocked while Safe Mode is ON to prevent desktop-spoof logouts (#45).
-        if (settings.questsPlay && !safeMode) {
-            const play = all[QUEST_PLAY_TASK], playTarget = play && Number(play.target);
-            if (playTarget > 0) {
-                const playApp = questApplication(item, play);
-                if (playApp) return {type:QUEST_PLAY_TASK, target:playTarget, kind:"play", applicationId:playApp};
-            }
-        }
+        // Desktop-only Play/Stream quests are rejected server-side with 401/40001 on Android and revoke the login token.
+        // Filter them out of the mobile runner completely so they can never be forced onto the mobile token.
         if (settings.questsActivity) {
             const activity = all[QUEST_ACTIVITY_TASK], target = activity && Number(activity.target);
             if (target > 0) {
                 const activityApp = questApplication(item, activity);
                 if (activityApp) {
                     const features = config.features, mobile = Array.isArray(features) && features.includes(QUEST_MOBILE_ACTIVITY);
-                    if (!safeMode || mobile) return {type:QUEST_ACTIVITY_TASK, target, kind:"activity", applicationId:activityApp, mobile};
+                    if (mobile) return {type:QUEST_ACTIVITY_TASK, target, kind:"activity", applicationId:activityApp, mobile:true};
                 }
             }
         }
@@ -8004,10 +8032,14 @@
             if (entry.generation !== quest.generation) return;
             const statusCode = Number(error && error.status);
             if ((statusCode === 401 || statusCode === 403) && entry.task.kind !== "video") {
+                entry.terminated = true;
+                quest.authRejected = true;
+                setSetting("questsSafeMode", true);
                 setSetting("questsPlay", false);
                 setSetting("questsActivity", false);
                 questsStop(false);
-                questStatus("Paused Play/Activity Quests after session rejection to protect your login. Video Quests remain safe.", true);
+                if (typeof recordAuthEvent === "function") recordAuthEvent("quest-" + statusCode, entry.task.kind + " " + entry.id);
+                questStatus("Paused Play/Activity Quests and re-enabled Quest Safe Mode after session rejection ({code}) to protect your login. Video Quests remain safe.", true, {code:statusCode});
                 return;
             }
             const wait = questRetryAfter(error);
@@ -8121,7 +8153,7 @@
     }
     async function questExecutable(applicationId) {
         if (quest.executables.has(applicationId)) return quest.executables.get(applicationId);
-        if (settings.questSafeMode) return null;
+        if (settings.questsSafeMode) return null;
         let path = null;
         try {
             const response = await questRequest("/applications/public?application_ids=" + applicationId, undefined, false, "get");
@@ -8211,8 +8243,9 @@
     // logging out or switching accounts sends nothing, as the token would be another account's.
     function questTerminate(entry) {
         if (!entry || entry.beating === undefined || entry.terminated || entry.generation !== quest.generation) return;
-        entry.terminated = true;
         const user = quest.user, desktop = entry.beating;
+        if (quest.authRejected || (desktop && settings.questsSafeMode !== false)) { entry.terminated = true; return; }
+        entry.terminated = true;
         try {
             const store = questStore(), item = store && store.getQuest(entry.id);
             if (!item || !item.userStatus || !item.userStatus.enrolledAt || item.userStatus.completedAt ||
@@ -8289,6 +8322,7 @@
         questsStop();
         if (quest.breakTimer !== undefined && global.clearTimeout) { global.clearTimeout(quest.breakTimer); quest.breakTimer = undefined; }
         quest.breakUntil = 0; quest.breakCount = 0; quest.untilBreak = 0;
+        quest.authRejected = false;
         quest.desktop = null; quest.executables.clear();
         quest.videoAt.clear(); quest.completed = 0; quest.last = ""; quest.error = "";
         notify("quests");
@@ -8455,8 +8489,8 @@
     // Isolated WebView Quest Runner (#22/#44, inspired by Questify+): runs Discord's web client in a separate
     // RNCWebView session (#7954) so Play, Stream, Activity, and Video Quests never spoof desktop headers on the
     // mobile token and never trigger automatic logouts.
-    const QUEST_WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36";
-    const QUEST_WEB_PRELOAD = "(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';},configurable:true});if(navigator.userAgentData){var uad={brands:[{brand:'Chromium',version:'146'},{brand:'Google Chrome',version:'146'},{brand:'Not_A Brand',version:'24'}],mobile:false,platform:'Windows',getHighEntropyValues:function(){return Promise.resolve({architecture:'x86',bitness:'64',mobile:false,model:'',platform:'Windows',platformVersion:'15.0.0',uaFullVersion:'146.0.0.0',fullVersionList:this.brands});},toJSON:function(){return {brands:this.brands,mobile:false,platform:'Windows'};}};Object.defineProperty(navigator,'userAgentData',{get:function(){return uad;},configurable:true});}}catch(_){void _;}try{var want='width=1100,user-scalable=yes';function fit(){var r=document.head||document.documentElement;if(!r)return;var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';r.appendChild(m);}if(m.content!==want)m.content=want;}fit();document.addEventListener('DOMContentLoaded',fit);}catch(_){void _;}})();true;";
+    const QUEST_WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36";
+    const QUEST_WEB_PRELOAD = "(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';},configurable:true});if(navigator.userAgentData){var uad={brands:[{brand:'Chromium',version:'148'},{brand:'Google Chrome',version:'148'},{brand:'Not/A)Brand',version:'99'}],mobile:false,platform:'Windows',getHighEntropyValues:function(){return Promise.resolve({architecture:'x86',bitness:'64',mobile:false,model:'',platform:'Windows',platformVersion:'15.0.0',uaFullVersion:'148.0.7778.280',fullVersionList:this.brands});},toJSON:function(){return {brands:this.brands,mobile:false,platform:'Windows'};}};Object.defineProperty(navigator,'userAgentData',{get:function(){return uad;},configurable:true});}}catch(_){void _;}try{var want='width=1100,user-scalable=yes';function fit(){var r=document.head||document.documentElement;if(!r)return;var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';r.appendChild(m);}if(m.content!==want)m.content=want;}fit();document.addEventListener('DOMContentLoaded',fit);}catch(_){void _;}})();true;";
     const QUEST_WEB_RUNNER_SCRIPT = "(function(){" +
         "if(window.__bcQuestRunning){return;}" +
         "window.__bcQuestRunning=true;window.__bcQuestStop=false;" +
@@ -8476,7 +8510,7 @@
         "function isStrongRest(m){return isRest(m)&&typeof m.get==='function'&&typeof m.post==='function'&&typeof m.put==='function'&&typeof m.patch==='function'&&typeof m.del==='function';}" +
         "function isGoodToken(t){if(typeof t!=='string')return false;var s=t.replace(/^\"|\"$/g,'').trim();if(!s||s==='null'||s==='undefined'||/\\s/.test(s))return false;return (s.split('.').length===3&&s.length>=40)||s.length>=50;}" +
         "function readToken(req){try{var auth=findAny(req,function(m){return typeof m.getToken==='function'&&(typeof m.setToken==='function'||typeof m.removeToken==='function'||typeof m.getTokenForAnalytics==='function'||typeof m.getId==='function');});if(auth){var t=auth.getToken();if(isGoodToken(t))return String(t).replace(/^\"|\"$/g,'').trim();}}catch(_){void _;}try{var raw=window.localStorage&&window.localStorage.getItem('token');if(isGoodToken(raw))return String(raw).replace(/^\"|\"$/g,'').trim();}catch(_){void _;}return '';}" +
-        "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'1.0.9265',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
+        "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'" + QUEST_DESKTOP.version + "',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
         "function findAll(req,fn){var out=[],seen=[];var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;try{if(fn(ex)&&seen.indexOf(ex)<0){seen.push(ex);out.push(ex);}}catch(_){void _;}var keys=[];try{keys=Object.keys(ex);}catch(_){keys=[];}for(var k=0;k<keys.length;k++){try{var v=ex[keys[k]];if(v&&(typeof v==='object'||typeof v==='function')&&fn(v)&&seen.indexOf(v)<0){seen.push(v);out.push(v);}}catch(_){void _;}}}return out;}" +
         "function findApi(req){var exact=findAny(req,function(m){return isRest(m)&&(typeof m.getAPIBaseURL==='function'||typeof m.setToken==='function');});if(exact)return exact;var httpWrap=findAny(req,function(m){return m&&m.HTTP&&isRest(m.HTTP);});if(httpWrap)return httpWrap.HTTP;var strong=findAny(req,isStrongRest);if(strong)return strong;var any=findAny(req,isRest);return any||makeFetchApi(req);}" +
         "async function postQuestApi(st,payload){if(st&&st.preferFetch&&st.fetchApi){var fr0=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);return {res:fr0,via:'fetch'};}var gBad=window.__bcQuestBadApi||(window.__bcQuestBadApi=[]);var bad=st?(st.badApi||(st.badApi=gBad)):gBad;var cands=[];if(st&&st.api&&typeof st.api.post==='function'&&bad.indexOf(st.api)<0)cands.push(st.api);if(st&&st.req){var all=findAll(st.req,function(m){return isStrongRest(m)||isRest(m);});for(var i=0;i<all.length;i++){if(cands.indexOf(all[i])<0&&bad.indexOf(all[i])<0)cands.push(all[i]);}}var lastRes=null,lastErr=null,skippedBad=0;for(var c=0;c<cands.length;c++){var cand=cands[c];var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;try{var r=await withTimeout(cand.post(payload),pMs,'api#'+c+' '+payload.url);if(isBadRestResult(r)){lastRes=r;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);skippedBad++;continue;}if(st){st.api=cand;st.apiVerified=true;}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);return {res:r,via:'api'};}catch(err){lastErr=err;var es=err&&(err.status!=null?err.status:err.statusCode);if(es===401||es===403)throw err;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);post('checkpoint','api#'+c+' failed ('+describe(err)+') for '+payload.url);}}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);if(st&&st.fetchApi){var fr=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);st.preferFetch=true;st.api=st.fetchApi;st.apiVerified=true;post('checkpoint','switched to fetchApi for '+payload.url);return {res:fr,via:'fetch'};}if(lastErr)throw lastErr;return {res:lastRes,via:'api'};}" +
@@ -8935,15 +8969,11 @@
                     }
                 }) : null,
                 toggle("questsVideo", "Video Quests", "Reported as watched at normal speed using your mobile session (safe, no desktop spoof).", rowIcon(10963, "VideoIcon")),
-                toggle("questsPlay", "Play Quests (Desktop Spoof Risk)",
-                    settings.questsSafeMode !== false
-                        ? "Blocked while Safe Mode is ON \u2014 use Web Quest Runner above instead."
-                        : "Spoofs Windows desktop heartbeats on your mobile token \u2014 may trigger an automatic logout. Prefer Web Quest Runner above.",
+                toggle("questsPlay", "Play Quests (Desktop Only — Blocked)",
+                    "Filtered out on mobile: Discord rejects mobile Play heartbeats with 401/40001 and revokes your login token. Use official Discord Desktop.",
                     rowIcon(7924, "GameControllerIcon")),
-                toggle("questsActivity", "Activity Quests (Desktop Spoof Risk)",
-                    settings.questsSafeMode !== false
-                        ? "Desktop-only Activity Quests blocked by Safe Mode (mobile Activity stays allowed)."
-                        : "Spoofs Windows desktop Activity heartbeats on your mobile token \u2014 may trigger an automatic logout. Prefer Web Quest Runner above.",
+                toggle("questsActivity", "Activity Quests (Mobile Safe Only)",
+                    "Runs mobile-eligible Activity Quests safely in-app (desktop-only Activity is filtered out to prevent logouts).",
                     rowIcon(10892, "MagicWandIcon"))),
             el(Group, {key:"enroll", title:tr("Queue & Automation")},
                 el(RN.View, {key:"prio-seg-box", style:{padding:12, gap:8}},
@@ -9290,7 +9320,7 @@
         if (!user) return null;
         let tokens = null;
         try {
-            const raw = global.__r && global.__r(1098);
+            const raw = safeRequire(1098);
             tokens = raw && typeof raw.getToken === "function" ? raw : raw && raw.default && typeof raw.default.getToken === "function" ? raw.default : null;
         } catch (_) { void _; }
         if (!tokens) return null;
@@ -9377,7 +9407,7 @@
     }
     async function badgeScience(events, user) {
         user = user || badges.user;
-        if (settings.questSafeMode) {
+        if (settings.questsSafeMode) {
             const err = new Error("Safe Mode blocked badge science request");
             err.code = "SAFE_MODE_BLOCKED";
             throw err;
@@ -9489,7 +9519,7 @@
     async function badgeStopGame(entry, slot) {
         if (!entry) return;
         badgePresence(null, slot);
-        if (settings.questSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;
+        if (settings.questsSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;
         const final = badgeHeartbeat(entry, false, true);
         await Promise.all([badgeScience([final], entry.user).catch(() => {}), badgeActivity(entry, true)]);
     }
@@ -9942,7 +9972,7 @@
         else lines.push(tr("Starts a game as soon as Discord is connected."));
         if (badges.played.size) lines.push(pl(badges.played.size, "{n} game played so far.", "{n} games played so far."));
         if (badges.granting) lines.push(tr("Adding {done} of {total} hours.", {done:badges.granting.done, total:badges.granting.total}));
-        if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Blocked by Quest Safe Mode — desktop headers disabled on mobile token."));
+        if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Paused by Quest Safe Mode (blocks desktop /activities and /science requests on a mobile token to reduce 401/40001 logout risk)."));
         else if (badges.error === 401 || badges.error === 403) lines.push(tr("Paused for sign-in ({code}). Re-toggle after signing in.", {code:badges.error}));
         else if (badges.error) lines.push(tr("Couldn't report to Discord. Will retry on the next heartbeat."));
         const leading = url && RN.Image ? el(RN.Image, {source:{uri:url, width:40, height:40}, style:s.art, accessibilityIgnoresInvertColors:true}) : null;
@@ -10191,7 +10221,11 @@
         React.useEffect(() => {
             const state = ref.current;
             if (!state || state.instant) return undefined;
-            const run = A.timing(state.value, {toValue:1, duration:Math.max(1, Math.round(280 * mult)), delay:Math.min(props.index || 0, 6) * Math.round(45 * mult), easing:easeOut(), useNativeDriver:true});
+            const delay = Math.min(props.index || 0, 6) * Math.round(40 * mult);
+            const useSpring = settings.smoothAnimationsFeel !== "crisp" && typeof A.spring === "function";
+            const run = useSpring
+                ? A.spring(state.value, {toValue:1, tension:140, friction:16, delay, useNativeDriver:true})
+                : A.timing(state.value, {toValue:1, duration:Math.max(1, Math.round(180 * mult)), delay, easing:easeOut(), useNativeDriver:true});
             run.start();
             return () => { run.stop(); state.value.setValue(1); };
         }, []);
@@ -15256,7 +15290,7 @@
             case 14737: return hookComponent(exports, hideTree(dmSpot));
             case 15986: return hookComponent(exports, hideTree(profileSpot));
             case 18329: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
-            case 18328: return hookExport(exports, "default", messagesSpecs);
+            case 18328: return exports && typeof exports.default === "function" ? hookExport(exports, "default", messagesSpecs) : exports;
             case 18433: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
             case 13652: return hookComponent(exports, profileTabsBar, "Tabs");
             case 13653: return hookComponent(exports, segmentedItemMark, "TabItem");
@@ -15288,7 +15322,7 @@
             case 18435: return hookComponent(exports, channelStickyHeader);
             case 19716: return hookComponent(exports, detailsBar);
             case 19702: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
-            case 12168: return hookExport(exports, "default", memberListAction);
+            case 12168: return exports && typeof exports.default === "function" ? hookExport(exports, "default", memberListAction) : exports;
             case 12090: return hookComponent(exports, messageMenu);
             case 12129: return hookComponent(exports, quickReactions);
             case 17235: return hideQuestHooks(exports);
@@ -16635,7 +16669,7 @@
         const storeReady = !!store && store._isInitialized === true && accountSwitcherStorageReady();
         const me = enabled("accountSwitcher") && storeReady ? currentUser() : null;
         if (me && me.id) {
-            const rawTokenMod = global.__r && global.__r(1098);
+            const rawTokenMod = safeRequire(1098);
             const tokenMgr = rawTokenMod && typeof rawTokenMod.setToken === "function" ? rawTokenMod :
                 rawTokenMod && rawTokenMod.default && typeof rawTokenMod.default.setToken === "function" ? rawTokenMod.default : null;
             try {
@@ -17075,7 +17109,7 @@
         const me = currentUser();
         if (me && me.id === userId) return;
         accountSwitcherSync();
-        const rawActions = global.__r && global.__r(13432);
+        const rawActions = safeRequire(13432);
         const actions = rawActions && typeof rawActions.switchAccount === "function" ? rawActions : rawActions && rawActions.default;
         const locs = inspectedExport(13429, "MultiAccountSwitchLocation");
         const location = locs && (locs.MANAGE_ACCOUNTS_MODAL || locs.YOU_ACCOUNT_ACTION_SHEET) || "manage_accounts_modal";
@@ -17090,7 +17124,7 @@
         if (typeof userId !== "string" || !userId) return;
         const me = currentUser();
         if (me && me.id === userId) return;
-        const rawActions = global.__r && global.__r(13432);
+        const rawActions = safeRequire(13432);
         const actions = rawActions && typeof rawActions.removeAccount === "function" ? rawActions : rawActions && rawActions.default;
         try { if (actions && typeof actions.removeAccount === "function") actions.removeAccount(userId); } catch (_) { void _; }
         notify("accountSwitcher");
@@ -17117,7 +17151,7 @@
     // left alone, and Discord's own validateMultiAccountTokens then checks every new sign-in.
     const ACCOUNTS_KIND = "bettercord-accounts", ACCOUNTS_FORMAT = 1, ACCOUNT_ID = /^\d{17,20}$/;
     function accountTokens() {
-        const raw = global.__r && global.__r(1098);
+        const raw = safeRequire(1098);
         return raw && typeof raw.setToken === "function" ? raw : raw && raw.default && typeof raw.default.setToken === "function" ? raw.default : null;
     }
     function accountsReady() {
@@ -17600,7 +17634,7 @@
             if (React) useSettings("splitMessages");
             return maxLengthResult(orig.call(self));
         };
-        return hookExport(exports, "default", useBig);
+        return exports && typeof exports.default === "function" ? hookExport(exports, "default", useBig) : exports;
     }
     // The forum post composer (ForumComposer 9995) and the scheduled message editor (ScheduledMessageEditContentModal 13811)
     // also ask useMessageMaxLength, but neither sends through sendMessage: a forum post goes out with the thread
@@ -21989,7 +22023,7 @@
     // changed. Each asset ID is resolved the first time it's drawn instead, then cached in iconPacks.table.
     const ICONPACK_MISS = Object.freeze({source:null, tint:""});
     function iconPacksAsset(id) {
-        const reg = iconPacks.registry || (iconPacks.registry = global.__r && global.__r(84));
+        const reg = iconPacks.registry || (iconPacks.registry = safeRequire(84));
         let a = null;
         try { a = reg && typeof reg.getAssetByID === "function" ? reg.getAssetByID(id) : null; } catch (_) { void _; }
         if (!a || a.type !== "png" && a.type !== "jpg" && a.type !== "webp" && a.type !== "gif") return null;
@@ -22812,7 +22846,7 @@
     // Hide blocked or ignored messages (#91, from Rain): filters hidden messages out of the stream createChannelStream
     // (12809) walks, before Discord groups messages or builds BLOCKED_GROUP / IGNORED_GROUP rows. MessageStore itself is
     // untouched, adjacent messages around a hidden one join into one group, and toggling an option redraws the open chat.
-    const hideBlocked = {relationships:null, references:null, version:0, dispatcher:null, lastErrAt:0};
+    const hideBlocked = {relationships:null, references:null, version:0, dispatcher:null, lastErrAt:0, checked:0, blockedHits:0, ignoredHits:0};
     function hideBlockedAuthorBlocked(msg) {
         if (!msg || typeof msg !== "object") return false;
         if (msg.blocked === true) return true;
@@ -22822,7 +22856,7 @@
             if (typeof rel.isBlockedForMessage === "function" && rel.isBlockedForMessage(msg)) return true;
             const authorId = (msg.author && msg.author.id) || msg.authorId || msg.author_id;
             if (authorId && typeof rel.isBlocked === "function" && rel.isBlocked(authorId)) return true;
-        } catch (_) { void _; }
+        } catch (err) { bcWarnOnce("hideBlocked.blocked", err); }
         return false;
     }
     function hideBlockedAuthorIgnored(msg) {
@@ -22872,11 +22906,15 @@
     }
     function hideBlockedShouldHide(msg) {
         if (!msg || typeof msg !== "object") return false;
-        if (settings.hideBlockedBlocked && hideBlockedAuthorBlocked(msg)) return true;
-        if (settings.hideBlockedIgnored && hideBlockedAuthorIgnored(msg)) return true;
+        hideBlocked.checked++;
+        if (settings.hideBlockedBlocked && hideBlockedAuthorBlocked(msg)) { hideBlocked.blockedHits++; return true; }
+        if (settings.hideBlockedIgnored && hideBlockedAuthorIgnored(msg)) { hideBlocked.ignoredHits++; return true; }
         if (settings.hideBlockedReplies) {
             const replied = hideBlockedReferencedMessage(msg);
-            if (replied && (hideBlockedAuthorBlocked(replied) || hideBlockedAuthorIgnored(replied))) return true;
+            if (replied) {
+                if (hideBlockedAuthorBlocked(replied)) { hideBlocked.blockedHits++; return true; }
+                if (hideBlockedAuthorIgnored(replied)) { hideBlocked.ignoredHits++; return true; }
+            }
         }
         return false;
     }
@@ -22932,7 +22970,7 @@
         const messages = params.messages;
         if ((!blockedActive && !sysActive && !wordActive && !cleanActive && !nickMap && !tzMap) || !messages || typeof messages.forEach !== "function") {
             if (!force) return orig.call(self, params);
-            return orig.call(self, Object.assign({}, params, {forceRender:true}));
+            return orig.call(self, cloneRecord(params, {forceRender:true}));
         }
         const wrapped = Object.create(messages);
         wrapped.forEach = function (fn, thisArg) {
@@ -22952,8 +22990,8 @@
                     if (cleanActive && settings.cleanUsernamesTags && (a.clan || a.primaryGuild)) {
                         a = cloneRecord(a, {clan:null, primaryGuild:null}); changed = true; hitClean = true;
                     }
-                    if (cleanActive && settings.cleanUsernamesFlair && a.collectibles) {
-                        a = cloneRecord(a, {collectibles:null}); changed = true; hitClean = true;
+                    if (cleanActive && settings.cleanUsernamesFlair && a.collectibles && a.collectibles.nameplate) {
+                        a = cloneRecord(a, {collectibles: cloneRecord(a.collectibles, {nameplate:null})}); changed = true; hitClean = true;
                     }
                     if (nickMap && uid && nickMap[uid]) {
                         a = cloneRecord(a, {globalName:nickMap[uid], username:nickMap[uid]}); changed = true; hitNick = true;
@@ -22975,7 +23013,7 @@
             if (hitTz) patchHit("userTimezones");
             return res;
         };
-        return orig.call(self, Object.assign({}, params, {messages:wrapped, forceRender:force || params.forceRender}));
+        return orig.call(self, cloneRecord(params, {messages:wrapped, forceRender:force || params.forceRender}));
     };
     // Close their DM (based on RemoveBlockedUsers): when you block someone, RelationshipStore gets RELATIONSHIP_ADD (or _UPDATE
     // for a friend) with type 2. Bettercord then closes your DM with them through Discord's own closePrivateChannel (7290), the
@@ -25912,7 +25950,7 @@
         return (enabled("hideCosmetics") && settings.hideCosmeticsTags) || (enabled("cleanUsernames") && settings.cleanUsernamesTags);
     }
     function hideFlairStripEnabled(isNameplate) {
-        if (enabled("cleanUsernames") && settings.cleanUsernamesFlair) return true;
+        if (isNameplate && enabled("cleanUsernames") && settings.cleanUsernamesFlair) return true;
         if (!enabled("hideCosmetics")) return false;
         return isNameplate ? (settings.hideCosmeticsNameplates || settings.hideCosmeticsEffects) : !!settings.hideCosmeticsDisplayNameFonts;
     }
@@ -27338,6 +27376,10 @@
         const hostMatch = /^https?:\/\/([^\/?#]+)/i.exec(target.trim());
         return hostMatch ? hostMatch[1].replace(/^www\./i, "") : "";
     }
+    const DISCORD_MEDIA_CDN_RE = /^https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(?:emojis|stickers)\//i;
+    function isDiscordMediaCdnUrl(target) {
+        return typeof target === "string" && DISCORD_MEDIA_CDN_RE.test(target.trim());
+    }
     function revealMaskedLinksWalk(nodes, state) {
         if (!Array.isArray(nodes) || !nodes.length) return nodes;
         let changed = false;
@@ -27347,6 +27389,7 @@
             if (!node || typeof node !== "object") { out.push(node); continue; }
             if (node.type === "link" && typeof node.target === "string") {
                 out.push(node);
+                if (isDiscordMediaCdnUrl(node.target)) continue;
                 const host = maskedLinkHost(node.target);
                 const label = maskedLinkText(node.content).trim();
                 const isPuny = /(?:^|\.)xn--/i.test(host);
@@ -27361,7 +27404,7 @@
                 const sub = revealMaskedLinksWalk(node.content, state);
                 if (sub !== node.content) {
                     changed = true;
-                    out.push(Object.assign({}, node, {content:sub}));
+                    out.push(cloneRecord(node, {content:sub}));
                 } else {
                     out.push(node);
                 }
@@ -27385,6 +27428,7 @@
         let m;
         MASKED_LINK_RE.lastIndex = 0;
         while ((m = MASKED_LINK_RE.exec(raw)) !== null && hints.length < 3) {
+            if (isDiscordMediaCdnUrl(m[2])) continue;
             const label = m[1].trim(), host = maskedLinkHost(m[2]);
             const isPuny = /(?:^|\.)xn--/i.test(host);
             if (host && (isPuny || label.toLowerCase().indexOf(host.toLowerCase()) < 0)) hints.push(host + (isPuny ? " \u26a0" : ""));
@@ -28270,7 +28314,7 @@
                 } catch (_) { customRPCState.inflight.delete(key); }
             };
             try {
-                const assetUtil = global.__r && global.__r(7799);
+                const assetUtil = safeRequire(7799);
                 const fetcher = assetUtil && typeof assetUtil.fetchAssetIds === "function" ? assetUtil.fetchAssetIds :
                     assetUtil && typeof assetUtil.getAssetIds === "function" ? assetUtil.getAssetIds : null;
                 if (fetcher) {
@@ -32229,8 +32273,18 @@
                     el(RN.View, {style:{height:8, borderRadius:4, backgroundColor:"#4e50584d", overflow:"hidden"}},
                         el(RN.Animated.View, {style:{height:8, borderRadius:4, backgroundColor:"#5865f2", width:barWidth}}))) : null),
             el(Group, {key:"opts", title:tr("Options")},
-                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17142, "FullscreenEnterIcon"))),
-            resetFeatureRow(ui, {smoothAnimationsScale:"0.5", smoothAnimationsLayout:true}),
+                el(Row, {key:"quick", label:tr("Quick preset"), subLabel:tr("Tap to switch speed & feel together"), icon:rowIcon(18031, "SparklesIcon")}),
+                el(RN.View, {key:"quickChips", style:{flexDirection:"row", flexWrap:"wrap", gap:6, paddingHorizontal:16, paddingBottom:10}},
+                    [["0","crisp","Instant"],["0.5","spring","Snappy Spring"],["0.7","crisp","Crisp 0.7x"],["1","spring","Balanced"],["1.25","spring","Silky"]].map(([sc, fl, lbl]) => {
+                        const active = curScale === sc && (settings.smoothAnimationsFeel || "spring") === fl;
+                        return el(RN.TouchableOpacity, {key:lbl, onPress:() => { haptic("SELECTION"); setSetting("smoothAnimations", true); setSetting("smoothAnimationsScale", sc); setSetting("smoothAnimationsFeel", fl); },
+                            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, justifyContent:"center", borderRadius:16, backgroundColor:active ? "#5865f2" : "#4e50584d"}},
+                            el(RN.Text, {style:{fontSize:12, fontWeight:"600", color:active ? "#ffffff" : "#f2f3f5"}}, tr(lbl)));
+                    })),
+                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17142, "FullscreenEnterIcon")),
+                el(Row, {key:"feel", label:tr("Motion feel"), subLabel:settings.smoothAnimationsFeel === "crisp" ? tr("Crisp ease-out (zero bounce)") : tr("Snappy spring (subtle settle)"),
+                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => { haptic("SELECTION"); setSetting("smoothAnimationsFeel", settings.smoothAnimationsFeel === "crisp" ? "spring" : "crisp"); }})),
+            resetFeatureRow(ui, {smoothAnimationsScale:"0.5", smoothAnimationsLayout:true, smoothAnimationsFeel:"spring"}),
             footnote("note", "Natively scales Reanimated 4 UI-thread worklets (sheets, drawers, modals, springs), CSS transitions, RN Animated, and screen push/pop transitions live without restarting (0x also enables Reduced Motion). System dialogs and keyboard IME still follow Android Animator duration scale.")
         ].filter(Boolean));
     }
@@ -32431,7 +32485,7 @@
             const next = stripRowCosmetics(message, {
                 decorations: false,
                 tags: !!settings.cleanUsernamesTags,
-                styles: !!settings.cleanUsernamesFlair
+                styles: false
             });
             if (!next) return message;
             patchHit("cleanUsernames");
@@ -35693,28 +35747,34 @@
             chipWarnText:{color:"#f0b232", fontSize:12, fontWeight:"600"},
             chipErrText:{color:"#f57376", fontSize:12, fontWeight:"600"},
             betaPill:{paddingHorizontal:7, paddingVertical:2, borderRadius:8, backgroundColor:"#c59bff26"},
-            betaText:{color:"#c59bff", fontSize:12, fontWeight:"700"}
+            betaText:{color:"#c59bff", fontSize:12, fontWeight:"700"},
+            studioIconBox:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#4e505833"},
+            studioIconBoxAccent:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f22e"},
+            activeDot:{width:8, height:8, borderRadius:4, backgroundColor:"#23a55a"}
         };
         const s = useThemed("hub", c => ({
-            hero:Object.assign({}, HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"}),
-            studioCard:Object.assign({}, HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
+            hero:cloneRecord(HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"}),
+            studioCard:cloneRecord(HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
             studioCardAccent:{borderColor:c.BACKGROUND_BRAND || "#5865f2"},
-            studioTitle:Object.assign({}, HUB_DARK.studioTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            studioSub:Object.assign({}, HUB_DARK.studioSub, {color:c.TEXT_MUTED || "#949ba4"}),
-            studioSubAccent:Object.assign({}, HUB_DARK.studioSubAccent, {color:c.TEXT_POSITIVE || "#23a55a"}),
+            studioTitle:cloneRecord(HUB_DARK.studioTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            studioSub:cloneRecord(HUB_DARK.studioSub, {color:c.TEXT_MUTED || "#949ba4"}),
+            studioSubAccent:cloneRecord(HUB_DARK.studioSubAccent, {color:c.TEXT_POSITIVE || "#23a55a"}),
             accentIcon:{color:c.ICON_BRAND || c.TEXT_BRAND || "#c9cdfb"},
-            textStrong:Object.assign({}, HUB_DARK.textStrong, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            textMuted:Object.assign({}, HUB_DARK.textMuted, {color:c.TEXT_MUTED || "#949ba4"}),
-            heroTitle:Object.assign({}, HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            chip:Object.assign({}, HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            chipErr:Object.assign({}, HUB_DARK.chipErr, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
-            chipOk:Object.assign({}, HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
-            chipWarn:Object.assign({}, HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23226"}),
-            chipOkText:Object.assign({}, HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#23a55a"}),
-            chipWarnText:Object.assign({}, HUB_DARK.chipWarnText, {color:c.TEXT_WARNING || "#f0b232"}),
-            chipErrText:Object.assign({}, HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f23f43"}),
-            betaPill:Object.assign({}, HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#c59bff26"}),
-            betaText:Object.assign({}, HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c59bff"})
+            textStrong:cloneRecord(HUB_DARK.textStrong, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            textMuted:cloneRecord(HUB_DARK.textMuted, {color:c.TEXT_MUTED || "#949ba4"}),
+            heroTitle:cloneRecord(HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            chip:cloneRecord(HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
+            chipErr:cloneRecord(HUB_DARK.chipErr, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
+            chipOk:cloneRecord(HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
+            chipWarn:cloneRecord(HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23226"}),
+            chipOkText:cloneRecord(HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#23a55a"}),
+            chipWarnText:cloneRecord(HUB_DARK.chipWarnText, {color:c.TEXT_WARNING || "#f0b232"}),
+            chipErrText:cloneRecord(HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f23f43"}),
+            betaPill:cloneRecord(HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#c59bff26"}),
+            betaText:cloneRecord(HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c59bff"}),
+            studioIconBox:cloneRecord(HUB_DARK.studioIconBox, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e505833"}),
+            studioIconBoxAccent:cloneRecord(HUB_DARK.studioIconBoxAccent, {backgroundColor:c.MENTION_BACKGROUND || "#5865f22e"}),
+            activeDot:cloneRecord(HUB_DARK.activeDot, {backgroundColor:c.TEXT_POSITIVE || "#23a55a"})
         }), HUB_DARK);
         if (stackNavigation === undefined) stackNavigation = inspectedExport(1506, "useStackNavigation") || null;
         const nav = stackNavigation ? stackNavigation() : null;
@@ -35804,13 +35864,17 @@
                     betterKeys.length > 0 ? quickChip("qa-better", tr("Better X"), 18031, "SparklesIcon", () => { featureList.category = "all"; featureList.status = "better"; go("BETTERCORD_PLUGINS")(); }) : null,
                     (() => { try { const qc = (features.questRewardsBadge && enabled("questRewardsBadge")) ? questClaimableList().length : 0; return qc > 0 ? quickChip("qa-qclaim", tr("Claim {n} Quests", {n:qc}), 12616, "GiftIcon", go("BETTERCORD_QUESTS"), s.chipOk, s.chipOkText.color) : null; } catch (_) { return null; } })(),
                     pendingReload.needed ? quickChip("qa-reload", tr("Restart needed"), 13156, "ArrowsUpDownIcon", reopenDiscord, s.chipWarn, s.chipWarnText.color) : null,
+                    features.quests ? quickChip("qa-qsafe", settings.questsSafeMode !== false ? tr("Quest Safe") : tr("Safe Mode OFF"), 10895, "ShieldIcon", go("BETTERCORD_QUESTS"), settings.questsSafeMode !== false ? s.chipOk : s.chipWarn, settings.questsSafeMode !== false ? s.chipOkText.color : s.chipWarnText.color) : null,
+                    features.smoothAnimations ? quickChip("qa-motion", (settings.smoothAnimationsFeel === "crisp" ? tr("Crisp") : tr("Spring")) + " " + (settings.smoothAnimationsScale || "0.5") + "x", 18031, "SparklesIcon", go("BETTERCORD_SMOOTHANIMATIONS")) : null,
                     quickChip("qa-pause", settings.masterPause ? tr("Resume patches") : tr("Pause all"), 12197, "TimerIcon", () => { haptic("SELECTION"); setSetting("masterPause", !settings.masterPause); }, settings.masterPause ? s.chipErr : s.chip, settings.masterPause ? s.chipErrText.color : undefined)) : null),
-            studioCards.length ? el(RN.View, {key:"studio-grid", style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", gap:8, marginBottom:4}}, studioCards.map(c =>
+            studioCards.length ? el(BettercordReveal, {key:"studio-reveal", index:0}, el(RN.View, {key:"studio-grid", style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", gap:8, marginBottom:4}}, studioCards.map(c =>
                 el(Press, {key:c.key, onPress:go(c.route), accessibilityRole:"button", style:[s.studioCard, c.accent ? s.studioCardAccent : null]},
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
-                        el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.accent ? s.accentIcon.color : undefined}),
-                        el(RN.Text, {numberOfLines:2, style:s.studioTitle}, c.title)),
-                    el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub)))) : null,
+                        el(RN.View, {style:c.accent ? s.studioIconBoxAccent : s.studioIconBox},
+                            el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.accent ? s.accentIcon.color : undefined})),
+                        el(RN.Text, {numberOfLines:2, style:s.studioTitle}, c.title),
+                        c.accent ? el(RN.View, {style:s.activeDot}) : null),
+                    el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub))))) : null,
             pinned.length && Row ? el(Group, {key:"pinned", title:tr("Pinned Favorites")},
                 pinned.map(pk => {
                     const rowMeta = rowMetaByKey.get(pk);
@@ -36917,7 +36981,11 @@
             if (typeof origMax !== "function" || typeof origTiming !== "function" || typeof makeMutable !== "function" || !mc || !tc ||
                 typeof mc.getKeyboardStateWorklet !== "function" || typeof mc.getWindowDimensionsWorklet !== "function" || !mc.KeyboardTypes ||
                 typeof mc.MIN_HEIGHT !== "number" || typeof tc.withTiming !== "function" || !tc.Easing || typeof tc.timingFastDuration !== "number") {
-                if (settings.debugLog) dlog("W", "hooks", "expand message bar: the height worklets have changed, so the bar is left as it is");
+                if (settings.debugLog) {
+                    const mk = mc ? Object.keys(mc).join(",") : "none";
+                    const tk = tc ? Object.keys(tc).join(",") : "none";
+                    bcWarnOnce("expandBar.worklets", "expand message bar: worklet shape changed (max=[" + mk + "], timing=[" + tk + "])");
+                }
                 return exports;
             }
             const shared = expandBar.shared || (expandBar.shared = makeMutable(0));
@@ -39687,7 +39755,7 @@
             chipPrimary:Object.assign({}, AI_CHIP_DARK.chipPrimary, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BACKGROUND_BRAND || "#5865f2"}),
             chipBusy:Object.assign({}, AI_CHIP_DARK.chipBusy, {borderColor:c.TEXT_DANGER || "#f23f43"}),
             chipProof:Object.assign({}, AI_CHIP_DARK.chipProof, {borderColor:c.TEXT_POSITIVE || "#23a55a"}),
-            chipUndo:AI_CHIP_DARK.chipUndo,
+            chipUndo:Object.assign({}, AI_CHIP_DARK.chipUndo, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "rgba(242,169,59,0.16)", borderColor:c.TEXT_WARNING || "#f2a93b"}),
             text:Object.assign({}, AI_CHIP_DARK.text, {color:c.TEXT_DEFAULT || "#dbdee1"}),
             textAccent:Object.assign({}, AI_CHIP_DARK.textAccent, {color:c.TEXT_BRAND || "#c9cdfb"}),
             textBusy:Object.assign({}, AI_CHIP_DARK.textBusy, {color:c.TEXT_DANGER || "#f23f43"}),
@@ -39699,29 +39767,44 @@
         if (!chId || aiReplyIsChannelMuted(chId)) return null;
         const allowDraft = aiReplyChannelAllowed(chId);
         const draftLen = betterComposerReadDraft(chId).trim().length;
-        const hit = {top:6, bottom:6, left:2, right:2};
-        return el(RN.View, {key:"bc-ai-chip-row", style:{flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}},
-            allowDraft ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyState.busy ? aiReplyCancel() : aiReplyDraftToBox(chId, null),
-                style:aiReplyState.busy ? ac.chipBusy : ac.chipPrimary},
-                el(bcIcon(18031, "SparklesIcon"), {size:"xs", color:aiReplyState.busy ? ac.textBusy.color : ac.textAccent.color}),
-                el(RN.Text, {style:aiReplyState.busy ? ac.textBusy : ac.textAccent}, aiReplyState.busy ? tr("Cancel AI") : tr("AI Draft Reply"))) : null,
-            allowDraft && !aiReplyState.busy ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplySuggest3(chId, null),
+        const hit = {top:6, bottom:6, left:4, right:4};
+        let winW = 400, fontScale = 1;
+        try {
+            if (RN.Dimensions && typeof RN.Dimensions.get === "function") {
+                const win = RN.Dimensions.get("window");
+                if (win && win.width > 0) winW = win.width;
+                if (win && win.fontScale > 0) fontScale = win.fontScale;
+            }
+        } catch (_) { void _; }
+        const useScroll = !!(RN.ScrollView && (winW < 380 || fontScale >= 1.25));
+        const busy = !!aiReplyState.busy;
+        const chips = [
+            allowDraft ? el(RN.Pressable, {key:"draft", accessibilityRole:"button", accessibilityLabel:busy ? tr("Cancel AI draft generation") : tr("Generate AI draft reply"), accessibilityState:{busy}, hitSlop:hit, onPress:() => busy ? aiReplyCancel() : aiReplyDraftToBox(chId, null),
+                style:busy ? ac.chipBusy : ac.chipPrimary},
+                el(bcIcon(18031, "SparklesIcon"), {size:"xs", color:busy ? ac.textBusy.color : ac.textAccent.color}),
+                el(RN.Text, {style:busy ? ac.textBusy : ac.textAccent}, busy ? tr("Cancel AI") : tr("AI Draft Reply"))) : null,
+            allowDraft && !busy ? el(RN.Pressable, {key:"ideas", accessibilityRole:"button", accessibilityLabel:tr("Generate 3 AI reply ideas"), hitSlop:hit, onPress:() => aiReplySuggest3(chId, null),
                 style:ac.chipPrimary},
                 el(RN.Text, {style:ac.textAccent}, tr("3 Ideas"))) : null,
-            draftLen >= 6 && !aiReplyState.busy ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyPolishDraft(chId, "grammar"),
+            draftLen >= 6 && !busy ? el(RN.Pressable, {key:"proof", accessibilityRole:"button", accessibilityLabel:tr("Proofread current draft"), hitSlop:hit, onPress:() => aiReplyPolishDraft(chId, "grammar"),
                 style:ac.chipProof},
                 el(RN.Text, {style:ac.textProof}, tr("Proofread"))) : null,
-            el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => openAiToolsSheet(chId, null),
+            el(RN.Pressable, {key:"tools", accessibilityRole:"button", accessibilityLabel:tr("Open AI Tools"), hitSlop:hit, onPress:() => openAiToolsSheet(chId, null),
                 style:ac.chip},
                 el(bcIcon(17763, "WrenchIcon"), {size:"xs", color:ac.text.color}),
                 el(RN.Text, {style:ac.text}, tr("AI Tools"))),
-            el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => openAiPromptSheet(chId),
+            el(RN.Pressable, {key:"ask", accessibilityRole:"button", accessibilityLabel:tr("Ask AI anything"), hitSlop:hit, onPress:() => openAiPromptSheet(chId),
                 style:ac.chip},
                 el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"xs", color:ac.text.color}),
                 el(RN.Text, {style:ac.text}, tr("Ask AI"))),
-            aiReplyState.undoChannelId === chId ? el(RN.Pressable, {accessibilityRole:"button", hitSlop:hit, onPress:() => aiReplyUndoDraft(chId),
+            aiReplyState.undoChannelId === chId ? el(RN.Pressable, {key:"undo", accessibilityRole:"button", accessibilityLabel:tr("Undo last AI draft"), hitSlop:hit, onPress:() => aiReplyUndoDraft(chId),
                 style:ac.chipUndo},
-                el(RN.Text, {style:ac.textUndo}, tr("Undo AI"))) : null);
+                el(RN.Text, {style:ac.textUndo}, tr("Undo AI"))) : null
+        ];
+        if (useScroll) {
+            return el(RN.ScrollView, {key:"bc-ai-chip-scroll", horizontal:true, showsHorizontalScrollIndicator:false, keyboardShouldPersistTaps:"always", contentContainerStyle:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}}, chips);
+        }
+        return el(RN.View, {key:"bc-ai-chip-row", style:{flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6, paddingHorizontal:10, paddingTop:6, paddingBottom:4}}, chips);
     }
     function aiReplyComposerBarHook(orig, self, args) {
         const tree = orig.apply(self, args);
@@ -40150,7 +40233,7 @@
                     if (enabled("hideBlocked") && (settings.hideBlockedBlocked || settings.hideBlockedIgnored)) { patchHit("hideBlocked"); return null; }
                     return orig.apply(self, args);
                 }) : exports;
-            case 12973: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case 12973: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5115:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
@@ -40547,8 +40630,8 @@
             case 8282: if ((features.partialCopy || features.charCounter || features.persistentDrafts || features.aiReply || features.betterComposer) && exports && exports.default) cleanLinksState.draftStore = exports.default; return exports;
             case 8305: if ((features.partialCopy || features.persistentDrafts || features.aiReply || features.betterComposer) && exports && exports.default) cleanLinksState.draftActions = exports.default; return exports;
             case 7723: return features.hideUpsells ? hookExport(exports, "useShouldShowInlineGuildCapUpsell", hideUpsellsFalseHook) : exports;
-            case 10030: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
-            case 10031: case 11247: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsNoop) : exports;
+            case 10030: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
+            case 10031: case 11247: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsNoop) : exports;
             case 11561: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark, "Coachmark") : exports;
             case 11443: case 14658: case 14669: case 10806: case 11143: case 11156: case 11248: case 11257: case 14839: case 14751: case 10077: case 15798: case 15990: case 19676: case 19787: case 19975: case 20718: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
             case 19777: case 19778: case 19782: case 19791: case 19792: case 19949: case 19961: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
@@ -40556,7 +40639,7 @@
             case 16575: case 16646: case 16681: case 16682: case 16731: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
             case 16733: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner, "UserProfilePremiumUpsellCard") : exports;
             case 11142: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner, "PremiumSearchUpsell") : exports;
-            case 11144: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsShowCallback) : exports;
+            case 11144: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsShowCallback) : exports;
             case 14861: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner) : exports;
             case 14860: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner, exports && typeof exports.ShopNitroUpsellBanner === "function" ? "ShopNitroUpsellBanner" : "default") : exports;
             case 16577: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
@@ -40586,7 +40669,7 @@
                 exports = hookExport(exports, "useLoadedGoogleSkuIds", shopBillingSafeSet);
                 exports = hookExport(exports, "useMobileStoreFront", shopBillingSafeStoreFront);
                 return hookExport(exports, "useNativeIAPPayments", shopBillingSafeNativePayments);
-            case 18675: return features.readAll ? hookExport(exports, "default", readAllBarProps) : exports;
+            case 18675: return features.readAll && exports && typeof exports.default === "function" ? hookExport(exports, "default", readAllBarProps) : exports;
             case 18669: {
                 const ops = [];
                 if (features.betterServerMenu) ops.push(betterServerMenuBase);
@@ -40633,9 +40716,9 @@
                 return hookExport(exports, "default", useChannelLabel);
             case 6737: return features.cleanChannels ? hookExport(exports, "getChannel", mentionChannelInfo) : exports;
             case 8650:
-                if (!features.cleanChannels) return exports;
-                exports = hookExport(exports, "createParserState", parserStateChannels);
-                if (exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
+                if (!features.cleanChannels || !exports) return exports;
+                if (typeof exports.createParserState === "function") exports = hookExport(exports, "createParserState", parserStateChannels);
+                if (exports.default && typeof exports.default.createParserState === "function") exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
                 return exports;
             case 14788: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
             case 1287:
@@ -40880,9 +40963,14 @@
                 if (features.noDelete) delOps.push(deleteMessage);
                 if (features.silentDelete) delOps.push(silentDelete);
                 if (features.hiddenChannels) actions = hookExport(actions, "fetchMessages", hiddenFetch);
+                if (features.textMacros) sendOps.push(textMacrosSend);
+                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
+                if (features.textTransforms) sendOps.push(textTransformsSend);
+                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
+                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
+                if (features.linkShortener) sendOps.push(linkShortenerSend);
                 if (features.freeNitro) {
                     sendOps.push(sendMessage);
-                    actions = hookExport(actions, "_sendMessage", sendMessage);
                     stickerOps.push(sendStickers);
                 }
                 if (features.splitMessages) {
@@ -40890,14 +40978,8 @@
                     editOps.push(splitEdit);
                     stickerOps.push(splitStickers);
                 }
-                if (features.silentEdit) editOps.push(silentEdit);
-                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
-                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
                 if (features.silentMessages) sendOps.push(silentMessagesSend);
-                if (features.textTransforms) sendOps.push(textTransformsSend);
-                if (features.textMacros) sendOps.push(textMacrosSend);
-                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
-                if (features.linkShortener) sendOps.push(linkShortenerSend);
+                if (features.silentEdit) editOps.push(silentEdit);
                 if (features.stickerConfirm) stickerOps.push(stickerConfirmSend);
                 if (features.bypassSlowmode) sendOps.push(bypassSlowmodeSend);
                 if (delOps.length) actions = hookExport(actions, "deleteMessage", composeMethodPipeline("deleteMessage", delOps));

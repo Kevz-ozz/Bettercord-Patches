@@ -48,6 +48,39 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
+      - name: Install native build tools (cmake, ninja, binutils)
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build binutils
+
+      - name: Run QuickJS-NG plugin smoke tests (Node 24)
+        run: node phoenix/plugins/tests/smoke.cjs
+
+      - name: Compile & run Linux host QuickJS-NG tests
+        run: |
+          cmake -S phoenix/native -B build-host -G Ninja -DBUILD_HOST_TESTS=ON
+          cmake --build build-host --target bc_phoenix_tests
+          ./build-host/bc_phoenix_tests
+
+      - name: Cross-compile universal 4-ABI libbcphoenix.so (16 KB aligned)
+        run: |
+          ANDROID_NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
+          echo "Using ANDROID_NDK=$ANDROID_NDK"
+          test -x "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          for ABI in arm64-v8a armeabi-v7a x86_64 x86; do
+            echo "=== Building $ABI ==="
+            cmake -S phoenix/native -B "build-$ABI" -G Ninja \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI="$ABI" \
+              -DANDROID_PLATFORM=android-28 \
+              -DCMAKE_BUILD_TYPE=Release
+            cmake --build "build-$ABI" --target bcphoenix
+            mkdir -p "patches/src/main/resources/phoenix/lib/$ABI"
+            cp "build-$ABI/libbcphoenix.so" "patches/src/main/resources/phoenix/lib/$ABI/libbcphoenix.so"
+            ls -lh "patches/src/main/resources/phoenix/lib/$ABI/libbcphoenix.so"
+          done
+          echo "=== Verify 16 KB ELF LOAD alignment on arm64-v8a & x86_64 ==="
+          "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -l patches/src/main/resources/phoenix/lib/arm64-v8a/libbcphoenix.so | grep LOAD
+          "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -l patches/src/main/resources/phoenix/lib/x86_64/libbcphoenix.so | grep LOAD
+
       - name: Cache build toolchains & hermesc
         uses: actions/cache@v4
         with:

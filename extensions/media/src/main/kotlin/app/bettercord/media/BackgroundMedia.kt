@@ -635,7 +635,7 @@ object BackgroundMedia {
 
     private fun refreshPip() {
         val activity = pipActivity?.get() ?: return
-        try { if (Build.VERSION.SDK_INT >= 26 && activity.isInPictureInPictureMode) activity.setPictureInPictureParams(pipParams(activity, pipPlaying).build()) } catch (_: Throwable) { }
+        try { if (Build.VERSION.SDK_INT >= 26 && activity.isInPictureInPictureMode) activity.setPictureInPictureParams(pipParams(activity, pipPlaying).build()) } catch (t: Throwable) { logPip(android.util.Log.WARN, "refreshPip: " + t.javaClass.simpleName) }
     }
 
     private fun restorePipSurface() {
@@ -660,7 +660,7 @@ object BackgroundMedia {
                 ((call(original, "b") as? View) ?: (originalFrame as? View) ?: (call(original, "getView") as? View))?.let { v ->
                     (v.parent as? View ?: v).requestLayout()
                 }
-            } catch (_: Throwable) { }
+            } catch (t: Throwable) { logPip(android.util.Log.WARN, "restorePipView: " + t.javaClass.simpleName) }
         }
     }
 

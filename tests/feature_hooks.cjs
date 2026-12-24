@@ -454,7 +454,8 @@ function createHarness(opts = {}) {
     let webRunnerCode = '';
     if (webRunnerMatch) {
         try {
-            webRunnerCode = vm.runInNewContext(webRunnerMatch[1]);
+            const deskVer457 = (src.match(/const QUEST_DESKTOP\s*=\s*\{[^}]*version:\s*"([^"]+)"/) || [])[1] || '1.0.9265';
+            webRunnerCode = vm.runInNewContext(webRunnerMatch[1], { QUEST_DESKTOP: { version: deskVer457 } });
             new vm.Script(webRunnerCode);
             webRunnerValid = true;
         } catch (_) {}
@@ -2470,7 +2471,8 @@ function createHarness(opts = {}) {
 
     // R2: #44 QUEST_WEB_RUNNER_SCRIPT handles decoy Bo/tn + rotated Xr REST + PLAY_ON_DESKTOP + fetchApi fallback
     const rRunnerMatch = /const QUEST_WEB_RUNNER_SCRIPT\s*=\s*([\s\S]*?);\s*\n\s*function QuestWebRunner/.exec(src);
-    const rRunnerScript = rRunnerMatch ? vm.runInNewContext(rRunnerMatch[1]) : '';
+    const rDeskVer = (src.match(/const QUEST_DESKTOP\s*=\s*\{[^}]*version:\s*"([^"]+)"/) || [])[1] || '1.0.9265';
+    const rRunnerScript = rRunnerMatch ? vm.runInNewContext(rRunnerMatch[1], { QUEST_DESKTOP: { version: rDeskVer } }) : '';
     async function runMockWebQuest(withRestModule) {
         const logs = [], posts = [], gets = [];
         let origGetGamesCall = () => [];
@@ -3766,7 +3768,7 @@ function createHarness(opts = {}) {
         const socialSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
         const shopSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
         const z1 = coreSrc.includes('function installLazyBoundaryLogger()') && coreSrc.includes('later(installLazyBoundaryLogger, 2500, false)') && coreSrc.includes('boot.fatal');
-        const z2 = coreSrc.includes('const labBuild = "beta.4";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
+        const z2 = coreSrc.includes('const labBuild = "lab57";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
         const z3 = shopSrc.includes('cloneRecord fallback');
         const z4 = /hideCosmeticsDisplayNameFonts\s*:\s*false/.test(coreSrc);
         const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5118)');
@@ -3848,7 +3850,7 @@ function createHarness(opts = {}) {
         const z8Boundary = z8CoreSrc.includes('LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt"') &&
             z8CoreSrc.includes('function saveLastBoundary(') &&
             z8CoreSrc.includes('function loadLastBoundary(');
-        const z8Lab29 = z8CoreSrc.includes('const labBuild = "beta.4";') &&
+        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab57";') &&
             z8CoreSrc.includes('revision + "+" + labBuild + " for Discord "');
         const z8Diag = z8DiagSrc.includes('section(out, "Phoenix")') &&
             z8DiagSrc.includes('Loaded native libs') &&
@@ -3918,7 +3920,7 @@ function createHarness(opts = {}) {
     const hasForcedFlush = coreSrc.includes('function debugLogFlush(force)') &&
         coreSrc.includes('debugLogFlush(!!settings.debugLog).catch(() => {})') &&
         coreSrc.includes('debugLog.early.concat(debugLog.lines)');
-    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "beta.4"') &&
+    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab57"') &&
         diagSrc.includes('activity-alias:com.discord.main.MainPhoenix') &&
         diagSrc.includes('unhealthy_phoenix_launches');
     if (!hasRiskMeta || !hasForcedFlush || !hasPhoenixReadout) {
@@ -3937,17 +3939,17 @@ function createHarness(opts = {}) {
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
         authHelper: qSrc.includes('function handleAutomationFailure(scope, error)') && qSrc.includes('function badgePausedForAuth()'),
-        badgeScienceGuard: qSrc.includes('if (settings.questSafeMode) {') && qSrc.includes('if (badgePausedForAuth()) {'),
+        badgeScienceGuard: qSrc.includes('if (settings.questsSafeMode) {') && qSrc.includes('if (badgePausedForAuth()) {'),
         badgeActivityPropagates: qSrc.includes('if (isAuthOrSafeModeError(error)) {'),
-        badgeStopGameGuard: qSrc.includes('if (settings.questSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;'),
-        questExeSafe: qSrc.includes('if (settings.questSafeMode) return null;') && qSrc.includes('/applications/public?application_ids=" + applicationId, undefined, false, "get"'),
+        badgeStopGameGuard: qSrc.includes('if (settings.questsSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;'),
+        questExeSafe: qSrc.includes('if (settings.questsSafeMode) return null;') && qSrc.includes('/applications/public?application_ids=" + applicationId, undefined, false, "get"'),
         honestBadgeCopy: qSrc.includes('Paused for sign-in ({code}). Re-toggle after signing in.'),
         noRiskOverlap: !coreSrc.includes('CLIENT_ONLY_FEATURES = {unlockStreamQuality:1') && coreSrc.includes('if (caution && note) return caution + " \\u00b7 " + note;'),
         themeTokens: coreSrc.includes('t.TEXT_FEEDBACK_CRITICAL || t.TEXT_DANGER') && coreSrc.includes('s.fgRisk.color') && coreSrc.includes('s.fgWarn.color'),
         chipNoClip: !coreSrc.includes('height:20, paddingLeft:6, paddingRight:8, borderRadius:10'),
         filtersAdded: coreSrc.includes('chip("st-caution"') && coreSrc.includes('chip("st-local"') && coreSrc.includes('if (st === "caution"') && coreSrc.includes('if (st === "local"'),
         hubPolish: hubSrc.includes('flexBasis:"46%"') && hubSrc.includes('minHeight:40') && hubSrc.includes('const rowMetaByKey = new Map();') && hubSrc.includes('accessibilityLabel:tr(label)'),
-        diagAndLog: coreSrc.includes('const labBuild = "beta.4";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
+        diagAndLog: coreSrc.includes('const labBuild = "lab57";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
     };
     const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
     if (failed.length) {
@@ -3964,7 +3966,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab43Bump: coreSrc.includes('const labBuild = "beta.4";') && diagSrc.includes('private const val LAB_BUILD = "beta.4"'),
+        lab43Bump: coreSrc.includes('const labBuild = "lab57";') && diagSrc.includes('private const val LAB_BUILD = "lab57"'),
         badRestStrict: qSrc.includes("!('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res)"),
         badApiCacheAndSummary: qSrc.includes('st.badApi') && qSrc.includes("skipped '+skippedBad+' non-REST candidates") && !qSrc.includes("skip api#'+c+' bad result"),
         preflightLock: qSrc.includes('preflight /users/@me non-REST result, locked fetchApi') && qSrc.includes('locked fetchApi'),
@@ -4000,7 +4002,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab44Bump: coreSrc.includes('const labBuild = "beta.4";') && diagSrc.includes('private const val LAB_BUILD = "beta.4"'),
+        lab44Bump: coreSrc.includes('const labBuild = "lab57";') && diagSrc.includes('private const val LAB_BUILD = "lab57"'),
         sharedBadApi: qSrc.includes('window.__bcQuestBadApi') && qSrc.includes('bad.length<128'),
         probeTimeout3s: qSrc.includes("var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;"),
         exactRestOrFetch: qSrc.includes('var isExactApi=!!(api&&api!==fetchApi&&isRest(api)') && qSrc.includes('var preferFetch=!!(fetchApi&&!isExactApi);'),
@@ -4021,7 +4023,7 @@ function createHarness(opts = {}) {
     const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
-    if (!coreSrc.includes('const labBuild = "beta.4";') || !diagSrc.includes('private const val LAB_BUILD = "beta.4"')) {
+    if (!coreSrc.includes('const labBuild = "lab57";') || !diagSrc.includes('private const val LAB_BUILD = "lab57"')) {
         throw new Error('Block Z15: lab45 stamp mismatch');
     }
     if (!qSrc.includes('hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY')) {
@@ -4029,7 +4031,8 @@ function createHarness(opts = {}) {
     }
     const runnerLine = qSrc.match(/const QUEST_WEB_RUNNER_SCRIPT = ([\s\S]*?)\n    let questWebLastStartAt/);
     if (!runnerLine) throw new Error('Block Z15: could not extract QUEST_WEB_RUNNER_SCRIPT');
-    const script = new Function('return ' + runnerLine[1].replace(/;\s*$/, ''))();
+    const deskVer = (qSrc.match(/const QUEST_DESKTOP\s*=\s*\{[^}]*version:\s*"([^"]+)"/) || [])[1] || '1.0.9265';
+    const script = new Function('QUEST_DESKTOP', 'return ' + runnerLine[1].replace(/;\s*$/, ''))({ version: deskVer });
     const posts = [], logs = [];
     const desktopTypes = ['PLAY_ON_DESKTOP', 'PLAY_ON_DESKTOP_V2', 'STREAM_ON_DESKTOP', 'STREAM_ON_DESKTOP_V2'];
     const questsList = desktopTypes.map((t, i) => ({
