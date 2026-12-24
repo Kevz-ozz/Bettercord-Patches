@@ -4,13 +4,13 @@
 
 # Bettercord
 
-**188 offline-first patches, QoL tools, studios, and privacy guards for Discord on Android.**
+**189 offline-first patches, QoL tools, studios, and privacy guards for Discord on Android.**
 
 <p>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.13"><img src="https://img.shields.io/badge/Stable-v0.0.13-6366f1?style=flat" alt="Stable v0.0.13" /></a>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4"><img src="https://img.shields.io/badge/Pre--release-v0.0.14--beta.4-f59e0b?style=flat" alt="Pre-release v0.0.14-beta.4" /></a>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest"><img src="https://img.shields.io/badge/Discord-357.17%20Stable-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord 357.17 Stable" /></a>
-  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-188-10b981?style=flat" alt="188 Morphe Patches" /></a>
+  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-189-10b981?style=flat" alt="189 Morphe Patches" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-475569?style=flat" alt="License GPL-3.0" /></a>
   <a href="https://github.com/sponsors/Kevz-ozz"><img src="https://img.shields.io/badge/Sponsor-Kevz--ozz-ea4aaa?style=flat&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" /></a>
   <a href="https://ko-fi.com/kpatch"><img src="https://img.shields.io/badge/Ko--fi-kpatch-ff5e5b?style=flat&logo=kofi&logoColor=white" alt="Support on Ko-fi" /></a>
@@ -46,7 +46,7 @@
 | **Stable** | `main` | [`v0.0.13`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.13) | Recommended default — selected automatically in Morphe Manager. |
 | **Pre-release** | `dev` | [`v0.0.14-beta.4`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4) | Early fixes and UI polish. Enable **Pre-release patches** in Morphe Manager (`refs/heads/dev/patches-bundle.json`). |
 
-**Current status:** Targeting Discord **`357.17 - Stable` (`357017`)** with **`188` patches** signed via **`MorpheSig1` (Ed25519)**. Read-only diagnostics are being added to map Discord's upcoming native/Rust **Phoenix** UI (current JS patches do not run inside Phoenix yet).
+**Current status:** Targeting Discord **`357.17 - Stable` (`357017`)** with **`189` patches** signed via **`MorpheSig1` (Ed25519)**. Read-only diagnostics are being added to map Discord's upcoming native/Rust **Phoenix** UI (current JS patches do not run inside Phoenix yet).
 
 ## Features
 
@@ -58,7 +58,7 @@
 | **Chat, Media & Voice** | Keep deleted messages, persistent drafts, word filter, unread/mentions inbox, quick replies, invite preview, quiet hours, Translate (`/tr`), voice volume boost (up to 500%), keep screen awake & Android 14–17 screenshare fixes. |
 | **Privacy & Safety** | Offline-first (only ReviewDB, Translate, Fix link previews & Tenor GIFs touch external APIs when enabled). Includes Crash-Loop Safe Mode, per-hook circuit breakers, JSON backups & Troubleshooting report. |
 
-[**Browse All 188 Patches (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table of all 188 patches with descriptions and risk tiers.
+[**Browse All 189 Patches (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table of all 189 patches with descriptions and risk tiers.
 
 ## Reference & Troubleshooting
 
@@ -71,7 +71,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
-| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 175 patches (composer counter, persistent drafts, Theme Gallery, Custom Wallpapers, Custom Add-ons, quiet hours, chat export, local nicknames, user timezones, reminders, timestamp builder, etc.) |
+| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 176 patches (composer counter, persistent drafts, Theme Gallery, Custom Wallpapers, Custom Add-ons, quiet hours, chat export, local nicknames, user timezones, reminders, timestamp builder, etc.) |
 | **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
 | **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
 
@@ -99,7 +99,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 - **Public key:** [`morphe-signing.pub`](morphe-signing.pub) · **Fingerprint:** `012b d0c1 2686 9d44`
 - **Keystore note:** Patched APKs are signed with your own Morphe keystore. Installing over `com.discord` requires uninstalling stock Discord first unless **Custom branding** is enabled.
-- **Automated checks:** `signature_audit.py` (HBC98 contract check), `runtime_audit.cjs --built` (AST, Rules of Hooks & Node UI render), and `verify_apk.py` (patches the unmodified Discord `357.17` `.apkm` with Morphe CLI (all 188 patches), DEX linkage & `MorpheSig1` check).
+- **Automated checks:** `signature_audit.py` (HBC98 contract check), `runtime_audit.cjs --built` (AST, Rules of Hooks & Node UI render), and `verify_apk.py` (patches the unmodified Discord `357.17` `.apkm` with Morphe CLI (all 189 patches), DEX linkage & `MorpheSig1` check).
 - **Manual-only:** Live voice calls, real DM sends, screenshare capture prompts, and Quest/Badge heartbeats.
 
 </details>

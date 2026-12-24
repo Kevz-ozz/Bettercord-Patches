@@ -204,7 +204,7 @@
         return (enabled("hideCosmetics") && settings.hideCosmeticsTags) || (enabled("cleanUsernames") && settings.cleanUsernamesTags);
     }
     function hideFlairStripEnabled(isNameplate) {
-        if (enabled("cleanUsernames") && settings.cleanUsernamesFlair) return true;
+        if (isNameplate && enabled("cleanUsernames") && settings.cleanUsernamesFlair) return true;
         if (!enabled("hideCosmetics")) return false;
         return isNameplate ? (settings.hideCosmeticsNameplates || settings.hideCosmeticsEffects) : !!settings.hideCosmeticsDisplayNameFonts;
     }
@@ -1630,6 +1630,10 @@
         const hostMatch = /^https?:\/\/([^\/?#]+)/i.exec(target.trim());
         return hostMatch ? hostMatch[1].replace(/^www\./i, "") : "";
     }
+    const DISCORD_MEDIA_CDN_RE = /^https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(?:emojis|stickers)\//i;
+    function isDiscordMediaCdnUrl(target) {
+        return typeof target === "string" && DISCORD_MEDIA_CDN_RE.test(target.trim());
+    }
     function revealMaskedLinksWalk(nodes, state) {
         if (!Array.isArray(nodes) || !nodes.length) return nodes;
         let changed = false;
@@ -1639,6 +1643,7 @@
             if (!node || typeof node !== "object") { out.push(node); continue; }
             if (node.type === "link" && typeof node.target === "string") {
                 out.push(node);
+                if (isDiscordMediaCdnUrl(node.target)) continue;
                 const host = maskedLinkHost(node.target);
                 const label = maskedLinkText(node.content).trim();
                 const isPuny = /(?:^|\.)xn--/i.test(host);
@@ -1653,7 +1658,7 @@
                 const sub = revealMaskedLinksWalk(node.content, state);
                 if (sub !== node.content) {
                     changed = true;
-                    out.push(Object.assign({}, node, {content:sub}));
+                    out.push(cloneRecord(node, {content:sub}));
                 } else {
                     out.push(node);
                 }
@@ -1677,6 +1682,7 @@
         let m;
         MASKED_LINK_RE.lastIndex = 0;
         while ((m = MASKED_LINK_RE.exec(raw)) !== null && hints.length < 3) {
+            if (isDiscordMediaCdnUrl(m[2])) continue;
             const label = m[1].trim(), host = maskedLinkHost(m[2]);
             const isPuny = /(?:^|\.)xn--/i.test(host);
             if (host && (isPuny || label.toLowerCase().indexOf(host.toLowerCase()) < 0)) hints.push(host + (isPuny ? " \u26a0" : ""));
@@ -2562,7 +2568,7 @@
                 } catch (_) { customRPCState.inflight.delete(key); }
             };
             try {
-                const assetUtil = global.__r && global.__r(7799);
+                const assetUtil = safeRequire(7799);
                 const fetcher = assetUtil && typeof assetUtil.fetchAssetIds === "function" ? assetUtil.fetchAssetIds :
                     assetUtil && typeof assetUtil.getAssetIds === "function" ? assetUtil.getAssetIds : null;
                 if (fetcher) {

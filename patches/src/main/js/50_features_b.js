@@ -1416,8 +1416,18 @@
                     el(RN.View, {style:{height:8, borderRadius:4, backgroundColor:"#4e50584d", overflow:"hidden"}},
                         el(RN.Animated.View, {style:{height:8, borderRadius:4, backgroundColor:"#5865f2", width:barWidth}}))) : null),
             el(Group, {key:"opts", title:tr("Options")},
-                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17142, "FullscreenEnterIcon"))),
-            resetFeatureRow(ui, {smoothAnimationsScale:"0.5", smoothAnimationsLayout:true}),
+                el(Row, {key:"quick", label:tr("Quick preset"), subLabel:tr("Tap to switch speed & feel together"), icon:rowIcon(18031, "SparklesIcon")}),
+                el(RN.View, {key:"quickChips", style:{flexDirection:"row", flexWrap:"wrap", gap:6, paddingHorizontal:16, paddingBottom:10}},
+                    [["0","crisp","Instant"],["0.5","spring","Snappy Spring"],["0.7","crisp","Crisp 0.7x"],["1","spring","Balanced"],["1.25","spring","Silky"]].map(([sc, fl, lbl]) => {
+                        const active = curScale === sc && (settings.smoothAnimationsFeel || "spring") === fl;
+                        return el(RN.TouchableOpacity, {key:lbl, onPress:() => { haptic("SELECTION"); setSetting("smoothAnimations", true); setSetting("smoothAnimationsScale", sc); setSetting("smoothAnimationsFeel", fl); },
+                            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, justifyContent:"center", borderRadius:16, backgroundColor:active ? "#5865f2" : "#4e50584d"}},
+                            el(RN.Text, {style:{fontSize:12, fontWeight:"600", color:active ? "#ffffff" : "#f2f3f5"}}, tr(lbl)));
+                    })),
+                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17142, "FullscreenEnterIcon")),
+                el(Row, {key:"feel", label:tr("Motion feel"), subLabel:settings.smoothAnimationsFeel === "crisp" ? tr("Crisp ease-out (zero bounce)") : tr("Snappy spring (subtle settle)"),
+                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => { haptic("SELECTION"); setSetting("smoothAnimationsFeel", settings.smoothAnimationsFeel === "crisp" ? "spring" : "crisp"); }})),
+            resetFeatureRow(ui, {smoothAnimationsScale:"0.5", smoothAnimationsLayout:true, smoothAnimationsFeel:"spring"}),
             footnote("note", "Natively scales Reanimated 4 UI-thread worklets (sheets, drawers, modals, springs), CSS transitions, RN Animated, and screen push/pop transitions live without restarting (0x also enables Reduced Motion). System dialogs and keyboard IME still follow Android Animator duration scale.")
         ].filter(Boolean));
     }
@@ -1618,7 +1628,7 @@
             const next = stripRowCosmetics(message, {
                 decorations: false,
                 tags: !!settings.cleanUsernamesTags,
-                styles: !!settings.cleanUsernamesFlair
+                styles: false
             });
             if (!next) return message;
             patchHit("cleanUsernames");

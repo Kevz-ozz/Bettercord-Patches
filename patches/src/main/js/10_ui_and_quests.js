@@ -2679,8 +2679,8 @@
     // headers: request headers of its own. Discord's prepareRequest only adds the signed-in token when the request
     // doesn't carry an Authorization header already, so Complete badges uses it to pin its account's token.
     function questRequest(url, body, desktop, method, active, headers) {
-        if (desktop && settings.questsSafeMode !== false) {
-            return Promise.reject(Object.assign(new Error("Desktop spoof blocked by Safe Mode — open Web Quest Runner instead."), {code:"SAFE_MODE_BLOCKED"}));
+        if (desktop && (settings.questsSafeMode !== false || /\/quests\/[^/]+\/heartbeat(?:$|\?)/.test(String(url || "")))) {
+            return Promise.reject(Object.assign(new Error("Desktop Only — Discord rejects mobile heartbeats with 401/40001. Use official Discord Desktop."), {code:"SAFE_MODE_BLOCKED"}));
         }
         const http = inspectedExport(1287, "HTTP"), send = http && http[method || "post"];
         if (typeof send !== "function") return Promise.reject(new Error("Discord's network client isn't ready"));
@@ -2833,26 +2833,19 @@
         const config = item && item.config, tasks = config && (config.taskConfigV2 || config.taskConfig);
         const all = tasks && tasks.tasks;
         if (!all || typeof all !== "object") return null;
-        const safeMode = settings.questsSafeMode !== false;
         if (settings.questsVideo) for (let i = 0; i < QUEST_VIDEO_TASKS.length; i++) {
             const type = QUEST_VIDEO_TASKS[i], entry = all[type], target = entry && Number(entry.target);
             if (target > 0) return {type, target, kind:"video"};
         }
-        // "Play <game> for 15 minutes": blocked while Safe Mode is ON to prevent desktop-spoof logouts (#45).
-        if (settings.questsPlay && !safeMode) {
-            const play = all[QUEST_PLAY_TASK], playTarget = play && Number(play.target);
-            if (playTarget > 0) {
-                const playApp = questApplication(item, play);
-                if (playApp) return {type:QUEST_PLAY_TASK, target:playTarget, kind:"play", applicationId:playApp};
-            }
-        }
+        // Desktop-only Play/Stream quests are rejected server-side with 401/40001 on Android and revoke the login token.
+        // Filter them out of the mobile runner completely so they can never be forced onto the mobile token.
         if (settings.questsActivity) {
             const activity = all[QUEST_ACTIVITY_TASK], target = activity && Number(activity.target);
             if (target > 0) {
                 const activityApp = questApplication(item, activity);
                 if (activityApp) {
                     const features = config.features, mobile = Array.isArray(features) && features.includes(QUEST_MOBILE_ACTIVITY);
-                    if (!safeMode || mobile) return {type:QUEST_ACTIVITY_TASK, target, kind:"activity", applicationId:activityApp, mobile};
+                    if (mobile) return {type:QUEST_ACTIVITY_TASK, target, kind:"activity", applicationId:activityApp, mobile:true};
                 }
             }
         }
@@ -3028,10 +3021,14 @@
             if (entry.generation !== quest.generation) return;
             const statusCode = Number(error && error.status);
             if ((statusCode === 401 || statusCode === 403) && entry.task.kind !== "video") {
+                entry.terminated = true;
+                quest.authRejected = true;
+                setSetting("questsSafeMode", true);
                 setSetting("questsPlay", false);
                 setSetting("questsActivity", false);
                 questsStop(false);
-                questStatus("Paused Play/Activity Quests after session rejection to protect your login. Video Quests remain safe.", true);
+                if (typeof recordAuthEvent === "function") recordAuthEvent("quest-" + statusCode, entry.task.kind + " " + entry.id);
+                questStatus("Paused Play/Activity Quests and re-enabled Quest Safe Mode after session rejection ({code}) to protect your login. Video Quests remain safe.", true, {code:statusCode});
                 return;
             }
             const wait = questRetryAfter(error);
@@ -3145,7 +3142,7 @@
     }
     async function questExecutable(applicationId) {
         if (quest.executables.has(applicationId)) return quest.executables.get(applicationId);
-        if (settings.questSafeMode) return null;
+        if (settings.questsSafeMode) return null;
         let path = null;
         try {
             const response = await questRequest("/applications/public?application_ids=" + applicationId, undefined, false, "get");
@@ -3235,8 +3232,9 @@
     // logging out or switching accounts sends nothing, as the token would be another account's.
     function questTerminate(entry) {
         if (!entry || entry.beating === undefined || entry.terminated || entry.generation !== quest.generation) return;
-        entry.terminated = true;
         const user = quest.user, desktop = entry.beating;
+        if (quest.authRejected || (desktop && settings.questsSafeMode !== false)) { entry.terminated = true; return; }
+        entry.terminated = true;
         try {
             const store = questStore(), item = store && store.getQuest(entry.id);
             if (!item || !item.userStatus || !item.userStatus.enrolledAt || item.userStatus.completedAt ||
@@ -3313,6 +3311,7 @@
         questsStop();
         if (quest.breakTimer !== undefined && global.clearTimeout) { global.clearTimeout(quest.breakTimer); quest.breakTimer = undefined; }
         quest.breakUntil = 0; quest.breakCount = 0; quest.untilBreak = 0;
+        quest.authRejected = false;
         quest.desktop = null; quest.executables.clear();
         quest.videoAt.clear(); quest.completed = 0; quest.last = ""; quest.error = "";
         notify("quests");
@@ -3479,8 +3478,8 @@
     // Isolated WebView Quest Runner (#22/#44, inspired by Questify+): runs Discord's web client in a separate
     // RNCWebView session (#7954) so Play, Stream, Activity, and Video Quests never spoof desktop headers on the
     // mobile token and never trigger automatic logouts.
-    const QUEST_WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36";
-    const QUEST_WEB_PRELOAD = "(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';},configurable:true});if(navigator.userAgentData){var uad={brands:[{brand:'Chromium',version:'146'},{brand:'Google Chrome',version:'146'},{brand:'Not_A Brand',version:'24'}],mobile:false,platform:'Windows',getHighEntropyValues:function(){return Promise.resolve({architecture:'x86',bitness:'64',mobile:false,model:'',platform:'Windows',platformVersion:'15.0.0',uaFullVersion:'146.0.0.0',fullVersionList:this.brands});},toJSON:function(){return {brands:this.brands,mobile:false,platform:'Windows'};}};Object.defineProperty(navigator,'userAgentData',{get:function(){return uad;},configurable:true});}}catch(_){void _;}try{var want='width=1100,user-scalable=yes';function fit(){var r=document.head||document.documentElement;if(!r)return;var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';r.appendChild(m);}if(m.content!==want)m.content=want;}fit();document.addEventListener('DOMContentLoaded',fit);}catch(_){void _;}})();true;";
+    const QUEST_WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36";
+    const QUEST_WEB_PRELOAD = "(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';},configurable:true});if(navigator.userAgentData){var uad={brands:[{brand:'Chromium',version:'148'},{brand:'Google Chrome',version:'148'},{brand:'Not/A)Brand',version:'99'}],mobile:false,platform:'Windows',getHighEntropyValues:function(){return Promise.resolve({architecture:'x86',bitness:'64',mobile:false,model:'',platform:'Windows',platformVersion:'15.0.0',uaFullVersion:'148.0.7778.280',fullVersionList:this.brands});},toJSON:function(){return {brands:this.brands,mobile:false,platform:'Windows'};}};Object.defineProperty(navigator,'userAgentData',{get:function(){return uad;},configurable:true});}}catch(_){void _;}try{var want='width=1100,user-scalable=yes';function fit(){var r=document.head||document.documentElement;if(!r)return;var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';r.appendChild(m);}if(m.content!==want)m.content=want;}fit();document.addEventListener('DOMContentLoaded',fit);}catch(_){void _;}})();true;";
     const QUEST_WEB_RUNNER_SCRIPT = "(function(){" +
         "if(window.__bcQuestRunning){return;}" +
         "window.__bcQuestRunning=true;window.__bcQuestStop=false;" +
@@ -3500,7 +3499,7 @@
         "function isStrongRest(m){return isRest(m)&&typeof m.get==='function'&&typeof m.post==='function'&&typeof m.put==='function'&&typeof m.patch==='function'&&typeof m.del==='function';}" +
         "function isGoodToken(t){if(typeof t!=='string')return false;var s=t.replace(/^\"|\"$/g,'').trim();if(!s||s==='null'||s==='undefined'||/\\s/.test(s))return false;return (s.split('.').length===3&&s.length>=40)||s.length>=50;}" +
         "function readToken(req){try{var auth=findAny(req,function(m){return typeof m.getToken==='function'&&(typeof m.setToken==='function'||typeof m.removeToken==='function'||typeof m.getTokenForAnalytics==='function'||typeof m.getId==='function');});if(auth){var t=auth.getToken();if(isGoodToken(t))return String(t).replace(/^\"|\"$/g,'').trim();}}catch(_){void _;}try{var raw=window.localStorage&&window.localStorage.getItem('token');if(isGoodToken(raw))return String(raw).replace(/^\"|\"$/g,'').trim();}catch(_){void _;}return '';}" +
-        "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'1.0.9265',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
+        "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'" + QUEST_DESKTOP.version + "',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
         "function findAll(req,fn){var out=[],seen=[];var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;try{if(fn(ex)&&seen.indexOf(ex)<0){seen.push(ex);out.push(ex);}}catch(_){void _;}var keys=[];try{keys=Object.keys(ex);}catch(_){keys=[];}for(var k=0;k<keys.length;k++){try{var v=ex[keys[k]];if(v&&(typeof v==='object'||typeof v==='function')&&fn(v)&&seen.indexOf(v)<0){seen.push(v);out.push(v);}}catch(_){void _;}}}return out;}" +
         "function findApi(req){var exact=findAny(req,function(m){return isRest(m)&&(typeof m.getAPIBaseURL==='function'||typeof m.setToken==='function');});if(exact)return exact;var httpWrap=findAny(req,function(m){return m&&m.HTTP&&isRest(m.HTTP);});if(httpWrap)return httpWrap.HTTP;var strong=findAny(req,isStrongRest);if(strong)return strong;var any=findAny(req,isRest);return any||makeFetchApi(req);}" +
         "async function postQuestApi(st,payload){if(st&&st.preferFetch&&st.fetchApi){var fr0=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);return {res:fr0,via:'fetch'};}var gBad=window.__bcQuestBadApi||(window.__bcQuestBadApi=[]);var bad=st?(st.badApi||(st.badApi=gBad)):gBad;var cands=[];if(st&&st.api&&typeof st.api.post==='function'&&bad.indexOf(st.api)<0)cands.push(st.api);if(st&&st.req){var all=findAll(st.req,function(m){return isStrongRest(m)||isRest(m);});for(var i=0;i<all.length;i++){if(cands.indexOf(all[i])<0&&bad.indexOf(all[i])<0)cands.push(all[i]);}}var lastRes=null,lastErr=null,skippedBad=0;for(var c=0;c<cands.length;c++){var cand=cands[c];var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;try{var r=await withTimeout(cand.post(payload),pMs,'api#'+c+' '+payload.url);if(isBadRestResult(r)){lastRes=r;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);skippedBad++;continue;}if(st){st.api=cand;st.apiVerified=true;}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);return {res:r,via:'api'};}catch(err){lastErr=err;var es=err&&(err.status!=null?err.status:err.statusCode);if(es===401||es===403)throw err;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);post('checkpoint','api#'+c+' failed ('+describe(err)+') for '+payload.url);}}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);if(st&&st.fetchApi){var fr=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);st.preferFetch=true;st.api=st.fetchApi;st.apiVerified=true;post('checkpoint','switched to fetchApi for '+payload.url);return {res:fr,via:'fetch'};}if(lastErr)throw lastErr;return {res:lastRes,via:'api'};}" +
@@ -3959,15 +3958,11 @@
                     }
                 }) : null,
                 toggle("questsVideo", "Video Quests", "Reported as watched at normal speed using your mobile session (safe, no desktop spoof).", rowIcon(10963, "VideoIcon")),
-                toggle("questsPlay", "Play Quests (Desktop Spoof Risk)",
-                    settings.questsSafeMode !== false
-                        ? "Blocked while Safe Mode is ON \u2014 use Web Quest Runner above instead."
-                        : "Spoofs Windows desktop heartbeats on your mobile token \u2014 may trigger an automatic logout. Prefer Web Quest Runner above.",
+                toggle("questsPlay", "Play Quests (Desktop Only — Blocked)",
+                    "Filtered out on mobile: Discord rejects mobile Play heartbeats with 401/40001 and revokes your login token. Use official Discord Desktop.",
                     rowIcon(7924, "GameControllerIcon")),
-                toggle("questsActivity", "Activity Quests (Desktop Spoof Risk)",
-                    settings.questsSafeMode !== false
-                        ? "Desktop-only Activity Quests blocked by Safe Mode (mobile Activity stays allowed)."
-                        : "Spoofs Windows desktop Activity heartbeats on your mobile token \u2014 may trigger an automatic logout. Prefer Web Quest Runner above.",
+                toggle("questsActivity", "Activity Quests (Mobile Safe Only)",
+                    "Runs mobile-eligible Activity Quests safely in-app (desktop-only Activity is filtered out to prevent logouts).",
                     rowIcon(10892, "MagicWandIcon"))),
             el(Group, {key:"enroll", title:tr("Queue & Automation")},
                 el(RN.View, {key:"prio-seg-box", style:{padding:12, gap:8}},
@@ -4314,7 +4309,7 @@
         if (!user) return null;
         let tokens = null;
         try {
-            const raw = global.__r && global.__r(1098);
+            const raw = safeRequire(1098);
             tokens = raw && typeof raw.getToken === "function" ? raw : raw && raw.default && typeof raw.default.getToken === "function" ? raw.default : null;
         } catch (_) { void _; }
         if (!tokens) return null;
@@ -4401,7 +4396,7 @@
     }
     async function badgeScience(events, user) {
         user = user || badges.user;
-        if (settings.questSafeMode) {
+        if (settings.questsSafeMode) {
             const err = new Error("Safe Mode blocked badge science request");
             err.code = "SAFE_MODE_BLOCKED";
             throw err;
@@ -4513,7 +4508,7 @@
     async function badgeStopGame(entry, slot) {
         if (!entry) return;
         badgePresence(null, slot);
-        if (settings.questSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;
+        if (settings.questsSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;
         const final = badgeHeartbeat(entry, false, true);
         await Promise.all([badgeScience([final], entry.user).catch(() => {}), badgeActivity(entry, true)]);
     }
@@ -4966,7 +4961,7 @@
         else lines.push(tr("Starts a game as soon as Discord is connected."));
         if (badges.played.size) lines.push(pl(badges.played.size, "{n} game played so far.", "{n} games played so far."));
         if (badges.granting) lines.push(tr("Adding {done} of {total} hours.", {done:badges.granting.done, total:badges.granting.total}));
-        if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Blocked by Quest Safe Mode — desktop headers disabled on mobile token."));
+        if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Paused by Quest Safe Mode (blocks desktop /activities and /science requests on a mobile token to reduce 401/40001 logout risk)."));
         else if (badges.error === 401 || badges.error === 403) lines.push(tr("Paused for sign-in ({code}). Re-toggle after signing in.", {code:badges.error}));
         else if (badges.error) lines.push(tr("Couldn't report to Discord. Will retry on the next heartbeat."));
         const leading = url && RN.Image ? el(RN.Image, {source:{uri:url, width:40, height:40}, style:s.art, accessibilityIgnoresInvertColors:true}) : null;
@@ -5215,7 +5210,11 @@
         React.useEffect(() => {
             const state = ref.current;
             if (!state || state.instant) return undefined;
-            const run = A.timing(state.value, {toValue:1, duration:Math.max(1, Math.round(280 * mult)), delay:Math.min(props.index || 0, 6) * Math.round(45 * mult), easing:easeOut(), useNativeDriver:true});
+            const delay = Math.min(props.index || 0, 6) * Math.round(40 * mult);
+            const useSpring = settings.smoothAnimationsFeel !== "crisp" && typeof A.spring === "function";
+            const run = useSpring
+                ? A.spring(state.value, {toValue:1, tension:140, friction:16, delay, useNativeDriver:true})
+                : A.timing(state.value, {toValue:1, duration:Math.max(1, Math.round(180 * mult)), delay, easing:easeOut(), useNativeDriver:true});
             run.start();
             return () => { run.stop(); state.value.setValue(1); };
         }, []);

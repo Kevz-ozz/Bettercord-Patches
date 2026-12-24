@@ -189,7 +189,7 @@
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12090, 12982]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18083, 18114, 8351, 8394, 10132, 6040, 9552, 17180, 8364, 6030]);
-    const revision = "0.0.14-beta.4";
+    const revision = "0.0.14-beta.5";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.20";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -269,7 +269,7 @@
         unreadJump:false,
         quickReplies:false, quickRepliesList:"On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend:false, quickRepliesAction:"draft",
         invitePreview:false,
-        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true,
+        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true, smoothAnimationsFeel:"spring",
         chatExport:false, chatExportFormat:"txt", chatExportScope:"cached", chatExportFrom:"", chatExportTo:"",
         cleanUsernames:false, cleanUsernamesTags:true, cleanUsernamesFlair:true,
         localNicknames:false, localNicknamesMap:"",
@@ -368,7 +368,7 @@
             unreadJump: false,
             quickReplies: false, quickRepliesList: "On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend: false, quickRepliesAction: "draft",
             invitePreview: false,
-            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true,
+            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true, smoothAnimationsFeel: "spring",
             chatExport: false, chatExportFormat: "txt", chatExportScope: "cached", chatExportFrom: "", chatExportTo: "",
             cleanUsernames: false, cleanUsernamesTags: true, cleanUsernamesFlair: true,
             localNicknames: false, localNicknamesMap: "",
@@ -880,6 +880,7 @@
         if (key === "wordFilterMode") return value === "hide" || value === "spoiler" ? value : undefined;
         if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
         if (key === "smoothAnimationsScale") return value === "0" || value === "0.25" || value === "0.5" || value === "0.75" || value === "1" || value === "1.25" || value === "1.5" ? value : undefined;
+        if (key === "smoothAnimationsFeel") return value === "spring" || value === "crisp" ? value : undefined;
         if (key === "chatExportFormat") return value === "txt" || value === "html" ? value : undefined;
         if (key === "chatExportScope") return value === "cached" || value === "full" || value === "range" ? value : undefined;
         if (key === "chatExportFrom" || key === "chatExportTo") return typeof value === "string" ? value.trim().slice(0, 16) : undefined;
@@ -1106,7 +1107,7 @@
             key === "betterMessageMenuPinCount" || key === "betterChannelMenuPinCount" || key === "betterServerMenuPinCount" ||
             key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "favoriteChannelsList" ||
             key === "wordFilterWords" || key === "wordFilterMode" || key === "quickRepliesList" || key === "quickRepliesAction" ||
-            key === "smoothAnimationsScale" || key === "chatExportFormat" || key === "chatExportScope" || key === "chatExportFrom" || key === "chatExportTo" || key === "timestampBuilderStyle" ||
+            key === "smoothAnimationsScale" || key === "smoothAnimationsFeel" || key === "chatExportFormat" || key === "chatExportScope" || key === "chatExportFrom" || key === "chatExportTo" || key === "timestampBuilderStyle" ||
             key === "localNicknamesMap" || key === "userTimezonesMap" || key === "messageRemindersList" ||
             key === "customWallpaperUri" || key === "customWallpaperScope" || key === "customWallpaperScale" ||
             key === "customWallpaperPos" || key === "customWallpaperBlur" || key === "customWallpaperBrightness" ||
@@ -2084,6 +2085,14 @@
                 phoenixSessionImport: !!(p && p.nativeConstants && p.nativeConstants.PHOENIX_SESSION_IMPORT_STATE),
                 phoenixRolloutForced: !!(p && p.nativeConstants && p.nativeConstants.useIsPhoenixRolloutForced)
             };
+        },
+        phoenixNoticeText() {
+            const c = this.capabilities();
+            if (!c.phoenixActive) return "";
+            const parts = ["Project Phoenix UI is active — classic React Native Bettercord screens cannot mount in this mode."];
+            if (c.phoenixSwitchReady) parts.push("Switch flag detected.");
+            parts.push("Share phoenix_diag.txt from Troubleshooting to help map Phoenix support.");
+            return parts.join(" ");
         },
         logSnapshot(reason) {
             try {
@@ -3859,8 +3868,30 @@
     // Troubleshooting (About): the crash screen and Debug logging. Neither is a feature: Debug logging is on by default, so a
     // problem someone reports already has a log behind it, and records only on this phone. The crash catcher and the screen itself are
     // native (extensions/diag, Diagnostics.kt), reached through FileModule.clearFolder with a private prefix.
-    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
-    const labBuild = "beta.4";
+    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", LAST_AUTH_FILE = "bettercord-last-auth.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
+    const labBuild = "lab57";
+    const bcWarned = {};
+    const authEvents = [];
+    function bcWarnOnce(tag, err) {
+        try {
+            if (!tag || bcWarned[tag]) return;
+            bcWarned[tag] = true;
+            dlog("W", tag, dlogText(err));
+        } catch (_) { void _; }
+    }
+    function recordAuthEvent(kind, detail) {
+        try {
+            if (!kind) return;
+            const clean = String(detail || "").replace(/[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{24,}/g, "[redacted]").replace(/\s+/g, " ").trim().slice(0, 160);
+            const ts = new Date().toISOString();
+            const line = ts + " [" + labBuild + "] " + String(kind).slice(0, 32) + (clean ? ": " + clean : "");
+            authEvents.push(line);
+            if (authEvents.length > 8) authEvents.splice(0, authEvents.length - 8);
+            if (files && typeof files.writeFile === "function") {
+                Promise.resolve().then(() => files.writeFile("documents", LAST_AUTH_FILE, authEvents.join("\n") + "\n", "utf8")).catch(() => {});
+            }
+        } catch (_) { void _; }
+    }
     const breadcrumbs = {labBuild, lastAction:"", lastTimer:"", lastModuleProbe:"", lastPatchCallback:"", at:0};
     let bcWriteTimer = undefined;
     function recordBreadcrumb(kind, label) {
@@ -4335,7 +4366,9 @@
                         const ms = Date.now() - started, ok = r && r.ok;
                         let size = "", type = "";
                         try { const n = r.headers && r.headers.get("content-length"); if (n) size = ", " + dlogBytes(n); type = r.headers && r.headers.get("content-type") || ""; } catch (_) { void _; }
-                        const line = "fetch " + method + " " + url + " -> " + (r && r.status) + " in " + ms + " ms" + size + (type ? " (" + String(type).split(";")[0] + ")" : "") + (ms > 5000 ? ", slow" : "");
+                        const st = r && r.status;
+                        if (st === 401 || st === 403) recordAuthEvent("fetch-" + st, method + " " + url);
+                        const line = "fetch " + method + " " + url + " -> " + st + " in " + ms + " ms" + size + (type ? " (" + String(type).split(";")[0] + ")" : "") + (ms > 5000 ? ", slow" : "");
                         if (ok || !r || typeof r.clone !== "function" || !/json/.test(type)) { dlog(ok ? (ms > 5000 ? "W" : "D") : "W", "net", line); return; }
                         r.clone().text().then(body => dlog("W", "net", line + dlogApiError(body)), () => dlog("W", "net", line));
                     }, error => dlog("W", "net", "fetch " + method + " " + url + " failed after " + (Date.now() - started) + " ms: " + dlogText(error)));
@@ -4355,6 +4388,7 @@
                         xhr.addEventListener("readystatechange", () => {
                             if (xhr.readyState !== 4) return;
                             const ms = Date.now() - info.at, ok = xhr.status >= 200 && xhr.status < 400;
+                            if (xhr.status === 401 || xhr.status === 403) recordAuthEvent("xhr-" + xhr.status, info.method + " " + info.url);
                             let extra = "";
                             try {
                                 const size = xhr.getResponseHeader("content-length");
@@ -4380,7 +4414,9 @@
             const dispatcher = inspectedExport(572, "default");
             if (dispatcher && typeof dispatcher.addInterceptor === "function") try {
                 dispatcher.addInterceptor(action => {
-                    if (!settings.debugLog || !action || !action.type) return false;
+                    if (!action || !action.type) return false;
+                    if (action.type === "LOGOUT") recordAuthEvent("flux-logout", action.isSwitchingAccount ? "account-switch" : "session-logout");
+                    if (!settings.debugLog) return false;
                     if (DLOG_QUIET_ACTIONS.has(action.type)) {
                         const q = debugLog.quiet, now = Date.now();
                         if (!q.count) q.since = now;

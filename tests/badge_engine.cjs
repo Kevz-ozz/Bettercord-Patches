@@ -44,7 +44,7 @@ function world(opts = {}) {
     };
     const factory = new Function('env', 'later', 'clearTimeout', 'http', 'nowFn', 'dispatched', `
         const Date = (() => { const R = globalThis.Date; function D(...a) { return a.length ? new R(...a) : new R(nowFn()); } D.now = nowFn; D.UTC = R.UTC; return D; })();
-        const settings = env.settings, global = {clearTimeout, __r: id => id === 1098 ? {getToken: () => "TOK"} : null}, features = {badges:true};
+        const settings = env.settings, global = {clearTimeout, __r: id => id === 1098 ? {getToken: () => "TOK"} : null}, safeRequire = id => { try { return global.__r(id); } catch (_) { return null; } }, features = {badges:true};
         function enabled(k) { return !!settings[k]; }
         function notify() {} function save() {} function backgroundSync() {}
         function currentId() { return "111111111111111111"; }

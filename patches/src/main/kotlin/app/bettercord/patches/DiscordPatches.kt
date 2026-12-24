@@ -427,6 +427,21 @@ internal val diagnosticsRestartManifest = resourcePatch {
                 act.setAttribute("android:noHistory", "true")
                 application.appendChild(act)
             }
+            val root = manifest.documentElement
+            val queriesNodes = root.getElementsByTagName("queries")
+            val queriesEl = if (queriesNodes.length > 0) queriesNodes.item(0) as org.w3c.dom.Element
+            else manifest.createElement("queries").also { root.insertBefore(it, application) }
+            val pkgNodes = queriesEl.getElementsByTagName("package")
+            var hasMorpheQuery = false
+            for (i in 0 until pkgNodes.length) {
+                val el = pkgNodes.item(i) as? org.w3c.dom.Element
+                if (el?.getAttribute("android:name") == "app.morphe.manager") { hasMorpheQuery = true; break }
+            }
+            if (!hasMorpheQuery) {
+                val p = manifest.createElement("package")
+                p.setAttribute("android:name", "app.morphe.manager")
+                queriesEl.appendChild(p)
+            }
         }
     }
 }
@@ -1482,7 +1497,6 @@ val iconPacks = bundledPlugin("iconPacks", "Icon packs",
 
 internal const val HIGHLIGHT_DRAWER = "Lcom/discord/nativeapp/voice/e1;"
 internal const val HIGHLIGHT_DRAWER_METHOD = "c"
-internal const val GUTTER_WIDTH_DIMEN = 0x7f070377
 internal const val BULK_DELETE_DRAWER = "Lapp/bettercord/chat/BulkDeleteDrawer;"
 /** Instructions [scaleMessageGutterWidth] adds before Discord's own drawHighlight code, counting the nop its label lands on. */
 internal const val MESSAGE_GUTTER_GUARD_SIZE = 37
@@ -1547,7 +1561,7 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         :bettercord_gutter_default
         const/4 v1, 0x1
         :bettercord_gutter_scale
-        const v2, $GUTTER_WIDTH_DIMEN
+        const/4 v2, 0x0
         invoke-static {p2, v2, v1}, $BULK_DELETE_DRAWER->gutterWidthPx(Landroid/view/View;II)I
         move-result v0
         iput v0, p0, $HIGHLIGHT_DRAWER->b:I

@@ -66,7 +66,7 @@
                     if (enabled("hideBlocked") && (settings.hideBlockedBlocked || settings.hideBlockedIgnored)) { patchHit("hideBlocked"); return null; }
                     return orig.apply(self, args);
                 }) : exports;
-            case 12973: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case 12973: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5115:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
@@ -463,8 +463,8 @@
             case 8282: if ((features.partialCopy || features.charCounter || features.persistentDrafts || features.aiReply || features.betterComposer) && exports && exports.default) cleanLinksState.draftStore = exports.default; return exports;
             case 8305: if ((features.partialCopy || features.persistentDrafts || features.aiReply || features.betterComposer) && exports && exports.default) cleanLinksState.draftActions = exports.default; return exports;
             case 7723: return features.hideUpsells ? hookExport(exports, "useShouldShowInlineGuildCapUpsell", hideUpsellsFalseHook) : exports;
-            case 10030: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
-            case 10031: case 11247: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsNoop) : exports;
+            case 10030: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
+            case 10031: case 11247: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsNoop) : exports;
             case 11561: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark, "Coachmark") : exports;
             case 11443: case 14658: case 14669: case 10806: case 11143: case 11156: case 11248: case 11257: case 14839: case 14751: case 10077: case 15798: case 15990: case 19676: case 19787: case 19975: case 20718: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
             case 19777: case 19778: case 19782: case 19791: case 19792: case 19949: case 19961: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
@@ -472,7 +472,7 @@
             case 16575: case 16646: case 16681: case 16682: case 16731: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
             case 16733: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner, "UserProfilePremiumUpsellCard") : exports;
             case 11142: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner, "PremiumSearchUpsell") : exports;
-            case 11144: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsShowCallback) : exports;
+            case 11144: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsShowCallback) : exports;
             case 14861: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner) : exports;
             case 14860: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner, exports && typeof exports.ShopNitroUpsellBanner === "function" ? "ShopNitroUpsellBanner" : "default") : exports;
             case 16577: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
@@ -502,7 +502,7 @@
                 exports = hookExport(exports, "useLoadedGoogleSkuIds", shopBillingSafeSet);
                 exports = hookExport(exports, "useMobileStoreFront", shopBillingSafeStoreFront);
                 return hookExport(exports, "useNativeIAPPayments", shopBillingSafeNativePayments);
-            case 18675: return features.readAll ? hookExport(exports, "default", readAllBarProps) : exports;
+            case 18675: return features.readAll && exports && typeof exports.default === "function" ? hookExport(exports, "default", readAllBarProps) : exports;
             case 18669: {
                 const ops = [];
                 if (features.betterServerMenu) ops.push(betterServerMenuBase);
@@ -549,9 +549,9 @@
                 return hookExport(exports, "default", useChannelLabel);
             case 6737: return features.cleanChannels ? hookExport(exports, "getChannel", mentionChannelInfo) : exports;
             case 8650:
-                if (!features.cleanChannels) return exports;
-                exports = hookExport(exports, "createParserState", parserStateChannels);
-                if (exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
+                if (!features.cleanChannels || !exports) return exports;
+                if (typeof exports.createParserState === "function") exports = hookExport(exports, "createParserState", parserStateChannels);
+                if (exports.default && typeof exports.default.createParserState === "function") exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
                 return exports;
             case 14788: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
             case 1287:
@@ -796,9 +796,14 @@
                 if (features.noDelete) delOps.push(deleteMessage);
                 if (features.silentDelete) delOps.push(silentDelete);
                 if (features.hiddenChannels) actions = hookExport(actions, "fetchMessages", hiddenFetch);
+                if (features.textMacros) sendOps.push(textMacrosSend);
+                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
+                if (features.textTransforms) sendOps.push(textTransformsSend);
+                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
+                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
+                if (features.linkShortener) sendOps.push(linkShortenerSend);
                 if (features.freeNitro) {
                     sendOps.push(sendMessage);
-                    actions = hookExport(actions, "_sendMessage", sendMessage);
                     stickerOps.push(sendStickers);
                 }
                 if (features.splitMessages) {
@@ -806,14 +811,8 @@
                     editOps.push(splitEdit);
                     stickerOps.push(splitStickers);
                 }
-                if (features.silentEdit) editOps.push(silentEdit);
-                if (features.cleanLinks) { sendOps.push(cleanLinksSend); editOps.push(cleanLinksEdit); }
-                if (features.fixEmbeds) { sendOps.push(fixEmbedsSend); editOps.push(fixEmbedsEdit); }
                 if (features.silentMessages) sendOps.push(silentMessagesSend);
-                if (features.textTransforms) sendOps.push(textTransformsSend);
-                if (features.textMacros) sendOps.push(textMacrosSend);
-                if (features.translateOutgoing) sendOps.push(translateOutgoingSend);
-                if (features.linkShortener) sendOps.push(linkShortenerSend);
+                if (features.silentEdit) editOps.push(silentEdit);
                 if (features.stickerConfirm) stickerOps.push(stickerConfirmSend);
                 if (features.bypassSlowmode) sendOps.push(bypassSlowmodeSend);
                 if (delOps.length) actions = hookExport(actions, "deleteMessage", composeMethodPipeline("deleteMessage", delOps));
