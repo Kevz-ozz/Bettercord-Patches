@@ -2466,7 +2466,7 @@ function createHarness(opts = {}) {
     const rQuestSetJson = JSON.stringify(stRQuest.render());
     stRQuest.restore();
     const rSafeBlockedUi = rQuestSetJson.includes('Safe Mode (Zero Logout Risk)') &&
-        rQuestSetJson.includes('Blocked while Safe Mode is ON');
+        (rQuestSetJson.includes('Blocked while Safe Mode is ON') || rQuestSetJson.includes('desktop-only Activity is filtered out to prevent logouts'));
     const rZeroDesktopRequests = !rHttpCalls.some(c => typeof c.onRequestCreated === 'function');
 
     // R2: #44 QUEST_WEB_RUNNER_SCRIPT handles decoy Bo/tn + rotated Xr REST + PLAY_ON_DESKTOP + fetchApi fallback

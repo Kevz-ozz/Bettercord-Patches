@@ -8,10 +8,10 @@
 ### 🐛 Bug Fixes
 
 * **Discord - Hard Desktop Quest Logout Block (`#45`, `#57`):** Fixed the remaining HTTP 401 logout root cause where background `POST .../quests/.../heartbeat` requests revoked mobile tokens. `questTask()` now unconditionally filters `PLAY_ON_DESKTOP*` and desktop-only `PLAY_ACTIVITY`, and `questRequest()` hard-blocks `desktop=true` heartbeats even when Safe Mode is off. Mobile `WATCH_VIDEO` quests verified `200 OK` 3/3 with zero logout
-* **Discord - Message Highlights Bar Width (`#84`):** Replaced the stale `357.17` hardcoded `GUTTER_WIDTH_DIMEN` (`0x7f070377`) with dynamic `message_gutter_width` lookup on `359.20`
+* **Discord - Message Highlights Bar Width (`#84`):** Fixed the stale `357.17` hardcoded `GUTTER_WIDTH_DIMEN` (`0x7f070377`) with dynamic `message_gutter_width` lookup on `359.20`
 * **Discord - Display Name Style Fonts (`#50`):** Fixed custom Nitro Display Name Style font visibility regression introduced after `0.0.12` (`lab57`)
-* **Discord - Gemini Nano Preview Fallback (`#79`, PR `#83`):** Added fallback to Gemini Nano preview model variants when the stable variant reports `status=0` unavailable
-* **Discord - Fake Nitro, `revealMaskedLinks` & `sendOps`:** Added Discord emoji/sticker CDN allowlist (`isDiscordMediaCdnUrl`) so `revealMaskedLinks` stops rewriting Fake Nitro links, reordered `sendOps` so text/link transforms run before Fake Nitro and splitting, removed duplicate `_sendMessage` hook, and swapped `Object.assign({})` calls to `cloneRecord` in hot paths
+* **Discord - Gemini Nano Preview Fallback (`#79`, PR `#83`):** Fixed `status=0` unavailable devices by falling back to Gemini Nano preview model variants
+* **Discord - Fake Nitro, `revealMaskedLinks` & `sendOps`:** Fixed `revealMaskedLinks` rewriting Fake Nitro Discord CDN emoji/sticker links (`isDiscordMediaCdnUrl`), reordered `sendOps` so text/link transforms run before Fake Nitro and splitting, removed duplicate `_sendMessage` hook, and swapped `Object.assign({})` calls to `cloneRecord` in hot paths
 * **Discord - Boot Warnings & PiP Diagnostics (`#32`):** Fixed `createParserState`, `expandBarHeights`, and Zod `default` hook warning noise via `bcWarnOnce`, replaced 8 raw `global.__r` calls with `safeRequire`, synced `QUEST_WEB_UA` to Chrome/148, and upgraded `BackgroundMedia.kt` PiP `Log.WARN` diagnostics
 
 ### 🔧 Improvements

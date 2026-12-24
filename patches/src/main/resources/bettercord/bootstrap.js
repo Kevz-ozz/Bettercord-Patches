@@ -880,6 +880,7 @@
         if (key === "wordFilterMode") return value === "hide" || value === "spoiler" ? value : undefined;
         if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
         if (key === "smoothAnimationsScale") return value === "0" || value === "0.25" || value === "0.5" || value === "0.75" || value === "1" || value === "1.25" || value === "1.5" ? value : undefined;
+        if (key === "smoothAnimationsFeel") return value === "spring" || value === "crisp" ? value : undefined;
         if (key === "chatExportFormat") return value === "txt" || value === "html" ? value : undefined;
         if (key === "chatExportScope") return value === "cached" || value === "full" || value === "range" ? value : undefined;
         if (key === "chatExportFrom" || key === "chatExportTo") return typeof value === "string" ? value.trim().slice(0, 16) : undefined;
@@ -1106,7 +1107,7 @@
             key === "betterMessageMenuPinCount" || key === "betterChannelMenuPinCount" || key === "betterServerMenuPinCount" ||
             key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "favoriteChannelsList" ||
             key === "wordFilterWords" || key === "wordFilterMode" || key === "quickRepliesList" || key === "quickRepliesAction" ||
-            key === "smoothAnimationsScale" || key === "chatExportFormat" || key === "chatExportScope" || key === "chatExportFrom" || key === "chatExportTo" || key === "timestampBuilderStyle" ||
+            key === "smoothAnimationsScale" || key === "smoothAnimationsFeel" || key === "chatExportFormat" || key === "chatExportScope" || key === "chatExportFrom" || key === "chatExportTo" || key === "timestampBuilderStyle" ||
             key === "localNicknamesMap" || key === "userTimezonesMap" || key === "messageRemindersList" ||
             key === "customWallpaperUri" || key === "customWallpaperScope" || key === "customWallpaperScale" ||
             key === "customWallpaperPos" || key === "customWallpaperBlur" || key === "customWallpaperBrightness" ||
