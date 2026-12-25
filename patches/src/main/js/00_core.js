@@ -78,7 +78,7 @@
     if (features.hideAnything) selectModules([15773, 16754, 16755, 9632, 11401, 17236, 17340, 13230, 13236, 13240, 13253, 13254, 14738, 15987, 15951, 18330, 15539, 9286, 9288, 14837, 13287, 15460, 15466, 15389, 15474, 13653, 13654, 15980, 14847, 7697, 16541, 15866, 18329, 18434, 13497, 13067, 14824, 19798, 17911, 18436, 19717, 19703, 12169, 12091, 12130, 9086, 10908, 12142, 6819, 11192]);
     if (features.voiceOptions) { targetModules[572] = 1; targetModules[10950] = 1; targetModules[6074] = 1; }
     if (features.cleanLinks) selectModules([5946, 5947, 7704, 6063]);
-    if (features.hideUpsells) selectModules([11561, 7723, 8028, 10030, 10031, 11443, 10079, 14659, 14670, 10806, 11142, 11143, 11144, 11156, 11247, 11248, 11257, 14840, 14862, 14752, 10077, 15799, 15991, 16576, 16647, 16682, 16683, 16732, 16734, 14861, 18874, 19677, 19778, 19779, 19783, 19788, 19792, 19793, 19950, 19962, 19976, 20719, 14201, 14215, 14217, 14243, 16578, 17150, 18096, 18097, 18749, 18750]);
+    if (features.hideUpsells) selectModules([11561, 7723, 8027, 8028, 10030, 10031, 11443, 10079, 14659, 14670, 10806, 11142, 11143, 11144, 11156, 11247, 11248, 11257, 14840, 14862, 14752, 10077, 15799, 15991, 16576, 16647, 16682, 16683, 16732, 16734, 14861, 18874, 19677, 19778, 19779, 19783, 19788, 19792, 19793, 19950, 19962, 19976, 20719, 14201, 14215, 14217, 14243, 16578, 17150, 18096, 18097, 18749, 18750]);
     if (features.localBookmarks) selectModules([5093, 5115, 12091, 1099]);
     if (features.partialCopy) selectModules([5827, 8282, 8305, 12091]);
     if (features.callConfirm) selectModules([9129, 14741]);
@@ -187,6 +187,25 @@
     if (features.betterSettingsNav) selectModules([18783, 18780, 10750, 17245, 8274]);
     if (features.forceMobileNotifications) selectModules([502, 572, 1389, 5068, 5093, 5115, 5186, 5444, 6100, 7802, 10929, 16850, 17048]);
     if (features.aiReply) selectModules([1149, 1389, 5093, 5115, 5147, 5156, 5186, 5827, 6168, 8282, 8305, 12091, 12983]);
+    if (features.voiceSpeed) selectModules([11935]);
+    if (features.channelSummaries) selectModules([11708]);
+    if (features.losslessUploadV2) selectModules([6609]);
+    if (features.soundmojiUnlock) selectModules([6743, 6748]);
+    if (features.superReactionsUx) selectModules([5243, 11541]);
+    if (features.betterForwards) selectModules([12093]);
+    if (features.mediaVoiceExperiments) selectModules([6079, 8929]);
+    if (features.quickEditLast) selectModules([8416]);
+    if (features.readMoreCollapse) selectModules([8416]);
+    if (features.betterPolls) selectModules([8416]);
+    if (features.showPronouns) selectModules([14837]);
+    if (features.autoReact) selectModules([8457]);
+    if (features.typingSpoofer) selectModules([13014]);
+    if (features.alwaysOnline) selectModules([1071, 1082]);
+    if (features.autoRetrySend) selectModules([6063]);
+    if (features.undoSend) selectModules([6063]);
+    if (features.scamLinkWarnings) selectModules([6063]);
+    if (features.sendGuards) selectModules([6063]);
+    if (features.stripHiddenChars) selectModules([6063]);
     // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
     selectModules([10254, 18084, 18115, 8351, 8394, 10132, 6040, 9552, 17181, 8364, 6030]);
     const revision = "0.0.14";
@@ -4082,7 +4101,7 @@
     // problem someone reports already has a log behind it, and records only on this phone. The crash catcher and the screen itself are
     // native (extensions/diag, Diagnostics.kt), reached through FileModule.clearFolder with a private prefix.
     const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", LAST_AUTH_FILE = "bettercord-last-auth.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
-    const labBuild = "lab82";
+    const labBuild = "lab85";
     const bcWarned = {};
     const authEvents = [];
     function bcWarnOnce(tag, err) {

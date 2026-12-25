@@ -97,7 +97,7 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "lab82"
+    private const val LAB_BUILD = "lab85"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"

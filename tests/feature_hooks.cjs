@@ -3768,7 +3768,7 @@ function createHarness(opts = {}) {
         const socialSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
         const shopSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
         const z1 = coreSrc.includes('function installLazyBoundaryLogger()') && coreSrc.includes('later(installLazyBoundaryLogger, 2500, false)') && coreSrc.includes('boot.fatal');
-        const z2 = coreSrc.includes('const labBuild = "lab82";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
+        const z2 = coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
         const z3 = shopSrc.includes('cloneRecord fallback');
         const z4 = /hideCosmeticsDisplayNameFonts\s*:\s*false/.test(coreSrc);
         const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5261)');
@@ -3850,7 +3850,7 @@ function createHarness(opts = {}) {
         const z8Boundary = z8CoreSrc.includes('LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt"') &&
             z8CoreSrc.includes('function saveLastBoundary(') &&
             z8CoreSrc.includes('function loadLastBoundary(');
-        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab82";') &&
+        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab85";') &&
             z8CoreSrc.includes('revision + "+" + labBuild + " for Discord "');
         const z8Diag = z8DiagSrc.includes('section(out, "Phoenix")') &&
             z8DiagSrc.includes('Loaded native libs') &&
@@ -3920,7 +3920,7 @@ function createHarness(opts = {}) {
     const hasForcedFlush = coreSrc.includes('function debugLogFlush(force)') &&
         coreSrc.includes('debugLogFlush(!!settings.debugLog).catch(() => {})') &&
         coreSrc.includes('debugLog.early.concat(debugLog.lines)');
-    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab82"') &&
+    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab85"') &&
         diagSrc.includes('activity-alias:com.discord.main.MainPhoenix') &&
         diagSrc.includes('unhealthy_phoenix_launches');
     if (!hasRiskMeta || !hasForcedFlush || !hasPhoenixReadout) {
@@ -3949,7 +3949,7 @@ function createHarness(opts = {}) {
         chipNoClip: !coreSrc.includes('height:20, paddingLeft:6, paddingRight:8, borderRadius:10'),
         filtersAdded: coreSrc.includes('chip("st-caution"') && coreSrc.includes('chip("st-local"') && coreSrc.includes('if (st === "caution"') && coreSrc.includes('if (st === "local"'),
         hubPolish: hubSrc.includes('flexBasis:"46%"') && hubSrc.includes('minHeight:40') && hubSrc.includes('const rowMetaByKey = new Map();') && hubSrc.includes('accessibilityLabel:tr(label)'),
-        diagAndLog: coreSrc.includes('const labBuild = "lab82";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
+        diagAndLog: coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
     };
     const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
     if (failed.length) {
@@ -3966,7 +3966,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab43Bump: coreSrc.includes('const labBuild = "lab82";') && diagSrc.includes('private const val LAB_BUILD = "lab82"'),
+        lab43Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
         badRestStrict: qSrc.includes("!('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res)"),
         badApiCacheAndSummary: qSrc.includes('st.badApi') && qSrc.includes("skipped '+skippedBad+' non-REST candidates") && !qSrc.includes("skip api#'+c+' bad result"),
         preflightLock: qSrc.includes('preflight /users/@me non-REST result, locked fetchApi') && qSrc.includes('locked fetchApi'),
@@ -4002,7 +4002,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab44Bump: coreSrc.includes('const labBuild = "lab82";') && diagSrc.includes('private const val LAB_BUILD = "lab82"'),
+        lab44Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
         sharedBadApi: qSrc.includes('window.__bcQuestBadApi') && qSrc.includes('bad.length<128'),
         probeTimeout3s: qSrc.includes("var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;"),
         exactRestOrFetch: qSrc.includes('var isExactApi=!!(api&&api!==fetchApi&&isRest(api)') && qSrc.includes('var preferFetch=!!(fetchApi&&!isExactApi);'),
@@ -4023,7 +4023,7 @@ function createHarness(opts = {}) {
     const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
-    if (!coreSrc.includes('const labBuild = "lab82";') || !diagSrc.includes('private const val LAB_BUILD = "lab82"')) {
+    if (!coreSrc.includes('const labBuild = "lab85";') || !diagSrc.includes('private const val LAB_BUILD = "lab85"')) {
         throw new Error('Block Z15: lab45 stamp mismatch');
     }
     if (!qSrc.includes('hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY')) {

@@ -4516,7 +4516,7 @@
             accessibilityRole:"button",
             onPress:() => { haptic("SELECTION"); setSetting("betterProfileLayout", id); },
             style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
-                backgroundColor:curLayout === id ? "#5865f2" : "#2b2d31",
+                backgroundColor:curLayout === id ? "#5865f2" : "rgba(255,255,255,0.06)",
                 borderWidth:1, borderColor:curLayout === id ? "#7983f5" : "rgba(255,255,255,0.08)"}
         }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, tr(label)));
         return settingsBody(ui, [
@@ -4646,7 +4646,7 @@
             accessibilityRole:"button",
             onPress:() => { haptic("SELECTION"); setSetting("voiceSleepTimerMinutes", String(mins)); },
             style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
-                backgroundColor:curSleep === String(mins) ? "#5865f2" : "#2b2d31",
+                backgroundColor:curSleep === String(mins) ? "#5865f2" : "rgba(255,255,255,0.06)",
                 borderWidth:1, borderColor:curSleep === String(mins) ? "#7983f5" : "rgba(255,255,255,0.08)"}
         }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, mins + "m"));
         return settingsBody(ui, [

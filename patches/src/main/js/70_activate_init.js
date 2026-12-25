@@ -834,65 +834,51 @@
             }
             case 11935: {
                 if (!features.voiceSpeed) return exports;
-                exports = hookExport(exports, "getIsVoiceMessagePlaybackSpeedEnabled", orig => function () { return enabled("voiceSpeed") ? true : orig.apply(this, arguments); });
-                exports = hookExport(exports, "useIsVoiceMessagePlaybackSpeedEnabled", orig => function () { return enabled("voiceSpeed") ? true : orig.apply(this, arguments); });
+                exports = hookExport(exports, "getIsVoiceMessagePlaybackSpeedEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("voiceSpeed") ? true : res; });
+                exports = hookExport(exports, "useIsVoiceMessagePlaybackSpeedEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("voiceSpeed") ? true : res; });
                 return exports;
             }
             case 11708: {
                 if (!features.channelSummaries) return exports;
-                exports = hookExport(exports, "canSeeChannelSummaries", orig => function () { return enabled("channelSummaries") ? true : orig.apply(this, arguments); });
-                exports = hookExport(exports, "useChannelSummariesExperiment", orig => function () { return enabled("channelSummaries") ? true : orig.apply(this, arguments); });
+                exports = hookExport(exports, "canSeeChannelSummaries", (orig, self, args) => { const res = orig.apply(self, args); return enabled("channelSummaries") ? true : res; });
+                exports = hookExport(exports, "useChannelSummariesExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("channelSummaries") ? true : res; });
                 return exports;
             }
             case 6609: {
                 if (!features.losslessUploadV2) return exports;
-                return hookExport(exports, "useMobileLosslessImageUploadV2Experiment", orig => function () {
-                    return enabled("losslessUploadV2") ? true : orig.apply(this, arguments);
-                });
+                return hookExport(exports, "useMobileLosslessImageUploadV2Experiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("losslessUploadV2") ? true : res; });
             }
             case 6743: {
                 if (!features.soundmojiUnlock) return exports;
-                exports = hookExport(exports, "getSoundmojiRenderingExperiment", orig => function () { return enabled("soundmojiUnlock") ? true : orig.apply(this, arguments); });
-                exports = hookExport(exports, "useSoundmojiRenderingExperiment", orig => function () { return enabled("soundmojiUnlock") ? true : orig.apply(this, arguments); });
+                exports = hookExport(exports, "getSoundmojiRenderingExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? true : res; });
+                exports = hookExport(exports, "useSoundmojiRenderingExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? true : res; });
                 return exports;
             }
             case 6748: {
                 if (!features.soundmojiUnlock) return exports;
-                return hookExport(exports, "isNitroPremiumSoundPack", orig => function () {
-                    return enabled("soundmojiUnlock") ? false : orig.apply(this, arguments);
-                });
+                return hookExport(exports, "isNitroPremiumSoundPack", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? false : res; });
             }
             case 5243: {
                 if (!features.superReactionsUx) return exports;
-                return hookExport(exports, "openBurstReactionFirstSendActionSheet", orig => function () {
-                    if (enabled("superReactionsUx")) return undefined;
-                    return orig.apply(this, arguments);
-                });
+                return hookExport(exports, "openBurstReactionFirstSendActionSheet", (orig, self, args) => enabled("superReactionsUx") ? undefined : orig.apply(self, args));
             }
             case 11541: {
                 if (!features.superReactionsUx) return exports;
-                return hookExport(exports, "handleOutOfSuperReactions", orig => function () {
-                    if (enabled("superReactionsUx")) return undefined;
-                    return orig.apply(this, arguments);
-                });
+                return hookExport(exports, "handleOutOfSuperReactions", (orig, self, args) => enabled("superReactionsUx") ? undefined : orig.apply(self, args));
             }
             case 12093: {
                 if (!features.betterForwards) return exports;
-                exports = hookExport(exports, "canForwardMessage", orig => function () { return enabled("betterForwards") ? true : orig.apply(this, arguments); });
-                exports = hookExport(exports, "useCanForwardMessage", orig => function () { return enabled("betterForwards") ? true : orig.apply(this, arguments); });
+                exports = hookExport(exports, "canForwardMessage", (orig, self, args) => { const res = orig.apply(self, args); return enabled("betterForwards") ? true : res; });
+                exports = hookExport(exports, "useCanForwardMessage", (orig, self, args) => { const res = orig.apply(self, args); return enabled("betterForwards") ? true : res; });
                 return exports;
             }
             case 6079: {
                 if (!features.mediaVoiceExperiments) return exports;
-                return hookExport(exports, "useIsStageVideoEnabled", orig => function () {
-                    return enabled("mediaVoiceExperiments") ? true : orig.apply(this, arguments);
-                });
+                return hookExport(exports, "useIsStageVideoEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("mediaVoiceExperiments") ? true : res; });
             }
             case 8929: {
                 if (!features.mediaVoiceExperiments) return exports;
-                return hookExport(exports, "useIsMediaViewerVideoPerfEnabled", orig => function () {
-                    return enabled("mediaVoiceExperiments") ? true : orig.apply(this, arguments);
-                });
+                return hookExport(exports, "useIsMediaViewerVideoPerfEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("mediaVoiceExperiments") ? true : res; });
             }
             case 12183: {
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockStreamQuality && !features.unlockSoundboard) return exports;
