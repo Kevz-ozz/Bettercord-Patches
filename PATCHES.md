@@ -1,6 +1,6 @@
-# Bettercord Patches (`v0.0.13`)
+# Bettercord Patches (`v0.0.14`)
 
-Total patches: **188** — target app: `com.discord` (Discord Android `357.17 - Stable`).
+Total patches: **218** — target app: `com.discord` (Discord Android `359.24 - Stable`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
