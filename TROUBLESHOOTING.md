@@ -16,8 +16,23 @@ Common issues and confirmed workarounds for Bettercord Patches.
 **Symptom:** After restarting Discord, the Bettercord section disappears from Settings or customizations appear reset.
 
 **Likely causes:**
-- **Project Phoenix switch:** Discord can switch into its new Rust-based **Phoenix** UI on restart, which replaces React Native so classic Bettercord screens cannot load. Clearing app data temporarily returns to classic Discord until Discord switches back.
+- **Project Phoenix switch:** Discord can switch into its new Rust-based **Phoenix** UI on restart, which replaces React Native so classic Bettercord screens cannot load. Clearing app data temporarily returns to classic Discord, or enable the opt-in **Stay on classic Discord** patch (off by default so Phoenix Runtime & Hub stays unlocked).
 - **Older builds (`v0.0.14-beta.3` or earlier):** An older `global.__c()` bug could wipe Metro's module map and clear logs on restart. Update to `v0.0.14-beta.4` or newer.
+
+## Display Name Style fonts not showing (`#50`)
+
+**Symptom:** Custom Display Name Style fonts fall back to the regular Discord UI font in the You bar or profile sheet.
+
+**Fix / Checklist:**
+1. Update to **`lab58` / `v0.0.14-beta.6`** or newer (fixes `cleanUsernamesPrimaryInfo` stripping `pendingDisplayNameStyles` when `cleanUsernamesFlair` is on).
+2. Check **Hide profile cosmetics → Display name fonts** — older builds may have persisted `hideCosmeticsDisplayNameFonts: true` inside `bettercord-settings.json`. Toggle it **OFF** if Hide Profile Cosmetics is enabled.
+3. If using **System Font**, custom Display Name Style fonts are skipped automatically; check `BettercordFont` lines in the Troubleshooting report if a specific font is still overridden.
+
+## Missing or quiet voice channel join/leave SFX on sideloaded builds (`#88`)
+
+**Why:** Sideloaded `.apkm` / `.xapk` builds can lose or muffle stock VC join/leave cues on some ROMs (even without Bettercord patches).
+
+**Workaround:** Enable **Voice Options** to adjust join/leave chimes and leave soundboard cues, or attach a fresh **Troubleshooting report** if testing a custom SFX build.
 
 ## Quest Web Runners / desktop quests skipped (`#81`, `#57`)
 

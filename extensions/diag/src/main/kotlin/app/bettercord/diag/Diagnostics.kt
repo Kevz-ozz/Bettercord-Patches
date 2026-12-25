@@ -97,7 +97,7 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "lab57"
+    private const val LAB_BUILD = "lab85"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"
@@ -1343,6 +1343,43 @@ object Diagnostics {
             } })
             "forget" -> { try { File(folder(c), LAST).delete() } catch (_: Throwable) { }; promise.resolve("ok") }
             "screen:on", "screen:off" -> { screenOn = action == "screen:on"; promise.resolve("ok") }
+            "lock:on" -> { BettercordLock.setEnabled(c, true); promise.resolve("ok") }
+            "lock:off" -> { BettercordLock.setEnabled(c, false); promise.resolve("ok") }
+            "lock:timeout" -> {
+                val sec = try { java.lang.Integer.parseInt(argument ?: "60") } catch (_: Throwable) { 60 }
+                BettercordLock.setTimeoutSec(c, sec)
+                promise.resolve("ok")
+            }
+            "lock:status" -> {
+                val obj = JSONObject()
+                    .put("perm", BettercordLock.hasBiometricPermission(c))
+                    .put("secure", BettercordLock.isDeviceSecure(c))
+                    .put("enabled", BettercordLock.isEnabled(c))
+                    .put("timeoutSec", BettercordLock.getTimeoutSec(c))
+                promise.resolve(obj.toString())
+            }
+            "lock:background" -> { BettercordLock.onBackground(); promise.resolve("ok") }
+            "lock:check" -> main.post(object : Runnable { override fun run() {
+                if (!BettercordLock.needsAuth(c)) { promise.resolve("skip"); return }
+                val activity = current?.get()
+                if (activity == null) { promise.resolve("no_activity"); return }
+                BettercordLock.prompt(activity, "Unlock Bettercord", "Verify to continue", object : BettercordLock.AuthCallback {
+                    override fun onResult(ok: Boolean, reason: String) {
+                        promise.resolve(if (ok) "ok" else "denied:" + reason)
+                    }
+                })
+            } })
+            "lock:prompt" -> main.post(object : Runnable { override fun run() {
+                val activity = current?.get()
+                if (activity == null) { promise.resolve("no_activity"); return }
+                BettercordLock.prompt(activity, "Unlock Bettercord", "Verify to continue", object : BettercordLock.AuthCallback {
+                    override fun onResult(ok: Boolean, reason: String) {
+                        promise.resolve(if (ok) "ok" else "denied:" + reason)
+                    }
+                })
+            } })
+            "dsp:set" -> { BettercordVoiceDsp.setConfig(c, true, argument ?: "off", 1.0); promise.resolve("ok") }
+            "dsp:clear" -> { BettercordVoiceDsp.setConfig(c, false, "off", 1.0); promise.resolve("ok") }
             "strings" -> {
                 try { if (argument != null && argument.length < 64 * 1024) write(File(folder(c), STRINGS), JSONObject(argument).toString()) } catch (_: Throwable) { }
                 promise.resolve("ok")

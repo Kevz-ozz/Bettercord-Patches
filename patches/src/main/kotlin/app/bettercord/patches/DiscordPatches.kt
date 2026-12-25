@@ -24,8 +24,8 @@ internal val discord = Compatibility(
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x5865F2,
     targets = listOf(AppTarget(
-        version = "359.20 - Stable",
-        versionCode = 359020,
+        version = "359.24 - Stable",
+        versionCode = 359024,
         minSdk = 26
     ))
 )
@@ -552,6 +552,28 @@ private val screenshareForegroundServiceFix = bytecodePatch {
     }
 }
 
+internal val biometricManifest = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { manifest ->
+            val root = manifest.documentElement
+            val application = root.getElementsByTagName("application").item(0)
+            val needed = listOf("android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT")
+            val permissions = manifest.getElementsByTagName("uses-permission")
+            val existing = mutableSetOf<String>()
+            for (i in 0 until permissions.length) {
+                existing.add((permissions.item(i) as org.w3c.dom.Element).getAttribute("android:name"))
+            }
+            for (perm in needed) {
+                if (perm !in existing) {
+                    val el = manifest.createElement("uses-permission")
+                    el.setAttribute("android:name", perm)
+                    root.insertBefore(el, application)
+                }
+            }
+        }
+    }
+}
+
 @Suppress("unused")
 val bettercordSettings = bytecodePatch(
     name = "Bettercord settings",
@@ -559,7 +581,7 @@ val bettercordSettings = bytecodePatch(
 ) {
     compatibleWith(discord)
     section(CORE)
-    dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics, screenshareForegroundServiceFix)
+    dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics, screenshareForegroundServiceFix, biometricManifest)
 }
 
 
@@ -1078,7 +1100,7 @@ val jumpToTop = bundledPlugin("jumpToTop", "Jump to first message", "A button to
 val hiddenChannels = bundledPlugin("hiddenChannels", "Show hidden channels", "Channels you can't open appear with a lock. Only their name and dates show, not messages.")
 
 internal const val REPLY_PREVIEW = "Lcom/discord/chat/presentation/message/MessageViewReplyPreview;"
-internal const val REPLY_LAMBDA_CLASS = "Lcom/discord/crash_reporting/j;"
+internal const val REPLY_LAMBDA_CLASS = "Lbd/s0;"
 internal const val REPLY_BINDING = "Lmb/d0;"
 internal const val BRIDGE_MESSAGE = "Lcom/discord/chat/bridge/Message;"
 /** Instructions [pastelReplyText] adds at index 0 of [REPLY_LAMBDA_CLASS]->invoke, counting the nop its label lands on. */
@@ -1107,10 +1129,28 @@ internal fun pastelReplyText(
         }) {
         throw PatchException("${method.definingClass}->${method.name} already has Bettercord reply text guard")
     }
+    val instrs = implementation.instructions.toList()
+    var bindingFieldName = ""
+    var contentFieldName = ""
+    for (i in instrs.indices) {
+        val ref = (instrs[i] as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference ?: continue
+        if (bindingFieldName.isEmpty() && ref.definingClass == REPLY_PREVIEW && ref.type == REPLY_BINDING) {
+            bindingFieldName = ref.name
+        } else if (bindingFieldName.isNotEmpty() && contentFieldName.isEmpty() && ref.definingClass == REPLY_BINDING && ref.type == "Ljava/lang/Object;") {
+            val nextType = ((instrs.getOrNull(i + 1) as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.TypeReference)?.type
+            if (nextType == "Lcom/discord/chat/presentation/message/view/MessageContentView;") {
+                contentFieldName = ref.name
+                break
+            }
+        }
+    }
+    if (bindingFieldName.isEmpty() || contentFieldName.isEmpty()) {
+        throw PatchException("MessageViewReplyPreview reply binding fields not found in ${method.definingClass}->${method.name} (binding='$bindingFieldName', content='$contentFieldName')")
+    }
     method.addInstructions(0, """
         move-object/from16 v0, p0
         iget v1, v0, $REPLY_LAMBDA_CLASS->d:I
-        const/16 v2, 0xe
+        const/16 v2, 0x12
         if-ne v1, v2, :bettercord_reply_text
         iget-object v2, v0, $REPLY_LAMBDA_CLASS->v:Ljava/lang/Object;
         instance-of v1, v2, $BRIDGE_MESSAGE
@@ -1132,8 +1172,8 @@ internal fun pastelReplyText(
         instance-of v2, v0, $REPLY_PREVIEW
         if-eqz v2, :bettercord_reply_text
         check-cast v0, $REPLY_PREVIEW
-        iget-object v0, v0, $REPLY_PREVIEW->W:$REPLY_BINDING
-        iget-object v0, v0, $REPLY_BINDING->O:Ljava/lang/Object;
+        iget-object v0, v0, $REPLY_PREVIEW->$bindingFieldName:$REPLY_BINDING
+        iget-object v0, v0, $REPLY_BINDING->$contentFieldName:Ljava/lang/Object;
         check-cast v0, Lcom/discord/chat/presentation/message/view/MessageContentView;
         invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
         :bettercord_reply_text
@@ -1594,7 +1634,7 @@ val messageHighlights = bytecodePatch(
     }
 }
 
-internal const val USER_AGENT_INTERCEPTOR = "Lcom/discord/nativeapp/modules/da;"
+internal const val USER_AGENT_INTERCEPTOR = "Lcom/discord/nativeapp/modules/ea;"
 internal const val OKHTTP_CHAIN = "Lm90/y;"
 internal const val OKHTTP_REQUEST = "Lm90/i0;"
 internal const val OKHTTP_HEADERS = "Lm90/w;"
@@ -2333,6 +2373,121 @@ val betterSettingsNav = bundledPlugin("betterSettingsNav", "Better settings quic
 @Suppress("unused")
 val forceMobileNotifications = bundledPlugin("forceMobileNotifications", "Force mobile notifications",
     "Forces local Android alerts for chosen accounts and devices while connected, keeping device lists strictly local and private.")
+
+@Suppress("unused")
+val voiceSpeed = bundledPlugin("voiceSpeed", "Voice-message speed pill",
+    "Choose your default voice-message playback speed (1.0x / 1.25x / 1.5x / 2.0x) right from Features.")
+
+@Suppress("unused")
+val voiceChanger = bundledPlugin("voiceChanger", "Voice changer preset (Beta)",
+    "Configures Beta voice preset & AudioEffect EQ/BassBoost profiles via BettercordVoiceDsp.kt. Live mic PCM shifting requires a native ADM hook.")
+
+@Suppress("unused")
+val undoSend = bundledPlugin("undoSend", "Undo Send delay",
+    "Holds outgoing messages for 3, 5, or 10 seconds so you can cancel before they are sent.")
+
+@Suppress("unused")
+val exifStrip = bundledPlugin("exifStrip", "Strip JPEG EXIF metadata",
+    "Removes GPS, camera, XMP, and IPTC metadata segments from JPEG images before upload.")
+
+@Suppress("unused")
+val bettercordLock = bundledPlugin("bettercordLock", "App biometric lock (Beta)",
+    "Locks Discord behind fingerprint or device credential via native BettercordLock.kt after a chosen timeout.")
+
+@Suppress("unused")
+val dynamicPill = bundledPlugin("dynamicPill", "Dynamic status pill (Beta)",
+    "Shows a compact edge-to-edge status pill for active call timer, voice speed, and Undo Send countdown.")
+
+@Suppress("unused")
+val netInspector = bundledPlugin("netInspector", "Request Inspector",
+    "Dedicated page showing redacted HTTP request counts, 4xx/5xx error counts, Copy JSON, and Clear controls.")
+
+@Suppress("unused")
+val storageManager = bundledPlugin("storageManager", "Storage Manager",
+    "Dedicated page showing Bettercord's local storage and buffer footprint with 1-tap Clear controls.")
+
+@Suppress("unused")
+val autoRetrySend = bundledPlugin("autoRetrySend", "Auto-retry failed sends",
+    "Automatically queues failed outgoing messages (offline, 429, 5xx) and retries with backoff.")
+
+@Suppress("unused")
+val quickEditLast = bundledPlugin("quickEditLast", "1-tap edit last message",
+    "Quickly jumps to editing your most recent sent message in the current channel.")
+
+// --- lab78: Verified Discord 359.24 native unlocks ---
+@Suppress("unused")
+val channelSummaries = bundledPlugin("channelSummaries", "Channel Summaries (Unlock)",
+    "Unlocks Discord's built-in hidden Channel Summaries experiment on mobile (#11708).")
+
+@Suppress("unused")
+val losslessUploadV2 = bundledPlugin("losslessUploadV2", "Lossless image upload V2",
+    "Enables Discord's built-in mobile lossless image upload pipeline experiment (#6609).")
+
+@Suppress("unused")
+val soundmojiUnlock = bundledPlugin("soundmojiUnlock", "Soundmoji & soundpacks",
+    "Unlocks hidden Soundmoji rendering (#6743) and local notification soundpacks (#6748).")
+
+@Suppress("unused")
+val superReactionsUx = bundledPlugin("superReactionsUx", "Always Super Reactions UX",
+    "Skips the First Send action sheet (#5243) and suppresses local out-of-super-reactions prompts (#11541). Server quota still applies.")
+
+@Suppress("unused")
+val mediaVoiceExperiments = bundledPlugin("mediaVoiceExperiments", "Media & Voice experiments",
+    "Unlocks hidden mobile experiments: Voice in Threads, Media Viewer Video Perf, AV1 bitrate, and Stage Video.")
+
+// --- lab78: Safe / offline ecosystem QoL ---
+@Suppress("unused")
+val scamLinkWarnings = bundledPlugin("scamLinkWarnings", "Scam & phishing link warnings",
+    "Offline lookalike host detector (dlscord, discrod, punycode, suspicious .gift) that warns before opening or sending.")
+
+@Suppress("unused")
+val sendGuards = bundledPlugin("sendGuards", "Pre-send secret & token guard",
+    "Warns before accidentally sending a Discord token, API key, JWT, or private key.")
+
+@Suppress("unused")
+val stripHiddenChars = bundledPlugin("stripHiddenChars", "Strip hidden zero-width chars",
+    "Removes invisible zero-width Unicode characters and bidi overrides from outgoing messages.")
+
+@Suppress("unused")
+val chatMicroTools = bundledPlugin("chatMicroTools", "Offline chat micro-tools",
+    "Built-in calculator, dice roller, Base64/Hex/ROT13 encoder, and unit converter right in Bettercord.")
+
+@Suppress("unused")
+val toneIndicators = bundledPlugin("toneIndicators", "Tone indicators helper",
+    "Quick reference and picker for /s, /j, /hj, /gen, /srs, /lh, /pos, /neg, and /nm tags.")
+
+@Suppress("unused")
+val readMoreCollapse = bundledPlugin("readMoreCollapse", "Collapse long messages",
+    "Folds giant walls of text behind a clean Read more / Show less toggle.")
+
+@Suppress("unused")
+val betterForwards = bundledPlugin("betterForwards", "Better message forwards",
+    "Unlocks client-side Forward checks (#12093) and enhances forward metadata.")
+
+@Suppress("unused")
+val betterSessions = bundledPlugin("betterSessions", "Better device sessions",
+    "Adds local custom labels for your signed-in Discord devices (#16849/#17048).")
+
+@Suppress("unused")
+val showPronouns = bundledPlugin("showPronouns", "Show pronouns helper",
+    "Surfaces Discord's pronoun formatter cleanly (#5952/#14837).")
+
+@Suppress("unused")
+val betterPolls = bundledPlugin("betterPolls", "Better poll details",
+    "Cleaner poll leader indicators, totals, and countdown display (#8455/#12127).")
+
+// --- lab78: Opt-in Account Risk / testing (OFF by default, coral warning modal) ---
+@Suppress("unused")
+val typingSpoofer = bundledPlugin("typingSpoofer", "Typing indicator spoofer (Risk)",
+    "Account Risk: keeps the typing indicator active for testing with a mandatory auto-stop timer.")
+
+@Suppress("unused")
+val alwaysOnline = bundledPlugin("alwaysOnline", "Always online keeper (Risk)",
+    "Account Risk: opt-in anti-idle presence keeper for testing (pairs with Custom idle).")
+
+@Suppress("unused")
+val autoReact = bundledPlugin("autoReact", "Rule-based auto-react (Risk)",
+    "Account Risk: single-emoji auto-reaction for chosen test channels with a hard 3s+ cooldown.")
 
 private const val AICORE_BIND_PERMISSION = "com.google.android.apps.aicore.service.BIND_SERVICE"
 private const val AICORE_SERVICE_ACTION = "com.google.android.apps.aicore.service.START"

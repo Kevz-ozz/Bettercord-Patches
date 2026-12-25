@@ -151,7 +151,7 @@
             const ext = e.animated ? "gif" : "png";
             const url = "https://cdn.discordapp.com/emojis/" + e.id + "." + ext + "?size=256";
             const label = ":" + (e.name || e.id) + ":" + (e.animated ? " (GIF)" : "");
-            return Row ? el(Row, {key:"em:" + e.id, label, subLabel:tr("Tap to save or copy URL"), icon:rowIcon(15176, "ChatSmileIcon"), onPress:pickAction(label, url, "Emoji saved")}) : null;
+            return Row ? el(Row, {key:"em:" + e.id, label, subLabel:tr("Tap to save or copy URL"), icon:rowIcon(15177, "ChatSmileIcon"), onPress:pickAction(label, url, "Emoji saved")}) : null;
         }).filter(Boolean);
         const stickerRows = stickers.filter(st => st && st.id && (!q || String(st.name || "").toLowerCase().includes(q))).map(st => {
             const ext = st.format_type === 4 ? "gif" : "png";
@@ -167,7 +167,7 @@
             el(Group, {key:"search"}, el(RN.View, {key:"inp", style:{paddingHorizontal:12, paddingVertical:8}}, searchField)),
             emojiRows.length ? el(Group, {key:"emojis", title:tr("Emojis ({n})", {n:emojiRows.length})}, emojiRows) : null,
             stickerRows.length ? el(Group, {key:"stickers", title:tr("Stickers ({n})", {n:stickerRows.length})}, stickerRows) : null,
-            !emojiRows.length && !stickerRows.length ? statusCard("empty", "No matching emojis or stickers found.", {IconComponent:bcIcon(15176, "ChatSmileIcon")}) : null));
+            !emojiRows.length && !stickerRows.length ? statusCard("empty", "No matching emojis or stickers found.", {IconComponent:bcIcon(15177, "ChatSmileIcon")}) : null));
     }
     function serverEmojiBrowserMenu(orig, self, args) {
         const items = orig.apply(self, args);
@@ -176,7 +176,7 @@
         if (!guild || !guild.id) return items;
         return items.concat([{
             label:tr("Browse emojis & stickers"),
-            IconComponent:bcIcon(15176, "ChatSmileIcon"),
+            IconComponent:bcIcon(15177, "ChatSmileIcon"),
             action:() => {
                 patchHit("serverEmojiBrowser");
                 const ui = reviewUI();
@@ -197,10 +197,10 @@
     // 73. Discord Achievements v2 (achievements): per-account milestones, tiers, streaks, categories, and offline friend compare.
     const ACHIEVEMENT_CATEGORIES = [
         ["chat", "Chat & Social", 6796, "ChatIcon"],
-        ["voice", "Voice & Calls", 13560, "HeadphonesIcon"],
-        ["customize", "Customize & Themes", 18031, "SparklesIcon"],
+        ["voice", "Voice & Calls", 13561, "HeadphonesIcon"],
+        ["customize", "Customize & Themes", 18032, "SparklesIcon"],
         ["privacy", "Privacy & Safety", 10895, "ShieldIcon"],
-        ["explorer", "Explorer & Power", 17763, "WrenchIcon"],
+        ["explorer", "Explorer & Power", 17764, "WrenchIcon"],
         ["quests_badges", "Quests & Badges", 9451, "TrophyIcon"]
     ];
     const ACHIEVEMENTS_LIST = [
@@ -567,11 +567,11 @@
             statusCard("progress", tr("{done} of {total} unlocked ({pct}%) \u00b7 {streak}d streak", {done:unlockedCount, total, pct, streak:b.streak || 0}),
                 {title:tr("Achievement Progress"), IconComponent:bcIcon(9451, "TrophyIcon"), accent:on && unlockedCount > 0}),
             el(RN.View, {key:"barWrap", style:barStyle.wrap},
-                el(RN.View, {style:Object.assign({}, barStyle.fill, {width:pct + "%"})})),
+                el(RN.View, {style:cloneRecord(barStyle.fill, {width:pct + "%"})})),
             el(Group, {key:"stats", title:tr("Activity & Streaks")},
                 Row ? el(Row, {key:"st-msgs", label:tr("Messages"), subLabel:tr("{today} today \u00b7 {all} total", {today:todayHits, all:b.stats.messages || 0}), icon:rowIcon(6796, "ChatIcon")}) : null,
-                Row ? el(Row, {key:"st-streak", label:tr("Daily Streak"), subLabel:tr("Current: {cur}d \u00b7 Best: {best}d", {cur:b.streak || 0, best:b.bestStreak || 0}), icon:rowIcon(18031, "SparklesIcon")}) : null,
-                Row ? el(Row, {key:"st-act", label:tr("Reactions, Voice & Edits"), subLabel:tr("{r} reactions \u00b7 {v} voice \u00b7 {e} edits \u00b7 {d} deletes", {r:b.stats.reactions || 0, v:b.stats.voiceJoins || 0, e:b.stats.edits || 0, d:b.stats.deletes || 0}), icon:rowIcon(13560, "HeadphonesIcon")}) : null),
+                Row ? el(Row, {key:"st-streak", label:tr("Daily Streak"), subLabel:tr("Current: {cur}d \u00b7 Best: {best}d", {cur:b.streak || 0, best:b.bestStreak || 0}), icon:rowIcon(18032, "SparklesIcon")}) : null,
+                Row ? el(Row, {key:"st-act", label:tr("Reactions, Voice & Edits"), subLabel:tr("{r} reactions \u00b7 {v} voice \u00b7 {e} edits \u00b7 {d} deletes", {r:b.stats.reactions || 0, v:b.stats.voiceJoins || 0, e:b.stats.edits || 0, d:b.stats.deletes || 0}), icon:rowIcon(13561, "HeadphonesIcon")}) : null),
             bettercordSegmented({key:"filter", value:achievementsState.filter, disabled:false, onChange:v => { achievementsState.filter = v; rerender(n => n + 1); },
                 items:[{value:"all", label:tr("All ({n})", {n:total})}, {value:"unlocked", label:tr("Unlocked ({n})", {n:unlockedCount})}, {value:"locked", label:tr("Locked ({n})", {n:total - unlockedCount})}]}),
         ];
@@ -583,7 +583,7 @@
             sections.push(el(Group, {key:"cat:" + catId},
                 Row ? el(Row, {key:"hdr:" + catId, label:tr(catTitle) + " (" + catDone + "/" + catItems.length + ")",
                     icon:rowIcon(catIconId, catIconName),
-                    trailing:el(bcIcon(open ? 12955 : 7720, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon"), {size:"sm"}),
+                    trailing:el(bcIcon(open ? 12956 : 7720, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon"), {size:"sm"}),
                     onPress:() => toggleCat(catId)}) : null,
                 open ? catItems.map(a => {
                     const ts = b.unlocked[a.id], cur = Math.min(a.target, achievementsValueFor(a, activePatches, b));
@@ -599,7 +599,7 @@
         sections.push(
             el(Group, {key:"compare", title:tr("Compare with Friends (Offline)")},
                 Row ? el(Row, {key:"copy-code", label:tr("Copy my compare code"), subLabel:tr("Share your bc1: code so friends can compare trophies side-by-side."), icon:rowIcon(5971, "CopyIcon"), onPress:copyCode}) : null,
-                Row ? el(Row, {key:"share-card", label:tr("Share my trophies"), subLabel:tr("Post a formatted trophy summary to any chat or app."), icon:rowIcon(18031, "SparklesIcon"), onPress:shareTrophies}) : null,
+                Row ? el(Row, {key:"share-card", label:tr("Share my trophies"), subLabel:tr("Post a formatted trophy summary to any chat or app."), icon:rowIcon(18032, "SparklesIcon"), onPress:shareTrophies}) : null,
                 el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
                     inputWithButton(ui, "ach-cmp", {value:cmpDraft, label:tr("Paste friend's bc1: code"), placeholder:"bc1:eyJ..."}, text => setCmpDraft(String(text || "")), tr("Compare"), () => {
                         const parsed = achievementsParseCompare(cmpDraft);
@@ -613,10 +613,10 @@
                     subLabel:tr("Trophies: {a}/{ta} vs {b}/{tb} \u00b7 Messages: {ma} vs {mb} \u00b7 Streak: {sa}d vs {sb}d", {
                         a:unlockedCount, ta:total, b:cmp.unlocked.length, tb:cmp.total,
                         ma:b.stats.messages || 0, mb:cmp.stats.messages || 0, sa:b.streak || 0, sb:cmp.streak || 0}),
-                    icon:rowIcon(12435, "UserIcon")}) : null),
+                    icon:rowIcon(12436, "UserIcon")}) : null),
             el(Group, {key:"credits", title:tr("Credits & Manage")},
                 Row ? el(Row, {key:"credit", label:tr("Inspired by ilickft (Revenge)"), subLabel:tr("Client-side achievements concept adapted from ilickft's Revenge Achievements plugin."),
-                    icon:rowIcon(18031, "SparklesIcon")}) : null,
+                    icon:rowIcon(18032, "SparklesIcon")}) : null,
                 actionRow(ui, "reset-ach", "Reset achievement progress", "Clears all unlocked trophies and local counters for this account.", () => {
                     const fresh = achievementsNewBucket();
                     achievementsState.accounts[currentId() || "default"] = fresh;
@@ -667,7 +667,7 @@
             ]),
             el(Group, {key:"words", title:tr("Filtered words & phrases")},
                 (!terms.length && ui.TableRow) ? el(ui.TableRow, {key:"wf-starter", label:tr("Load common scam & spam filter"),
-                    subLabel:tr("Fills 5 common scam phrases in 1 tap."), icon:rowIcon(18031, "SparklesIcon"),
+                    subLabel:tr("Fills 5 common scam phrases in 1 tap."), icon:rowIcon(18032, "SparklesIcon"),
                     onPress:() => {
                         setDraft(starterWords);
                         if (!enabled("wordFilter")) setSetting("wordFilter", true);
@@ -814,7 +814,7 @@
             if (list.length > 1) {
                 opts.push({
                     label:tr("Random / Shuffle snippet"),
-                    IconComponent:bcIcon(18031, "SparklesIcon"),
+                    IconComponent:bcIcon(18032, "SparklesIcon"),
                     onPress:() => quickRepliesDispatch(chId, list[Math.floor(Math.random() * list.length)])
                 });
             }
@@ -874,7 +874,7 @@
                         v => setNewBody(String(v || "")), tr(editIdx >= 0 ? "Save" : "Add"), saveQuickSnippet, !on))),
             el(Group, {key:"snips", title:tr("Saved snippets ({n})", {n:list.length})},
                 (!list.length && Row) ? el(Row, {key:"starter", label:tr("Load starter snippets"), subLabel:tr("Fills 4 handy templates (OMW, 5 min, GG, Thanks) in 1 tap"),
-                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => {
+                    icon:rowIcon(18032, "SparklesIcon"), onPress:() => {
                         saveSnippets(starterText);
                         if (!on) setSetting("quickReplies", true);
                         reviewToast(ui, "Starter snippets loaded", bcIcon(7683, "CircleCheckIcon"));
@@ -900,7 +900,7 @@
                         reviewToast(ui, "Snippet removed", bcIcon(5978, "TrashIcon"));
                     }}) : null}) : null),
                 Row ? el(Row, {key:"qr-raw-toggle", label:tr(rawOpen ? "Hide plain text editor" : "Edit all as plain text"),
-                    subLabel:tr("Bulk import or edit Title::Message lines directly"), icon:rowIcon(17763, "WrenchIcon"), onPress:() => setRawOpen(v => !v)}) : null,
+                    subLabel:tr("Bulk import or edit Title::Message lines directly"), icon:rowIcon(17764, "WrenchIcon"), onPress:() => setRawOpen(v => !v)}) : null,
                 rawOpen ? el(RN.View, {key:"qr-raw-box", style:{paddingHorizontal:12, paddingVertical:8}},
                     inputWithButton(ui, "qr-in", {value:draft, label:tr("One per line: Title::Message text"), multiline:true, editable:on, isDisabled:!on,
                         placeholder:"Title::Reply text"}, text => setDraft(String(text || "")), tr("Save"), () => {
@@ -935,10 +935,10 @@
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
             statusCard("hero", g.description || inviteUrl, {title:name, IconComponent:bcIcon(5975, "CircleInformationIcon"), accent:true}),
             el(Group, {key:"info", title:tr("Server info")},
-                Row ? el(Row, {key:"mem", label:tr("Members"), subLabel:tr("{total} total · {online} online", {total:data.approximate_member_count != null ? data.approximate_member_count : "?", online:data.approximate_presence_count != null ? data.approximate_presence_count : "?"}), icon:rowIcon(12435, "UserIcon")}) : null,
+                Row ? el(Row, {key:"mem", label:tr("Members"), subLabel:tr("{total} total · {online} online", {total:data.approximate_member_count != null ? data.approximate_member_count : "?", online:data.approximate_presence_count != null ? data.approximate_presence_count : "?"}), icon:rowIcon(12436, "UserIcon")}) : null,
                 data.channel && data.channel.name && Row ? el(Row, {key:"ch", label:tr("Channel"), subLabel:"#" + data.channel.name, icon:rowIcon(6796, "ChatIcon")}) : null,
                 inviter && Row ? el(Row, {key:"inv", label:tr("Invited by"), subLabel:inviter, icon:rowIcon(10686, "UserCircleIcon")}) : null,
-                g.premium_tier != null && Row ? el(Row, {key:"boost", label:tr("Boost tier"), subLabel:tr("Tier {tier} ({n} boosts)", {tier:g.premium_tier, n:g.premium_subscription_count || 0}), icon:rowIcon(18031, "SparklesIcon")}) : null,
+                g.premium_tier != null && Row ? el(Row, {key:"boost", label:tr("Boost tier"), subLabel:tr("Tier {tier} ({n} boosts)", {tier:g.premium_tier, n:g.premium_subscription_count || 0}), icon:rowIcon(18032, "SparklesIcon")}) : null,
                 verifyLabel && Row ? el(Row, {key:"ver", label:tr("Verification level"), subLabel:tr(verifyLabel), icon:rowIcon(10895, "ShieldIcon")}) : null,
                 Row ? el(Row, {key:"exp", label:tr("Expires"), subLabel:expiresLabel, icon:rowIcon(5980, "ClockIcon")}) : null),
             el(Group, {key:"act"},
@@ -987,7 +987,7 @@
     function smoothAnimScaleSpringConfig(config, mult) {
         if (!config || typeof config !== "object" || mult === 1) return config;
         if (typeof config.duration === "number") {
-            return Object.assign({}, config, {duration:smoothAnimDur(config.duration, mult)});
+            return cloneRecord(config, {duration:smoothAnimDur(config.duration, mult)});
         }
         const eff = mult > 0 ? mult : 0.25;
         if (config.stiffness != null || config.damping != null || config.mass != null) {
@@ -1012,15 +1012,15 @@
             return out;
         }
         const speed = typeof config.speed === "number" ? config.speed : 12;
-        return Object.assign({}, config, {speed:Math.min(36, Math.max(1, speed / eff)), overshootClamping:mult < 1 ? true : config.overshootClamping});
+        return cloneRecord(config, {speed:Math.min(36, Math.max(1, speed / eff)), overshootClamping:mult < 1 ? true : config.overshootClamping});
     }
     function smoothAnimScaleLayoutPart(part, mult) {
         if (!part || typeof part !== "object" || typeof part.duration !== "number") return part;
-        return Object.assign({}, part, {duration:smoothAnimDur(part.duration, mult)});
+        return cloneRecord(part, {duration:smoothAnimDur(part.duration, mult)});
     }
     function smoothMod(id) {
         try {
-            return typeof global.__r === "function" ? global.__r(id) : null;
+            return safeRequire(id);
         } catch (_) { return null; }
     }
     function smoothAnimApplyEntry(entry, mult) {
@@ -1110,7 +1110,7 @@
                         try {
                             patchHit("smoothAnimations");
                             const dur = typeof config.duration === "number" ? config.duration : 250;
-                            const scaled = Object.assign({}, config, {duration:smoothAnimDur(dur, mult)});
+                            const scaled = cloneRecord(config, {duration:smoothAnimDur(dur, mult)});
                             if (typeof config.delay === "number") scaled.delay = mult === 0 ? 0 : Math.max(0, Math.round(config.delay * mult));
                             return origTiming.call(this, value, scaled);
                         } catch (e) { dlog("W", "smoothAnimations.timing", e); }
@@ -1206,14 +1206,14 @@
                 if (mult === 0) {
                     if (curVal && typeof curVal === "object") {
                         if (smoothAnimState.a11ySvOrig === undefined) smoothAnimState.a11ySvOrig = !!curVal.reduceMotion;
-                        if (!curVal.reduceMotion) sv.value = Object.assign({}, curVal, {reduceMotion:true});
+                        if (!curVal.reduceMotion) sv.value = cloneRecord(curVal, {reduceMotion:true});
                     } else {
                         if (smoothAnimState.a11ySvOrig === undefined) smoothAnimState.a11ySvOrig = !!curVal;
                         sv.value = true;
                     }
                 } else if (smoothAnimState.a11ySvOrig !== undefined) {
                     if (curVal && typeof curVal === "object") {
-                        sv.value = Object.assign({}, curVal, {reduceMotion:!!smoothAnimState.a11ySvOrig});
+                        sv.value = cloneRecord(curVal, {reduceMotion:!!smoothAnimState.a11ySvOrig});
                     } else {
                         sv.value = smoothAnimState.a11ySvOrig;
                     }
@@ -1254,7 +1254,7 @@
     }
     function smoothAnimScaleSheetResult(res, mult) {
         if (!res || typeof res !== "object" || mult === 1) return res;
-        if (typeof res.duration === "number") return Object.assign({}, res, {duration:smoothAnimDur(res.duration, mult)});
+        if (typeof res.duration === "number") return cloneRecord(res, {duration:smoothAnimDur(res.duration, mult)});
         if (mult === 0) return {duration:1};
         return smoothAnimScaleSpringConfig(res, mult);
     }
@@ -1304,7 +1304,7 @@
         const ts = Object.assign({}, preset.transitionSpec);
         if (ts.open) ts.open = smoothAnimWrapSpec(ts.open);
         if (ts.close) ts.close = smoothAnimWrapSpec(ts.close);
-        return Object.assign({}, preset, {transitionSpec:ts});
+        return cloneRecord(preset, {transitionSpec:ts});
     }
     function hookSmoothTransitionModule(exports) {
         if (!features.smoothAnimations || !exports || typeof exports !== "object") return exports;
@@ -1356,13 +1356,13 @@
         try { if (smoothAnimState.a11y && typeof smoothAnimState.a11y.emitChange === "function") smoothAnimState.a11y.emitChange(); } catch (_) { void _; }
     }
     const SMOOTH_ANIM_PRESETS = [
-        ["0", "Instant (0x)", "Zero-delay transitions for maximum responsiveness.", 12322, "SpeedometerIcon"],
-        ["0.25", "Turbo (0.25x)", "Ultra-snappy 4x speed across sheets, drawers, and screens.", 12322, "SpeedometerIcon"],
-        ["0.5", "Snappy (0.5x)", "Twice as fast while keeping smooth visual feedback.", 18031, "SparklesIcon"],
-        ["0.75", "Balanced (0.75x)", "Slightly faster and crisper than stock Discord.", 17142, "FullscreenEnterIcon"],
+        ["0", "Instant (0x)", "Zero-delay transitions for maximum responsiveness.", 12323, "SpeedometerIcon"],
+        ["0.25", "Turbo (0.25x)", "Ultra-snappy 4x speed across sheets, drawers, and screens.", 12323, "SpeedometerIcon"],
+        ["0.5", "Snappy (0.5x)", "Twice as fast while keeping smooth visual feedback.", 18032, "SparklesIcon"],
+        ["0.75", "Balanced (0.75x)", "Slightly faster and crisper than stock Discord.", 17143, "FullscreenEnterIcon"],
         ["1", "Normal (1x)", "Stock Discord animation speed.", 5975, "CircleInformationIcon"],
-        ["1.25", "Silky (1.25x)", "Gentle, slightly slower fluid transitions.", 13563, "ImagesIcon"],
-        ["1.5", "Relaxed (1.5x)", "Extra-smooth, unhurried motion across UI transitions.", 13563, "ImagesIcon"]
+        ["1.25", "Silky (1.25x)", "Gentle, slightly slower fluid transitions.", 13564, "ImagesIcon"],
+        ["1.5", "Relaxed (1.5x)", "Extra-smooth, unhurried motion across UI transitions.", 13564, "ImagesIcon"]
     ];
     function SmoothAnimationsSettings() {
         useSettings("smoothAnimations");
@@ -1396,7 +1396,7 @@
         return settingsBody(ui, [
             statusCard("hero",
                 on ? tr("{label} active across sheets, drawers, and lists", {label:tr(curPreset[1])}) : tr("Off — tap any speed preset below or enable the switch"),
-                {title:on ? tr("Animation speed & smoothness") : tr("Animation speed (Off)"), IconComponent:bcIcon(18031, "SparklesIcon"), accent:on}),
+                {title:on ? tr("Animation speed & smoothness") : tr("Animation speed (Off)"), IconComponent:bcIcon(18032, "SparklesIcon"), accent:on}),
             el(Group, {key:"speed", title:tr("Animation speed")},
                 SMOOTH_ANIM_PRESETS.map(([val, label, desc, iconId, iconName]) => {
                     const selected = curScale === val;
@@ -1411,12 +1411,12 @@
             el(Group, {key:"preview", title:tr("Live Preview")},
                 Row ? el(Row, {key:"test", label:tr("Test animation speed"),
                     subLabel:tr("Tap to animate the bar below at {speed} speed.", {speed:on ? curScale + "x" : "1x"}),
-                    icon:rowIcon(12322, "SpeedometerIcon"), onPress:runPreview}) : null,
+                    icon:rowIcon(12323, "SpeedometerIcon"), onPress:runPreview}) : null,
                 animVal && RN.Animated && RN.Animated.View ? el(RN.View, {key:"track", style:{paddingHorizontal:16, paddingBottom:14, paddingTop:4}},
                     el(RN.View, {style:{height:8, borderRadius:4, backgroundColor:"#4e50584d", overflow:"hidden"}},
                         el(RN.Animated.View, {style:{height:8, borderRadius:4, backgroundColor:"#5865f2", width:barWidth}}))) : null),
             el(Group, {key:"opts", title:tr("Options")},
-                el(Row, {key:"quick", label:tr("Quick preset"), subLabel:tr("Tap to switch speed & feel together"), icon:rowIcon(18031, "SparklesIcon")}),
+                el(Row, {key:"quick", label:tr("Quick preset"), subLabel:tr("Tap to switch speed & feel together"), icon:rowIcon(18032, "SparklesIcon")}),
                 el(RN.View, {key:"quickChips", style:{flexDirection:"row", flexWrap:"wrap", gap:6, paddingHorizontal:16, paddingBottom:10}},
                     [["0","crisp","Instant"],["0.5","spring","Snappy Spring"],["0.7","crisp","Crisp 0.7x"],["1","spring","Balanced"],["1.25","spring","Silky"]].map(([sc, fl, lbl]) => {
                         const active = curScale === sc && (settings.smoothAnimationsFeel || "spring") === fl;
@@ -1424,9 +1424,9 @@
                             style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, justifyContent:"center", borderRadius:16, backgroundColor:active ? "#5865f2" : "#4e50584d"}},
                             el(RN.Text, {style:{fontSize:12, fontWeight:"600", color:active ? "#ffffff" : "#f2f3f5"}}, tr(lbl)));
                     })),
-                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17142, "FullscreenEnterIcon")),
+                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17143, "FullscreenEnterIcon")),
                 el(Row, {key:"feel", label:tr("Motion feel"), subLabel:settings.smoothAnimationsFeel === "crisp" ? tr("Crisp ease-out (zero bounce)") : tr("Snappy spring (subtle settle)"),
-                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => { haptic("SELECTION"); setSetting("smoothAnimationsFeel", settings.smoothAnimationsFeel === "crisp" ? "spring" : "crisp"); }})),
+                    icon:rowIcon(18032, "SparklesIcon"), onPress:() => { haptic("SELECTION"); setSetting("smoothAnimationsFeel", settings.smoothAnimationsFeel === "crisp" ? "spring" : "crisp"); }})),
             resetFeatureRow(ui, {smoothAnimationsScale:"0.5", smoothAnimationsLayout:true, smoothAnimationsFeel:"spring"}),
             footnote("note", "Natively scales Reanimated 4 UI-thread worklets (sheets, drawers, modals, springs), CSS transitions, RN Animated, and screen push/pop transitions live without restarting (0x also enables Reduced Motion). System dialogs and keyboard IME still follow Android Animator duration scale.")
         ].filter(Boolean));
@@ -1641,9 +1641,10 @@
     function cleanUsernamesPrimaryInfo(orig, self, args) {
         if (typeof orig !== "function") return null;
         const tree = orig.apply(self, args);
-        const stripTags = !!settings.cleanUsernamesTags, stripFlair = !!settings.cleanUsernamesFlair;
-        if (!enabled("cleanUsernames") || (!stripTags && !stripFlair) || !React || typeof React.cloneElement !== "function" || !tree) return tree;
-        patchHit("cleanUsernames");
+        const stripTags = enabled("cleanUsernames") && !!settings.cleanUsernamesTags;
+        const stripFonts = enabled("hideCosmetics") && !!settings.hideCosmeticsDisplayNameFonts;
+        if ((!stripTags && !stripFonts) || !React || typeof React.cloneElement !== "function" || !tree) return tree;
+        patchHit(stripTags ? "cleanUsernames" : "hideCosmetics");
         const isEl = typeof React.isValidElement === "function" ? React.isValidElement : null;
         const strip = node => {
             if (!node || typeof node !== "object") return node;
@@ -1653,10 +1654,10 @@
             if (p && typeof p === "object") {
                 let patch = null;
                 if (stripTags && (p.clanTag || p.primaryGuild || p.guildTag || p.tag)) {
-                    patch = Object.assign(patch || {}, {clanTag:null, primaryGuild:null, guildTag:null, tag:null});
+                    patch = cloneRecord(patch || {}, {clanTag:null, primaryGuild:null, guildTag:null, tag:null});
                 }
-                if (stripFlair && (p.pendingDisplayNameStyles || p.effectDisplayType)) {
-                    patch = Object.assign(patch || {}, {pendingDisplayNameStyles:null, effectDisplayType:null});
+                if (stripFonts && (p.pendingDisplayNameStyles || p.effectDisplayType)) {
+                    patch = cloneRecord(patch || {}, {pendingDisplayNameStyles:null, effectDisplayType:null});
                 }
                 if (patch) return React.cloneElement(node, patch);
                 if (p.children) {
@@ -1692,11 +1693,11 @@
         if (!React || !RN) return null;
         const on = enabled("cleanUsernames"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(12435, "UserIcon"), "cleanUsernames"),
+            on ? null : offCard("status", bcIcon(12436, "UserIcon"), "cleanUsernames"),
             el(CleanUsernamesPreview, {key:"preview", on}),
             el(Group, {key:"opts", title:tr("What to clean")},
-                switchRow(Switch, "cleanUsernamesTags", "Hide server & clan tags", "Removes [TAG] guild badges next to names in chat and profiles.", rowIcon(12435, "UserIcon")),
-                switchRow(Switch, "cleanUsernamesFlair", "Hide decorative nameplates", "Clears distracting username gradient and nameplate flair in chat.", rowIcon(18031, "SparklesIcon"))),
+                switchRow(Switch, "cleanUsernamesTags", "Hide server & clan tags", "Removes [TAG] guild badges next to names in chat and profiles.", rowIcon(12436, "UserIcon")),
+                switchRow(Switch, "cleanUsernamesFlair", "Hide decorative nameplates", "Clears distracting username gradient and nameplate flair in chat.", rowIcon(18032, "SparklesIcon"))),
             footnote("note", "Only affects how usernames look on your device.")
         ].filter(Boolean));
     }
@@ -1711,13 +1712,13 @@
             const obj = JSON.parse(str);
             if (obj && typeof obj === "object" && !Array.isArray(obj)) parsed = obj;
         } catch (_) { void _; }
-        if (userMapCache.size >= 4) userMapCache.clear();
+        if (userMapCache.size >= 8) userMapCache.clear();
         userMapCache.set(str, parsed);
         return parsed;
     }
     function saveUserMapEntry(settingKey, userId, val) {
         if (!userId) return;
-        const map = Object.assign({}, parseUserMapSetting(settings[settingKey]));
+        const map = cloneRecord(parseUserMapSetting(settings[settingKey]), {});
         if (!val) delete map[userId];
         else {
             const keys = Object.keys(map);
@@ -1763,7 +1764,7 @@
         } catch (_) { void _; }
         const opts = items.length ? items.map(it => ({
             label:it.title + (it.handle && it.handle !== it.title ? " (" + it.handle + ")" : ""),
-            IconComponent:bcIcon(12435, "UserIcon"),
+            IconComponent:bcIcon(12436, "UserIcon"),
             onPress:() => { hideReviewSheet(ui, "BettercordUserPicker"); onPick(it.id, it.title); }
         })) : [{
             label:tr("No recent DMs or friends cached yet"),
@@ -2155,7 +2156,7 @@
             el(LocalNicknamesPreview, {key:"preview", on}),
             el(Group, {key:"add", title:tr("Add local nickname")},
                 Row ? el(Row, {key:"ln-pick-user", label:tr("Pick DM or friend..."), subLabel:tr("Choose someone from your friends or DMs to set a custom nickname"),
-                    icon:rowIcon(12435, "UserIcon"), arrow:true, onPress:() => openBettercordUserPicker(tr("Pick contact for nickname"), (pickedId, name) => promptNicknameSheet(pickedId, name))}) : null,
+                    icon:rowIcon(12436, "UserIcon"), arrow:true, onPress:() => openBettercordUserPicker(tr("Pick contact for nickname"), (pickedId, name) => promptNicknameSheet(pickedId, name))}) : null,
                 el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8, gap:8}},
                     inputWithButton(ui, "nick-in", {value:uid, label:tr("User ID"), placeholder:"123456789012345678"}, t => setUid(String(t || "")), tr("Set"), () => {
                         if (/^\d{15,21}$/.test(uid.trim()) && nick.trim()) {
@@ -2218,7 +2219,7 @@
                 switchRow(Switch, "userTimezonesChatDiff", "Show offset badge in chat", "Appends (+Xh / -Xh) right next to their clock in chat headers.", rowIcon(6796, "ChatIcon"))),
             el(Group, {key:"actions", title:tr("Contacts & Timezones")},
                 Row ? el(Row, {key:"tz-pick-user", label:tr("Pick DM or friend..."), subLabel:tr("Assign a timezone from your friends or recent DMs"),
-                    icon:rowIcon(12435, "UserIcon"), arrow:true, onPress:() => openBettercordUserPicker(tr("Pick contact for timezone"), (pickedId, name) => promptTimezoneSheet(pickedId, name))}) : null,
+                    icon:rowIcon(12436, "UserIcon"), arrow:true, onPress:() => openBettercordUserPicker(tr("Pick contact for timezone"), (pickedId, name) => promptTimezoneSheet(pickedId, name))}) : null,
                 (Row && entries.length > 0) ? actionRow(ui, "tz-clear-all", tr("Clear all timezones ({n})", {n:entries.length}), tr("Removes every saved contact timezone from this device."), () => {
                     setSetting("userTimezonesMap", "");
                     reviewToast(ui, tr("Cleared all timezones"), bcIcon(5978, "TrashIcon"));
@@ -2335,7 +2336,7 @@
         if (typeof go === "function" && r && r.channelId) go("/channels/" + (r.guildId || "@me") + "/" + r.channelId + "/" + r.id);
     }
     function messageRemindersSnooze(id, mins) {
-        const next = messageRemindersParse().map(r => r.id === id ? Object.assign({}, r, {dueAt:Date.now() + mins * 60000, fired:false}) : r);
+        const next = messageRemindersParse().map(r => r.id === id ? cloneRecord(r, {dueAt:Date.now() + mins * 60000, fired:false}) : r);
         messageRemindersSave(next);
         reviewToast(reviewUI(), tr("Snoozed for {n} min", {n:mins}), bcIcon(5980, "ClockIcon"));
     }
@@ -2345,7 +2346,7 @@
         const due = list.filter(r => r.dueAt <= now && !r.fired);
         if (!due.length) { messageRemindersSyncTimer(list); return; }
         patchHit("messageReminders");
-        const next = list.map(r => r.dueAt <= now ? Object.assign({}, r, {fired:true}) : r);
+        const next = list.map(r => r.dueAt <= now ? cloneRecord(r, {fired:true}) : r);
         messageRemindersSave(next);
         const ui = reviewUI();
         if (due.length === 1 && RN && RN.Alert && typeof RN.Alert.alert === "function") {
@@ -2547,7 +2548,7 @@
         }
         const uri = (settings.customWallpaperUri || "").trim();
         if (!uri) return null;
-        return Object.assign({}, base, {uri, perChannel:false, perServer:false});
+        return cloneRecord(base, {uri, perChannel:false, perServer:false});
     }
     const WALLPAPER_TINTS = {
         none:null,
@@ -3140,7 +3141,7 @@
                 return null;
             };
             const metro = {
-                require:id => global.__r && global.__r(id),
+                require:id => safeRequire(id),
                 find:metroFind,
                 findByProps:(...props) => metroFind(m => props.every(p => m[p] !== undefined)),
                 findByName:name => metroFind(m => typeof m === "function" && m.name === name),
@@ -3200,11 +3201,11 @@
                 deleteProperty:(_, prop) => { if (typeof prop === "string") { delete addon.store[prop]; customAddonsPersist(); } return true; }
             }) : storage;
             const uiApi = {
-                toast:msg => reviewToast(reviewUI(), String(msg || ""), bcIcon(19817, "PuzzlePieceIcon")),
+                toast:msg => reviewToast(reviewUI(), String(msg || ""), bcIcon(19818, "PuzzlePieceIcon")),
                 alert:(title, body) => { if (RN && RN.Alert) RN.Alert.alert(String(title || ""), String(body || "")); },
                 confirm:(title, body, okLabel, onConfirm) => confirmAction(String(title || ""), String(body || ""), String(okLabel || "Confirm"), onConfirm),
-                openSheet:(key, title, opts) => openSimpleSheet(key || ("addon-" + addon.id), title, (Array.isArray(opts) ? opts : []).map(o => o && typeof o.onPress === "function" ? o : Object.assign({}, o, {onPress:o && o.onPress}))),
-                showToast:msg => reviewToast(reviewUI(), String(msg || ""), bcIcon(19817, "PuzzlePieceIcon")),
+                openSheet:(key, title, opts) => openSimpleSheet(key || ("addon-" + addon.id), title, (Array.isArray(opts) ? opts : []).map(o => o && typeof o.onPress === "function" ? o : cloneRecord(o, {onPress:o && o.onPress}))),
+                showToast:msg => reviewToast(reviewUI(), String(msg || ""), bcIcon(19818, "PuzzlePieceIcon")),
                 showConfirmationAlert:(opts) => confirmAction(String(opts && opts.title || ""), String(opts && opts.content || ""), String(opts && opts.confirmText || "Confirm"), opts && opts.onConfirm)
             };
             const logger = {
@@ -3303,7 +3304,7 @@
                 loadedCount++;
             })), Promise.resolve()).then(() => {
                 if (loadedCount > 0) { customAddonsState.loaded = true; customAddonsPersist(); }
-                reviewToast(reviewUI(), tr("Loaded {n} local mod(s) from folder", {n:loadedCount}), bcIcon(19817, "PuzzlePieceIcon"));
+                reviewToast(reviewUI(), tr("Loaded {n} local mod(s) from folder", {n:loadedCount}), bcIcon(19818, "PuzzlePieceIcon"));
                 notify("customAddons");
             });
         }).catch(() => reviewToast(reviewUI(), tr("Could not sync mods folder"), bcIcon(8104, "WarningIcon")));
@@ -3382,7 +3383,7 @@
             return Promise.resolve(safeModeState.promise).catch(() => {}).then(() => {
                 if (!enabled("customAddons")) setSetting("customAddons", true);
                 else if (!safeModeState.active) customAddonsRunOne(addon);
-                reviewToast(ui, tr("Imported add-on: {name}", {name:addon.name}), bcIcon(19817, "PuzzlePieceIcon"));
+                reviewToast(ui, tr("Imported add-on: {name}", {name:addon.name}), bcIcon(19818, "PuzzlePieceIcon"));
             });
         }).catch(err => {
             if (!pickerCancelled(err)) reviewToast(ui, tr("Could not import add-on file"), bcIcon(8104, "WarningIcon"));
@@ -3408,7 +3409,7 @@
                 Row ? el(Row, {key:"imp", label:tr("Import .js file from device"), subLabel:tr("Pick any local .js utility or minimal Vendetta-compatible script"),
                     icon:rowIcon(10140, "UploadIcon"), onPress:customAddonsImportFile}) : null,
                 Row ? el(Row, {key:"ex", label:tr("Load starter template"), subLabel:tr("Choose a Bettercord or minimal Vendetta starter template"),
-                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => openSimpleSheet("bettercord-addon-tpl", tr("Starter Mod Templates"), ADDON_TEMPLATES.map(tpl => ({
+                    icon:rowIcon(18032, "SparklesIcon"), onPress:() => openSimpleSheet("bettercord-addon-tpl", tr("Starter Mod Templates"), ADDON_TEMPLATES.map(tpl => ({
                         label:tr(tpl.label),
                         onPress:() => { setEditingId(""); setNameDraft(tpl.name); setCodeDraft(tpl.code); }
                     })))}) : null,
@@ -3447,7 +3448,7 @@
                     const err = customAddonsState.errors.get(a.id);
                     const metaSub = [a.version ? "v" + a.version : "", a.author ? "by " + a.author : ""].filter(Boolean).join(" \u00b7 ");
                     const sub = err ? tr("Error (paused): {msg}", {msg:err}) : (metaSub ? metaSub + " \u00b7 " : "") + (a.enabled && on ? tr("Running · Tap to manage") : tr("Paused · Tap to manage"));
-                    return Row ? el(Row, {key:a.id, label:a.name, subLabel:sub, icon:rowIcon(19817, "PuzzlePieceIcon"),
+                    return Row ? el(Row, {key:a.id, label:a.name, subLabel:sub, icon:rowIcon(19818, "PuzzlePieceIcon"),
                         onPress:() => openSimpleSheet("bettercord-addon-act", a.name, [
                             {label:tr(a.enabled ? "Pause add-on" : "Enable & run add-on"), IconComponent:bcIcon(a.enabled ? 6984 : 7966, a.enabled ? "EyeSlashIcon" : "PlayIcon"), onPress:() => {
                                 a.enabled = !a.enabled;
@@ -3472,7 +3473,7 @@
                 })) : null,
             customAddonsState.list.length && Row ? el(Group, {key:"ctrl", title:tr("Safety")},
                 Row ? el(Row, {key:"reload-all-addons", label:tr("Reload active add-ons"), subLabel:tr("Re-runs all enabled scripts in the sandbox."),
-                    icon:rowIcon(13156, "ArrowsUpDownIcon"), onPress:() => {
+                    icon:rowIcon(13157, "ArrowsUpDownIcon"), onPress:() => {
                         if (!enabled("customAddons") || safeModeState.active) return;
                         customAddonsState.list.forEach(a => { if (a.enabled) customAddonsRunOne(a); });
                         notify("customAddons");
@@ -3641,9 +3642,9 @@
         const mime = res.mimeType || file.mimeType || "image/jpeg";
         const filename = res.filename || file.filename || "bettercord-edit.jpg";
         if (file.item && typeof file.item === "object") {
-            return Object.assign({}, file, {item:Object.assign({}, file.item, {uri:res.uri, mimeType:mime, filename}), uri:res.uri, mimeType:mime, filename});
+            return cloneRecord(file, {item:cloneRecord(file.item, {uri:res.uri, mimeType:mime, filename}), uri:res.uri, mimeType:mime, filename});
         }
-        return Object.assign({}, file, {uri:res.uri, mimeType:mime, filename});
+        return cloneRecord(file, {uri:res.uri, mimeType:mime, filename});
     }
     function imageEditorAttachToChat(res) {
         const chId = typeof betterComposerCurrentChannel === "function" ? betterComposerCurrentChannel() : "";
@@ -3704,7 +3705,7 @@
             if (res.status === "cancelled") return null;
             if (res.status === "edited" && res.uri) {
                 imageEditorMarkDone(res.uri);
-                return orig.call(self, Object.assign({}, arg, {file:imageEditorApplyRes(arg.file, res)}));
+                return orig.call(self, cloneRecord(arg, {file:imageEditorApplyRes(arg.file, res)}));
             }
             return orig.apply(self, args);
         }).catch(() => orig.apply(self, args));
@@ -3748,7 +3749,7 @@
         }
         return chain.then(() => {
             if (!nextFiles.length) return null;
-            return orig.call(self, Object.assign({}, arg, {files:nextFiles}));
+            return orig.call(self, cloneRecord(arg, {files:nextFiles}));
         }).catch(() => orig.apply(self, args));
     }
     function imageEditorWrapCreators(exports) {
@@ -3789,7 +3790,7 @@
                     imageEditorMarkDone(res.uri);
                     const mime = res.mimeType || "image/jpeg";
                     const filename = res.filename || upload.filename || "bettercord-edit.jpg";
-                    if (upload.item && typeof upload.item === "object") upload.item = Object.assign({}, upload.item, {uri:res.uri, mimeType:mime, filename});
+                    if (upload.item && typeof upload.item === "object") upload.item = cloneRecord(upload.item, {uri:res.uri, mimeType:mime, filename});
                     upload.uri = res.uri;
                     upload.mimeType = mime;
                     upload.filename = filename;
@@ -3868,7 +3869,7 @@
         if (!node || typeof node !== "object" || !node.props) return null;
         const p = node.props;
         if (typeof p.label !== "string" || typeof p.onPress !== "function") return null;
-        const iconComp = p.icon && p.icon.props && typeof p.icon.props.IconComponent === "function" ? p.icon.props.IconComponent : bcIcon(18031, "SparklesIcon");
+        const iconComp = p.icon && p.icon.props && typeof p.icon.props.IconComponent === "function" ? p.icon.props.IconComponent : bcIcon(18032, "SparklesIcon");
         return {
             key: betterMessageMenuKey(node) || p.label,
             label: p.label,
@@ -3888,6 +3889,18 @@
         const ch = node.props && node.props.children != null ? node.props.children : node.children;
         if (ch != null) betterMessageMenuCollect(ch, out);
     }
+    function betterMenuClampPin(raw) {
+        const n = Number(raw);
+        return Number.isFinite(n) ? Math.max(0, Math.min(3, Math.floor(n))) : 2;
+    }
+    function betterMenuStripTree(tree, extra) {
+        const removeKeys = new Set(extra.map(x => x.key));
+        return cloneTree(tree, (node, nodeProps) => {
+            if (!Array.isArray(nodeProps.children)) return nodeProps;
+            const filtered = nodeProps.children.filter(c => !removeKeys.has(betterMessageMenuKey(c)));
+            return filtered.length === nodeProps.children.length ? nodeProps : cloneRecord(nodeProps, {children:filtered});
+        });
+    }
     function betterMessageMenuSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0];
         if (!enabled("betterMessageMenu") || !React || !tree) return tree;
@@ -3895,18 +3908,12 @@
             const collected = [];
             betterMessageMenuCollect(tree, collected);
             collected.sort((a, b) => (a.key === "bettercord-bulk-delete" ? -1 : b.key === "bettercord-bulk-delete" ? 1 : 0));
-            const pinRaw = Number(settings.betterMessageMenuPinCount);
-            const pinCount = Number.isFinite(pinRaw) ? Math.max(0, Math.min(3, Math.floor(pinRaw))) : 2;
+            const pinCount = betterMenuClampPin(settings.betterMessageMenuPinCount);
             const extra = collected.slice(pinCount);
             if (extra.length < 2) return tree;
             patchHit("betterMessageMenu");
-            const removeKeys = new Set(extra.map(x => x.key));
-            const stripped = cloneTree(tree, (node, nodeProps) => {
-                if (!Array.isArray(nodeProps.children)) return nodeProps;
-                const filtered = nodeProps.children.filter(c => !removeKeys.has(betterMessageMenuKey(c)));
-                return filtered.length === nodeProps.children.length ? nodeProps : Object.assign({}, nodeProps, {children:filtered});
-            });
-            return sheetAddRow(stripped, props, "bettercord-tools-hub", tr("Bettercord Tools ({n})", {n:extra.length}), bcIcon(18031, "SparklesIcon"), () => {
+            const stripped = betterMenuStripTree(tree, extra);
+            return sheetAddRow(stripped, props, "bettercord-tools-hub", tr("Bettercord Tools ({n})", {n:extra.length}), bcIcon(18032, "SparklesIcon"), () => {
                 const ui = reviewUI();
                 const opts = extra.map(item => ({
                     label: item.label,
@@ -3939,7 +3946,7 @@
         if (!React || !RN) return null;
         const on = enabled("betterMessageMenu");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(18031, "SparklesIcon"), "betterMessageMenu"),
+            on ? null : offCard("status", bcIcon(18032, "SparklesIcon"), "betterMessageMenu"),
             radioGroup(ui, "pin", "Pinned inline actions", "betterMessageMenuPinCount", on, [
                 [0, "Collapse all into Bettercord Tools", "Keeps your message hold menu completely stock except 1 Bettercord Tools row."],
                 [2, "Pin top 2 inline (Recommended)", "Keeps your 2 highest-priority Bettercord actions inline and collapses the rest."],
@@ -4015,7 +4022,7 @@
                         hideReviewSheet(ui, "BettercordMediaTools");
                         saveMediaCopyUrl(tr("Clean link copied"), cleanUrl);
                     }},
-                    features.fullImages ? {label:tr("Copy HD source URL"), IconComponent:bcIcon(13563, "ImagesIcon"), onPress:() => {
+                    features.fullImages ? {label:tr("Copy HD source URL"), IconComponent:bcIcon(13564, "ImagesIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordMediaTools");
                         saveMediaCopyUrl(tr("HD link copied"), hdUrl);
                     }} : null,
@@ -4045,7 +4052,7 @@
                     saveMediaCopyUrl(tr("Clean link copied"), cleanUrl);
                 }));
             }
-            buttons.push(betterMediaViewerBtn("bettercord-mv-tools", tr("Better Media Tools"), 18031, "SparklesIcon", openTools));
+            buttons.push(betterMediaViewerBtn("bettercord-mv-tools", tr("Better Media Tools"), 18032, "SparklesIcon", openTools));
             const OverlayBtn = inspectedExport(9022, "default");
             let injected = false;
             const patched = cloneTree(tree, (node, nodeProps) => {
@@ -4053,7 +4060,7 @@
                 const hasAction = nodeProps.children.some(c => c && typeof c === "object" && ((OverlayBtn && c.type === OverlayBtn) || (c.props && typeof c.props.onPress === "function")));
                 if (!hasAction) return nodeProps;
                 injected = true;
-                return Object.assign({}, nodeProps, {children:buttons.concat(nodeProps.children)});
+                return cloneRecord(nodeProps, {children:buttons.concat(nodeProps.children)});
             }, 0, () => injected);
             if (injected) return patched;
             return el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
@@ -4164,7 +4171,7 @@
             el(RN.Text, {numberOfLines:1, style:{color:active ? "#ffffff" : "#dbdee1", fontSize:12, fontWeight:"600"}}, label));
         if (collapsed) {
             return el(RN.View, {key:"bettercord-composer-collapsed", style:{flexDirection:"row", paddingHorizontal:10, paddingTop:4, paddingBottom:2}},
-                chip("expand", 18031, "SparklesIcon", tr("Quick Bar"), () => setCollapsed(false), false));
+                chip("expand", 18032, "SparklesIcon", tr("Quick Bar"), () => setCollapsed(false), false));
         }
         const appendDraft = snippet => {
             const chId = betterComposerCurrentChannel();
@@ -4280,7 +4287,7 @@
             }, codeActive));
         }
         if (settings.betterComposerQuote !== false) {
-            items.push(chip("quote", 15022, "QuoteIcon", tr("Quote"), () => {
+            items.push(chip("quote", 15023, "QuoteIcon", tr("Quote"), () => {
                 const chId = betterComposerCurrentChannel();
                 if (!chId) return;
                 const cur = betterComposerReadDraft(chId);
@@ -4300,29 +4307,29 @@
         }
         if (features.aiReply && enabled("aiReply") && settings.betterComposerAi !== false && chNow && !aiReplyIsChannelMuted(chNow)) {
             if (aiReplyChannelAllowed(chNow)) {
-                items.push(chip("aidraft", 18031, "SparklesIcon", aiReplyState.busy ? tr("Cancel AI") : tr("AI Draft"), () => {
+                items.push(chip("aidraft", 18032, "SparklesIcon", aiReplyState.busy ? tr("Cancel AI") : tr("AI Draft"), () => {
                     if (aiReplyState.busy) aiReplyCancel();
                     else aiReplyDraftToBox(chNow, null);
                 }, aiReplyState.busy));
                 if (!aiReplyState.busy) {
-                    items.push(chip("aiideas", 18031, "SparklesIcon", tr("3 Ideas"), () => {
+                    items.push(chip("aiideas", 18032, "SparklesIcon", tr("3 Ideas"), () => {
                         aiReplySuggest3(chNow, null);
                     }));
                 }
             }
             if (draftNow.trim().length >= 6 && !aiReplyState.busy) {
-                items.push(chip("aiproof", 17763, "WrenchIcon", tr("Proofread"), () => {
+                items.push(chip("aiproof", 17764, "WrenchIcon", tr("Proofread"), () => {
                     aiReplyPolishDraft(chNow, "grammar");
                 }));
             }
-            items.push(chip("aitools", 17763, "WrenchIcon", tr("AI Tools"), () => {
+            items.push(chip("aitools", 17764, "WrenchIcon", tr("AI Tools"), () => {
                 openAiToolsSheet(chNow, null);
             }));
             items.push(chip("aiask", 7422, "MagnifyingGlassIcon", tr("Ask AI"), () => {
                 openAiPromptSheet(chNow);
             }));
             if (aiReplyState.undoChannelId === chNow) {
-                items.push(chip("aiundo", 13156, "ArrowsUpDownIcon", tr("Undo AI"), () => {
+                items.push(chip("aiundo", 13157, "ArrowsUpDownIcon", tr("Undo AI"), () => {
                     aiReplyUndoDraft(chNow);
                 }));
             }
@@ -4348,7 +4355,7 @@
                 if (added || !("onStartShouldSetResponder" in nodeProps) || !("onResponderRelease" in nodeProps) || !("accessibilityElementsHidden" in nodeProps) || nodeProps.collapsable !== false) return nodeProps;
                 added = true;
                 const kids = Array.isArray(nodeProps.children) ? nodeProps.children : nodeProps.children == null ? [] : [nodeProps.children];
-                return Object.assign({}, nodeProps, {children:[el(BetterComposerStrip, {key:"bettercord-composer-strip"})].concat(kids)});
+                return cloneRecord(nodeProps, {children:[el(BetterComposerStrip, {key:"bettercord-composer-strip"})].concat(kids)});
             }, 0, () => added);
             return added ? cloned : el(React.Fragment, null, el(BetterComposerStrip, {key:"bettercord-composer-strip"}), tree);
         } catch (e) {
@@ -4363,16 +4370,16 @@
         if (!React || !RN) return null;
         const on = enabled("betterComposer"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const composerRows = [
-            switchRow(Switch, "betterComposerStartCollapsed", "Start Quick Bar collapsed", "Shows only a compact Sparkles pill above the composer until tapped.", rowIcon(18031, "SparklesIcon")),
+            switchRow(Switch, "betterComposerStartCollapsed", "Start Quick Bar collapsed", "Shows only a compact Sparkles pill above the composer until tapped.", rowIcon(18032, "SparklesIcon")),
             switchRow(Switch, "betterComposerTimestamps", "Timestamp inserter button", "1-tap <t:unix:style> countdown and time insertion into your draft.", rowIcon(5980, "ClockIcon")),
             switchRow(Switch, "betterComposerSilent", "@silent prefix toggle", "1-tap toggle to prepend or remove @silent in the active draft.", rowIcon(10912, "BellSlashIcon")),
             features.linkShortener ? switchRow(Switch, "betterComposerShorten", "Shorten link button", "Replaces the first URL in your active draft using your Link Shortener provider.", rowIcon(5967, "LinkIcon")) : null,
             switchRow(Switch, "betterComposerSpoiler", "Spoiler wrap button", "1-tap toggle wrapping your current message draft in ||spoiler|| tags.", rowIcon(6984, "EyeSlashIcon")),
             switchRow(Switch, "betterComposerCode", "Code block wrap button", "1-tap wrap or unwrap of your active message draft in triple-backtick code blocks.", rowIcon(10984, "FileIcon")),
-            switchRow(Switch, "betterComposerQuote", "Quote format button", "Prefixes each line in your message draft with > quote formatting.", rowIcon(15022, "QuoteIcon")),
+            switchRow(Switch, "betterComposerQuote", "Quote format button", "Prefixes each line in your message draft with > quote formatting.", rowIcon(15023, "QuoteIcon")),
             switchRow(Switch, "betterComposerClear", "Clear draft button", "Shows a 1-tap Clear button whenever your composer box contains text.", rowIcon(5978, "TrashIcon")),
             features.imageEditor ? switchRow(Switch, "betterComposerEditor", "Edit photo button", "Pick and edit any device photo right above the chat bar before sharing.", rowIcon(6812, "ImageIcon")) : null,
-            features.aiReply ? switchRow(Switch, "betterComposerAi", "AI Draft, Tools & Ask AI chips", "Shows quick AI Reply, Summarize/Polish Tools, and Ask AI chips when AI Companion is on.", rowIcon(18031, "SparklesIcon")) : null
+            features.aiReply ? switchRow(Switch, "betterComposerAi", "AI Draft, Tools & Ask AI chips", "Shows quick AI Reply, Summarize/Polish Tools, and Ask AI chips when AI Companion is on.", rowIcon(18032, "SparklesIcon")) : null
         ].filter(Boolean);
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11534, "KeyboardIcon"), "betterComposer"),
@@ -4392,10 +4399,11 @@
         try {
             if (injectAvatar) {
                 const me = currentUser();
-                const av = me && (inspectedExport(1416, "default") || (global.__r && global.__r(1416) && global.__r(1416).default));
+                const avMod = inspectedExport(1416, "default") || safeRequire(1416);
+                const av = me && (avMod && avMod.default ? avMod.default : avMod);
                 if (me && av && typeof av.getUserAvatarSource === "function") {
                     const src = av.getUserAvatarSource(me, !!(props.animate && !freeze), props.size || 80);
-                    if (src) { next = Object.assign({}, next, {avatarSource:src}); patchHit("betterProfile"); }
+                    if (src) { next = cloneRecord(next, {avatarSource:src}); patchHit("betterProfile"); }
                 }
             }
             if (freeze && next.animate) {
@@ -4446,6 +4454,7 @@
             }, el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"700"}}, lbl));
             const actions = settings.betterProfileShowActions === false ? [] : [
                 actBtn("copy-id", tr("Copy ID"), () => saveMediaCopyUrl(tr("Copied user ID"), userId)),
+                actBtn("copy-mention", tr("Copy Mention"), () => saveMediaCopyUrl(tr("Copied mention"), "<@" + userId + ">")),
                 user && user.username ? actBtn("copy-user", tr("Copy Handle"), () => saveMediaCopyUrl(tr("Copied username"), "@" + user.username)) : null,
                 user ? actBtn("copy-av", tr("Copy Avatar"), () => {
                     const url = resolveMediaUrl("avatar", user);
@@ -4473,13 +4482,19 @@
                     if (sheetOpts.length) openSimpleSheet("BettercordProfileTools", tr("Better Profile ({name})", {name:displayName}), sheetOpts);
                 }) : null
             ].filter(Boolean);
+            const layout = settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" ? settings.betterProfileLayout : "classic";
+            const cardStyle = layout === "compact"
+                ? {marginHorizontal:14, marginVertical:4, paddingHorizontal:10, paddingVertical:8, borderRadius:10, backgroundColor:"#1e1f22", borderWidth:1, borderColor:"rgba(255,255,255,0.06)", gap:6}
+                : layout === "showcase"
+                    ? {marginHorizontal:14, marginVertical:10, padding:14, borderRadius:16, backgroundColor:"#1e1f22", borderWidth:1.5, borderColor:"rgba(88,101,242,0.55)", gap:10}
+                    : {marginHorizontal:14, marginVertical:8, padding:12, borderRadius:12, backgroundColor:"#1e1f22", borderWidth:1, borderColor:"rgba(255,255,255,0.08)", gap:8};
             const card = el(RN.View, {
                 key:"bettercord-better-profile",
-                style:{marginHorizontal:14, marginVertical:8, padding:12, borderRadius:12, backgroundColor:"#1e1f22", borderWidth:1, borderColor:"rgba(255,255,255,0.08)", gap:8}
+                style:cardStyle
             },
-                el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
+                layout === "compact" ? null : el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
-                        el(bcIcon(10686, "UserCircleIcon"), {size:"xs", color:"#949ba4"}),
+                        el(bcIcon(10686, "UserCircleIcon"), {size:"xs", color:layout === "showcase" ? "#8ea1e1" : "#949ba4"}),
                         el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"700"}}, tr("Better Profile")))),
                 badges.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, badges) : null,
                 actions.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, actions) : null);
@@ -4495,8 +4510,22 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("betterProfile"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const curLayout = settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" ? settings.betterProfileLayout : "classic";
+        const layoutBtn = (id, label) => el(RN.Pressable, {
+            key:"bp-layout-" + id,
+            accessibilityRole:"button",
+            onPress:() => { haptic("SELECTION"); setSetting("betterProfileLayout", id); },
+            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
+                backgroundColor:curLayout === id ? "#5865f2" : "rgba(255,255,255,0.06)",
+                borderWidth:1, borderColor:curLayout === id ? "#7983f5" : "rgba(255,255,255,0.08)"}
+        }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, tr(label)));
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(10686, "UserCircleIcon"), "betterProfile"),
+            el(Group, {key:"layout", title:tr("Card Layout Preset")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
+                    layoutBtn("classic", "Classic"),
+                    layoutBtn("compact", "Compact"),
+                    layoutBtn("showcase", "Showcase"))),
             el(Group, {key:"opts", title:tr("Card Sections & Quick Actions")},
                 switchRow(Switch, "betterProfileShowAge", "Show account creation age", "Decodes the user's Discord Snowflake creation date directly on the profile card.", rowIcon(5980, "ClockIcon")),
                 switchRow(Switch, "betterProfileShowFriends", "Show Friends Since date", "Displays how long you have been friends when connected.", rowIcon(10686, "UserCircleIcon")),
@@ -4565,7 +4594,7 @@
                             onPress:() => { hideReviewSheet(ui, "BettercordVoiceSleepPick"); voiceSleepStart(m); redraw(n => n + 1); }
                         })));
                     }} : null,
-                    features.voiceVolumeBoost && settings.betterVoicePanelShowVolume !== false ? {label:tr("Voice Volume Cap: {n}%", {n:settings.voiceVolumeBoostMax || 400}), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => {
+                    features.voiceVolumeBoost && settings.betterVoicePanelShowVolume !== false ? {label:tr("Voice Volume Cap: {n}%", {n:settings.voiceVolumeBoostMax || 400}), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordVoicePanel");
                         const curMax = Number(settings.voiceVolumeBoostMax) || 400;
                         const nextCap = curMax >= 500 ? 300 : curMax >= 400 ? 500 : 400;
@@ -4576,14 +4605,14 @@
                         hideReviewSheet(ui, "BettercordVoicePanel");
                         openBettercordQuickJump(null);
                     }} : null,
-                    {label:tr("Better Voice Panel Settings"), IconComponent:bcIcon(17763, "WrenchIcon"), onPress:() => {
+                    {label:tr("Better Voice Panel Settings"), IconComponent:bcIcon(17764, "WrenchIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordVoicePanel");
                         openSettings("BETTERCORD_BETTERVOICEPANEL");
                     }}
                 ].filter(Boolean);
                 if (opts.length) openSimpleSheet("BettercordVoicePanel", tr("Better Voice Controls"), opts);
             };
-            const props = Object.assign({}, row.props, {
+            const props = cloneRecord(row.props, {
                 key:"bettercord-better-voice",
                 label:tr("Better Voice Controls"),
                 subLabel:summary,
@@ -4611,13 +4640,25 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("betterVoicePanel"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const curSleep = String(settings.voiceSleepTimerMinutes || "30");
+        const sleepChip = mins => el(RN.Pressable, {
+            key:"vp-sleep-" + mins,
+            accessibilityRole:"button",
+            onPress:() => { haptic("SELECTION"); setSetting("voiceSleepTimerMinutes", String(mins)); },
+            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
+                backgroundColor:curSleep === String(mins) ? "#5865f2" : "rgba(255,255,255,0.06)",
+                borderWidth:1, borderColor:curSleep === String(mins) ? "#7983f5" : "rgba(255,255,255,0.08)"}
+        }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, mins + "m"));
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(6826, "VoiceNormalIcon"), "betterVoicePanel"),
             el(Group, {key:"opts", title:tr("Visible Call Sheet Controls")},
                 features.fakeDeafen ? switchRow(Switch, "betterVoicePanelShowDeafen", "Show Fake Deafen toggle", "Includes the 1-tap Fake Deafen switch inside Better Voice Controls.", rowIcon(9322, "HeadphonesSlashIcon")) : null,
                 features.voiceSleepTimer ? switchRow(Switch, "betterVoicePanelShowSleep", "Show Sleep Timer controls", "Lets you start or cancel a call Sleep Timer right inside the call panel.", rowIcon(5980, "ClockIcon")) : null,
-                features.voiceVolumeBoost ? switchRow(Switch, "betterVoicePanelShowVolume", "Show Voice Volume Cap cycle", "Cycles your max speaker volume cap (300% / 400% / 500%) from the call panel.", rowIcon(18031, "SparklesIcon")) : null,
+                features.voiceVolumeBoost ? switchRow(Switch, "betterVoicePanelShowVolume", "Show Voice Volume Cap cycle", "Cycles your max speaker volume cap (300% / 400% / 500%) from the call panel.", rowIcon(18032, "SparklesIcon")) : null,
                 switchRow(Switch, "betterVoicePanelShowJump", "Show Open Quick Jump button", "Adds a shortcut to jump to any Bettercord tool while in voice.", rowIcon(7422, "MagnifyingGlassIcon"))),
+            features.voiceSleepTimer ? el(Group, {key:"sleep-presets", title:tr("Default Sleep Timer Duration")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
+                    sleepChip(15), sleepChip(30), sleepChip(60))) : null,
             footnote("note", "Adds a Better Voice Controls row inside Discord's voice call controls sheet.")
         ].filter(Boolean));
     }
@@ -4630,22 +4671,16 @@
             const collected = [];
             betterMessageMenuCollect(tree, collected);
             collected.sort((a, b) => (BETTER_CH_PRIORITY.has(a.key) ? -1 : BETTER_CH_PRIORITY.has(b.key) ? 1 : 0));
-            const pinRaw = Number(settings.betterChannelMenuPinCount);
-            const pinCount = Number.isFinite(pinRaw) ? Math.max(0, Math.min(3, Math.floor(pinRaw))) : 2;
+            const pinCount = betterMenuClampPin(settings.betterChannelMenuPinCount);
             const extra = collected.slice(pinCount);
             if (extra.length < 2) return tree;
             patchHit("betterChannelMenu");
-            const removeKeys = new Set(extra.map(x => x.key));
-            const stripped = cloneTree(tree, (node, nodeProps) => {
-                if (!Array.isArray(nodeProps.children)) return nodeProps;
-                const filtered = nodeProps.children.filter(c => !removeKeys.has(betterMessageMenuKey(c)));
-                return filtered.length === nodeProps.children.length ? nodeProps : Object.assign({}, nodeProps, {children:filtered});
-            });
+            const stripped = betterMenuStripTree(tree, extra);
             const ch = props && (props.channel || props.thread || props.post);
             const chId = String((props && props.channelId) || (ch && ch.id) || "");
             const sheetKey = chId ? "ChannelLongPress-" + chId : undefined;
             if (!chId && !extra.length) return tree;
-            return sheetAddRow(stripped, props, "bettercord-channel-tools-hub", tr("Bettercord Channel Tools ({n})", {n:extra.length}), bcIcon(20587, "ChannelListIcon"), () => {
+            return sheetAddRow(stripped, props, "bettercord-channel-tools-hub", tr("Bettercord Channel Tools ({n})", {n:extra.length}), bcIcon(20588, "ChannelListIcon"), () => {
                 const ui = reviewUI();
                 const opts = extra.map(item => ({
                     label: item.label,
@@ -4656,6 +4691,14 @@
                         item.onPress();
                     }
                 }));
+                opts.push({
+                    label: tr("Customize pinned shortcuts"),
+                    IconComponent: bcIcon(10750, "SettingsIcon"),
+                    onPress: () => {
+                        hideReviewSheet(ui, "BettercordChannelTools");
+                        openSettings("BETTERCORD_BETTERCHANNELMENU");
+                    }
+                });
                 openSimpleSheet("BettercordChannelTools", tr("Bettercord Channel Tools ({n})", {n:extra.length}), opts);
             }, sheetKey);
         } catch (e) {
@@ -4670,7 +4713,7 @@
         if (!React || !RN) return null;
         const on = enabled("betterChannelMenu");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(20587, "ChannelListIcon"), "betterChannelMenu"),
+            on ? null : offCard("status", bcIcon(20588, "ChannelListIcon"), "betterChannelMenu"),
             radioGroup(ui, "pin", "Pinned inline channel actions", "betterChannelMenuPinCount", on, [
                 [0, "Collapse all into Channel Tools", "Keeps channel hold menus clean except 1 Bettercord Channel Tools row."],
                 [2, "Pin top 2 inline (Recommended)", "Keeps Delete/Favorite/Pin actions inline and groups overflow actions."],
@@ -4695,25 +4738,32 @@
         if (!enabled("betterServerMenu") || !Array.isArray(items) || baseCount < 0 || items.length <= baseCount) return items;
         try {
             const head = items.slice(0, baseCount), tail = items.slice(baseCount);
-            const pinRaw = Number(settings.betterServerMenuPinCount);
-            const pinCount = Number.isFinite(pinRaw) ? Math.max(0, Math.min(3, Math.floor(pinRaw))) : 2;
+            const pinCount = betterMenuClampPin(settings.betterServerMenuPinCount);
             const extra = tail.slice(pinCount);
             if (extra.length < 2) return items;
             patchHit("betterServerMenu");
             const collapsed = {
-                IconComponent: bcIcon(18031, "SparklesIcon"),
+                IconComponent: bcIcon(18032, "SparklesIcon"),
                 label: tr("Bettercord Server Tools ({n})", {n:extra.length}),
                 action: () => {
                     const ui = reviewUI();
                     const opts = extra.map(entry => ({
                         label: entry.label,
-                        IconComponent: entry.IconComponent || bcIcon(14745, "HomeIcon"),
+                        IconComponent: entry.IconComponent || bcIcon(14746, "HomeIcon"),
                         isDestructive: !!entry.isDestructive,
                         onPress: () => {
                             hideReviewSheet(ui, "BettercordServerTools");
                             if (typeof entry.action === "function") entry.action();
                         }
                     }));
+                    opts.push({
+                        label: tr("Customize pinned shortcuts"),
+                        IconComponent: bcIcon(10750, "SettingsIcon"),
+                        onPress: () => {
+                            hideReviewSheet(ui, "BettercordServerTools");
+                            openSettings("BETTERCORD_BETTERSERVERMENU");
+                        }
+                    });
                     openSimpleSheet("BettercordServerTools", tr("Bettercord Server Tools ({n})", {n:extra.length}), opts);
                 }
             };
@@ -4730,7 +4780,7 @@
         if (!React || !RN) return null;
         const on = enabled("betterServerMenu");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(14745, "HomeIcon"), "betterServerMenu"),
+            on ? null : offCard("status", bcIcon(14746, "HomeIcon"), "betterServerMenu"),
             radioGroup(ui, "pin", "Pinned inline server actions", "betterServerMenuPinCount", on, [
                 [0, "Collapse all into Server Tools", "Keeps server hold menus compact with 1 Bettercord Server Tools entry."],
                 [2, "Pin top 2 inline (Recommended)", "Keeps top 2 server actions inline and groups overflow tools into a sheet."],
@@ -4748,7 +4798,7 @@
         const parts = resolveYouBarParts();
         if (!parts) return null;
         const nameplate = !!(props && props.hasNameplate);
-        const JumpIcon = bcIcon(18031, "SparklesIcon", youBarParts.Icon);
+        const JumpIcon = bcIcon(18032, "SparklesIcon", youBarParts.Icon);
         patchHit("betterSettingsNav");
         return el(youBarParts.Button, {
             hasNameplate:nameplate,
@@ -4764,7 +4814,7 @@
         if (!React || !RN) return null;
         const on = enabled("betterSettingsNav");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(18031, "SparklesIcon"), "betterSettingsNav"),
+            on ? null : offCard("status", bcIcon(18032, "SparklesIcon"), "betterSettingsNav"),
             actionRow(ui, "test-jump", "Open Quick Jump palette now", "Jump directly to Better X filters, Quest Studio, Rich Presence Studio, Screen Share, or Backup.", () => openBettercordQuickJump(null), false),
             footnote("note", "Adds a Quick Jump Sparkles icon next to Discord's YouBar Settings button so every Bettercord studio and patch list is 1 tap away.")
         ].filter(Boolean));
@@ -4783,10 +4833,10 @@
         return settingsBody(ui, [
             el(ReloadBanner, {key:"reload"}),
             statusCard("hero", tr("One-tap setups for performance, privacy, voice, or clean chat. Account-Risk patches are never enabled automatically."),
-                {title:tr("Presets & Quick Setup"), IconComponent:bcIcon(18031, "SparklesIcon"), accent:true}),
+                {title:tr("Presets & Quick Setup"), IconComponent:bcIcon(18032, "SparklesIcon"), accent:true}),
             presetUndoSnapshot && Row ? el(Group, {key:"undo"},
                 el(Row, {key:"undo-btn", label:tr("Undo last preset"), subLabel:tr("Restores your previous patch toggles."),
-                    icon:rowIcon(13932, "RefreshIcon"), onPress:undoLastPreset})) : null,
+                    icon:rowIcon(13933, "RefreshIcon"), onPress:undoLastPreset})) : null,
             availPresets.length ? el(Group, {key:"builtin", title:tr("Built-in Presets")},
                 availPresets.map(([key, title, desc, iconId, iconName]) => {
                     const list = (PRESET_PROFILES[key] || []).filter(k => features[k] && !RISK_FEATURE_KEYS.has(k));
@@ -4805,12 +4855,12 @@
                     })) : null,
                 custom.length ? custom.map(p => Row ? el(Row, {key:"cp:" + p.name, label:p.name,
                     subLabel:pl(p.keys.length, "{n} patch", "{n} patches") + " \u00b7 " + tr("Tap to apply or delete"),
-                    icon:rowIcon(18031, "SparklesIcon"),
+                    icon:rowIcon(18032, "SparklesIcon"),
                     onPress:() => openSimpleSheet("BettercordCustomPreset", p.name, [
                         {label:tr("Preview & apply preset"), IconComponent:bcIcon(7683, "CircleCheckIcon"), onPress:() => applyPresetKeys(p.keys, p.name, true)},
                         {label:tr("Delete preset"), isDestructive:true, IconComponent:bcIcon(5978, "TrashIcon"), onPress:() => { customPresetsDelete(p.name); reviewToast(ui, "Preset deleted", bcIcon(5978, "TrashIcon")); }}
                     ])}) : null) : (Row ? el(Row, {key:"cp-empty", label:tr("No custom presets saved yet"),
-                    subLabel:tr("Turn on the patches you like and save them above."), icon:rowIcon(18031, "SparklesIcon")}) : null)) : null,
+                    subLabel:tr("Turn on the patches you like and save them above."), icon:rowIcon(18032, "SparklesIcon")}) : null)) : null,
             footnote("note", "Account-Risk patches (Quests, Badges, Platform spoof, Silent delete/edit) are always excluded from presets for your safety.")
         ].filter(Boolean));
     }
@@ -4839,7 +4889,7 @@
                 featureList.category = "all"; featureList.status = "all"; featureSearch.query = "";
                 goRoute("BETTERCORD_PLUGINS")();
             }} : null,
-            betterKeys.length > 0 ? {label:tr("Better X Overrides"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => {
+            betterKeys.length > 0 ? {label:tr("Better X Overrides"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => {
                 featureList.category = "all"; featureList.status = "better";
                 goRoute("BETTERCORD_PLUGINS")();
             }} : null,
@@ -4847,18 +4897,23 @@
                 featureList.category = "all"; featureList.status = "on";
                 goRoute("BETTERCORD_PLUGINS")();
             }} : null,
-            availPresets.length > 0 ? {label:tr("Presets & Quick Setup"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:goRoute("BETTERCORD_PRESETS")} : null,
-            features.aiReply ? {label:tr("AI Companion Studio"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:goRoute("BETTERCORD_AIREPLY")} : null,
+            availPresets.length > 0 ? {label:tr("Presets & Quick Setup"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:goRoute("BETTERCORD_PRESETS")} : null,
+            features.aiReply ? {label:tr("AI Companion Studio"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:goRoute("BETTERCORD_AIREPLY")} : null,
             features.aiReply && enabled("aiReply") ? {label:tr("Ask AI Anything"), IconComponent:bcIcon(7422, "MagnifyingGlassIcon"), onPress:() => {
                 hideReviewSheet(ui, "BettercordQuickJump");
                 later(() => openAiPromptSheet(betterComposerCurrentChannel()), 60);
             }} : null,
             features.forceMobileNotifications ? {label:tr("Force Mobile Notifications"), IconComponent:bcIcon(9269, "BellIcon"), onPress:goRoute("BETTERCORD_FORCEMOBILENOTIFICATIONS")} : null,
-            features.quests ? {label:tr("Quest Studio"), IconComponent:bcIcon(14655, "QuestsIcon"), onPress:goRoute("BETTERCORD_QUESTS")} : null,
+            features.quests ? {label:tr("Quest Studio"), IconComponent:bcIcon(14656, "QuestsIcon"), onPress:goRoute("BETTERCORD_QUESTS")} : null,
             features.customRPC ? {label:tr("Rich Presence Studio"), IconComponent:bcIcon(7924, "GameControllerIcon"), onPress:goRoute("BETTERCORD_CUSTOMRPC")} : null,
             features.unlockStreamQuality ? {label:tr("Screen Share Quality"), IconComponent:bcIcon(9590, "ScreenIcon"), onPress:goRoute("BETTERCORD_STREAMQUALITY")} : null,
             features.customWallpaper ? {label:tr("Custom Wallpapers"), IconComponent:bcIcon(6812, "ImageIcon"), onPress:goRoute("BETTERCORD_CUSTOMWALLPAPER")} : null,
             features.privacyQuickPanel ? {label:tr("Quick Privacy Controls"), IconComponent:bcIcon(10895, "ShieldIcon"), onPress:goRoute("BETTERCORD_PRIVACYPANEL")} : null,
+            {label:settings.privacyShield ? tr("Disable Privacy Shield") : tr("Enable Privacy Shield"), IconComponent:bcIcon(10895, "ShieldIcon"), onPress:() => {
+                hideReviewSheet(ui, "BettercordQuickJump");
+                setSetting("privacyShield", !settings.privacyShield);
+            }},
+            {label:tr("Troubleshooting & HTTP Inspector"), IconComponent:bcIcon(5975, "CircleInformationIcon"), onPress:goRoute("BETTERCORD_GENERAL")},
             {label:tr("Backup & Restore"), IconComponent:bcIcon(5973, "DownloadIcon"), onPress:goRoute("BETTERCORD_BACKUP")}
         ].filter(Boolean);
         return openSimpleSheet("BettercordQuickJump", tr("Quick Jump"), opts);

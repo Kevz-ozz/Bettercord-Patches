@@ -372,7 +372,7 @@ for (const m of simpleSheetCalls) {
 }
 
 // Static contract check 2: server menu hooks (18147) must use IconComponent, never iconSource
-const case18147 = src.match(/case\s+18669\s*:([\s\S]*?)case\s+\d+\s*:/);
+const case18147 = src.match(/case\s+18670\s*:([\s\S]*?)case\s+\d+\s*:/);
 if (case18147) {
     const fns = [...case18147[1].matchAll(/ops\.push\(\s*([A-Za-z0-9_]+)\s*\)/g)].map(m => m[1]);
     for (const fn of fns) {
@@ -384,7 +384,7 @@ if (case18147) {
 }
 
 // Static contract check 3: profile menu hooks (14926) must never use sheetAddRow (must clone ContextMenu items)
-const case14926 = src.match(/case\s+15639\s*:([\s\S]*?)case\s+\d+\s*:/);
+const case14926 = src.match(/case\s+15773\s*:([\s\S]*?)case\s+\d+\s*:/);
 if (case14926) {
     const fns = [...case14926[1].matchAll(/(?:hookComponent\([^,]+,\s*|ops\.push\(\s*)([A-Za-z0-9_]+)/g)].map(m => m[1]);
     for (const fn of fns) {
@@ -470,7 +470,7 @@ ctx.__d((g, r1, r2, r3, mod) => { mod.exports = {default: () => true}; }, 120, [
 ctx.__r(19); ctx.__r(17); ctx.__r(120).default();
 
 // Runtime contract check 5: every setting in defaultSettings() maps via featureFor() to a valid feature or core setting
-const CORE_SETTINGS = new Set(['debugLog', 'crashScreen', 'masterPause', 'betaFeatures', 'language', 'hiddenFeatures', 'pinnedFeatures', 'recentFeatures', 'customPresets', 'reportDevice', 'reportMemory', 'reportSettings', 'reportDebugLog', 'reportThreads', 'reportLogcat', 'reportLogcatBettercordOnly', 'reportLogcatFilterNoise']);
+const CORE_SETTINGS = new Set(['debugLog', 'crashScreen', 'masterPause', 'privacyShield', 'betaFeatures', 'language', 'hiddenFeatures', 'pinnedFeatures', 'recentFeatures', 'customPresets', 'reportDevice', 'reportMemory', 'reportSettings', 'reportDebugLog', 'reportThreads', 'reportLogcat', 'reportLogcatBettercordOnly', 'reportLogcatFilterNoise']);
 if (ctx.__bcAudit) {
     const defs = ctx.__bcAudit.defaultSettings();
     const icons = ctx.__bcAudit.FEATURE_ICONS;
@@ -562,15 +562,15 @@ for (const mode of ['OFF', 'ON', 'OFF_AGAIN']) {
     bootSandbox.__d((g, r, i, a, module, exports) => { exports.default = () => {}; }, 120, []);
     bootSandbox.__d((g, req) => { try { req(5093); req(5176); req(999999); } catch (_) {} }, 9723, []);
     bootSandbox.__d((g, req) => { try { req(5176); req(5261); } catch (_) {} }, 5381, []);
-    bootSandbox.__d((g, r, i, a, module, exports) => { exports.SETTING_RENDERER_CONFIG = { ACCOUNT: { IconComponent: () => null } }; }, 16566, []);
-    bootSandbox.__d((g, r, i, a, module, exports) => { exports.SettingsList = 'SettingsList'; }, 16751, []);
+    bootSandbox.__d((g, r, i, a, module, exports) => { exports.SETTING_RENDERER_CONFIG = { ACCOUNT: { IconComponent: () => null } }; }, 16567, []);
+    bootSandbox.__d((g, r, i, a, module, exports) => { exports.SettingsList = 'SettingsList'; }, 16752, []);
     bootSandbox.__r(19); bootSandbox.__r(17);
     const m8731 = { exports: {} }, m7015 = { exports: {} };
     factories[9723](bootSandbox, id => id === 999999 ? null : ({ default: { can: () => false, getChannel: () => null } }), x => x, x => x, m8731, m8731.exports, []);
     factories[5381](bootSandbox, () => null, x => x, x => x, m7015, m7015.exports, []);
     bootSandbox.__r(120).default();
-    const m17062 = { exports: bootSandbox.__r(16566) };
-    bootSandbox.__r(16751);
+    const m17062 = { exports: bootSandbox.__r(16567) };
+    bootSandbox.__r(16752);
     // Render every BETTERCORD_* route in SETTING_RENDERER_CONFIG (catches SettingsList TDZ & route builder errors)
     const cfgKeys = Object.keys(m17062.exports.SETTING_RENDERER_CONFIG || {});
     for (const routeKey of cfgKeys) {

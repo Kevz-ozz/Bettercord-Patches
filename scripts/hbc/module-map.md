@@ -417,295 +417,295 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 11879 | `experiments/SwipeToReplyExperiment.tsx` | useIsMessageSwipeActionsEnabled | SwipeToReplyExperiment (Disable swipe-to-reply) |
 | 11884 | `modules/settings/native/renderer/SettingBuilders.tsx` | createToggle, createStatic, createRoute, createVolumeSlider | createSettingsList |
 | 11945 | `modules/messages/native/MessagesHandlers.tsx` | MessagesHandlers | MessagesHandlers |
-| 11949 | `modules/messages/native/snowflake/MessageDataSnowflakeUtils.tsx` | getNativeSyntheticEventData | MessageDataSnowflakeUtils (Download voice messages) |
-| 12003 | `design/components/Icon/native/redesign/generated/ThumbsUpIcon.tsx` | ThumbsUpIcon | ThumbsUpIcon |
-| 12010 | `modules/conversations/components/native/ConversationPreviewBlockedMessage.tsx` | default | ConversationPreviewBlockedMessage (Hide blocked) |
-| 12090 | `modules/messages/native/long_press/LongPressMessageActionSheet.tsx` | default | LongPressMessageActionSheet |
-| 12092 | - | canForwardMessage, useCanForwardMessage | ForwardUtils (Forward anywhere) |
-| 12098 | `modules/messages/native/long_press/LongPressMessageActionSheetUtils.tsx` | getContextBarCancelReason, handleEdit, handleCreateThread | LongPressMessageActionSheetUtils |
-| 12099 | `modules/replies/PendingReplyActionCreators.tsx` | createPendingReply, createShallowPendingReply | PendingReplyActionCreators (Reply without pinging) |
-| 12113 | `modules/replies/native/replyToMessage.tsx` | default | replyToMessage |
-| 12129 | `modules/action_sheet/native/components/EmojiRow.tsx` | default | EmojiRow (Remove anything: quick reactions in the message menu) |
-| 12132 | `modules/double_tap_to_react/native/DoubleTapEmojiEditNudge.tsx` | DoubleTapEmojiEditNudge | DoubleTapEmojiEditNudge |
-| 12133 | `design/components/Icon/native/redesign/generated/ArrowAngleLeftUpIcon.tsx` | ArrowAngleLeftUpIcon | ArrowAngleLeftUpIcon |
-| 12141 | `design/components/Icon/native/redesign/generated/BookmarkOutlineIcon.tsx` | BookmarkOutlineIcon | BookmarkOutlineIcon (Remove anything: Bookmark Message) |
-| 12166 | `actions/GuildSubscriptionsActionCreators.tsx` | subscribeGuild | GuildSubscriptionsActionCreators |
-| 12168 | `modules/main_tabs_v2/native/shared_components/user_list/useMemberListAction.tsx` | default | useMemberListAction (Remove anything: New Group) |
-| 12182 | `modules/premium/perks_state/PremiumPerkGates.tsx` | canUseClientThemes, canUseCustomBackgrounds, canUsePremiumAppIcons, canUseEmojisEverywhere, canUseAnimatedEmojis, canUseSoundboardEverywhere, canUseCustomCallSounds, canStreamQuality | PremiumPerkGates (355.10 perk gates) |
-| 12183 | `modules/premium/ProductCatalog.tsx` | ANIMATED_EMOJIS, EMOJIS_EVERYWHERE, STICKERS_EVERYWHERE, CLIENT_THEMES | EmojiPermissions |
-| 12190 | `design/components/Icon/native/redesign/generated/ChatPlusIcon.tsx` | ChatPlusIcon | ChatPlusIcon |
-| 12197 | `design/components/Icon/native/redesign/generated/TimerIcon.tsx` | TimerIcon | TimerIcon |
-| 12239 | `design/components/Icon/native/redesign/generated/SlashBoxIcon.tsx` | SlashBoxIcon | SlashBoxIcon (Clean channel names) |
-| 12256 | `modules/now_playing/native/UserActivitySpotify.tsx` | openUrl | SpotifyUtils (Open Spotify links in app) |
-| 12257 | `modules/spotify/SpotifyUtils.tsx` | isSpotifyPremium, isSpotifyPlayable, ensureSpotifyPremium | SpotifyUtils (Unlock Spotify free features) |
-| 12314 | `modules/video_calls/useHasVideoPermission.tsx` | getVideoPermission | useHasVideoPermission (Mobile screenshare) |
-| 12315 | - | startStream, tryStartScreenShare | useScreenshareUtils (Mobile screenshare fix) |
-| 12316 | `modules/go_live/native/MobileGoLiveActionSheet.tsx` | default, showMobileGoLiveActionSheet | MobileGoLiveActionSheet (Mobile Screenshare Quality) |
-| 12317 | `modules/go_live/utils/getStreamSettingsForPreset.tsx` | default, getApplicationStreamPresetValues, getMaxSettingsForPreset, canStreamWithPreset | getStreamSettingsForPreset (Mobile Screenshare Quality) |
-| 12318 | `modules/go_live/utils/canStreamWithSettings.tsx` | default | canStreamWithSettings (Mobile Screenshare Quality) |
-| 12320 | `modules/go_live/utils/canUseStreamSetting.tsx` | default | canUseStreamSetting (Mobile Screenshare Quality) |
-| 12321 | `modules/go_live/native/MobileGoLiveUpsellExperiment.tsx` | default | MobileGoLiveUpsellExperiment (Unlock stream quality) |
-| 12322 | `design/components/Icon/native/redesign/generated/SpeedometerIcon.tsx` | SpeedometerIcon | SpeedometerIcon (Performance & Speed) |
-| 12324 | `design/components/Icon/native/redesign/generated/ImageSparkleIcon.tsx` | ImageSparkleIcon | ImageSparkleIcon (Icon packs) |
-| 12435 | `design/components/Icon/native/redesign/generated/UserIcon.tsx` | UserIcon | UserIcon |
-| 12453 | `design/components/Icon/native/redesign/generated/FileUpIcon.tsx` | FileUpIcon | FileUpIcon (Compress big files) |
-| 12482 | `modules/chat/useTypingUsersIds.tsx` | useTypingUserIds | useTypingUserIds (Full typing usernames) |
-| 12486 | `modules/chat/useTypingText.tsx` | default | useTypingText (Full typing usernames) |
-| 12504 | `design/components/Icon/native/redesign/generated/LinkExternalSmallIcon.tsx` | LinkExternalSmallIcon | LinkExternalSmallIcon |
-| 12507 | `modules/color_picker/native/showCustomColorPickerActionSheet.tsx` | CUSTOM_COLOR_PICKER_KEY, CustomColorPicker | showCustomColorPickerActionSheet |
-| 12568 | `modules/voice_messages/VoiceMessageAnalytics.tsx` | VoiceMessageRecordingResult | VoiceMessageAnalytics (Prevent voice note cancel) |
-| 12614 | `design/components/Icon/native/redesign/generated/PhoneIcon.tsx` | PhoneIcon | PhoneIcon (Voice channel options) |
-| 12616 | `design/components/Icon/native/redesign/generated/GiftIcon.tsx` | GiftIcon | GiftIcon |
-| 12664 | `design/components/Icon/native/redesign/generated/MicrophoneIcon.tsx` | MicrophoneIcon | MicrophoneIcon (preview message bar) |
-| 12955 | `design/components/Icon/native/redesign/generated/ChevronSmallDownIcon.tsx` | ChevronSmallDownIcon | ChevronSmallDownIcon (preview channel category) |
-| 12973 | `modules/messages/native/createChannelStream.tsx` | default | createChannelStream (Hide blocked or ignored messages) |
-| 12982 | `modules/chat_input/native/ChatInput.tsx` | displayName, default | ChatInput (Expand the message bar: the button sits on the bar) |
-| 12984 | `modules/voice_messages/native/VoiceMessagesUIStore.tsx` | useVoiceMessagesUIStore, setVoiceMessageAnimationState | VoiceMessagesUIStore (Prevent voice note cancel) |
-| 12985 | `modules/voice_messages/VoiceMessageConstants.tsx` | VoiceMessageAnimationState | VoiceMessageConstants (Prevent voice note cancel) |
-| 12988 | `modules/chat/native/TypingIndicator.tsx` | default | TypingIndicator (Reduce chat animations) |
-| 13001 | `modules/custom_typing_indicator/native/CustomTypingIndicatorDisplay.tsx` | default | CustomTypingIndicatorDisplay (Reduce chat animations) |
-| 13013 | `actions/TypingActionCreators.tsx` | default | TypingActionCreators |
-| 13017 | `modules/chat_input/native/useChatInputHeightWorklet.native.tsx` | default, getIsChatInputHeightWorkletEnabled | useChatInputHeightWorklet (Expand the message bar: the live height) |
-| 13018 | `modules/chat_input/native/useChatInputMaxHeight.tsx` | getChatInputMaxHeightWorklet, getChatInputHeightAnimationTimingWorklet, getChatInputMaxHeight | useChatInputMaxHeight (Expand the message bar: the height cap) |
+| 11950 | `modules/messages/native/snowflake/MessageDataSnowflakeUtils.tsx` | getNativeSyntheticEventData | MessageDataSnowflakeUtils (Download voice messages) |
+| 12004 | `design/components/Icon/native/redesign/generated/ThumbsUpIcon.tsx` | ThumbsUpIcon | ThumbsUpIcon |
+| 12011 | `modules/conversations/components/native/ConversationPreviewBlockedMessage.tsx` | default | ConversationPreviewBlockedMessage (Hide blocked) |
+| 12091 | `modules/messages/native/long_press/LongPressMessageActionSheet.tsx` | default | LongPressMessageActionSheet |
+| 12093 | - | canForwardMessage, useCanForwardMessage | ForwardUtils (Forward anywhere) |
+| 12099 | `modules/messages/native/long_press/LongPressMessageActionSheetUtils.tsx` | getContextBarCancelReason, handleEdit, handleCreateThread | LongPressMessageActionSheetUtils |
+| 12100 | `modules/replies/PendingReplyActionCreators.tsx` | createPendingReply, createShallowPendingReply | PendingReplyActionCreators (Reply without pinging) |
+| 12114 | `modules/replies/native/replyToMessage.tsx` | default | replyToMessage |
+| 12130 | `modules/action_sheet/native/components/EmojiRow.tsx` | default | EmojiRow (Remove anything: quick reactions in the message menu) |
+| 12133 | `modules/double_tap_to_react/native/DoubleTapEmojiEditNudge.tsx` | DoubleTapEmojiEditNudge | DoubleTapEmojiEditNudge |
+| 12134 | `design/components/Icon/native/redesign/generated/ArrowAngleLeftUpIcon.tsx` | ArrowAngleLeftUpIcon | ArrowAngleLeftUpIcon |
+| 12142 | `design/components/Icon/native/redesign/generated/BookmarkOutlineIcon.tsx` | BookmarkOutlineIcon | BookmarkOutlineIcon (Remove anything: Bookmark Message) |
+| 12167 | `actions/GuildSubscriptionsActionCreators.tsx` | subscribeGuild | GuildSubscriptionsActionCreators |
+| 12169 | `modules/main_tabs_v2/native/shared_components/user_list/useMemberListAction.tsx` | default | useMemberListAction (Remove anything: New Group) |
+| 12183 | `modules/premium/perks_state/PremiumPerkGates.tsx` | canUseClientThemes, canUseCustomBackgrounds, canUsePremiumAppIcons, canUseEmojisEverywhere, canUseAnimatedEmojis, canUseSoundboardEverywhere, canUseCustomCallSounds, canStreamQuality | PremiumPerkGates (355.10 perk gates) |
+| 12184 | `modules/premium/ProductCatalog.tsx` | ANIMATED_EMOJIS, EMOJIS_EVERYWHERE, STICKERS_EVERYWHERE, CLIENT_THEMES | EmojiPermissions |
+| 12191 | `design/components/Icon/native/redesign/generated/ChatPlusIcon.tsx` | ChatPlusIcon | ChatPlusIcon |
+| 12198 | `design/components/Icon/native/redesign/generated/TimerIcon.tsx` | TimerIcon | TimerIcon |
+| 12240 | `design/components/Icon/native/redesign/generated/SlashBoxIcon.tsx` | SlashBoxIcon | SlashBoxIcon (Clean channel names) |
+| 12257 | `modules/now_playing/native/UserActivitySpotify.tsx` | openUrl | SpotifyUtils (Open Spotify links in app) |
+| 12258 | `modules/spotify/SpotifyUtils.tsx` | isSpotifyPremium, isSpotifyPlayable, ensureSpotifyPremium | SpotifyUtils (Unlock Spotify free features) |
+| 12315 | `modules/video_calls/useHasVideoPermission.tsx` | getVideoPermission | useHasVideoPermission (Mobile screenshare) |
+| 12316 | - | startStream, tryStartScreenShare | useScreenshareUtils (Mobile screenshare fix) |
+| 12317 | `modules/go_live/native/MobileGoLiveActionSheet.tsx` | default, showMobileGoLiveActionSheet | MobileGoLiveActionSheet (Mobile Screenshare Quality) |
+| 12318 | `modules/go_live/utils/getStreamSettingsForPreset.tsx` | default, getApplicationStreamPresetValues, getMaxSettingsForPreset, canStreamWithPreset | getStreamSettingsForPreset (Mobile Screenshare Quality) |
+| 12319 | `modules/go_live/utils/canStreamWithSettings.tsx` | default | canStreamWithSettings (Mobile Screenshare Quality) |
+| 12321 | `modules/go_live/utils/canUseStreamSetting.tsx` | default | canUseStreamSetting (Mobile Screenshare Quality) |
+| 12322 | `modules/go_live/native/MobileGoLiveUpsellExperiment.tsx` | default | MobileGoLiveUpsellExperiment (Unlock stream quality) |
+| 12323 | `design/components/Icon/native/redesign/generated/SpeedometerIcon.tsx` | SpeedometerIcon | SpeedometerIcon (Performance & Speed) |
+| 12325 | `design/components/Icon/native/redesign/generated/ImageSparkleIcon.tsx` | ImageSparkleIcon | ImageSparkleIcon (Icon packs) |
+| 12436 | `design/components/Icon/native/redesign/generated/UserIcon.tsx` | UserIcon | UserIcon |
+| 12454 | `design/components/Icon/native/redesign/generated/FileUpIcon.tsx` | FileUpIcon | FileUpIcon (Compress big files) |
+| 12483 | `modules/chat/useTypingUsersIds.tsx` | useTypingUserIds | useTypingUserIds (Full typing usernames) |
+| 12487 | `modules/chat/useTypingText.tsx` | default | useTypingText (Full typing usernames) |
+| 12505 | `design/components/Icon/native/redesign/generated/LinkExternalSmallIcon.tsx` | LinkExternalSmallIcon | LinkExternalSmallIcon |
+| 12508 | `modules/color_picker/native/showCustomColorPickerActionSheet.tsx` | CUSTOM_COLOR_PICKER_KEY, CustomColorPicker | showCustomColorPickerActionSheet |
+| 12569 | `modules/voice_messages/VoiceMessageAnalytics.tsx` | VoiceMessageRecordingResult | VoiceMessageAnalytics (Prevent voice note cancel) |
+| 12615 | `design/components/Icon/native/redesign/generated/PhoneIcon.tsx` | PhoneIcon | PhoneIcon (Voice channel options) |
+| 12617 | `design/components/Icon/native/redesign/generated/GiftIcon.tsx` | GiftIcon | GiftIcon |
+| 12665 | `design/components/Icon/native/redesign/generated/MicrophoneIcon.tsx` | MicrophoneIcon | MicrophoneIcon (preview message bar) |
+| 12956 | `design/components/Icon/native/redesign/generated/ChevronSmallDownIcon.tsx` | ChevronSmallDownIcon | ChevronSmallDownIcon (preview channel category) |
+| 12974 | `modules/messages/native/createChannelStream.tsx` | default | createChannelStream (Hide blocked or ignored messages) |
+| 12983 | `modules/chat_input/native/ChatInput.tsx` | displayName, default | ChatInput (Expand the message bar: the button sits on the bar) |
+| 12985 | `modules/voice_messages/native/VoiceMessagesUIStore.tsx` | useVoiceMessagesUIStore, setVoiceMessageAnimationState | VoiceMessagesUIStore (Prevent voice note cancel) |
+| 12986 | `modules/voice_messages/VoiceMessageConstants.tsx` | VoiceMessageAnimationState | VoiceMessageConstants (Prevent voice note cancel) |
+| 12989 | `modules/chat/native/TypingIndicator.tsx` | default | TypingIndicator (Reduce chat animations) |
+| 13002 | `modules/custom_typing_indicator/native/CustomTypingIndicatorDisplay.tsx` | default | CustomTypingIndicatorDisplay (Reduce chat animations) |
+| 13014 | `actions/TypingActionCreators.tsx` | default | TypingActionCreators |
+| 13018 | `modules/chat_input/native/useChatInputHeightWorklet.native.tsx` | default, getIsChatInputHeightWorkletEnabled | useChatInputHeightWorklet (Expand the message bar: the live height) |
+| 13019 | `modules/chat_input/native/useChatInputMaxHeight.tsx` | getChatInputMaxHeightWorklet, getChatInputHeightAnimationTimingWorklet, getChatInputMaxHeight | useChatInputMaxHeight (Expand the message bar: the height cap) |
 | 13067 | `modules/chat_input/native/accessories/ChatInputExpressionButton.tsx` | default | ChatInputExpressionButton (Remove anything: emoji button) |
-| 13140 | `design/components/Icon/native/redesign/generated/ShopIcon.tsx` | ShopIcon | ShopIcon (Hide extra buttons) |
+| 13141 | `design/components/Icon/native/redesign/generated/ShopIcon.tsx` | ShopIcon | ShopIcon (Hide extra buttons) |
 | 13153 | - | __packager_asset, registerAsset | JumpToPresent arrow asset |
-| 13156 | `design/components/Icon/native/redesign/generated/ArrowsUpDownIcon.tsx` | ArrowsUpDownIcon | ArrowsUpDownIcon |
-| 13229 | `modules/chat_input/native/action_buttons/ChatInputActions.tsx` | displayName, default | ChatInputSendAndGiftButton |
-| 13234 | `modules/media_keyboard/native/MediaKeyboardButtonIcon.tsx` | MediaKeyboardButtonIcon | MediaKeyboardButtonIcon (Remove anything: attach button) |
-| 13235 | `modules/chat_input/native/action_buttons/ChatInputActionButtonApps.tsx` | default | ChatInputActionButtonApps (Remove anything: Apps button) |
-| 13239 | `modules/chat_input/native/action_buttons/ChatInputActionButtonGiftOrThread.tsx` | default | ChatInputActionButtonGiftOrThread (Remove anything: gift/thread button) |
-| 13247 | `modules/chat_input/native/ChatInputNativeComponent.tsx` | displayName, default | ChatInputNativeComponent (Tap mentions to open profiles; Expand the message bar) |
-| 13252 | `modules/chat_input/native/accessories/ChatInputSendButton.tsx` | default | ChatInputSendButton (Remove anything: canSendVoiceMessage) |
-| 13253 | `modules/voice_messages/native/components/VoiceMessageButton.tsx` | default | VoiceMessageButton (Remove anything: voice message button) |
-| 13254 | `modules/voice_messages/native/VoiceMessageUtils.tsx` | endAudioRecording | VoiceMessageUtils (Prevent voice note cancel) |
-| 13265 | `components_native/chat/JumpToPresentButton.tsx` | default | JumpToPresentButton |
-| 13266 | `modules/chat_input/native/ChatFloatingNavButton.tsx` | default | JumpToPresentPill |
-| 13279 | `modules/double_tap_to_react/native/DoubleTapToReactChatInputBanner.tsx` | DoubleTapToReactChatInputBanner | DoubleTapToReactChatInputBanner |
-| 13286 | `modules/channel_list_v2/native/components/GuildSearchAndInvite.tsx` | default | GuildSearchAndInvite (Remove anything: Search / Invite / Events) |
-| 13346 | `design/components/Icon/native/redesign/generated/TiktokNeutralIcon.tsx` | TiktokNeutralIcon | TiktokNeutralIcon (Fix link previews) |
-| 13421 | `lib/pushnotification/PushNotification.tsx` | default | PushNotification |
-| 13427 | `actions/native/PushNotificationActionCreators.tsx` | default, setPushPermissionState | PushNotificationActionCreators |
-| 13428 | `modules/multi_account/MultiAccountStore.tsx` | INVALID, VALIDATING, VALID | MultiAccountStore |
-| 13429 | `modules/multi_account/Constants.tsx` | YOU_ACCOUNT_ACTION_SHEET, CHOOSE_ACCOUNT, MANAGE_ACCOUNTS_MODAL | MultiAccountConstants |
-| 13430 | `modules/user/isStaffFromRawUser.tsx` | default | isStaffFromRawUser |
-| 13432 | `modules/multi_account/MultiAccountActionCreators.tsx` | validateMultiAccountTokens, switchAccount, moveAccount | MultiAccountActionCreators |
-| 13447 | `modules/chat_input/native/action_buttons/ChatInputRightActions.tsx` | displayName, default | ChatInputGiftButton |
-| 13481 | `design/components/Icon/native/redesign/generated/ChatWarningIcon.tsx` | ChatWarningIcon | ChatWarningIcon |
-| 13496 | `components_native/chat/ChatBeginningRow.tsx` | default | ChatBeginningRow (Remove anything: bot DM Mute / Deauthorize / Report Spam) |
-| 13558 | `design/components/Icon/native/redesign/generated/SoundboardIcon.tsx` | SoundboardIcon | SoundboardIcon (Voice channel options) |
-| 13560 | `design/components/Icon/native/redesign/generated/HeadphonesIcon.tsx` | HeadphonesIcon | HeadphonesIcon (Keep Bluetooth audio clear in calls, Listen along) |
-| 13563 | `design/components/Icon/native/redesign/generated/ImagesIcon.tsx` | ImagesIcon | ImagesIcon (Bring back Tenor GIFs) |
-| 13603 | `modules/premium/powerups/native/GuildPowerupsSinglePerkCard.tsx` | default | GuildPowerupsSinglePerkCard.tsx |
-| 13615 | `design/components/Icon/native/redesign/generated/BoostTier1Icon.tsx` | BoostTier1Icon | BoostTier1Icon |
-| 13652 | `design/components/Tabs/native/Tabs.native.tsx` | Tabs | Tabs (Remove anything: profile tab bar) |
-| 13653 | `design/components/Tabs/native/TabItem.native.tsx` | TabItem | TabItem (Remove anything) |
-| 13661 | `modules/user_profile/native/UserProfileAlertUtils.tsx` | confirmRemoveFriend, confirmCancelFriendRequest | UserProfileAlertUtils (Friend guard) |
-| 13690 | `modules/device/native/WakeLock.tsx` | requestLock, releaseLock | WakeLock (Keep screen awake) |
-| 13691 | `../discord_common/js/packages/rtn-codegen/js/NativeScreenWakeLockModule.tsx` | default | NativeScreenWakeLockModule (Keep screen awake) |
-| 13798 | `modules/accept_invite/native/InviteDetails.tsx` | ACCEPT, DECLINE, default | InviteDetails (Preview servers without joining: Preview button on the join screen) |
-| 13815 | `actions/HubActionCreators.tsx` | default | HubActionCreators.tsx |
-| 13871 | `design/components/Icon/native/redesign/generated/DoorExitIcon.tsx` | DoorExitIcon | DoorExitIcon |
-| 13932 | `design/components/Icon/native/redesign/generated/RefreshIcon.tsx` | RefreshIcon | RefreshIcon |
-| 14106 | `modules/app_icons/native/AppIconUtils.tsx` | fetchCurrentAppIcon, useCurrentAppIcon, setAppIcon | AppIconUtils (App icons) |
-| 14200 | `modules/guild_boosting/native/GuildBoostingUpsell.tsx` | default, FEATURES_PREMIUM_GUILD_USER | GuildBoostingUpsell (Hide upsells) |
-| 14202 | `design/components/Icon/native/redesign/generated/BoostTier3Icon.tsx` | BoostTier3Icon | BoostTier3Icon |
-| 14214 | `modules/guild_boosting/native/PremiumSubscriptionPricingUpsell.tsx` | default | PremiumSubscriptionPricingUpsell (Hide upsells) |
-| 14216 | `modules/guild_boosting/native/PremiumSubscriptionUpsell.tsx` | default | PremiumSubscriptionUpsell (Hide upsells) |
-| 14242 | `modules/premium/promotions/native/OutboundPromotionCard.tsx` | default | OutboundPromotionCard (Hide upsells) |
-| 14478 | `components_native/common/VolumeSlider.tsx` | default | VolumeSlider (Voice volume boost) |
-| 14479 | `design/components/Slider/native/Slider.native.tsx` | Slider | Slider (Listen along) |
-| 14483 | `modules/soundboard/SoundboardUtils.tsx` | canUseSoundboardSound, playSound | SoundboardUtils (Unlock soundboard) |
-| 14587 | `design/components/ThemeContextProvider/native/RootThemeContextProvider.native.tsx` | RootThemeContextProvider, DisableCustomTheme | RootThemeContextProvider (Custom themes re-keys its memoized context) |
-| 14655 | `design/components/Icon/native/redesign/generated/QuestsIcon.tsx` | QuestsIcon | QuestsIcon |
-| 14658 | `modules/collectibles/native/MobileShopButtonCoachmark.tsx` | default | MobileShopButtonCoachmark (Hide upsells) |
-| 14669 | `modules/guild_profile/native/components/GuildProfileCreateTagUpsell.tsx` | default | GuildProfileCreateTagUpsell (Hide upsells) |
-| 14678 | `design/components/Icon/native/redesign/generated/ShieldLockIcon.tsx` | ShieldLockIcon | ShieldLockIcon (View raw data) |
-| 14713 | `modules/voice_calls/native/components/OngoingCallTimer.tsx` | default | OngoingCallTimer (Live voice call timer) |
-| 14718 | `design/components/Icon/native/redesign/generated/PaperIcon.tsx` | PaperIcon | PaperIcon |
-| 14737 | `modules/main_tabs_v2/native/channel/header/PrivateChannelButtons.tsx` | default | PrivateChannelButtons (Remove anything: DM call / video / search) |
-| 14738 | `modules/media_engine/VideoGuardExperiment.tsx` | VideoGuardExperiment | VideoGuardExperiment (Unlock stream quality) |
-| 14740 | `modules/voice_calls/native/ConfirmStartCall.tsx` | confirmStartCall | ConfirmStartCall (Confirm before calling) |
-| 14745 | `design/components/Icon/native/redesign/generated/HomeIcon.tsx` | HomeIcon | HomeIcon (HypeSquad) |
-| 14747 | `modules/main_tabs_v2/native/channel/header/PrivateChannelHeader.tsx` | default | PrivateChannelHeader |
-| 14751 | `modules/group_dm/native/GroupDMNitroCapCoachmark.tsx` | default | GroupDMNitroCapCoachmark (Hide upsells) |
-| 14762 | `design/components/Icon/native/redesign/generated/VideoDenyIcon.tsx` | VideoDenyIcon | VideoDenyIcon (Remove anything) |
-| 14787 | `modules/media_viewer/native/components/overlay/MediaModalOverlayHeader.tsx` | MediaModalOverlayHeader | MediaModalOverlayHeader (Better media viewer) |
-| 14788 | `modules/media_viewer/native/components/overlay/MediaViewerOverlayButtonFavoriteGIF.tsx` | default | MediaViewerHeader |
-| 14823 | `modules/user_profile/native/UserProfileCustomStatusBubble.tsx` | default | UserProfileCustomStatusBubble (Remove anything: your status bubble) |
-| 14826 | `modules/custom_status/Constants.tsx` | PLAYING, LISTENING_TO, WATCHING | Custom status Constants (Status presets) |
-| 14829 | `modules/custom_status/setCustomStatus.tsx` | default | setCustomStatus (Status presets) |
-| 14836 | `modules/user_profile/native/UserProfilePrimaryInfo.tsx` | default, DisplayName, UserTagAndPronouns | UserProfileHeaderName |
-| 14839 | `modules/collectibles/native/OrbsBadgeCoachmark.tsx` | default, useOrbsBadgeCoachmark | OrbsBadgeCoachmark (Hide upsells) |
-| 14846 | `modules/user_profile/native/UserProfileAboutMeCard.tsx` | default, a6XYD9 | UserProfileAboutMeCard (Remove anything: Member Since dates) |
-| 14847 | `modules/profile_customization/native/BioText.tsx` | default | UserProfileBio |
-| 14860 | `modules/collectibles/native/ExpressiveNitroUpsell.tsx` | default | ExpressiveNitroUpsell (Hide Nitro and Shop upsells) |
-| 14861 | `modules/collectibles/native/ShopNitroUpsellPromoSheet.tsx` | default | ShopNitroUpsellPromoSheet (Hide upsells) |
-| 14936 | `modules/messages/native/renderer/row_data/embeds/coded_links/invite/FriendInvite.tsx` | createFriendInvite | FriendInvite (Direct friend invite links) |
-| 15022 | `design/components/Icon/native/redesign/generated/QuoteIcon.tsx` | QuoteIcon | QuoteIcon |
-| 15172 | `modules/masked_link/components/native/MaskedLinkModal.tsx` | default | MaskedLinkModal (Reveal masked links) |
-| 15176 | `design/components/Icon/native/redesign/generated/ChatSmileIcon.tsx` | ChatSmileIcon | ChatSmileIcon |
-| 15184 | `design/components/Icon/native/redesign/generated/EmbedIcon.tsx` | EmbedIcon | EmbedIcon (Fix link previews) |
-| 15388 | `modules/guild_action_sheet/native/components/GuildActionSheetActions.tsx` | GuildUnreadAction, GuildActionSheetSecondaryActions | GuildActionSheetActions (Remove anything: server menu rows) |
-| 15442 | `modules/guild/markGuildsAsRead.tsx` | default | markGuildsAsRead |
-| 15459 | `modules/guild_action_sheet/native/components/GuildActionSheetHeader.tsx` | default | GuildActionSheetHeader (Remove anything: Community Server pill) |
-| 15465 | `modules/guild_action_sheet/native/components/GuildActionSheetTabItems.tsx` | default | GuildActionSheetTabItems (Remove anything: Boost / Invite / Notifications) |
-| 15470 | `modules/guild_action_sheet/native/components/GuildActionSheetProgress.tsx` | default | GuildActionSheetJoinRequestRow |
-| 15473 | `modules/guild_action_sheet/native/components/GuildActionSheetEmojiSection.tsx` | default | GuildActionSheetEmojiSection (Remove anything: Server Emoji) |
-| 15532 | `design/components/TableRow/native/TableSliderRow.native.tsx` | TableSliderRow | TableSliderRow (Voice volume boost) |
-| 15532 | `design/components/TableRow/native/TableSliderRow.native.tsx` | TableSliderRow | TableSliderRow (Voice volume boost) |
-| 15538 | `design/components/ContextMenu/native/ContextMenuItem.native.tsx` | ContextMenuItem | ContextMenuItem (Remove anything: marks profile menu items) |
-| 15540 | `design/components/ContextMenu/native/ContextMenuPopout.native.tsx` | ContextMenuPopout | ContextMenuPopout |
-| 15556 | `modules/main_tabs_v2/native/shared_components/guild_channels/ChannelAnimationConstants.tsx` | CHANNEL_SPRING_CONFIG | ChannelAnimationConstants (Animation speed) |
-| 15582 | `modules/gateway/GatewaySocketSingleton.tsx` | handleIdentify, socket, localPresenceState | GatewaySocketSingleton |
-| 15615 | `modules/gateway/PauseGatewaySocket.tsx` | getIsPaused, setIsPaused | PauseGatewaySocket |
-| 15620 | `modules/gateway/LocalVoiceStateManager.tsx` | default | LocalVoiceStateManager (Fake deafen) |
-| 15639 | `modules/user_profile/native/UserProfileOverflowMenu.tsx` | default | UserProfileOverflowMenu (Remove anything: profile menu items) |
-| 15683 | `modules/guilds_bar/GuildMediaStateStore.tsx` | GuildMediaStateStore | GuildMediaStateStore (Hidden channels keeps its real VIEW_CHANNEL answers) |
-| 15727 | `modules/user_profile/notes/NoteStore.tsx` | default | NoteStore (Note indicators) |
-| 15745 | `stores/PrivateChannelReadStateStore.tsx` | default | PrivateChannelReadStateStore |
-| 15798 | `modules/collectibles/shop_this_look/native/ShopThisLookMarketingCoachmark.tsx` | default | ShopThisLookMarketingCoachmark (Hide upsells) |
-| 15821 | `design/components/Icon/native/redesign/generated/NewUserIcon.tsx` | NewUserIcon | NewUserIcon (Create a new account) |
-| 15843 | `modules/user_profile/native/UserProfileActivityVoiceChannelUsers.tsx` | default | UserProfileActivityVoiceChannelUsers |
-| 15844 | `modules/user_profile/native/UserProfileActivityButtons.tsx` | PlayOnSpotifyButton | UserProfileActivityButtons (Listen along) |
-| 15865 | `modules/user_profile/native/UserProfileNote.tsx` | default | UserProfileNote |
-| 15950 | `modules/user_profile/native/UserProfileConnections.tsx` | UserProfileAccountConnectionsCard | UserProfileConnections (Remove anything: Connections) |
-| 15979 | `modules/user_profile/native/UserProfileMutuals.tsx` | default | UserProfileMutuals (Remove anything: mutual servers) |
-| 15986 | `modules/user_profile/native/UserProfileContactButtons.tsx` | default | UserProfileContactButtons |
-| 15987 | `design/components/Icon/native/redesign/generated/UserClockIcon.tsx` | UserClockIcon | UserClockIcon (Custom idle) |
-| 15990 | `modules/user_profile/native/WishlistViewerCoachmark.tsx` | default | WishlistViewerCoachmark (Hide upsells) |
-| 16004 | `modules/message_request/MessageRequestUtils.tsx` | filterOutMessageRequestsAndSpam, filterOutMessageRequestsAndSpamById, isMessageRequestOrSpamRequest | MessageRequestUtils |
-| 16008 | `modules/client_themes/native/MobileThemesUtils.tsx` | isHexagonCampaignMobileTheme, isNitroGatedMobileTheme | MobileThemesUtils (Unlock Nitro themes 355.10 gate) |
-| 16090 | `modules/device/hasPerformanceForKrispFullband.tsx` | default | hasPerformanceForKrispFullband (Force Krisp fullband) |
-| 16097 | `modules/user_settings/voice/AudioSettingsPending.tsx` | updatePendingSettings | AudioSettingsPending (Voice volume boost) |
-| 16131 | `design/void/Status/native/Status.tsx` | default, StatusWithTyping | Status |
-| 16140 | `design/void/Avatar/native/Avatar.tsx` | default, AvatarSizes, getStatusSize | Avatar (Hide phone badge cutout mask) |
-| 16386 | `modules/notifications/native/NotificationTokenManager.tsx` | default | NotificationTokenManager |
-| 16527 | `modules/soundboard/getSoundboardSoundURL.tsx` | default | getSoundboardSoundURL (Unlock soundboard) |
-| 16540 | `components_native/AppContainer.tsx` | default | AppContainer (Remove anything) |
-| 16564 | `modules/settings/native/renderer/SettingHookHarness.tsx` | default, getCachedSettingTitle, getCachedSettingSearchTerms | SettingHookHarness (Remove anything: setting titles) |
-| 16565 | `modules/settings/native/renderer/stores/SettingBlocklistStore.tsx` | default | SettingBlocklistStore (Remove anything: redraws Settings) |
-| 16566 | `modules/user_settings/core/native/SettingsRendererConfig.tsx` | SETTING_RENDERER_CONFIG | SettingRendererConfig |
-| 16575 | `modules/user_profile/native/UserProfileUpsellButton.tsx` | default | UserProfileUpsellButton (Hide upsells) |
-| 16577 | `modules/user_profile/native/ProfileEditNitroUpsellRow.tsx` | default | ProfileEditNitroUpsellRow (Hide upsells) |
-| 16646 | `modules/user_profile/native/UserProfileUpsellCard.tsx` | default | UserProfileUpsellCard (Hide upsells) |
-| 16681 | `modules/user_profile/native/UserProfileFloatingUpsell.tsx` | default | UserProfileFloatingUpsell (Hide upsells) |
-| 16682 | `modules/user_profile/native/UserProfileUpsellCardV2.tsx` | default | UserProfileUpsellCardV2 (Hide upsells) |
-| 16731 | `modules/user_profile/native/UserProfilePremiumTryItOutUpsell.tsx` | default | UserProfilePremiumTryItOutUpsell (Hide upsells) |
-| 16733 | `modules/user_profile/native/UserProfilePremiumUpsellCard.tsx` | UserProfilePremiumUpsellCard | UserProfilePremiumUpsellCard (Hide upsells) |
-| 16751 | `modules/settings/native/renderer/SettingListRenderer.tsx` | SettingsList, SearchableSettingsList | SettingsList |
-| 16753 | `modules/settings/native/renderer/SettingRenderer.tsx` | GuildSelectDefaultIcon, renderSettingItem, renderSettingSearchResultItem, renderSettingSearchResultPlaceholderItem | SettingRenderer (Remove anything: marks Settings rows) |
-| 16754 | `modules/settings/native/renderer/SettingRendererUtils.tsx` | onRouteSettingOnPress, getSettingTitle, getSettingSearchableTitles | SettingScreens |
-| 16849 | `modules/auth_sessions/AuthSessionsStore.tsx` | default | AuthSessionsStore (Force notifications) |
-| 16927 | `actions/ConsentActionCreators.tsx` | setConsents | ConsentActionCreators (Badge Completer) |
-| 16966 | `design/components/Icon/native/redesign/generated/ChatCheckIcon.tsx` | ChatCheckIcon | ChatCheckIcon |
-| 17044 | `design/components/Icon/native/redesign/generated/LaptopPhoneIcon.tsx` | LaptopPhoneIcon | LaptopPhoneIcon |
-| 17047 | `modules/auth_sessions/AuthSessionsActionCreators.tsx` | fetchAuthSessions | AuthSessionsActionCreators (Force notifications) |
-| 17101 | `design/components/Icon/native/redesign/generated/FiltersHorizontalIcon.tsx` | FiltersHorizontalIcon | FiltersHorizontalIcon (translate bar, #82) |
-| 17142 | `design/components/Icon/native/redesign/generated/FullscreenEnterIcon.tsx` | FullscreenEnterIcon | FullscreenEnterIcon (Load full-quality images) |
-| 17149 | `modules/quests/native/AdvertiserCtaBanner.tsx` | default | AdvertiserCtaBanner (Hide upsells) |
-| 17180 | `modules/collectibles/native/useAndroidUnsyncedFilter.tsx` | useAndroidUnsyncedFilter | useAndroidUnsyncedFilter (Shop card passthrough) |
-| 17235 | `modules/quests/native/QuestHooks.native.tsx` | useMobileQuestDockHeight, useMobileQuestDock, useIsMobileQuestDockVisibleToUser | useMobileQuestDock |
-| 17237 | `modules/quests/native/PlayableAnalytics.tsx` | trackPlayableEvent | PlayableAnalytics (Performance boost) |
-| 17244 | `modules/main_tabs_v2/native/you_bar/YouBarConstants.tsx` | CONNECTION_BANNER_HEIGHT, YOU_BAR_SPRING_CONFIG, YOU_BAR_PADDING | YouBarConstants |
-| 17256 | `design/components/Icon/native/redesign/generated/UndoIcon.tsx` | UndoIcon | UndoIcon (Remove anything: bring everything back) |
-| 17318 | `modules/quests/native/QuestBottomSheet/QuestBottomSheetTaskSelect.tsx` | default | QuestBottomSheetTaskSelect.tsx |
-| 17334 | `modules/client_themes/ClientThemesBackgroundActionCreators.tsx` | updateBackgroundGradientPreset, resetPreviewClientTheme | ClientThemesBackgroundActionCreators (Unlock Nitro themes) |
-| 17339 | `modules/quests/native/QuestDock/QuestDock.tsx` | PENDING, SUCCEEDED, FAILED | QuestDock |
-| 17434 | `modules/user_settings/defs/native/StreamOutputVolumeSetting.tsx` | default | StreamOutputVolumeSetting (Voice volume boost) |
-| 17434 | `modules/user_settings/defs/native/StreamOutputVolumeSetting.tsx` | default | StreamOutputVolumeSetting (Voice volume boost) |
-| 17444 | `design/components/Icon/native/redesign/generated/PaintPaletteIcon.tsx` | PaintPaletteIcon | PaintPaletteIcon |
-| 17450 | `modules/user_settings/appearance/native/SettingsAppearanceThemePickerScreen.tsx` | default | Theme picker (Unlock Nitro themes) |
-| 17500 | `design/components/Icon/native/redesign/generated/CircleMinusIcon.tsx` | CircleMinusIcon | CircleMinusIcon (Hide extra buttons) |
-| 17539 | `design/components/Icon/native/redesign/generated/EyeDropperIcon.tsx` | EyeDropperIcon | EyeDropperIcon |
-| 17610 | `modules/user_settings/defs/native/AutoplayGifSetting.tsx` | default | AutoplayGifSetting (Performance Booster) |
-| 17611 | `modules/user_settings/defs/native/AnimateEmojiSetting.tsx` | default | AnimateEmojiSetting (Performance Booster) |
-| 17726 | `modules/user_settings/app_icon/native/UserSettingsAppIcons.tsx` | default | UserSettingsAppIcons |
-| 17727 | `modules/app_icons/native/AppIconRows.tsx` | default | AppIconRows |
-| 17732 | `modules/user_settings/defs/native/DeveloperModeSetting.tsx` | default | DeveloperModeSetting (Enhanced Developer Mode) |
-| 17763 | `design/components/Icon/native/redesign/generated/WrenchIcon.tsx` | WrenchIcon | WrenchIcon (Advanced group) |
-| 17786 | `design/components/Icon/native/redesign/generated/BeakerIcon.tsx` | BeakerIcon | BeakerIcon (Experimental chip) |
-| 17820 | `design/components/Icon/native/redesign/generated/DoubleCheckmarkIcon.tsx` | DoubleCheckmarkIcon | DoubleCheckmarkIcon |
-| 17867 | `design/components/Icon/native/redesign/generated/LettersIcon.tsx` | LettersIcon | LettersIcon |
-| 17910 | `modules/virtual_currency/native/BalanceWidgetMenu.tsx` | default | BalanceWidgetMenu (Remove anything: Orbs Balance) |
-| 17956 | `modules/user_settings/defs/native/PhoenixSetting.tsx` | default | PhoenixSetting (#55) |
-| 17957 | `modules/user_settings/phoenix_launch/PhoenixSwitchEntrypointExperiment.tsx` | default | PhoenixSwitchEntrypointExperiment (#55) |
-| 17958 | `modules/user_settings/phoenix_launch/native/PhoenixEntrypoint.tsx` | useIsPhoenixEntrypointVisible | PhoenixEntrypoint (#55) |
-| 17959 | `modules/user_settings/phoenix_launch/native/PhoenixLaunchState.tsx` | getPhoenixLaunchNativeState, useShouldLaunchPhoenix, useIsPhoenixInstalled | PhoenixLaunchState (#55) |
-| 17960 | `../discord_common/js/packages/rtn-codegen/js/NativePhoenixLaunchModule.tsx` | default | NativePhoenixLaunchModule (#55) |
-| 17961 | `modules/user_settings/phoenix_launch/LaunchClient.tsx` | LaunchClient, toLaunchClient | LaunchClient (#55) |
-| 17967 | `design/components/Icon/native/redesign/generated/HashmarkIcon.tsx` | HashmarkIcon | HashmarkIcon |
-| 17970 | `design/components/Icon/native/redesign/generated/BugIcon.tsx` | BugIcon | BugIcon |
-| 18031 | `design/components/Icon/native/redesign/generated/SparklesIcon.tsx` | SparklesIcon | SparklesIcon (Unlock Nitro themes) |
-| 18072 | `modules/collectibles/hooks/useMaybeFetchShopHome.tsx` | useMaybeFetchCollectiblesShopHome | useMaybeFetchShopHome (Shop resilience) |
-| 18083 | `modules/collectibles/native/CollectiblesShopFeaturedPage.tsx` | default | CollectiblesShopFeaturedPage (Shop resilience) |
-| 18095 | `modules/collectibles/native/FeaturedFirstCardCoachmarkAnchor.tsx` | default | FeaturedFirstCardCoachmarkAnchor (Hide upsells) |
-| 18096 | `modules/collectibles/native/WishlistButtonCoachmark.tsx` | default | WishlistButtonCoachmark (Hide upsells) |
-| 18113 | `modules/collectibles/native/ShopFlashList.tsx` | default | ShopFlashList (Shop resilience) |
-| 18114 | `modules/collectibles/native/CollectiblesShopOrbsPage.tsx` | default | CollectiblesShopOrbsPage (Shop resilience) |
-| 18228 | `modules/main_tabs_v2/native/NavigationConstants.tsx` | StackNavigationAnimationSettings | NavigationConstants (Animation speed) |
-| 18230 | `modules/auth/native/components/Auth.tsx` | default, TrackRegistrationContext | Auth & TrackRegistrationContext (Account switcher) |
-| 18232 | `modules/auth/native/RegistrationStepsUtils.tsx` | getAllAuthScreens | RegistrationStepsUtils (Account switcher) |
-| 18233 | `modules/auth/native/RegistrationUIStore.tsx` | resetRegistration | RegistrationUIStore (Account switcher) |
-| 18240 | `modules/auth/native/RegistrationUtils.tsx` | BackButtonWithTracking, getTrackRegTransition | RegistrationUtils (Account switcher) |
-| 18243 | `modules/auth/register.tsx` | default, registerFull | register (Account switcher) |
-| 18301 | `modules/panels/native/PanelsConfig.tsx` | SIDE_PANEL_OPEN_DURATION_MS, SIDE_PANEL_CLOSE_DURATION_MS, DEFAULT_PANELS_ANIMATION_CONFIG, ANDROID_PANELS_ANIMATION_CONFIG | PanelsConfig (Animation speed) |
-| 18319 | `modules/home_drawer/native/HomeDrawerAnimations.tsx` | HOME_DRAWER_SETTLE_TIMING, HOME_DRAWER_FLING_THROW_TIMING, HOME_DRAWER_FLING_RETURN_TIMING | HomeDrawerAnimations (Animation speed) |
-| 18324 | `modules/home_drawer/native/useHomeDrawerGesture.tsx` | HOME_DRAWER_FLING_PHYSICS | useHomeDrawerGesture (Animation speed) |
-| 18328 | `modules/main_tabs_v2/native/tabs/messages/useMessagesSpecs.tsx` | default, headerSize | useMessagesSpecs (Remove anything: Messages header closes up) |
-| 18329 | `modules/main_tabs_v2/native/tabs/messages/MessagesHeader.tsx` | default, getMessagesHeaderHeight | MessagesHeader (Remove anything: Messages tab buttons) |
-| 18330 | `modules/main_tabs_v2/native/shared_components/MessageRequestsButton.tsx` | default | MessageRequestsButton (Remove anything: message requests) |
-| 18337 | `modules/main_tabs_v2/native/tabs/messages/items/channel/MessagesItemChannelContent.tsx` | default | MessagesItemChannelContent |
-| 18364 | `modules/main_tabs_v2/native/shared_components/happening_now/useHappeningNowData.tsx` | HappeningNowItem, MemberListRowTypes | useHappeningNowData (Hidden channels keeps its real VIEW_CHANNEL answers) |
-| 18384 | `design/components/Icon/native/redesign/generated/SpotifyNeutralIcon.tsx` | SpotifyNeutralIcon | SpotifyNeutralIcon (Fix link previews) |
-| 18417 | `modules/threads/native/components/ThreadLongPressActionSheet.tsx` | default | ThreadLongPressActionSheet (View raw data menu row) |
-| 18433 | `modules/channel_list_v2/native/RedesignGuildHeader.tsx` | useRedesignGuildHeaderHeight | RedesignGuildHeader (Remove anything: channel list header closes up) |
-| 18435 | `modules/channel_list_v2/native/components/ChannelListStickyHeader.tsx` | default | ChannelListStickyHeader (Remove anything: member count / Community) |
-| 18518 | `design/components/Icon/native/redesign/generated/BoostTier2Icon.tsx` | BoostTier2Icon | BoostTier2Icon |
-| 18530 | `modules/guild_sidebar/native/ChannelInfo.tsx` | default | ChannelInfo |
-| 18665 | `modules/guilds_bar/native/GuildsBarConstants.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | FastListRenderSections |
-| 18669 | `modules/guilds_bar/native/utils/getGuildsBarGuildMenuItems.tsx` | default | getGuildsBarGuildMenuItems (Server info menu row) |
-| 18675 | `modules/guilds_bar/native/hooks/useGuildsBarProps.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | useGuildsBarProps |
-| 18748 | `modules/checkpoint/native/useCheckpointRelaunchCoachmark.tsx` | useIsCheckpointRelaunchCoachmarkEligible, useCheckpointRelaunchCoachmarkProps | useCheckpointRelaunchCoachmark (Hide upsells) |
-| 18749 | `modules/checkpoint/useIsCheckpointRelaunchCoachmarkEligible.tsx` | useIsCheckpointRelaunchCoachmarkEligible | useIsCheckpointRelaunchCoachmarkEligible (Hide upsells) |
-| 18757 | `modules/main_tabs_v2/native/tabs/you/utils/showYouAccountActionSheet.tsx` | showYouAccountActionSheet | showYouAccountActionSheet |
-| 18762 | `modules/multi_account/native/openManageAccountsModal.tsx` | default | openManageAccountsModal |
-| 18763 | `modules/multi_account/native/ManageAccountsModal.tsx` | default | ManageAccountsModal (Account switcher) |
-| 18764 | `modules/multi_account/native/ManageAccountsConstants.tsx` | MANAGE_ACCOUNTS, LOGIN, ACCOUNT_DISABLED_OR_DELETION_SCHEDULED | ManageAccountsConstants |
-| 18779 | `modules/main_tabs_v2/native/you_bar/YouBarButton.tsx` | default, YouBarButtonIcon, YouBarButtonContainer | YouBarButton |
-| 18782 | `modules/main_tabs_v2/native/you_bar/YouBarNotificationsButton.tsx` | default | YouBarButtons |
-| 18819 | - | canSetVoiceChannelStatus | VoiceChannelStatusPermissions (Voice channel status editor) |
-| 18867 | `modules/soundboard/useSoundboardSoundPlayer.native.tsx` | default | useSoundboardSoundPlayer (Unlock soundboard) |
-| 18869 | `modules/soundboard/native/utils/useSoundboardSoundLock.tsx` | useSoundboardSoundLock | useSoundboardSoundLock (Unlock soundboard) |
-| 18873 | `modules/premium/roadblocks/native/views/PremiumSoundboardFeatureUpsell.tsx` | default | PremiumSoundboardFeatureUpsell (Unlock soundboard banner) |
-| 18965 | `design/components/Icon/native/redesign/generated/PaintbrushThinIcon.tsx` | PaintbrushThinIcon | PaintbrushThinIcon |
-| 19128 | `design/components/Icon/native/redesign/generated/ImagePlusIcon.tsx` | ImagePlusIcon | ImagePlusIcon |
+| 13157 | `design/components/Icon/native/redesign/generated/ArrowsUpDownIcon.tsx` | ArrowsUpDownIcon | ArrowsUpDownIcon |
+| 13230 | `modules/chat_input/native/action_buttons/ChatInputActions.tsx` | displayName, default | ChatInputSendAndGiftButton |
+| 13235 | `modules/media_keyboard/native/MediaKeyboardButtonIcon.tsx` | MediaKeyboardButtonIcon | MediaKeyboardButtonIcon (Remove anything: attach button) |
+| 13236 | `modules/chat_input/native/action_buttons/ChatInputActionButtonApps.tsx` | default | ChatInputActionButtonApps (Remove anything: Apps button) |
+| 13240 | `modules/chat_input/native/action_buttons/ChatInputActionButtonGiftOrThread.tsx` | default | ChatInputActionButtonGiftOrThread (Remove anything: gift/thread button) |
+| 13248 | `modules/chat_input/native/ChatInputNativeComponent.tsx` | displayName, default | ChatInputNativeComponent (Tap mentions to open profiles; Expand the message bar) |
+| 13253 | `modules/chat_input/native/accessories/ChatInputSendButton.tsx` | default | ChatInputSendButton (Remove anything: canSendVoiceMessage) |
+| 13254 | `modules/voice_messages/native/components/VoiceMessageButton.tsx` | default | VoiceMessageButton (Remove anything: voice message button) |
+| 13255 | `modules/voice_messages/native/VoiceMessageUtils.tsx` | endAudioRecording | VoiceMessageUtils (Prevent voice note cancel) |
+| 13266 | `components_native/chat/JumpToPresentButton.tsx` | default | JumpToPresentButton |
+| 13267 | `modules/chat_input/native/ChatFloatingNavButton.tsx` | default | JumpToPresentPill |
+| 13280 | `modules/double_tap_to_react/native/DoubleTapToReactChatInputBanner.tsx` | DoubleTapToReactChatInputBanner | DoubleTapToReactChatInputBanner |
+| 13287 | `modules/channel_list_v2/native/components/GuildSearchAndInvite.tsx` | default | GuildSearchAndInvite (Remove anything: Search / Invite / Events) |
+| 13347 | `design/components/Icon/native/redesign/generated/TiktokNeutralIcon.tsx` | TiktokNeutralIcon | TiktokNeutralIcon (Fix link previews) |
+| 13422 | `lib/pushnotification/PushNotification.tsx` | default | PushNotification |
+| 13428 | `actions/native/PushNotificationActionCreators.tsx` | default, setPushPermissionState | PushNotificationActionCreators |
+| 13429 | `modules/multi_account/MultiAccountStore.tsx` | INVALID, VALIDATING, VALID | MultiAccountStore |
+| 13430 | `modules/multi_account/Constants.tsx` | YOU_ACCOUNT_ACTION_SHEET, CHOOSE_ACCOUNT, MANAGE_ACCOUNTS_MODAL | MultiAccountConstants |
+| 13431 | `modules/user/isStaffFromRawUser.tsx` | default | isStaffFromRawUser |
+| 13433 | `modules/multi_account/MultiAccountActionCreators.tsx` | validateMultiAccountTokens, switchAccount, moveAccount | MultiAccountActionCreators |
+| 13448 | `modules/chat_input/native/action_buttons/ChatInputRightActions.tsx` | displayName, default | ChatInputGiftButton |
+| 13482 | `design/components/Icon/native/redesign/generated/ChatWarningIcon.tsx` | ChatWarningIcon | ChatWarningIcon |
+| 13497 | `components_native/chat/ChatBeginningRow.tsx` | default | ChatBeginningRow (Remove anything: bot DM Mute / Deauthorize / Report Spam) |
+| 13559 | `design/components/Icon/native/redesign/generated/SoundboardIcon.tsx` | SoundboardIcon | SoundboardIcon (Voice channel options) |
+| 13561 | `design/components/Icon/native/redesign/generated/HeadphonesIcon.tsx` | HeadphonesIcon | HeadphonesIcon (Keep Bluetooth audio clear in calls, Listen along) |
+| 13564 | `design/components/Icon/native/redesign/generated/ImagesIcon.tsx` | ImagesIcon | ImagesIcon (Bring back Tenor GIFs) |
+| 13604 | `modules/premium/powerups/native/GuildPowerupsSinglePerkCard.tsx` | default | GuildPowerupsSinglePerkCard.tsx |
+| 13616 | `design/components/Icon/native/redesign/generated/BoostTier1Icon.tsx` | BoostTier1Icon | BoostTier1Icon |
+| 13653 | `design/components/Tabs/native/Tabs.native.tsx` | Tabs | Tabs (Remove anything: profile tab bar) |
+| 13654 | `design/components/Tabs/native/TabItem.native.tsx` | TabItem | TabItem (Remove anything) |
+| 13662 | `modules/user_profile/native/UserProfileAlertUtils.tsx` | confirmRemoveFriend, confirmCancelFriendRequest | UserProfileAlertUtils (Friend guard) |
+| 13691 | `modules/device/native/WakeLock.tsx` | requestLock, releaseLock | WakeLock (Keep screen awake) |
+| 13692 | `../discord_common/js/packages/rtn-codegen/js/NativeScreenWakeLockModule.tsx` | default | NativeScreenWakeLockModule (Keep screen awake) |
+| 13799 | `modules/accept_invite/native/InviteDetails.tsx` | ACCEPT, DECLINE, default | InviteDetails (Preview servers without joining: Preview button on the join screen) |
+| 13816 | `actions/HubActionCreators.tsx` | default | HubActionCreators.tsx |
+| 13872 | `design/components/Icon/native/redesign/generated/DoorExitIcon.tsx` | DoorExitIcon | DoorExitIcon |
+| 13933 | `design/components/Icon/native/redesign/generated/RefreshIcon.tsx` | RefreshIcon | RefreshIcon |
+| 14107 | `modules/app_icons/native/AppIconUtils.tsx` | fetchCurrentAppIcon, useCurrentAppIcon, setAppIcon | AppIconUtils (App icons) |
+| 14201 | `modules/guild_boosting/native/GuildBoostingUpsell.tsx` | default, FEATURES_PREMIUM_GUILD_USER | GuildBoostingUpsell (Hide upsells) |
+| 14203 | `design/components/Icon/native/redesign/generated/BoostTier3Icon.tsx` | BoostTier3Icon | BoostTier3Icon |
+| 14215 | `modules/guild_boosting/native/PremiumSubscriptionPricingUpsell.tsx` | default | PremiumSubscriptionPricingUpsell (Hide upsells) |
+| 14217 | `modules/guild_boosting/native/PremiumSubscriptionUpsell.tsx` | default | PremiumSubscriptionUpsell (Hide upsells) |
+| 14243 | `modules/premium/promotions/native/OutboundPromotionCard.tsx` | default | OutboundPromotionCard (Hide upsells) |
+| 14479 | `components_native/common/VolumeSlider.tsx` | default | VolumeSlider (Voice volume boost) |
+| 14480 | `design/components/Slider/native/Slider.native.tsx` | Slider | Slider (Listen along) |
+| 14484 | `modules/soundboard/SoundboardUtils.tsx` | canUseSoundboardSound, playSound | SoundboardUtils (Unlock soundboard) |
+| 14588 | `design/components/ThemeContextProvider/native/RootThemeContextProvider.native.tsx` | RootThemeContextProvider, DisableCustomTheme | RootThemeContextProvider (Custom themes re-keys its memoized context) |
+| 14656 | `design/components/Icon/native/redesign/generated/QuestsIcon.tsx` | QuestsIcon | QuestsIcon |
+| 14659 | `modules/collectibles/native/MobileShopButtonCoachmark.tsx` | default | MobileShopButtonCoachmark (Hide upsells) |
+| 14670 | `modules/guild_profile/native/components/GuildProfileCreateTagUpsell.tsx` | default | GuildProfileCreateTagUpsell (Hide upsells) |
+| 14679 | `design/components/Icon/native/redesign/generated/ShieldLockIcon.tsx` | ShieldLockIcon | ShieldLockIcon (View raw data) |
+| 14714 | `modules/voice_calls/native/components/OngoingCallTimer.tsx` | default | OngoingCallTimer (Live voice call timer) |
+| 14719 | `design/components/Icon/native/redesign/generated/PaperIcon.tsx` | PaperIcon | PaperIcon |
+| 14738 | `modules/main_tabs_v2/native/channel/header/PrivateChannelButtons.tsx` | default | PrivateChannelButtons (Remove anything: DM call / video / search) |
+| 14739 | `modules/media_engine/VideoGuardExperiment.tsx` | VideoGuardExperiment | VideoGuardExperiment (Unlock stream quality) |
+| 14741 | `modules/voice_calls/native/ConfirmStartCall.tsx` | confirmStartCall | ConfirmStartCall (Confirm before calling) |
+| 14746 | `design/components/Icon/native/redesign/generated/HomeIcon.tsx` | HomeIcon | HomeIcon (HypeSquad) |
+| 14748 | `modules/main_tabs_v2/native/channel/header/PrivateChannelHeader.tsx` | default | PrivateChannelHeader |
+| 14752 | `modules/group_dm/native/GroupDMNitroCapCoachmark.tsx` | default | GroupDMNitroCapCoachmark (Hide upsells) |
+| 14763 | `design/components/Icon/native/redesign/generated/VideoDenyIcon.tsx` | VideoDenyIcon | VideoDenyIcon (Remove anything) |
+| 14788 | `modules/media_viewer/native/components/overlay/MediaModalOverlayHeader.tsx` | MediaModalOverlayHeader | MediaModalOverlayHeader (Better media viewer) |
+| 14789 | `modules/media_viewer/native/components/overlay/MediaViewerOverlayButtonFavoriteGIF.tsx` | default | MediaViewerHeader |
+| 14824 | `modules/user_profile/native/UserProfileCustomStatusBubble.tsx` | default | UserProfileCustomStatusBubble (Remove anything: your status bubble) |
+| 14827 | `modules/custom_status/Constants.tsx` | PLAYING, LISTENING_TO, WATCHING | Custom status Constants (Status presets) |
+| 14830 | `modules/custom_status/setCustomStatus.tsx` | default | setCustomStatus (Status presets) |
+| 14837 | `modules/user_profile/native/UserProfilePrimaryInfo.tsx` | default, DisplayName, UserTagAndPronouns | UserProfileHeaderName |
+| 14840 | `modules/collectibles/native/OrbsBadgeCoachmark.tsx` | default, useOrbsBadgeCoachmark | OrbsBadgeCoachmark (Hide upsells) |
+| 14847 | `modules/user_profile/native/UserProfileAboutMeCard.tsx` | default, a6XYD9 | UserProfileAboutMeCard (Remove anything: Member Since dates) |
+| 14848 | `modules/profile_customization/native/BioText.tsx` | default | UserProfileBio |
+| 14861 | `modules/collectibles/native/ExpressiveNitroUpsell.tsx` | default | ExpressiveNitroUpsell (Hide Nitro and Shop upsells) |
+| 14862 | `modules/collectibles/native/ShopNitroUpsellPromoSheet.tsx` | default | ShopNitroUpsellPromoSheet (Hide upsells) |
+| 14937 | `modules/messages/native/renderer/row_data/embeds/coded_links/invite/FriendInvite.tsx` | createFriendInvite | FriendInvite (Direct friend invite links) |
+| 15023 | `design/components/Icon/native/redesign/generated/QuoteIcon.tsx` | QuoteIcon | QuoteIcon |
+| 15173 | `modules/masked_link/components/native/MaskedLinkModal.tsx` | default | MaskedLinkModal (Reveal masked links) |
+| 15177 | `design/components/Icon/native/redesign/generated/ChatSmileIcon.tsx` | ChatSmileIcon | ChatSmileIcon |
+| 15185 | `design/components/Icon/native/redesign/generated/EmbedIcon.tsx` | EmbedIcon | EmbedIcon (Fix link previews) |
+| 15389 | `modules/guild_action_sheet/native/components/GuildActionSheetActions.tsx` | GuildUnreadAction, GuildActionSheetSecondaryActions | GuildActionSheetActions (Remove anything: server menu rows) |
+| 15443 | `modules/guild/markGuildsAsRead.tsx` | default | markGuildsAsRead |
+| 15460 | `modules/guild_action_sheet/native/components/GuildActionSheetHeader.tsx` | default | GuildActionSheetHeader (Remove anything: Community Server pill) |
+| 15466 | `modules/guild_action_sheet/native/components/GuildActionSheetTabItems.tsx` | default | GuildActionSheetTabItems (Remove anything: Boost / Invite / Notifications) |
+| 15471 | `modules/guild_action_sheet/native/components/GuildActionSheetProgress.tsx` | default | GuildActionSheetJoinRequestRow |
+| 15474 | `modules/guild_action_sheet/native/components/GuildActionSheetEmojiSection.tsx` | default | GuildActionSheetEmojiSection (Remove anything: Server Emoji) |
+| 15533 | `design/components/TableRow/native/TableSliderRow.native.tsx` | TableSliderRow | TableSliderRow (Voice volume boost) |
+| 15533 | `design/components/TableRow/native/TableSliderRow.native.tsx` | TableSliderRow | TableSliderRow (Voice volume boost) |
+| 15539 | `design/components/ContextMenu/native/ContextMenuItem.native.tsx` | ContextMenuItem | ContextMenuItem (Remove anything: marks profile menu items) |
+| 15541 | `design/components/ContextMenu/native/ContextMenuPopout.native.tsx` | ContextMenuPopout | ContextMenuPopout |
+| 15557 | `modules/main_tabs_v2/native/shared_components/guild_channels/ChannelAnimationConstants.tsx` | CHANNEL_SPRING_CONFIG | ChannelAnimationConstants (Animation speed) |
+| 15583 | `modules/gateway/GatewaySocketSingleton.tsx` | handleIdentify, socket, localPresenceState | GatewaySocketSingleton |
+| 15616 | `modules/gateway/PauseGatewaySocket.tsx` | getIsPaused, setIsPaused | PauseGatewaySocket |
+| 15621 | `modules/gateway/LocalVoiceStateManager.tsx` | default | LocalVoiceStateManager (Fake deafen) |
+| 15684 | `modules/guilds_bar/GuildMediaStateStore.tsx` | GuildMediaStateStore | GuildMediaStateStore (Hidden channels keeps its real VIEW_CHANNEL answers) |
+| 15728 | `modules/user_profile/notes/NoteStore.tsx` | default | NoteStore (Note indicators) |
+| 15746 | `stores/PrivateChannelReadStateStore.tsx` | default | PrivateChannelReadStateStore |
+| 15773 | `modules/user_profile/native/UserProfileOverflowMenu.tsx` | default | UserProfileOverflowMenu (Remove anything: profile menu items) |
+| 15799 | `modules/collectibles/shop_this_look/native/ShopThisLookMarketingCoachmark.tsx` | default | ShopThisLookMarketingCoachmark (Hide upsells) |
+| 15822 | `design/components/Icon/native/redesign/generated/NewUserIcon.tsx` | NewUserIcon | NewUserIcon (Create a new account) |
+| 15844 | `modules/user_profile/native/UserProfileActivityVoiceChannelUsers.tsx` | default | UserProfileActivityVoiceChannelUsers |
+| 15845 | `modules/user_profile/native/UserProfileActivityButtons.tsx` | PlayOnSpotifyButton | UserProfileActivityButtons (Listen along) |
+| 15866 | `modules/user_profile/native/UserProfileNote.tsx` | default | UserProfileNote |
+| 15951 | `modules/user_profile/native/UserProfileConnections.tsx` | UserProfileAccountConnectionsCard | UserProfileConnections (Remove anything: Connections) |
+| 15980 | `modules/user_profile/native/UserProfileMutuals.tsx` | default | UserProfileMutuals (Remove anything: mutual servers) |
+| 15987 | `modules/user_profile/native/UserProfileContactButtons.tsx` | default | UserProfileContactButtons |
+| 15988 | `design/components/Icon/native/redesign/generated/UserClockIcon.tsx` | UserClockIcon | UserClockIcon (Custom idle) |
+| 15991 | `modules/user_profile/native/WishlistViewerCoachmark.tsx` | default | WishlistViewerCoachmark (Hide upsells) |
+| 16005 | `modules/message_request/MessageRequestUtils.tsx` | filterOutMessageRequestsAndSpam, filterOutMessageRequestsAndSpamById, isMessageRequestOrSpamRequest | MessageRequestUtils |
+| 16009 | `modules/client_themes/native/MobileThemesUtils.tsx` | isHexagonCampaignMobileTheme, isNitroGatedMobileTheme | MobileThemesUtils (Unlock Nitro themes 355.10 gate) |
+| 16091 | `modules/device/hasPerformanceForKrispFullband.tsx` | default | hasPerformanceForKrispFullband (Force Krisp fullband) |
+| 16098 | `modules/user_settings/voice/AudioSettingsPending.tsx` | updatePendingSettings | AudioSettingsPending (Voice volume boost) |
+| 16132 | `design/void/Status/native/Status.tsx` | default, StatusWithTyping | Status |
+| 16141 | `design/void/Avatar/native/Avatar.tsx` | default, AvatarSizes, getStatusSize | Avatar (Hide phone badge cutout mask) |
+| 16387 | `modules/notifications/native/NotificationTokenManager.tsx` | default | NotificationTokenManager |
+| 16528 | `modules/soundboard/getSoundboardSoundURL.tsx` | default | getSoundboardSoundURL (Unlock soundboard) |
+| 16541 | `components_native/AppContainer.tsx` | default | AppContainer (Remove anything) |
+| 16565 | `modules/settings/native/renderer/SettingHookHarness.tsx` | default, getCachedSettingTitle, getCachedSettingSearchTerms | SettingHookHarness (Remove anything: setting titles) |
+| 16566 | `modules/settings/native/renderer/stores/SettingBlocklistStore.tsx` | default | SettingBlocklistStore (Remove anything: redraws Settings) |
+| 16567 | `modules/user_settings/core/native/SettingsRendererConfig.tsx` | SETTING_RENDERER_CONFIG | SettingRendererConfig |
+| 16576 | `modules/user_profile/native/UserProfileUpsellButton.tsx` | default | UserProfileUpsellButton (Hide upsells) |
+| 16578 | `modules/user_profile/native/ProfileEditNitroUpsellRow.tsx` | default | ProfileEditNitroUpsellRow (Hide upsells) |
+| 16647 | `modules/user_profile/native/UserProfileUpsellCard.tsx` | default | UserProfileUpsellCard (Hide upsells) |
+| 16682 | `modules/user_profile/native/UserProfileFloatingUpsell.tsx` | default | UserProfileFloatingUpsell (Hide upsells) |
+| 16683 | `modules/user_profile/native/UserProfileUpsellCardV2.tsx` | default | UserProfileUpsellCardV2 (Hide upsells) |
+| 16732 | `modules/user_profile/native/UserProfilePremiumTryItOutUpsell.tsx` | default | UserProfilePremiumTryItOutUpsell (Hide upsells) |
+| 16734 | `modules/user_profile/native/UserProfilePremiumUpsellCard.tsx` | UserProfilePremiumUpsellCard | UserProfilePremiumUpsellCard (Hide upsells) |
+| 16752 | `modules/settings/native/renderer/SettingListRenderer.tsx` | SettingsList, SearchableSettingsList | SettingsList |
+| 16754 | `modules/settings/native/renderer/SettingRenderer.tsx` | GuildSelectDefaultIcon, renderSettingItem, renderSettingSearchResultItem, renderSettingSearchResultPlaceholderItem | SettingRenderer (Remove anything: marks Settings rows) |
+| 16755 | `modules/settings/native/renderer/SettingRendererUtils.tsx` | onRouteSettingOnPress, getSettingTitle, getSettingSearchableTitles | SettingScreens |
+| 16850 | `modules/auth_sessions/AuthSessionsStore.tsx` | default | AuthSessionsStore (Force notifications) |
+| 16928 | `actions/ConsentActionCreators.tsx` | setConsents | ConsentActionCreators (Badge Completer) |
+| 16967 | `design/components/Icon/native/redesign/generated/ChatCheckIcon.tsx` | ChatCheckIcon | ChatCheckIcon |
+| 17045 | `design/components/Icon/native/redesign/generated/LaptopPhoneIcon.tsx` | LaptopPhoneIcon | LaptopPhoneIcon |
+| 17048 | `modules/auth_sessions/AuthSessionsActionCreators.tsx` | fetchAuthSessions | AuthSessionsActionCreators (Force notifications) |
+| 17102 | `design/components/Icon/native/redesign/generated/FiltersHorizontalIcon.tsx` | FiltersHorizontalIcon | FiltersHorizontalIcon (translate bar, #82) |
+| 17143 | `design/components/Icon/native/redesign/generated/FullscreenEnterIcon.tsx` | FullscreenEnterIcon | FullscreenEnterIcon (Load full-quality images) |
+| 17150 | `modules/quests/native/AdvertiserCtaBanner.tsx` | default | AdvertiserCtaBanner (Hide upsells) |
+| 17181 | `modules/collectibles/native/useAndroidUnsyncedFilter.tsx` | useAndroidUnsyncedFilter | useAndroidUnsyncedFilter (Shop card passthrough) |
+| 17236 | `modules/quests/native/QuestHooks.native.tsx` | useMobileQuestDockHeight, useMobileQuestDock, useIsMobileQuestDockVisibleToUser | useMobileQuestDock |
+| 17238 | `modules/quests/native/PlayableAnalytics.tsx` | trackPlayableEvent | PlayableAnalytics (Performance boost) |
+| 17245 | `modules/main_tabs_v2/native/you_bar/YouBarConstants.tsx` | CONNECTION_BANNER_HEIGHT, YOU_BAR_SPRING_CONFIG, YOU_BAR_PADDING | YouBarConstants |
+| 17257 | `design/components/Icon/native/redesign/generated/UndoIcon.tsx` | UndoIcon | UndoIcon (Remove anything: bring everything back) |
+| 17319 | `modules/quests/native/QuestBottomSheet/QuestBottomSheetTaskSelect.tsx` | default | QuestBottomSheetTaskSelect.tsx |
+| 17335 | `modules/client_themes/ClientThemesBackgroundActionCreators.tsx` | updateBackgroundGradientPreset, resetPreviewClientTheme | ClientThemesBackgroundActionCreators (Unlock Nitro themes) |
+| 17340 | `modules/quests/native/QuestDock/QuestDock.tsx` | PENDING, SUCCEEDED, FAILED | QuestDock |
+| 17435 | `modules/user_settings/defs/native/StreamOutputVolumeSetting.tsx` | default | StreamOutputVolumeSetting (Voice volume boost) |
+| 17435 | `modules/user_settings/defs/native/StreamOutputVolumeSetting.tsx` | default | StreamOutputVolumeSetting (Voice volume boost) |
+| 17445 | `design/components/Icon/native/redesign/generated/PaintPaletteIcon.tsx` | PaintPaletteIcon | PaintPaletteIcon |
+| 17451 | `modules/user_settings/appearance/native/SettingsAppearanceThemePickerScreen.tsx` | default | Theme picker (Unlock Nitro themes) |
+| 17501 | `design/components/Icon/native/redesign/generated/CircleMinusIcon.tsx` | CircleMinusIcon | CircleMinusIcon (Hide extra buttons) |
+| 17540 | `design/components/Icon/native/redesign/generated/EyeDropperIcon.tsx` | EyeDropperIcon | EyeDropperIcon |
+| 17611 | `modules/user_settings/defs/native/AutoplayGifSetting.tsx` | default | AutoplayGifSetting (Performance Booster) |
+| 17612 | `modules/user_settings/defs/native/AnimateEmojiSetting.tsx` | default | AnimateEmojiSetting (Performance Booster) |
+| 17727 | `modules/user_settings/app_icon/native/UserSettingsAppIcons.tsx` | default | UserSettingsAppIcons |
+| 17728 | `modules/app_icons/native/AppIconRows.tsx` | default | AppIconRows |
+| 17733 | `modules/user_settings/defs/native/DeveloperModeSetting.tsx` | default | DeveloperModeSetting (Enhanced Developer Mode) |
+| 17764 | `design/components/Icon/native/redesign/generated/WrenchIcon.tsx` | WrenchIcon | WrenchIcon (Advanced group) |
+| 17787 | `design/components/Icon/native/redesign/generated/BeakerIcon.tsx` | BeakerIcon | BeakerIcon (Experimental chip) |
+| 17821 | `design/components/Icon/native/redesign/generated/DoubleCheckmarkIcon.tsx` | DoubleCheckmarkIcon | DoubleCheckmarkIcon |
+| 17868 | `design/components/Icon/native/redesign/generated/LettersIcon.tsx` | LettersIcon | LettersIcon |
+| 17911 | `modules/virtual_currency/native/BalanceWidgetMenu.tsx` | default | BalanceWidgetMenu (Remove anything: Orbs Balance) |
+| 17957 | `modules/user_settings/defs/native/PhoenixSetting.tsx` | default | PhoenixSetting (#55) |
+| 17958 | `modules/user_settings/phoenix_launch/PhoenixSwitchEntrypointExperiment.tsx` | default | PhoenixSwitchEntrypointExperiment (#55) |
+| 17959 | `modules/user_settings/phoenix_launch/native/PhoenixEntrypoint.tsx` | useIsPhoenixEntrypointVisible | PhoenixEntrypoint (#55) |
+| 17960 | `modules/user_settings/phoenix_launch/native/PhoenixLaunchState.tsx` | getPhoenixLaunchNativeState, useShouldLaunchPhoenix, useIsPhoenixInstalled | PhoenixLaunchState (#55) |
+| 17961 | `../discord_common/js/packages/rtn-codegen/js/NativePhoenixLaunchModule.tsx` | default | NativePhoenixLaunchModule (#55) |
+| 17962 | `modules/user_settings/phoenix_launch/LaunchClient.tsx` | LaunchClient, toLaunchClient | LaunchClient (#55) |
+| 17968 | `design/components/Icon/native/redesign/generated/HashmarkIcon.tsx` | HashmarkIcon | HashmarkIcon |
+| 17971 | `design/components/Icon/native/redesign/generated/BugIcon.tsx` | BugIcon | BugIcon |
+| 18032 | `design/components/Icon/native/redesign/generated/SparklesIcon.tsx` | SparklesIcon | SparklesIcon (Unlock Nitro themes) |
+| 18073 | `modules/collectibles/hooks/useMaybeFetchShopHome.tsx` | useMaybeFetchCollectiblesShopHome | useMaybeFetchShopHome (Shop resilience) |
+| 18084 | `modules/collectibles/native/CollectiblesShopFeaturedPage.tsx` | default | CollectiblesShopFeaturedPage (Shop resilience) |
+| 18096 | `modules/collectibles/native/FeaturedFirstCardCoachmarkAnchor.tsx` | default | FeaturedFirstCardCoachmarkAnchor (Hide upsells) |
+| 18097 | `modules/collectibles/native/WishlistButtonCoachmark.tsx` | default | WishlistButtonCoachmark (Hide upsells) |
+| 18114 | `modules/collectibles/native/ShopFlashList.tsx` | default | ShopFlashList (Shop resilience) |
+| 18115 | `modules/collectibles/native/CollectiblesShopOrbsPage.tsx` | default | CollectiblesShopOrbsPage (Shop resilience) |
+| 18229 | `modules/main_tabs_v2/native/NavigationConstants.tsx` | StackNavigationAnimationSettings | NavigationConstants (Animation speed) |
+| 18231 | `modules/auth/native/components/Auth.tsx` | default, TrackRegistrationContext | Auth & TrackRegistrationContext (Account switcher) |
+| 18233 | `modules/auth/native/RegistrationStepsUtils.tsx` | getAllAuthScreens | RegistrationStepsUtils (Account switcher) |
+| 18234 | `modules/auth/native/RegistrationUIStore.tsx` | resetRegistration | RegistrationUIStore (Account switcher) |
+| 18241 | `modules/auth/native/RegistrationUtils.tsx` | BackButtonWithTracking, getTrackRegTransition | RegistrationUtils (Account switcher) |
+| 18244 | `modules/auth/register.tsx` | default, registerFull | register (Account switcher) |
+| 18302 | `modules/panels/native/PanelsConfig.tsx` | SIDE_PANEL_OPEN_DURATION_MS, SIDE_PANEL_CLOSE_DURATION_MS, DEFAULT_PANELS_ANIMATION_CONFIG, ANDROID_PANELS_ANIMATION_CONFIG | PanelsConfig (Animation speed) |
+| 18320 | `modules/home_drawer/native/HomeDrawerAnimations.tsx` | HOME_DRAWER_SETTLE_TIMING, HOME_DRAWER_FLING_THROW_TIMING, HOME_DRAWER_FLING_RETURN_TIMING | HomeDrawerAnimations (Animation speed) |
+| 18325 | `modules/home_drawer/native/useHomeDrawerGesture.tsx` | HOME_DRAWER_FLING_PHYSICS | useHomeDrawerGesture (Animation speed) |
+| 18329 | `modules/main_tabs_v2/native/tabs/messages/useMessagesSpecs.tsx` | default, headerSize | useMessagesSpecs (Remove anything: Messages header closes up) |
+| 18330 | `modules/main_tabs_v2/native/tabs/messages/MessagesHeader.tsx` | default, getMessagesHeaderHeight | MessagesHeader (Remove anything: Messages tab buttons) |
+| 18331 | `modules/main_tabs_v2/native/shared_components/MessageRequestsButton.tsx` | default | MessageRequestsButton (Remove anything: message requests) |
+| 18338 | `modules/main_tabs_v2/native/tabs/messages/items/channel/MessagesItemChannelContent.tsx` | default | MessagesItemChannelContent |
+| 18365 | `modules/main_tabs_v2/native/shared_components/happening_now/useHappeningNowData.tsx` | HappeningNowItem, MemberListRowTypes | useHappeningNowData (Hidden channels keeps its real VIEW_CHANNEL answers) |
+| 18385 | `design/components/Icon/native/redesign/generated/SpotifyNeutralIcon.tsx` | SpotifyNeutralIcon | SpotifyNeutralIcon (Fix link previews) |
+| 18418 | `modules/threads/native/components/ThreadLongPressActionSheet.tsx` | default | ThreadLongPressActionSheet (View raw data menu row) |
+| 18434 | `modules/channel_list_v2/native/RedesignGuildHeader.tsx` | useRedesignGuildHeaderHeight | RedesignGuildHeader (Remove anything: channel list header closes up) |
+| 18436 | `modules/channel_list_v2/native/components/ChannelListStickyHeader.tsx` | default | ChannelListStickyHeader (Remove anything: member count / Community) |
+| 18519 | `design/components/Icon/native/redesign/generated/BoostTier2Icon.tsx` | BoostTier2Icon | BoostTier2Icon |
+| 18531 | `modules/guild_sidebar/native/ChannelInfo.tsx` | default | ChannelInfo |
+| 18666 | `modules/guilds_bar/native/GuildsBarConstants.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | FastListRenderSections |
+| 18670 | `modules/guilds_bar/native/utils/getGuildsBarGuildMenuItems.tsx` | default | getGuildsBarGuildMenuItems (Server info menu row) |
+| 18676 | `modules/guilds_bar/native/hooks/useGuildsBarProps.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | useGuildsBarProps |
+| 18749 | `modules/checkpoint/native/useCheckpointRelaunchCoachmark.tsx` | useIsCheckpointRelaunchCoachmarkEligible, useCheckpointRelaunchCoachmarkProps | useCheckpointRelaunchCoachmark (Hide upsells) |
+| 18750 | `modules/checkpoint/useIsCheckpointRelaunchCoachmarkEligible.tsx` | useIsCheckpointRelaunchCoachmarkEligible | useIsCheckpointRelaunchCoachmarkEligible (Hide upsells) |
+| 18758 | `modules/main_tabs_v2/native/tabs/you/utils/showYouAccountActionSheet.tsx` | showYouAccountActionSheet | showYouAccountActionSheet |
+| 18763 | `modules/multi_account/native/openManageAccountsModal.tsx` | default | openManageAccountsModal |
+| 18764 | `modules/multi_account/native/ManageAccountsModal.tsx` | default | ManageAccountsModal (Account switcher) |
+| 18765 | `modules/multi_account/native/ManageAccountsConstants.tsx` | MANAGE_ACCOUNTS, LOGIN, ACCOUNT_DISABLED_OR_DELETION_SCHEDULED | ManageAccountsConstants |
+| 18780 | `modules/main_tabs_v2/native/you_bar/YouBarButton.tsx` | default, YouBarButtonIcon, YouBarButtonContainer | YouBarButton |
+| 18783 | `modules/main_tabs_v2/native/you_bar/YouBarNotificationsButton.tsx` | default | YouBarButtons |
+| 18820 | - | canSetVoiceChannelStatus | VoiceChannelStatusPermissions (Voice channel status editor) |
+| 18868 | `modules/soundboard/useSoundboardSoundPlayer.native.tsx` | default | useSoundboardSoundPlayer (Unlock soundboard) |
+| 18870 | `modules/soundboard/native/utils/useSoundboardSoundLock.tsx` | useSoundboardSoundLock | useSoundboardSoundLock (Unlock soundboard) |
+| 18874 | `modules/premium/roadblocks/native/views/PremiumSoundboardFeatureUpsell.tsx` | default | PremiumSoundboardFeatureUpsell (Unlock soundboard banner) |
+| 18966 | `design/components/Icon/native/redesign/generated/PaintbrushThinIcon.tsx` | PaintbrushThinIcon | PaintbrushThinIcon |
+| 19129 | `design/components/Icon/native/redesign/generated/ImagePlusIcon.tsx` | ImagePlusIcon | ImagePlusIcon |
 | 19324 | `design/components/Icon/native/redesign/generated/ChatShieldIcon.tsx` | ChatShieldIcon | ChatShieldIcon (Hide blocked or ignored messages) |
-| 19676 | `modules/group_dm/native/GroupDMNitroUpsellBanner.tsx` | default | GroupDMNitroUpsellBanner (Hide Nitro and Shop upsells) |
-| 19702 | `modules/search/native/components/tabs/hooks/useSearchSegmentedControlState.tsx` | useSearchSegmentedControlState | useSearchSegmentedControlState (Remove anything: details tabs) |
-| 19716 | `modules/main_tabs_v2/native/sidebar/details/header_v2/ChannelDetailsNavigationBar.tsx` | default | ChannelDetailsNavigationBar (Remove anything: details search / mute / settings / more) |
-| 19777 | `modules/collectibles/native/ShopCoachmark.tsx` | default | ShopCoachmark (Hide upsells) |
-| 19778 | `modules/custom_typing_indicator/native/CustomTypingIndicatorProfileCoachmark.tsx` | default | CustomTypingIndicatorProfileCoachmark (Hide upsells) |
-| 19782 | `modules/display_name_styles/native/DisplayNameStylesFlywheelProfileCoachmark.tsx` | default | DisplayNameStylesFlywheelProfileCoachmark (Hide upsells) |
-| 19787 | `modules/user_profile/native/BadgeCustomizationProfileCoachmark.tsx` | default | BadgeCustomizationProfileCoachmark (Hide upsells) |
-| 19791 | `modules/user_profile/native/NitroBadgeUnhiddenCoachmark.tsx` | default | NitroBadgeUnhiddenCoachmark (Hide upsells) |
-| 19792 | `modules/virtual_currency/native/orb_wallet/OrbWalletProfileIntroductionCoachmark.tsx` | default | OrbWalletProfileIntroductionCoachmark (Hide upsells) |
-| 19797 | `modules/user_profile/native/UserProfileYourFriendsCard.tsx` | default | UserProfileYourFriendsCard (Remove anything: Friends) |
-| 19817 | `design/components/Icon/native/redesign/generated/PuzzlePieceIcon.tsx` | PuzzlePieceIcon | PuzzlePieceIcon |
-| 19904 | `modules/message_request/native/RestrictedBlockedMessageGroup.tsx` | default | RestrictedBlockedMessageGroup (Hide blocked) |
-| 19920 | `modules/quests/native/PlayableFrameImpressionTracker.tsx` | default | PlayableFrameImpressionTracker (Performance boost) |
-| 19947 | `modules/app_icons/native/AppIconsCoachmark.tsx` | default | AppIconsCoachmark |
-| 19949 | `modules/premium/gifting/native/views/promotions/GiftingPromotionCoachmark.tsx` | default | GiftingPromotionCoachmark (Hide upsells) |
-| 19961 | `modules/premium/gifting/native/views/GiftingBadgesCoachmarkActionSheet.tsx` | default | GiftingBadgesCoachmarkActionSheet (Hide upsells) |
-| 19975 | `modules/premium/file_upload/native/NitroFileUploadUpsellPromoSheet.tsx` | default | NitroFileUploadUpsellPromoSheet (Hide upsells) |
-| 20270 | `modules/voice_panel/native/controls/VoicePanelVoiceControlsButtons.tsx` | DeafenSwitch | VoicePanelVoiceControlsButtons (Fake deafen) |
-| 20325 | `modules/friend_invites/native/FriendInviteUtils.tsx` | revokeAllFriendInvites | FriendInviteUtils (Direct friend invite links) |
-| 20337 | `modules/app_icons/native/AppIconPremiumManager.tsx` | default | AppIconPremiumManager |
-| 20349 | `modules/voice_calls/CallIdleManager.tsx` | default | CallIdleManager (noBandwidthKick) |
-| 20350 | `modules/voice_calls/CampInDmExperiment.tsx` | shouldDisableCallIdleDisconnect | CampInDmExperiment (noBandwidthKick) |
-| 20442 | `modules/media/native/ImageLoadMetricsManager.native.tsx` | default | ImageLoadMetricsManager (Performance boost) |
-| 20586 | `modules/guild_settings/native/GuildSettingsModalLanding.tsx` | default | GuildSettingsModalLanding (Edit servers locally: imports the real GuildStore) |
-| 20587 | `design/components/Icon/native/redesign/generated/ChannelListIcon.tsx` | ChannelListIcon | ChannelListIcon (Fast delete channels) |
-| 20653 | `design/components/Icon/native/redesign/generated/ListBulletsIcon.tsx` | ListBulletsIcon | ListBulletsIcon |
-| 20718 | `modules/guild_settings/native/GuildSettingsServerTagUpsellCard.tsx` | default | GuildSettingsServerTagUpsellCard (Hide upsells) |
-| 21038 | `modules/api_request_config/native/ApiRequestConfigManager.tsx` | default | ApiRequestConfigManager (Platform spoof REST header override) |
+| 19677 | `modules/group_dm/native/GroupDMNitroUpsellBanner.tsx` | default | GroupDMNitroUpsellBanner (Hide Nitro and Shop upsells) |
+| 19703 | `modules/search/native/components/tabs/hooks/useSearchSegmentedControlState.tsx` | useSearchSegmentedControlState | useSearchSegmentedControlState (Remove anything: details tabs) |
+| 19717 | `modules/main_tabs_v2/native/sidebar/details/header_v2/ChannelDetailsNavigationBar.tsx` | default | ChannelDetailsNavigationBar (Remove anything: details search / mute / settings / more) |
+| 19778 | `modules/collectibles/native/ShopCoachmark.tsx` | default | ShopCoachmark (Hide upsells) |
+| 19779 | `modules/custom_typing_indicator/native/CustomTypingIndicatorProfileCoachmark.tsx` | default | CustomTypingIndicatorProfileCoachmark (Hide upsells) |
+| 19783 | `modules/display_name_styles/native/DisplayNameStylesFlywheelProfileCoachmark.tsx` | default | DisplayNameStylesFlywheelProfileCoachmark (Hide upsells) |
+| 19788 | `modules/user_profile/native/BadgeCustomizationProfileCoachmark.tsx` | default | BadgeCustomizationProfileCoachmark (Hide upsells) |
+| 19792 | `modules/user_profile/native/NitroBadgeUnhiddenCoachmark.tsx` | default | NitroBadgeUnhiddenCoachmark (Hide upsells) |
+| 19793 | `modules/virtual_currency/native/orb_wallet/OrbWalletProfileIntroductionCoachmark.tsx` | default | OrbWalletProfileIntroductionCoachmark (Hide upsells) |
+| 19798 | `modules/user_profile/native/UserProfileYourFriendsCard.tsx` | default | UserProfileYourFriendsCard (Remove anything: Friends) |
+| 19818 | `design/components/Icon/native/redesign/generated/PuzzlePieceIcon.tsx` | PuzzlePieceIcon | PuzzlePieceIcon |
+| 19905 | `modules/message_request/native/RestrictedBlockedMessageGroup.tsx` | default | RestrictedBlockedMessageGroup (Hide blocked) |
+| 19921 | `modules/quests/native/PlayableFrameImpressionTracker.tsx` | default | PlayableFrameImpressionTracker (Performance boost) |
+| 19948 | `modules/app_icons/native/AppIconsCoachmark.tsx` | default | AppIconsCoachmark |
+| 19950 | `modules/premium/gifting/native/views/promotions/GiftingPromotionCoachmark.tsx` | default | GiftingPromotionCoachmark (Hide upsells) |
+| 19962 | `modules/premium/gifting/native/views/GiftingBadgesCoachmarkActionSheet.tsx` | default | GiftingBadgesCoachmarkActionSheet (Hide upsells) |
+| 19976 | `modules/premium/file_upload/native/NitroFileUploadUpsellPromoSheet.tsx` | default | NitroFileUploadUpsellPromoSheet (Hide upsells) |
+| 20271 | `modules/voice_panel/native/controls/VoicePanelVoiceControlsButtons.tsx` | DeafenSwitch | VoicePanelVoiceControlsButtons (Fake deafen) |
+| 20326 | `modules/friend_invites/native/FriendInviteUtils.tsx` | revokeAllFriendInvites | FriendInviteUtils (Direct friend invite links) |
+| 20338 | `modules/app_icons/native/AppIconPremiumManager.tsx` | default | AppIconPremiumManager |
+| 20350 | `modules/voice_calls/CallIdleManager.tsx` | default | CallIdleManager (noBandwidthKick) |
+| 20351 | `modules/voice_calls/CampInDmExperiment.tsx` | shouldDisableCallIdleDisconnect | CampInDmExperiment (noBandwidthKick) |
+| 20443 | `modules/media/native/ImageLoadMetricsManager.native.tsx` | default | ImageLoadMetricsManager (Performance boost) |
+| 20587 | `modules/guild_settings/native/GuildSettingsModalLanding.tsx` | default | GuildSettingsModalLanding (Edit servers locally: imports the real GuildStore) |
+| 20588 | `design/components/Icon/native/redesign/generated/ChannelListIcon.tsx` | ChannelListIcon | ChannelListIcon (Fast delete channels) |
+| 20654 | `design/components/Icon/native/redesign/generated/ListBulletsIcon.tsx` | ListBulletsIcon | ListBulletsIcon |
+| 20719 | `modules/guild_settings/native/GuildSettingsServerTagUpsellCard.tsx` | default | GuildSettingsServerTagUpsellCard (Hide upsells) |
+| 21039 | `modules/api_request_config/native/ApiRequestConfigManager.tsx` | default | ApiRequestConfigManager (Platform spoof REST header override) |

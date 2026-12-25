@@ -251,7 +251,7 @@ function createHarness(opts = {}) {
     reg(7799, (g, r, i, a, m, e) => {
         e.getAssetIds = async () => []; // Force REST fallback (#18)
     });
-    reg(16566, (g, r, i, a, m, e) => {
+    reg(16567, (g, r, i, a, m, e) => {
         e.SETTING_RENDERER_CONFIG = { ACCOUNT: { IconComponent: () => null } };
     });
     reg(120, (g, r, i, a, m, e) => { e.default = () => {}; });
@@ -296,7 +296,7 @@ function createHarness(opts = {}) {
     await new Promise(r => setTimeout(r, 25));
 
     // Check #21 + wordFilter + localNicknames + userTimezones on #14561
-    const m14561 = h2.reg(12973, (g, r, i, a, m, e) => {
+    const m14561 = h2.reg(12974, (g, r, i, a, m, e) => {
         e.default = params => {
             const seen = [];
             params.messages.forEach(msg => seen.push(msg));
@@ -369,7 +369,7 @@ function createHarness(opts = {}) {
     let workletRefused = true;
     const origClass = function MyClass() {};
     origClass.prototype.isReactComponent = {};
-    const classMod = h2.reg(15540, (g, r, i, a, m, e) => {
+    const classMod = h2.reg(15541, (g, r, i, a, m, e) => {
         const w = () => 'worklet';
         w.__workletHash = 999;
         e.ContextMenuPopout = w;
@@ -423,7 +423,7 @@ function createHarness(opts = {}) {
     ok(blockedScience && blockedScience.ok === true && h2.httpCalls.post.length === 0, 'perfNetworkSaver blocks /science even when exports.HTTP is frozen (#1285)');
 
     // Check #18: Custom RPC CDN attachment converted to mp:attachments/...
-    const cfg = h2.modules[16566].SETTING_RENDERER_CONFIG;
+    const cfg = h2.modules[16567].SETTING_RENDERER_CONFIG;
     ok(cfg.BETTERCORD_HUB && cfg.BETTERCORD_GENERAL && cfg.BETTERCORD_CUSTOMWALLPAPER && cfg.BETTERCORD_CUSTOMADDONS,
         'All key Bettercord routes (Hub, General/About, Wallpapers, Add-ons) registered in SETTING_RENDERER_CONFIG');
 
@@ -513,8 +513,8 @@ function createHarness(opts = {}) {
     });
     await new Promise(r => setTimeout(r, 25));
     let idleInitCalled = false;
-    const m20194 = h3.reg(20349, (g, r, i, a, m, e) => { e.default = { _initialize: () => { idleInitCalled = true; }, initialize: () => {} }; });
-    const m20195 = h3.reg(20350, (g, r, i, a, m, e) => { e.shouldDisableCallIdleDisconnect = () => false; });
+    const m20194 = h3.reg(20350, (g, r, i, a, m, e) => { e.default = { _initialize: () => { idleInitCalled = true; }, initialize: () => {} }; });
+    const m20195 = h3.reg(20351, (g, r, i, a, m, e) => { e.shouldDisableCallIdleDisconnect = () => false; });
     m20194.default._initialize();
     ok(!idleInitCalled && m20195.shouldDisableCallIdleDisconnect() === true,
         'noBandwidthKick hooks #20195 shouldDisableCallIdleDisconnect -> true and no-ops #20194._initialize');
@@ -574,7 +574,7 @@ function createHarness(opts = {}) {
     });
     (achSubs.MESSAGE_DELETE || []).forEach(fn => fn({ id: 'm1', channelId: 'c1' }));
     (achSubs.VOICE_STATE_UPDATES || []).forEach(fn => fn({ voiceStates: [{ userId: 'me-123', channelId: 'vc1' }] }));
-    const achCfg = h4.modules[16566].SETTING_RENDERER_CONFIG;
+    const achCfg = h4.modules[16567].SETTING_RENDERER_CONFIG;
     const achTree = JSON.stringify(renderEl(achCfg.BETTERCORD_ACHIEVEMENTS.screen.getComponent()()));
     ok(achTree.includes('1 today · 1 total'),
         'achievements counts MESSAGE_CREATE once (ignoring optimistic & duplicate gateway echo)');
@@ -588,9 +588,9 @@ function createHarness(opts = {}) {
 
     // Check BettercordFeaturesPage with mocked #17216 (SettingsList) & BettercordHubPage Pinned Favorites
     const h5 = createHarness({ initialPrefs: { pinnedFeatures: 'noDelete,smoothAnimations' } });
-    h5.reg(16751, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
+    h5.reg(16752, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
     await new Promise(r => setTimeout(r, 25));
-    const cfg5 = h5.modules[16566].SETTING_RENDERER_CONFIG;
+    const cfg5 = h5.modules[16567].SETTING_RENDERER_CONFIG;
     const pluginsRes = JSON.stringify(cfg5.BETTERCORD_PLUGINS.screen.getComponent()());
     const hubRes = JSON.stringify(renderEl(cfg5.BETTERCORD_HUB.screen.getComponent()()));
     ok(pluginsRes.includes('SettingsList') && hubRes.includes('Pinned Favorites') && hubRes.includes('Keep deleted messages'),
@@ -621,7 +621,7 @@ function createHarness(opts = {}) {
         e.default = { getUser: id => ({ id, username: 'u_' + id, globalName: 'User ' + id }) };
     });
     h6.reg(5857, (g, r, i, a, m, e) => { e.default = { getName: (gid, cid, u) => 'Nick_' + u.id }; });
-    const m14580 = h6.reg(12486, (g, r, i, a, m, e) => { e.default = () => 'Several people are typing...'; });
+    const m14580 = h6.reg(12487, (g, r, i, a, m, e) => { e.default = () => 'Several people are typing...'; });
     const m9191 = h6.reg(8475, (g, r, i, a, m, e) => {
         e.createDisplayNameStylesMobile = () => ({ color: '#ff00ff' });
         e.getDisplayNameFontIdForMobileUser = () => 7;
@@ -631,16 +631,16 @@ function createHarness(opts = {}) {
         RG.prototype.generate = () => ({ message: { username: 'Alice', clanTag: 'CLAN', clanBadgeUrl: 'https://x', clanTagGuildId: 'g1', displayNameStyles: { font: 2 } } });
         e.default = RG;
     });
-    const m15762 = h6.reg(15532, (g, r, i, a, m, e) => { e.TableSliderRow = p => p; });
+    const m15762 = h6.reg(15533, (g, r, i, a, m, e) => { e.TableSliderRow = p => p; });
     const m12408Slider = h6.reg(11884, (g, r, i, a, m, e) => {
         e.createList = x => x;
         e.createVolumeSlider = cfg => Object.assign({ type: 'VOLUME_SLIDER' }, cfg);
     });
-    const m15638 = h6.reg(14740, (g, r, i, a, m, e) => {
+    const m15638 = h6.reg(14741, (g, r, i, a, m, e) => {
         e.confirmStartCall = cb => { throw new Error('Should not open ConfirmStartCall dialog in skip mode'); };
     });
-    const m13808 = h6.reg(13247, (g, r, i, a, m, e) => { e.default = p => p; });
-    const m14570 = h6.reg(12982, (g, r, i, a, m, e) => {
+    const m13808 = h6.reg(13248, (g, r, i, a, m, e) => { e.default = p => p; });
+    const m14570 = h6.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => {}, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false } });
     });
     await new Promise(r => setTimeout(r, 25));
@@ -679,7 +679,7 @@ function createHarness(opts = {}) {
             cleanLinksSend: true,
         },
     });
-    const m18723 = h7.reg(18301, (g, r, i, a, m, e) => {
+    const m18723 = h7.reg(18302, (g, r, i, a, m, e) => {
         e.SIDE_PANEL_OPEN_DURATION_MS = 300;
         e.SIDE_PANEL_CLOSE_DURATION_MS = 250;
         e.ANDROID_PANELS_ANIMATION_CONFIG = Object.freeze({
@@ -687,7 +687,7 @@ function createHarness(opts = {}) {
         });
         Object.freeze(e);
     });
-    const m18741 = h7.reg(18319, (g, r, i, a, m, e) => {
+    const m18741 = h7.reg(18320, (g, r, i, a, m, e) => {
         e.HOME_DRAWER_SETTLE_TIMING = Object.freeze({ duration: 240 });
     });
     const m5557 = h7.reg(7654, (g, r, i, a, m, e) => {
@@ -697,7 +697,7 @@ function createHarness(opts = {}) {
         e.accessibilityPreferencesSharedValue = { value: { reduceMotion: false, prefersCrossfades: true, screenReaderEnabled: false } };
     });
     const m10074 = h7.reg(10079, (g, r, i, a, m, e) => { e.default = () => ({ type: 'NitroBtn' }); });
-    const m15472 = h7.reg(14839, (g, r, i, a, m, e) => { e.default = () => ({ type: 'OrbsCoachmark' }); });
+    const m15472 = h7.reg(14840, (g, r, i, a, m, e) => { e.default = () => ({ type: 'OrbsCoachmark' }); });
     const m11378 = h7.reg(11247, (g, r, i, a, m, e) => { e.default = () => 'opened'; });
     const cleanedSent = [];
     const m8660Clean = h7.reg(6063, (g, r, i, a, m, e) => {
@@ -721,7 +721,7 @@ function createHarness(opts = {}) {
         if (node.props && node.props.label && String(node.props.label).includes(needle) && typeof node.props.onPress === 'function') return node.props.onPress;
         return findRowOnPress(node.children || (node.props && node.props.children), needle);
     }
-    const animUiTree = renderEl(h7.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_SMOOTHANIMATIONS.screen.getComponent()());
+    const animUiTree = renderEl(h7.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_SMOOTHANIMATIONS.screen.getComponent()());
     const pressInstant = findRowOnPress(animUiTree, 'Instant (0x)');
     if (pressInstant) pressInstant();
     await new Promise(r => setTimeout(r, 25));
@@ -768,7 +768,7 @@ function createHarness(opts = {}) {
             if (!(i in slots7)) slots7[i] = typeof init === 'function' ? init() : init;
             return [slots7[i], v => { slots7[i] = typeof v === 'function' ? v(slots7[i]) : v; }];
         };
-        const renderRpc7 = () => { idx7 = 0; return renderEl(h7.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMRPC.screen.getComponent()()); };
+        const renderRpc7 = () => { idx7 = 0; return renderEl(h7.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMRPC.screen.getComponent()()); };
         const t7 = renderRpc7();
         const tabMedia7 = (function findTab7(n) {
             if (!n || typeof n !== 'object') return null;
@@ -861,7 +861,7 @@ function createHarness(opts = {}) {
     };
     let contractAllOk = uniqContractKeys.length >= 163;
     let routeRenderOk = true;
-    const rendererCfg = hAll.modules[16566] && hAll.modules[16566].SETTING_RENDERER_CONFIG ? hAll.modules[16566].SETTING_RENDERER_CONFIG : {};
+    const rendererCfg = hAll.modules[16567] && hAll.modules[16567].SETTING_RENDERER_CONFIG ? hAll.modules[16567].SETTING_RENDERER_CONFIG : {};
     for (const k of uniqContractKeys) {
         if (typeof bcAll.settings[k] !== 'boolean') contractAllOk = false;
         const routeKey = ROUTE_ALIASES[k] || ('BETTERCORD_' + k.toUpperCase());
@@ -895,14 +895,14 @@ function createHarness(opts = {}) {
     const m11510 = hAll.reg(11510, (g, r, i, a, m, e) => { e.default = (s) => s; }); // customIdle
     const m6520 = hAll.reg(6555, (g, r, i, a, m, e) => { e.shouldAnimateSticker = () => true; }); // disableStickerAutopreview
     const m9890 = hAll.reg(9890, (g, r, i, a, m, e) => { e.getChannelName = (c) => c && c.name; }); // cleanChannels
-    const m9990 = hAll.reg(12099, (g, r, i, a, m, e) => { e.createPendingReply = (p) => p; }); // quietReplies
-    const m16569 = hAll.reg(16090, (g, r, i, a, m, e) => { e.default = () => false; }); // forceKrisp
+    const m9990 = hAll.reg(12100, (g, r, i, a, m, e) => { e.createPendingReply = (p) => p; }); // quietReplies
+    const m16569 = hAll.reg(16091, (g, r, i, a, m, e) => { e.default = () => false; }); // forceKrisp
     const m9159All = hAll.reg(8416, (g, r, i, a, m, e) => {
         e.default = class RowGen { generate(r) { return r; } };
     });
     const m7894All = hAll.reg(7633, (g, r, i, a, m, e) => { e.default = p => p; }); // systemEmoji
-    const m13019All = hAll.reg(14478, (g, r, i, a, m, e) => { e.default = p => p; }); // voiceVolumeBoost
-    const m15762All = hAll.reg(15532, (g, r, i, a, m, e) => { e.TableSliderRow = p => p; });
+    const m13019All = hAll.reg(14479, (g, r, i, a, m, e) => { e.default = p => p; }); // voiceVolumeBoost
+    const m15762All = hAll.reg(15533, (g, r, i, a, m, e) => { e.TableSliderRow = p => p; });
     await new Promise(r => setTimeout(r, 25));
 
     // Verify hooks fire & record patchHit() when ON, and passthrough when OFF
@@ -968,8 +968,8 @@ function createHarness(opts = {}) {
     });
     hNew.sandbox.setTimeout = setTimeout;
     hNew.sandbox.clearTimeout = clearTimeout;
-    const m9156All = hNew.reg(12010, (g, r, i, a, m, e) => { e.default = () => ({ type: 'BlockedPreview' }); });
-    const m19773All = hNew.reg(19904, (g, r, i, a, m, e) => { e.default = () => ({ type: 'BlockedGroup' }); });
+    const m9156All = hNew.reg(12011, (g, r, i, a, m, e) => { e.default = () => ({ type: 'BlockedPreview' }); });
+    const m19773All = hNew.reg(19905, (g, r, i, a, m, e) => { e.default = () => ({ type: 'BlockedGroup' }); });
     const m12403All = hNew.reg(11879, (g, r, i, a, m, e) => { e.useIsMessageSwipeActionsEnabled = () => true; });
     const m5131All = hNew.reg(5068, (g, r, i, a, m, e) => {
         e.InlineEmojiSuggestionsEnabled = { useSetting: () => true, getSetting: () => true };
@@ -1000,7 +1000,7 @@ function createHarness(opts = {}) {
         throw new Error('Unexpected URL ' + url);
     };
     let fgRemoved = 0;
-    hNew.reg(2138, (g, r, i, a, m, e) => { e.getVoiceEngine = () => ({ platform: 'android', startBroadcast: () => {} }); });
+    hNew.reg(2139, (g, r, i, a, m, e) => { e.getVoiceEngine = () => ({ platform: 'android', startBroadcast: () => {} }); });
     hNew.reg(11077, (g, r, i, a, m, e) => {
         e.default = {
             isForegroundServiceRunning: cb => cb(true),
@@ -1008,7 +1008,7 @@ function createHarness(opts = {}) {
             removeServiceHandler: () => { fgRemoved++; },
         };
     });
-    const m12983All = hNew.reg(12315, (g, r, i, a, m, e) => { e.startStream = () => {}; e.tryStartScreenShare = () => {}; });
+    const m12983All = hNew.reg(12316, (g, r, i, a, m, e) => { e.startStream = () => {}; e.tryStartScreenShare = () => {}; });
     await new Promise(r => setTimeout(r, 25));
 
     await m8660New.default.sendMessage('c1', { content: 'Check /shorten: https://example.com/very/long/path' });
@@ -1046,7 +1046,7 @@ function createHarness(opts = {}) {
         },
     });
     await new Promise(r => setTimeout(r, 25));
-    const questScreenFn = hQuest.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent();
+    const questScreenFn = hQuest.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent();
     const stQHuman = withStatefulHooks(hQuest, questScreenFn);
     const qBaseTree = stQHuman.render();
     const humanTabPress = (() => {
@@ -1093,7 +1093,7 @@ function createHarness(opts = {}) {
         },
     });
     const pendingCalls = [];
-    const m16576 = hFix.reg(16097, (g, r, i, a, m, e) => {
+    const m16576 = hFix.reg(16098, (g, r, i, a, m, e) => {
         e.updatePendingSettings = (ctx, uid, patch) => { pendingCalls.push(patch); };
     });
     const m6215 = hFix.reg(5602, (g, r, i, a, m, e) => { e.default = { setLocalVolume: () => {} }; });
@@ -1109,9 +1109,9 @@ function createHarness(opts = {}) {
         e._private = { SemanticColors: { MOBILE_CHANNEL_ITEM_BACKGROUND_SELECTED: { dark: { raw: '#000' } }, BACKGROUND_MODIFIER_ACTIVE: { dark: { raw: '#000' } } } };
     });
     const rawFix = hFix.reg(579, (g, r, i, a, m, e) => { e._private = { RawColors: { PRIMARY_800: '#1e1f22' } }; });
-    hFix.reg(18779, (g, r, i, a, m, e) => { e.default = p => ({ $$type: 'YouBarBtn', props: p }); });
+    hFix.reg(18780, (g, r, i, a, m, e) => { e.default = p => ({ $$type: 'YouBarBtn', props: p }); });
     hFix.reg(10750, (g, r, i, a, m, e) => { e.SettingsIcon = () => null; });
-    const m19174 = hFix.reg(18782, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: {}, children: [] }); });
+    const m19174 = hFix.reg(18783, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: {}, children: [] }); });
     hFix.reg(9702, (g, r, i, a, m, e) => {
         const quests = new Map([['q1', { id: 'q1', config: { expiresAt: new Date(Date.now() + 86400000).toISOString() }, userStatus: { completedAt: '2026-12-01T00:00:00Z' } }]]);
         e.default = { quests, getQuest: id => quests.get(id) };
@@ -1124,8 +1124,8 @@ function createHarness(opts = {}) {
     connInst.setLocalVolume('u9', 0);
     const smallSlider = m12408Fix.createVolumeSlider({ maximum: 100 });
     const youBarTree = JSON.stringify(renderEl(m19174.default({})));
-    const lsUi = JSON.stringify(renderEl(hFix.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_LINKSHORTENER.screen.getComponent()()));
-    const ieUi = JSON.stringify(renderEl(hFix.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_IMAGEEDITOR.screen.getComponent()()));
+    const lsUi = JSON.stringify(renderEl(hFix.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_LINKSHORTENER.screen.getComponent()()));
+    const ieUi = JSON.stringify(renderEl(hFix.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_IMAGEEDITOR.screen.getComponent()()));
     ok(pendingCalls[0] && pendingCalls[0].volume === 200 && m2133.default.getLocalVolume('u9', 'default') === 794 &&
         connInst.lastSet === 794 && connInst.getLocalVolume('u9') === 9.5 && smallSlider.maximum === 100,
         'voiceVolumeBoost (#26) clamps proto sync to 200, protects boosted users from 0-resets, caps native gain at 9.5f, and skips 100% sliders');
@@ -1169,7 +1169,7 @@ function createHarness(opts = {}) {
             return { type: 'MediaViewerOverlayButton', props: props || {} };
         };
     });
-    hK.reg(14787, (g, r, i, a, m, e) => {
+    hK.reg(14788, (g, r, i, a, m, e) => {
         e.MediaModalOverlayHeader = function MediaModalOverlayHeader(props) {
             return {
                 type: 'View',
@@ -1181,7 +1181,7 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hK.reg(12982, (g, r, i, a, m, e) => {
+    hK.reg(12983, (g, r, i, a, m, e) => {
         e.default = function ChatInputWrapper() {
             return {
                 type: 'View',
@@ -1195,7 +1195,7 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hK.reg(12090, (g, r, i, a, m, e) => {
+    hK.reg(12091, (g, r, i, a, m, e) => {
         e.default = function MessageActionSheet() {
             return {
                 type: 'TableRowGroup',
@@ -1208,10 +1208,10 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hK.reg(15979, (g, r, i, a, m, e) => {
+    hK.reg(15980, (g, r, i, a, m, e) => {
         e.default = function UserProfileAboutMe() { return { type: 'View', props: { children: [] } }; };
     });
-    hK.reg(20270, (g, r, i, a, m, e) => {
+    hK.reg(20271, (g, r, i, a, m, e) => {
         e.DeafenSwitch = function DeafenSwitch(props) {
             return { type: 'TableSwitchRow', props: Object.assign({ label: 'Deafen', onValueChange: () => {} }, props) };
         };
@@ -1225,7 +1225,7 @@ function createHarness(opts = {}) {
     await new Promise(r => setTimeout(r, 25));
 
     // K1. betterMessageMenu collapses 4+ Bettercord rows down to 2 pinned + 1 Bettercord Tools hub
-    const kMsgTree = hK.modules[12090].default({
+    const kMsgTree = hK.modules[12091].default({
         message: { id: 'msg-k', channel_id: 'c1', content: 'hello', author: { id: '175928847299117063', username: 'alice' } },
     });
     const kMsgRows = kMsgTree.props.children;
@@ -1238,7 +1238,7 @@ function createHarness(opts = {}) {
         'betterMessageMenu keeps top 2 Bettercord rows inline and collapses overflow into Bettercord Tools sheet');
 
     // K2. betterMediaViewer adds Edit (pencil) + Better Media Tools button to #15206 header
-    const kMvTree = hK.modules[14787].MediaModalOverlayHeader({
+    const kMvTree = hK.modules[14788].MediaModalOverlayHeader({
         source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png?size=256' },
     });
     const kMvEdit = kMvTree.props.children.find(c => keyOf(c) === 'bettercord-mv-edit');
@@ -1249,7 +1249,7 @@ function createHarness(opts = {}) {
         'betterMediaViewer injects Edit + Better Media Tools buttons into #15206 MediaModalOverlayHeader');
 
     // K3. betterComposer injects Quick Bar strip into #14570 and @silent toggles draft prefix
-    const kCompTree = renderEl(hK.modules[12982].default({}));
+    const kCompTree = renderEl(hK.modules[12983].default({}));
     const findByKey = (node, key) => {
         if (!node || typeof node !== 'object') return null;
         if (keyOf(node) === key) return node;
@@ -1263,7 +1263,7 @@ function createHarness(opts = {}) {
         'betterComposer injects collapsible Quick Bar on #14570 and @silent pill toggles draft text');
 
     // K4. betterProfile appends Better Profile card with Snowflake created date, local nick, and Copy ID/Avatar
-    const kProfTree = JSON.stringify(renderEl(hK.modules[15979].default({
+    const kProfTree = JSON.stringify(renderEl(hK.modules[15980].default({
         userId: '175928847299117063',
         user: { id: '175928847299117063', username: 'alice', avatar: 'av1' },
     })));
@@ -1272,7 +1272,7 @@ function createHarness(opts = {}) {
         'betterProfile renders Better Profile card with local nickname, Copy ID, and Copy Avatar on #15872');
 
     // K5. betterVoicePanel renders companion Better Voice Controls row on #20117 and opens voice quick sheet
-    const kVoiceTree = renderEl(hK.modules[20270].DeafenSwitch({ label: 'Deafen' }));
+    const kVoiceTree = renderEl(hK.modules[20271].DeafenSwitch({ label: 'Deafen' }));
     const kVoiceRow = findByKey(kVoiceTree, 'bettercord-better-voice');
     const kVoicePress = kVoiceRow && kVoiceRow.props && (kVoiceRow.props.onPress || kVoiceRow.props.onValueChange);
     if (typeof kVoicePress === 'function') kVoicePress();
@@ -1323,13 +1323,13 @@ function createHarness(opts = {}) {
         e.getMaxQuality = spec => spec;
         e.useMaxQuality = spec => spec;
     });
-    hL.reg(12317, (g, r, i, a, m, e) => {
+    hL.reg(12318, (g, r, i, a, m, e) => {
         e.default = () => ({ resolution: 720, fps: 30, maxResolution: 720, maxFPS: 30 });
         e.canStreamWithPreset = () => false;
         e.getApplicationStreamPresetValues = () => ({ 1: [], 6: [] });
         e.getMaxSettingsForPreset = () => ({ resolution: 720, fps: 30 });
     });
-    hL.reg(12321, (g, r, i, a, m, e) => {
+    hL.reg(12322, (g, r, i, a, m, e) => {
         e.default = {
             useConfig: () => ({ showMobileGoLiveUpsell: true }),
             getConfig: () => ({ showMobileGoLiveUpsell: true }),
@@ -1347,7 +1347,7 @@ function createHarness(opts = {}) {
         });
         e.VideoQualityManager = VideoQualityManager;
     });
-    hL.reg(12183, (g, r, i, a, m, e) => {
+    hL.reg(12184, (g, r, i, a, m, e) => {
         e.STREAM_HIGH_QUALITY = 'STREAM_HIGH_QUALITY';
         e.STREAM_MID_QUALITY = 'STREAM_MID_QUALITY';
         e.canUserUse = () => false;
@@ -1360,7 +1360,7 @@ function createHarness(opts = {}) {
     await new Promise(r => setTimeout(r, 30));
 
     // Re-trigger customRPCApply via CONNECTION_OPEN / direct module load
-    const rpcCfg = hL.modules[16566].SETTING_RENDERER_CONFIG;
+    const rpcCfg = hL.modules[16567].SETTING_RENDERER_CONFIG;
     const rpcScreen = JSON.stringify(renderEl(rpcCfg.BETTERCORD_CUSTOMRPC.screen.getComponent()()));
     ok(rpcScreen.includes('media.discordapp.net/attachments/1/2/hero.png') &&
         rpcScreen.includes('Hi Sky on Android') &&
@@ -1371,13 +1371,13 @@ function createHarness(opts = {}) {
     const m6242 = hL.modules[5640];
     const mqOut = m6242.getMaxQuality({ maxFrameRate: 30, maxResolution: { type: 'FIXED', resolution: 720, budgetPortion: 100 } });
     const mqNull = m6242.getMaxQuality(null);
-    const m12985 = hL.modules[12317];
+    const m12985 = hL.modules[12318];
     const presetDefault = m12985.default();
-    const m12989 = hL.modules[12321];
+    const m12989 = hL.modules[12322];
     const upsellCfg = m12989.default.getConfig();
     const vqm = new (hL.modules[5486].VideoQualityManager)();
     const qOut = vqm.getDefaultGoliveQuality();
-    const m10082 = hL.modules[12183];
+    const m10082 = hL.modules[12184];
     const streamUi = JSON.stringify(renderEl(rpcCfg.BETTERCORD_STREAMQUALITY.screen.getComponent()()));
     ok(mqOut && mqOut.maxFrameRate === 60 && mqOut.maxResolution && mqOut.maxResolution.resolution === 1440 && mqNull === null &&
         presetDefault.resolution === 1440 && presetDefault.fps === 60 &&
@@ -1404,7 +1404,7 @@ function createHarness(opts = {}) {
             betterProfile: true,
         },
     });
-    hM.reg(16751, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
+    hM.reg(16752, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
     hM.reg(7706, (g, r, i, a, m, e) => { e.showSimpleActionSheet = cfg => mSheets.push(cfg); e.hideActionSheet = () => {}; });
     hM.reg(5147, (g, r, i, a, m, e) => { e.default = { getChannelId: () => 'chM', getVoiceChannelId: () => 'vcM' }; });
     hM.reg(5093, (g, r, i, a, m, e) => { e.default = { getChannel: () => ({ id: 'chM', name: 'general', type: 1 }) }; });
@@ -1424,33 +1424,33 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hM.reg(18669, (g, r, i, a, m, e) => {
+    hM.reg(18670, (g, r, i, a, m, e) => {
         e.default = () => [
             { label: 'Mark As Read' },
             { label: 'Mute Server' },
         ];
     });
-    hM.reg(18779, (g, r, i, a, m, e) => { e.default = function YouBarButton(p) { return { type: 'YouBarButton', props: p }; }; });
+    hM.reg(18780, (g, r, i, a, m, e) => { e.default = function YouBarButton(p) { return { type: 'YouBarButton', props: p }; }; });
     hM.reg(10750, (g, r, i, a, m, e) => { e.SettingsIcon = () => null; });
-    hM.reg(17244, (g, r, i, a, m, e) => { e.YOU_BAR_BUTTON_ICON_SIZE = 20; });
-    hM.reg(18782, (g, r, i, a, m, e) => { e.default = function YouBarStock() { return { type: 'StockBtn', props: {} }; }; });
+    hM.reg(17245, (g, r, i, a, m, e) => { e.YOU_BAR_BUTTON_ICON_SIZE = 20; });
+    hM.reg(18783, (g, r, i, a, m, e) => { e.default = function YouBarStock() { return { type: 'StockBtn', props: {} }; }; });
     hM.reg(9022, (g, r, i, a, m, e) => { e.default = function MediaViewerOverlayButton(p) { return { type: 'MediaViewerOverlayButton', props: p || {} }; }; });
-    hM.reg(14787, (g, r, i, a, m, e) => {
+    hM.reg(14788, (g, r, i, a, m, e) => {
         e.MediaModalOverlayHeader = p => ({ type: 'View', props: { children: [{ type: hM.modules[9022].default, key: 'close', props: { onPress: p && p.onClose } }] } });
     });
-    hM.reg(12982, (g, r, i, a, m, e) => {
+    hM.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => true, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false, children: [] } });
     });
-    hM.reg(15979, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
+    hM.reg(15980, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
     void hM.modules[7706];
     void hM.modules[5147];
     void hM.modules[5093];
     void hM.modules[8282];
     void hM.modules[8305];
     void hM.modules[5115];
-    void hM.modules[18779];
+    void hM.modules[18780];
     void hM.modules[10750];
-    void hM.modules[17244];
+    void hM.modules[17245];
     hM.sandbox.setTimeout = setTimeout;
     await new Promise(r => setTimeout(r, 30));
 
@@ -1465,7 +1465,7 @@ function createHarness(opts = {}) {
         'betterChannelMenu keeps top 2 Bettercord channel actions inline and collapses overflow into BettercordChannelTools sheet');
 
     // M2. betterServerMenu collapses #19068 array cleanly using locale-agnostic base index split
-    const mSrvItems = hM.modules[18669].default('123456789012345678');
+    const mSrvItems = hM.modules[18670].default('123456789012345678');
     const mSrvHub = mSrvItems.find(x => x && typeof x.label === 'string' && x.label.includes('Bettercord Server Tools'));
     if (mSrvHub && typeof mSrvHub.action === 'function') mSrvHub.action();
     ok(mSrvItems.length === 5 && mSrvItems[0].label === 'Mark As Read' && !!mSrvHub &&
@@ -1473,14 +1473,14 @@ function createHarness(opts = {}) {
         'betterServerMenu preserves stock rows, pins top 2 Bettercord server rows, and collapses overflow into BettercordServerTools sheet');
 
     // M3. betterSettingsNav injects Quick Jump Sparkles button into #19174 YouBar & opens BettercordQuickJump
-    const mYbTree = renderEl(hM.modules[18782].default({}));
+    const mYbTree = renderEl(hM.modules[18783].default({}));
     const mJumpBtn = Array.isArray(mYbTree.children) ? mYbTree.children.find(n => n && n.props && n.props.accessibilityLabel === 'Bettercord Quick Jump') : null;
     if (mJumpBtn && mJumpBtn.props && typeof mJumpBtn.props.onPress === 'function') mJumpBtn.props.onPress();
     ok(!!mJumpBtn && mSheets.some(s => s && s.key === 'BettercordQuickJump' && s.options.some(o => o && String(o.label).includes('Better X'))),
         'betterSettingsNav renders YouBar Quick Jump launcher and opens BettercordQuickJump palette');
 
     // M4. Decluttered Hub + Features Better X filter + Composer Spoiler + Media Clean Link + Profile Banner
-    const mCfg = hM.modules[16566].SETTING_RENDERER_CONFIG;
+    const mCfg = hM.modules[16567].SETTING_RENDERER_CONFIG;
     let mHubExpandedJson = '';
     {
         const reactM = hM.modules[17], origM = reactM.useState, slotsM = [];
@@ -1502,13 +1502,13 @@ function createHarness(opts = {}) {
     const mFeatHdr = renderEl(mFeatTree && mFeatTree.props && mFeatTree.props.node && mFeatTree.props.node.ListHeaderComponent);
     const pressBetterFilter = findRowOnPress(mFeatHdr, 'Better X') || findByKey(mFeatHdr, 'st-better');
     const mFeatJson = JSON.stringify(mFeatHdr);
-    const mCompTree = renderEl(hM.modules[12982].default({}));
+    const mCompTree = renderEl(hM.modules[12983].default({}));
     const mSpoilerBtn = findByKey(mCompTree, 'spoiler');
     if (mSpoilerBtn && mSpoilerBtn.props && typeof mSpoilerBtn.props.onPress === 'function') mSpoilerBtn.props.onPress();
-    const mMvTree = hM.modules[14787].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png?ex=99&is=1&hm=aa' } });
+    const mMvTree = hM.modules[14788].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png?ex=99&is=1&hm=aa' } });
     const mMvTools = mMvTree.props.children.find(c => keyOf(c) === 'bettercord-mv-tools');
     if (mMvTools && mMvTools.props && typeof mMvTools.props.onPress === 'function') mMvTools.props.onPress();
-    const mProfJson = JSON.stringify(renderEl(hM.modules[15979].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice', avatar: 'a1', banner: 'b1' } })));
+    const mProfJson = JSON.stringify(renderEl(hM.modules[15980].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice', avatar: 'a1', banner: 'b1' } })));
     ok(mHubJson.includes('Jump') && mHubJson.includes('Trim RAM & Image Cache') && mFeatJson.includes('"key":"st-better"') && !!pressBetterFilter &&
         mDrafts.chM === '||hello world||' &&
         mSheets.some(s => s && s.key === 'BettercordMediaTools' && s.options.some(o => o && String(o.label).includes('Copy clean link'))) &&
@@ -1569,7 +1569,7 @@ function createHarness(opts = {}) {
     const e6880 = hEmpty.reg(8027, (g, r, i, a, m, e) => { e.default = { getCurrentSurvey: () => ({ id: 'stock', prompt: '' }) }; });
     const e12408 = hEmpty.reg(11884, (g, r, i, a, m, e) => { e.createList = cfg => cfg; });
     await new Promise(r => setTimeout(r, 25));
-    const eCfg = hEmpty.modules[16566].SETTING_RENDERER_CONFIG;
+    const eCfg = hEmpty.modules[16567].SETTING_RENDERER_CONFIG;
     const eSections = e12408.createList({ sections: [{ settings: ['ACCOUNT'] }] }).sections.flatMap(s => s.settings || []);
     const eHubJson = JSON.stringify(renderEl(eCfg.BETTERCORD_HUB.screen.getComponent()()));
     const eSurvey = e6880.default.getCurrentSurvey();
@@ -1597,29 +1597,29 @@ function createHarness(opts = {}) {
     hSub.reg(5093, (g, r, i, a, m, e) => { e.default = { getChannel: () => ({ id: 'chS', name: 'general', type: 1 }) }; });
     hSub.reg(8282, (g, r, i, a, m, e) => { e.default = { getDraft: id => subDrafts[id] || '' }; });
     hSub.reg(9022, (g, r, i, a, m, e) => { e.default = p => ({ $$type: 'MediaViewerOverlayButton', props: p || {} }); });
-    hSub.reg(14787, (g, r, i, a, m, e) => {
+    hSub.reg(14788, (g, r, i, a, m, e) => {
         e.MediaModalOverlayHeader = () => ({ type: 'View', props: { children: [{ type: hSub.modules[9022].default, key: 'close', props: { onPress: () => {} } }] } });
     });
-    hSub.reg(12982, (g, r, i, a, m, e) => {
+    hSub.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => true, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false, children: [] } });
     });
-    hSub.reg(15979, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
-    hSub.reg(20270, (g, r, i, a, m, e) => {
+    hSub.reg(15980, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
+    hSub.reg(20271, (g, r, i, a, m, e) => {
         e.default = function DeafenRow() { return { type: 'TableSwitchRow', props: { label: 'Deafen' } }; };
     });
     await new Promise(r => setTimeout(r, 25));
 
-    const subCfg = hSub.modules[16566].SETTING_RENDERER_CONFIG;
+    const subCfg = hSub.modules[16567].SETTING_RENDERER_CONFIG;
     const subExtJson = JSON.stringify(renderEl(subCfg.BETTERCORD_EXTENSIONS.screen.getComponent()()));
     const subPreJson = JSON.stringify(renderEl(subCfg.BETTERCORD_PRESETS.screen.getComponent()()));
-    const subMvTree = hSub.modules[14787].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png' } });
+    const subMvTree = hSub.modules[14788].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png' } });
     const subMvTools = subMvTree.props.children.find(c => keyOf(c) === 'bettercord-mv-tools');
     if (subMvTools && subMvTools.props && typeof subMvTools.props.onPress === 'function') subMvTools.props.onPress();
     const subMvSheet = subSheets.find(s => s && s.key === 'BettercordMediaTools');
     const subMvLabels = subMvSheet ? subMvSheet.options.map(o => o.label) : [];
-    const subCompJson = JSON.stringify(renderEl(hSub.modules[12982].default({})));
-    const subProfJson = JSON.stringify(renderEl(hSub.modules[15979].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice' } })));
-    const subVoiceRow = renderEl(hSub.modules[20270].default({}));
+    const subCompJson = JSON.stringify(renderEl(hSub.modules[12983].default({})));
+    const subProfJson = JSON.stringify(renderEl(hSub.modules[15980].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice' } })));
+    const subVoiceRow = renderEl(hSub.modules[20271].default({}));
 
     ok(subExtJson.includes('Custom Wallpapers') && !subExtJson.includes('Icons & App Branding') &&
         !subExtJson.includes('Typography & Emojis') && !subExtJson.includes('Motion & Interface Declutter') &&
@@ -1689,36 +1689,36 @@ function createHarness(opts = {}) {
     hv13.reg(8282, (g, r, i, a, m, e) => { e.default = { getDraft: id => v13Drafts[id] || '' }; });
     hv13.reg(8305, (g, r, i, a, m, e) => { e.default = { changeDraft: (id, txt) => { v13Drafts[id] = txt; }, saveDraft: (id, txt) => { v13Drafts[id] = txt; } }; });
     hv13.reg(502, (g, r, i, a, m, e) => { e.default = { getAuthSessionIdHash: () => 'curhash123456' }; });
-    hv13.reg(16849, (g, r, i, a, m, e) => {
+    hv13.reg(16850, (g, r, i, a, m, e) => {
         e.default = { getSessions: () => ([
             { id_hash: 'curhash123456', client_info: { os: 'Android', platform: 'Discord Android' }, approx_last_used_time: 100 },
             { id_hash: 'otherdev999', client_info: { os: 'Windows', platform: 'Desktop' }, approx_last_used_time: 50 },
         ]) };
     });
-    hv13.reg(17047, (g, r, i, a, m, e) => { e.fetchAuthSessions = async () => {}; });
+    hv13.reg(17048, (g, r, i, a, m, e) => { e.fetchAuthSessions = async () => {}; });
     hv13.reg(10929, (g, r, i, a, m, e) => { e.shouldNotify = () => false; });
     let shopUpsellCalls = 0;
-    hv13.reg(14860, (g, r, i, a, m, e) => { e.default = () => { shopUpsellCalls++; return { type: 'Banner' }; }; });
-    hv13.reg(18083, (g, r, i, a, m, e) => { e.default = () => ({ type: 'EmptyState', props: {} }); });
+    hv13.reg(14861, (g, r, i, a, m, e) => { e.default = () => { shopUpsellCalls++; return { type: 'Banner' }; }; });
+    hv13.reg(18084, (g, r, i, a, m, e) => { e.default = () => ({ type: 'EmptyState', props: {} }); });
     hv13.reg(10132, (g, r, i, a, m, e) => { e.useGoogleSkuIds = () => { throw new Error('Play billing unavailable'); }; e.useLoadedGoogleSkuIds = () => []; });
     hv13.reg(5147, (g, r, i, a, m, e) => { e.default = { getChannelId: () => 'dm1' }; });
-    hv13.reg(12982, (g, r, i, a, m, e) => {
+    hv13.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => true, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false, children: [] } });
     });
-    hv13.reg(15979, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
+    hv13.reg(15980, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
     hv13.sandbox.setTimeout = setTimeout;
     await new Promise(r => setTimeout(r, 40));
 
     // Check #40 Shop resilience (single wrap + retry button + typed billing guard)
-    const bannerOut = hv13.modules[14860].default({});
-    const shopTreeJson = JSON.stringify(renderEl(hv13.modules[18083].default({ fetchShopHomeError: { message: 'err' } })));
+    const bannerOut = hv13.modules[14861].default({});
+    const shopTreeJson = JSON.stringify(renderEl(hv13.modules[18084].default({ fetchShopHomeError: { message: 'err' } })));
     const skuRes = hv13.modules[10132].useGoogleSkuIds();
     ok(bannerOut === null && shopUpsellCalls === 1 && shopTreeJson.includes('Retry Shop Load') &&
         skuRes && skuRes.isFetchingGoogleSkus === false && skuRes.fetchError === null,
         '#40 Shop: single-wraps 18492 banner, catches 9723 billing throws, and shows Retry Shop Load on error');
 
     // Check #33 AMOLED custom accent + #32 video audio-only UI + #35 force notify + privacy banner
-    const v13Cfg = hv13.modules[16566].SETTING_RENDERER_CONFIG;
+    const v13Cfg = hv13.modules[16567].SETTING_RENDERER_CONFIG;
     const amoledJson = JSON.stringify(renderEl(v13Cfg.BETTERCORD_AMOLEDPRESET.screen.getComponent()()));
     const bgMediaJson = JSON.stringify(renderEl(v13Cfg.BETTERCORD_BACKGROUNDMEDIA.screen.getComponent()()));
     const fnJson = JSON.stringify(renderEl(v13Cfg.BETTERCORD_FORCEMOBILENOTIFICATIONS.screen.getComponent()()));
@@ -1740,7 +1740,7 @@ function createHarness(opts = {}) {
         '#33 custom AMOLED hex, #32 video mode selector, Hub parity, & #35 Force Mobile Notifications cooldown work cleanly');
 
     // Check #34/#37 Profile timezone badge + #38 Visual Theme Studio + #43 Custom Mods UI + #42 RPC backdate
-    const profTzJson = JSON.stringify(renderEl(hv13.modules[15979].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice' } })));
+    const profTzJson = JSON.stringify(renderEl(hv13.modules[15980].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice' } })));
     const ctJson = JSON.stringify(renderEl(v13Cfg.BETTERCORD_CUSTOMTHEMES.screen.getComponent()()));
     const caJson = JSON.stringify(renderEl(v13Cfg.BETTERCORD_CUSTOMADDONS.screen.getComponent()()));
     hv13.sandbox.setTimeout = fn => { fn(); return 1; };
@@ -1756,7 +1756,7 @@ function createHarness(opts = {}) {
 
     // Check #41 AI Companion (cloud draft, Undo AI, On-Device Gemini Nano, Local Ollama, Hub/Ask AI search)
     v13Drafts.dm1 = 'original human text';
-    const aiCompEl = renderEl(hv13.modules[12982].default({}));
+    const aiCompEl = renderEl(hv13.modules[12983].default({}));
     const aiBtnJson = JSON.stringify(aiCompEl);
     const findByProp = (node, prop, label) => {
         if (!node || typeof node !== 'object') return null;
@@ -1776,7 +1776,7 @@ function createHarness(opts = {}) {
     if (tapDraft) await tapDraft();
     await new Promise(r => setTimeout(r, 30));
     const afterCloudDraft = v13Drafts.dm1;
-    const aiAfterEl = renderEl(hv13.modules[12982].default({}));
+    const aiAfterEl = renderEl(hv13.modules[12983].default({}));
     const tapUndo = findPressable(aiAfterEl, 'Undo AI');
     if (tapUndo) tapUndo();
     const afterUndoDraft = v13Drafts.dm1;
@@ -1788,13 +1788,13 @@ function createHarness(opts = {}) {
     const aiSetJson = JSON.stringify(aiSetEl2);
     const nanoPress = findPressable(aiSetEl2, 'Google Gemini Nano (On-Device)');
     if (nanoPress) nanoPress();
-    const tapDraftNano = findPressable(renderEl(hv13.modules[12982].default({})), 'AI Draft Reply');
+    const tapDraftNano = findPressable(renderEl(hv13.modules[12983].default({})), 'AI Draft Reply');
     if (tapDraftNano) await tapDraftNano();
     await new Promise(r => setTimeout(r, 20));
     const afterNanoDraft = v13Drafts.dm1;
     const ollamaChip = findPressable(renderEl(v13Cfg.BETTERCORD_AIREPLY.screen.getComponent()()), 'ollama (127.0.0.1:11434)');
     if (ollamaChip) ollamaChip();
-    const tapDraftLocal = findPressable(renderEl(hv13.modules[12982].default({})), 'AI Draft Reply');
+    const tapDraftLocal = findPressable(renderEl(hv13.modules[12983].default({})), 'AI Draft Reply');
     if (tapDraftLocal) await tapDraftLocal();
     await new Promise(r => setTimeout(r, 20));
     const afterLocalDraft = v13Drafts.dm1;
@@ -1851,7 +1851,7 @@ function createHarness(opts = {}) {
 
     hMod.reg(9901, (g, r, i, a, m, e) => { e.target = modTarget; });
     hMod.sandbox.setTimeout = fn => { fn(); return 1; };
-    const modUiCfg = hMod.modules[16566].SETTING_RENDERER_CONFIG;
+    const modUiCfg = hMod.modules[16567].SETTING_RENDERER_CONFIG;
     const backupEl = renderEl(modUiCfg.BETTERCORD_BACKUP.screen.getComponent()());
     const copyBackup = findPressable(backupEl, 'Copy to clipboard');
     if (copyBackup) copyBackup();
@@ -1978,7 +1978,7 @@ function createHarness(opts = {}) {
             saveDraft: (id, txt) => { if (id === 'dmLive') pDrafts[id] = txt; },
         };
     });
-    hLive.reg(12982, (g, r, i, a, m, e) => {
+    hLive.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => true, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false, children: [] } });
     });
     await new Promise(r => setTimeout(r, 40));
@@ -1997,7 +1997,7 @@ function createHarness(opts = {}) {
     };
 
     // 1) Live #5491 setText + focus + Nano clamped temp (<= 1) & maxTokens=256 + systemPrompt
-    const pDmCompEl = renderEl(hLive.modules[12982].default({}));
+    const pDmCompEl = renderEl(hLive.modules[12983].default({}));
     const pDraftPress = findPressInTree(pDmCompEl, 'AI Draft');
     if (pDraftPress) await pDraftPress();
     await new Promise(r => setTimeout(r, 20));
@@ -2008,7 +2008,7 @@ function createHarness(opts = {}) {
 
     // 2) Scan Device AI offline toast (no "Local: 0" jargon)
     pScanOffline = true;
-    const pCfg = hLive.modules[16566].SETTING_RENDERER_CONFIG;
+    const pCfg = hLive.modules[16567].SETTING_RENDERER_CONFIG;
     const pAiSettingsEl = renderEl(pCfg.BETTERCORD_AIREPLY.screen.getComponent()());
     const pScanBtn = findPressInTree(pAiSettingsEl, 'Scan Device AI');
     if (pScanBtn) await pScanBtn();
@@ -2017,7 +2017,7 @@ function createHarness(opts = {}) {
 
     // 3) Server channel exposes read-only Ask AI / AI Tools (no AI Draft)
     pCurChan = 'guildP';
-    const pGuildCompTree = renderEl(hLive.modules[12982].default({}));
+    const pGuildCompTree = renderEl(hLive.modules[12983].default({}));
     const pGuildCompJson = JSON.stringify(pGuildCompTree);
     const pAskAiPress = findPressInTree(pGuildCompTree, 'Ask AI');
     const pAiToolsPress = findPressInTree(pGuildCompTree, 'AI Tools');
@@ -2032,7 +2032,7 @@ function createHarness(opts = {}) {
     hLive.reg(8305, (g, r, i, a, m, e) => { e.default = {}; });
     pCurChan = 'unmountedChan';
     const pSheetsBeforeFallback = pSheets.length;
-    const pFallbackPress = findPressInTree(renderEl(hLive.modules[12982].default({})), 'AI Draft');
+    const pFallbackPress = findPressInTree(renderEl(hLive.modules[12983].default({})), 'AI Draft');
     if (pFallbackPress) await pFallbackPress();
     await new Promise(r => setTimeout(r, 20));
     const pResultFallbackOk = pSheets.length > pSheetsBeforeFallback && pSheets.some(s => s && s.key === 'BettercordAiResult');
@@ -2055,7 +2055,7 @@ function createHarness(opts = {}) {
     reactMod.useState = init => [typeof init === 'function' ? init() : init, fn => subscribedUpdates.push(fn)];
     const cleanups = [];
     reactMod.useEffect = fn => { const c = fn(); if (typeof c === 'function') cleanups.push(c); };
-    renderEl(hLive.modules[12982].default({}));
+    renderEl(hLive.modules[12983].default({}));
     hLive.sandbox.global.__bettercordPatches.setSetting('aiReplyScope', 'all');
     const pMultiKeyTick = subscribedUpdates.length;
     cleanups.forEach(c => { try { c(); } catch (_) {} });
@@ -2184,7 +2184,7 @@ function createHarness(opts = {}) {
     };
     m1149Q.writeFile = hookedWriteQ;
     if (m1149Q.default) m1149Q.default.writeFile = hookedWriteQ;
-    const m14561Q = hQ.reg(12973, (g, r, i, a, m, e) => {
+    const m14561Q = hQ.reg(12974, (g, r, i, a, m, e) => {
         e.default = p => p.messages;
     });
     const RowGenQ = function () {};
@@ -2207,7 +2207,7 @@ function createHarness(opts = {}) {
     const qRestartSnapshotOk = qRestartCalls.length === 1 && !!qSnapParsed && qSnapParsed.badgesExcludedGames === '111222333444555666';
 
     // Q2: Quest filters, Accept all options, Manual enroll bypasses questsEnroll=false, 429 avoids 6h skip ban
-    const qCfg = hQ.modules[16566].SETTING_RENDERER_CONFIG;
+    const qCfg = hQ.modules[16567].SETTING_RENDERER_CONFIG;
     const qQuestPageFn = qCfg.BETTERCORD_QUESTS.screen.getComponent();
     const stQ2 = withStatefulHooks(hQ, qQuestPageFn);
     const qRefreshBtn = findRowOnPress(stQ2.render(), 'Refresh Quests list');
@@ -2414,7 +2414,7 @@ function createHarness(opts = {}) {
         e.default = { quests: rQuestsMap, getQuest: id => rQuestsMap.get(id), isEnrollingQuest: () => false };
     });
     hR.reg(9738, (g, r, i, a, m, e) => { e.updateOptimisticProgress = () => {}; e.fetchCurrentQuests = async () => {}; });
-    hR.reg(16849, (g, r, i, a, m, e) => { e.default = { getSessions: () => [{ id_hash: 'cur', is_current: true, client_info: { os: 'Android', platform: 'Discord' } }] }; });
+    hR.reg(16850, (g, r, i, a, m, e) => { e.default = { getSessions: () => [{ id_hash: 'cur', is_current: true, client_info: { os: 'Android', platform: 'Discord' } }] }; });
     hR.reg(8394, (g, r, i, a, m, e) => { e.default = { emitChange: () => rShopCalls.push('emitChange') }; });
     hR.reg(8351, (g, r, i, a, m, e) => {
         e.fetchCollectiblesShopHome = opts => { rShopCalls.push(['shopHome', opts]); return Promise.resolve(); };
@@ -2428,11 +2428,11 @@ function createHarness(opts = {}) {
         e.useMobileStoreFront = () => { throw new Error('storefront unavailable'); };
         e.useNativeIAPPayments = () => { throw new Error('iap unavailable'); };
     });
-    hR.reg(18083, (g, r, i, a, m, e) => {
+    hR.reg(18084, (g, r, i, a, m, e) => {
         e.default = () => { throw new Error('Shop render crash'); };
     });
     hR.reg(9022, (g, r, i, a, m, e) => { e.default = p => ({ type: 'MVBtn', props: p }); });
-    hR.reg(14787, (g, r, i, a, m, e) => {
+    hR.reg(14788, (g, r, i, a, m, e) => {
         e.MediaModalOverlayHeader = p => ({ type: 'Header', props: { children: [{ type: hR.modules[9022].default, props: { onPress: () => {} } }] } });
     });
     const m99001R = hR.reg(99001, (g, r, i, a, m, e) => { e.default = { getName: () => 'TestStoreNameR', getValue: () => 42 }; });
@@ -2451,7 +2451,7 @@ function createHarness(opts = {}) {
 
     // R1: #45 questsSafeMode default true on upgrades blocks Play & desktop Activity heartbeats
     const rSafeModeDefault = hR.sandbox.global.__bettercordPatches.settings.questsSafeMode === true;
-    const stRQuest = withStatefulHooks(hR, hR.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent());
+    const stRQuest = withStatefulHooks(hR, hR.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent());
     const rQTree0 = stRQuest.render();
     const rRunTab = (() => {
         const walk = n => {
@@ -2561,7 +2561,7 @@ function createHarness(opts = {}) {
             init: () => rShopCalls.push('iapInit'),
         };
     });
-    hR.reg(18113, (g, r, i, a, m, e) => {
+    hR.reg(18114, (g, r, i, a, m, e) => {
         e.default = p => ({ type: 'ShopFlashList', props: p });
     });
     hR.reg(10254, (g, r, i, a, m, e) => {
@@ -2571,9 +2571,9 @@ function createHarness(opts = {}) {
     const rLoadedSkus = hR.modules[10132].useLoadedGoogleSkuIds();
     const rStoreFront = hR.modules[10132].useMobileStoreFront();
     const rNativeIap = hR.modules[10132].useNativeIAPPayments();
-    const rShopFallbackTree = renderEl(hR.modules[18083].default({ fetchShopHomeError: true }));
-    const rShopThrowTree = renderEl(hR.modules[18083].default({}));
-    const rShopListEmpty = renderEl(hR.modules[18113].default({ shopBlocks: [] }));
+    const rShopFallbackTree = renderEl(hR.modules[18084].default({ fetchShopHomeError: true }));
+    const rShopThrowTree = renderEl(hR.modules[18084].default({}));
+    const rShopListEmpty = renderEl(hR.modules[18114].default({ shopBlocks: [] }));
     const el0Nitro = hR.modules[10254].default({ onClose: () => rShopCalls.push('nitroClose') });
     const guardEl = el0Nitro.children && el0Nitro.children[0] ? el0Nitro.children[0] : el0Nitro;
     let sawEffect = null;
@@ -2614,7 +2614,7 @@ function createHarness(opts = {}) {
         rShouldMention === true && rNotifCalls.length === 1 && String(rNotifCalls[0].tag || '').includes('dm-r');
 
     // R5: betterMediaViewer preserves Discord CDN auth tokens & customAddons metro.findByStoreName resolves stores
-    const rMvTree = renderEl(hR.modules[14787].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png?ex=aa&is=bb&hm=cc&width=512&height=512' } }));
+    const rMvTree = renderEl(hR.modules[14788].MediaModalOverlayHeader({ source: { uri: 'https://cdn.discordapp.com/attachments/1/2/pic.png?ex=aa&is=bb&hm=cc&width=512&height=512' } }));
     const rFindMvBtn = (node, label) => {
         if (!node || typeof node !== 'object') return null;
         if (node.props && node.props.accessibilityLabel === label && typeof node.props.onPress === 'function') return node.props.onPress;
@@ -2625,7 +2625,7 @@ function createHarness(opts = {}) {
     const rMvCopyPress = rFindMvBtn(rMvTree, 'Copy clean link');
     if (rMvCopyPress) rMvCopyPress();
     const rCdnPreserved = rClips.some(u => u === 'https://cdn.discordapp.com/attachments/1/2/pic.png?ex=aa&is=bb&hm=cc');
-    renderEl(hR.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMADDONS.screen.getComponent()());
+    renderEl(hR.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMADDONS.screen.getComponent()());
     await new Promise(r => setTimeout(r, 25));
     const rSavedAddons = JSON.parse(hR.filesStore['bettercord-addons.json'] || '{"addons":[]}');
     const rAddonRun = (rSavedAddons.addons || []).find(a => a.id === 'store-probe-r');
@@ -2707,11 +2707,11 @@ function createHarness(opts = {}) {
         e.isGPlaySynced = () => false;
         e.filterGPlaySyncedCategories = () => [];
     });
-    hS.reg(17180, (g, r, i, a, m, e) => {
+    hS.reg(17181, (g, r, i, a, m, e) => {
         e.useAndroidUnsyncedFilter = () => products => products.filter(p => p && p.gplaySynced === true);
     });
     hS.reg(10079, (g, r, i, a, m, e) => { e.default = () => ({ type: 'GetNitroBtn', props: {} }); });
-    hS.reg(15979, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
+    hS.reg(15980, (g, r, i, a, m, e) => { e.default = () => ({ type: 'View', props: { children: [] } }); });
     await new Promise(r => setTimeout(r, 25));
 
     // S1: Shop 10433 -> 8497/7253 fallback, Play sync bypass, 9302 spinner fix, Get Nitro preservation
@@ -2719,7 +2719,7 @@ function createHarness(opts = {}) {
     const sSynced = hS.modules[9552].isGPlaySynced();
     const sCats = hS.modules[9552].filterGPlaySyncedCategories([{ id: 'cat-1' }]);
     const sUnsyncedPipe = [
-        hS.modules[17180].useAndroidUnsyncedFilter(),
+        hS.modules[17181].useAndroidUnsyncedFilter(),
         prods => prods.filter(p => !p.badBundle),
     ].reduce((acc, fn) => fn(acc), [{ id: 'orb-1', gplaySynced: false }, { id: 'nitro-1', gplaySynced: false, badBundle: true }]);
     const sUnsyncedOk = Array.isArray(sUnsyncedPipe) && sUnsyncedPipe.length === 1 && sUnsyncedPipe[0].id === 'orb-1';
@@ -2728,12 +2728,12 @@ function createHarness(opts = {}) {
     const sShopGetNitroOk = sPrice === '$4.99 USD' && sSynced === true && Array.isArray(sCats) && sCats.length === 1 && sUnsyncedOk && sNotSpinning && sGetNitroKept;
 
     // S2: Feature page routes + Bettercord Hub studio grid + BetterVoicePanel options + userTimezones w/ betterProfile
-    const sCfg = hS.modules[16566].SETTING_RENDERER_CONFIG;
+    const sCfg = hS.modules[16567].SETTING_RENDERER_CONFIG;
     const sRoutesOk = !!(sCfg.BETTERCORD_STREAMQUALITY && sCfg.BETTERCORD_PERFORMANCE_FEAT && sCfg.BETTERCORD_PRIVACYPANEL && sCfg.BETTERCORD_BETTERVOICEPANEL);
     const sHubTree = renderEl(sCfg.BETTERCORD_HUB.screen.getComponent()());
     const sHubJson = JSON.stringify(sHubTree);
     const sHubOk = sHubJson.includes('AI Companion Studio') && sHubJson.includes('Tools & Archives');
-    const sTzProfTree = renderEl(hS.modules[15979].default({ user: { id: 'u-tz-s' } }));
+    const sTzProfTree = renderEl(hS.modules[15980].default({ user: { id: 'u-tz-s' } }));
     const sTzStr = JSON.stringify(sTzProfTree);
     const sTzWorked = sTzStr.includes('Local:') || sTzStr.includes('Local time:');
 
@@ -2828,17 +2828,17 @@ function createHarness(opts = {}) {
     });
     hB.reg(8282, (g, r, i, a, m, e) => { e.default = { getDraft: id => bDrafts[id] || '' }; });
     hB.reg(8305, (g, r, i, a, m, e) => { e.default = { changeDraft: (id, txt) => { bDrafts[id] = txt; } }; });
-    hB.reg(12982, (g, r, i, a, m, e) => { e.default = () => ({ type: 'Composer', props: {} }); });
-    hB.reg(12090, (g, r, i, a, m, e) => {
+    hB.reg(12983, (g, r, i, a, m, e) => { e.default = () => ({ type: 'Composer', props: {} }); });
+    hB.reg(12091, (g, r, i, a, m, e) => {
         e.default = p => ({ type: 'ActionSheet', props: { children: [{ key: 'base', props: { label: 'Reply', onPress: () => {} } }] } });
     });
     await new Promise(r => setTimeout(r, 25));
 
-    const bCompJson = JSON.stringify(renderEl(hB.modules[12982].default({})));
+    const bCompJson = JSON.stringify(renderEl(hB.modules[12983].default({})));
     const bIdeasParityOk = bCompJson.includes('3 Ideas') && bCompJson.includes('AI Draft');
-    const bOwnSheet = renderEl(hB.modules[12090].default({ message: { id: '2', channel_id: 'dm-b-1', author: { id: meId, globalName: 'Alice' }, content: 'yeah maybe around 7' } }));
+    const bOwnSheet = renderEl(hB.modules[12091].default({ message: { id: '2', channel_id: 'dm-b-1', author: { id: meId, globalName: 'Alice' }, content: 'yeah maybe around 7' } }));
     const bContPress = findRowOnPress(bOwnSheet, 'Continue with AI') || findPressInTree(bOwnSheet, 'Continue with AI');
-    const bAskBtn = findPressInTree(renderEl(hB.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_AIREPLY.screen.getComponent()()), 'Ask AI Anything');
+    const bAskBtn = findPressInTree(renderEl(hB.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_AIREPLY.screen.getComponent()()), 'Ask AI Anything');
     if (bAskBtn) bAskBtn();
     const bPromptSheet = bSheets.find(s => s && s.key === 'BettercordAiPrompt');
     const bPromptJson = bPromptSheet ? JSON.stringify(renderEl(bPromptSheet.content)) : '';
@@ -2852,7 +2852,7 @@ function createHarness(opts = {}) {
         bUserTxt.includes('[Chat: DM with Bob (@bobby)]') && bUserTxt.includes('@ME (Alice)') &&
         bUserTxt.includes('Focus message SENT BY ME (Alice)') && bUserTxt.includes('im thinking maybe');
     const bCleanDraftOk = bDrafts['dm-b-1'] === 'yeah lets grab tacos tonight';
-    const bThemesJson = JSON.stringify(renderEl(hB.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMTHEMES.screen.getComponent()()));
+    const bThemesJson = JSON.stringify(renderEl(hB.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMTHEMES.screen.getComponent()()));
     const bStudioTileOk = bThemesJson.includes('Create in Studio');
     const bFlags = { bIdeasParityOk, bOwnLabelOk: typeof bContPress === 'function', bBetaBadgeOk, bPromptContextOk, bCleanDraftOk, bStudioTileOk };
     ok(Object.values(bFlags).every(Boolean),
@@ -2926,8 +2926,8 @@ function createHarness(opts = {}) {
     hUi5.reg(8282, (g, r, i, a, m, e) => { e.default = { getDraft: () => '' }; });
     hUi5.reg(8305, (g, r, i, a, m, e) => { e.default = { changeDraft: () => {} }; });
     hUi5.reg(5186, (g, r, i, a, m, e) => { e.default = { getFriendIDs: () => ['u-nick-5'] }; });
-    hUi5.reg(16751, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
-    hUi5.reg(12982, (g, r, i, a, m, e) => {
+    hUi5.reg(16752, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
+    hUi5.reg(12983, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'View', props: { onStartShouldSetResponder: () => true, onResponderRelease: () => {}, accessibilityElementsHidden: false, collapsable: false, children: [] } });
     });
     const s5Rg = hUi5.reg(8416, (g, r, i, a, m, e) => {
@@ -2937,14 +2937,14 @@ function createHarness(opts = {}) {
     });
     await new Promise(r => setTimeout(r, 25));
 
-    const s5Cfg = hUi5.modules[16566].SETTING_RENDERER_CONFIG;
+    const s5Cfg = hUi5.modules[16567].SETTING_RENDERER_CONFIG;
     const s5FeaturesListEl = s5Cfg.BETTERCORD_PLUGINS.screen.getComponent()();
     const s5HeaderEl = s5FeaturesListEl && s5FeaturesListEl.props && s5FeaturesListEl.props.node && s5FeaturesListEl.props.node.ListHeaderComponent;
     const s5FeaturesJson = JSON.stringify(renderEl(s5HeaderEl));
     const s5FilterBarOk = s5FeaturesJson.includes('active') && s5FeaturesJson.includes('Beta (1)') && s5FeaturesJson.includes('Quick Jump');
     const s5AiPageJson = JSON.stringify(renderEl(s5Cfg.BETTERCORD_AIREPLY.screen.getComponent()()));
     const s5BetaShellOk = s5AiPageJson.includes('"BETA"') && hUi5.sandbox.global.__bettercordPatches.settings.aiReplyModel === '';
-    const s5DraftBtn = findPressInTree(renderEl(hUi5.modules[12982].default({})), 'AI Draft Reply');
+    const s5DraftBtn = findPressInTree(renderEl(hUi5.modules[12983].default({})), 'AI Draft Reply');
     if (s5DraftBtn) await s5DraftBtn();
     await new Promise(r => setTimeout(r, 30));
     const s5AutoDetectOk = hUi5.sandbox.global.__bettercordPatches.settings.aiReplyModel === 'gemini-live-auto-1';
@@ -3054,7 +3054,7 @@ function createHarness(opts = {}) {
     });
     hS6.reg(1082, (g, r, i, a, m, e) => { e.Permissions = { MANAGE_CHANNELS: 16n }; });
     hS6.reg(5176, (g, r, i, a, m, e) => { e.default = { can: () => true }; });
-    hS6.reg(16751, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
+    hS6.reg(16752, (g, r, i, a, m, e) => { e.SettingsList = 'SettingsList'; });
     hS6.reg(1396, (g, r, i, a, m, e) => {
         e.INCREASED_FILE_UPLOAD_SIZE = 0;
         e.INCREASED_GUILD_LIMIT = 1;
@@ -3063,8 +3063,8 @@ function createHarness(opts = {}) {
         e.APP_ICONS = 4;
         e.PerkConfigType = { CLIENT_THEMES: 3, APP_ICONS: 4 };
     });
-    hS6.reg(12183, (g, r, i, a, m, e) => { e.canUserUse = () => false; });
-    hS6.reg(12182, (g, r, i, a, m, e) => {
+    hS6.reg(12184, (g, r, i, a, m, e) => { e.canUserUse = () => false; });
+    hS6.reg(12183, (g, r, i, a, m, e) => {
         e.canUseClientThemes = () => false;
         e.canUseCustomBackgrounds = () => false;
         e.canUsePremiumAppIcons = () => false;
@@ -3074,7 +3074,7 @@ function createHarness(opts = {}) {
         e.canUseCustomCallSounds = () => false;
         e.canStreamQuality = () => false;
     });
-    hS6.reg(16008, (g, r, i, a, m, e) => {
+    hS6.reg(16009, (g, r, i, a, m, e) => {
         e.isNitroGatedMobileTheme = () => true;
         e.isHexagonCampaignMobileTheme = () => false;
     });
@@ -3082,13 +3082,13 @@ function createHarness(opts = {}) {
         e.getLinearGradient = p => ({ colors: ['#111', '#222'], angle: p ? 45 : 0 });
         e.isPreview = () => true;
     });
-    hS6.reg(17334, (g, r, i, a, m, e) => { e.resetBackgroundGradientPreset = () => {}; });
-    hS6.reg(17450, (g, r, i, a, m, e) => {
+    hS6.reg(17335, (g, r, i, a, m, e) => { e.resetBackgroundGradientPreset = () => {}; });
+    hS6.reg(17451, (g, r, i, a, m, e) => {
         e.default = function ThemePicker(p) { return { type: 'ThemePicker', props: p }; };
     });
     hS6.reg(10095, (g, r, i, a, m, e) => { e.isSoundboardSectionNitroLocked = () => true; });
-    hS6.reg(18873, (g, r, i, a, m, e) => { e.default = () => ({ type: 'SoundboardUpsell' }); });
-    hS6.reg(15582, (g, r, i, a, m, e) => {
+    hS6.reg(18874, (g, r, i, a, m, e) => { e.default = () => ({ type: 'SoundboardUpsell' }); });
+    hS6.reg(15583, (g, r, i, a, m, e) => {
         const sock = {
             sessionId: 'sess-s6',
             handleIdentify: () => ({ token: 'tok-s6', properties: { os: 'Android', browser: 'Discord Android', device: 'generic', os_version: '14' } }),
@@ -3105,7 +3105,7 @@ function createHarness(opts = {}) {
         e.getSuperPropertiesBase64 = () => Buffer.from(JSON.stringify(e.getSuperProperties())).toString('base64');
         e.extendSuperProperties = () => {};
     });
-    hS6.reg(21038, (g, r, i, a, m, e) => {
+    hS6.reg(21039, (g, r, i, a, m, e) => {
         e.default = { actions: { handleUpdate: () => { s6RestSyncs++; } } };
     });
     hS6.reg(10683, (g, r, i, a, m, e) => {
@@ -3132,7 +3132,7 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hS6.reg(12090, (g, r, i, a, m, e) => {
+    hS6.reg(12091, (g, r, i, a, m, e) => {
         e.default = function LongPressMessageActionSheet() {
             return {
                 type: 'TableRowGroup',
@@ -3154,8 +3154,8 @@ function createHarness(opts = {}) {
             };
         };
     });
-    hS6.reg(18669, (g, r, i, a, m, e) => { e.default = () => [{ label: 'Mark As Read' }]; });
-    hS6.reg(15639, (g, r, i, a, m, e) => {
+    hS6.reg(18670, (g, r, i, a, m, e) => { e.default = () => [{ label: 'Mark As Read' }]; });
+    hS6.reg(15773, (g, r, i, a, m, e) => {
         const Menu = hS6.modules[10052].ContextMenu;
         e.default = () => ({
             type: Menu,
@@ -3171,8 +3171,8 @@ function createHarness(opts = {}) {
         e.Coachmark = function Coachmark() { return { type: 'Coachmark' }; };
         e.CoachmarkContainer = function CoachmarkContainer(p) { return { type: 'CoachmarkContainer', props: p }; };
     });
-    hS6.reg(19777, (g, r, i, a, m, e) => { e.default = () => ({ type: 'ShopCoachmark' }); });
-    hS6.reg(19975, (g, r, i, a, m, e) => { e.default = () => ({ type: 'NitroUploadUpsell' }); });
+    hS6.reg(19778, (g, r, i, a, m, e) => { e.default = () => ({ type: 'ShopCoachmark' }); });
+    hS6.reg(19976, (g, r, i, a, m, e) => { e.default = () => ({ type: 'NitroUploadUpsell' }); });
 
     void hS6.modules[572];
     void hS6.modules[1389];
@@ -3184,22 +3184,22 @@ function createHarness(opts = {}) {
     void hS6.modules[5176];
     void hS6.modules[1396];
     void hS6.modules[1351];
-    void hS6.modules[21038];
-    void hS6.modules[15582];
+    void hS6.modules[21039];
+    void hS6.modules[15583];
     await new Promise(r => setTimeout(r, 25));
 
     // Verify #47 perk gates & theme selector + gradient persistence
-    const s6M10082 = hS6.modules[12183];
-    const s6M10081 = hS6.modules[12182];
+    const s6M10082 = hS6.modules[12184];
+    const s6M10081 = hS6.modules[12183];
     const s6PerkGatesOk = s6M10082.canUserUse(3) === true && s6M10082.canUserUse({ type: 3 }) === true &&
         s6M10082.canUserUse(4) === true && s6M10081.canUseClientThemes() === true &&
         s6M10081.canUseCustomBackgrounds() === true && s6M10081.canUsePremiumAppIcons() === true &&
         s6M10081.canUseEmojisEverywhere() === true && s6M10081.canUseSoundboardEverywhere() === true &&
-        s6M10081.canStreamQuality() === true && hS6.modules[16008].isNitroGatedMobileTheme('sunset') === false;
-    const s6PickerUndef = hS6.modules[17450].default({});
-    const s6PickerNitro = hS6.modules[17450].default({ themeSelector: 'nitro' });
-    const s6PickerUpsell = hS6.modules[17450].default({ themeSelector: 'upsell' });
-    const s6PickerNull = hS6.modules[17450].default({ themeSelector: null });
+        s6M10081.canStreamQuality() === true && hS6.modules[16009].isNitroGatedMobileTheme('sunset') === false;
+    const s6PickerUndef = hS6.modules[17451].default({});
+    const s6PickerNitro = hS6.modules[17451].default({ themeSelector: 'nitro' });
+    const s6PickerUpsell = hS6.modules[17451].default({ themeSelector: 'upsell' });
+    const s6PickerNull = hS6.modules[17451].default({ themeSelector: null });
     const s6PickerSelectorOk = s6PickerUndef.props.themeSelector === undefined &&
         s6PickerNitro.props.themeSelector === 'nitro' &&
         s6PickerUpsell.props.themeSelector === 'nitro' &&
@@ -3226,21 +3226,21 @@ function createHarness(opts = {}) {
 
     // Verify unlockSoundboard 355.10
     const s6SoundboardOk = hS6.modules[10095].isSoundboardSectionNitroLocked({}) === false &&
-        hS6.modules[18873].default({}) === null;
+        hS6.modules[18874].default({}) === null;
 
     // Verify #46 platformSpoof presets, REST headers, custom JSON proto guard, & live reconnect
-    const s6IdS24 = hS6.modules[15582].socket.handleIdentify().properties;
+    const s6IdS24 = hS6.modules[15583].socket.handleIdentify().properties;
     const s6SupS24 = hS6.modules[1351].getSuperProperties();
     const s6S24Ok = s6IdS24.os === 'Android' && s6IdS24.device === 'SM-S921B' &&
         s6SupS24.device === 'SM-S921B' && hS6.modules[1351].getDevice() === 'SM-S921B';
     hS6.sandbox.global.__bettercordPatches.setSetting('platformSpoofDevice', 'ios');
-    const s6IosOk = hS6.modules[15582].socket.handleIdentify().properties.os === 'iOS' &&
+    const s6IosOk = hS6.modules[15583].socket.handleIdentify().properties.os === 'iOS' &&
         hS6.modules[1351].getBrowser() === 'Discord iOS';
     hS6.sandbox.global.__bettercordPatches.setSetting('platformSpoofCustomJson', '{"os":"CustomOS","device":"ProtoBox","__proto__":{"polluted":true}}');
     hS6.sandbox.global.__bettercordPatches.setSetting('platformSpoofDevice', 'custom');
-    const s6IdCustom = hS6.modules[15582].socket.handleIdentify().properties;
+    const s6IdCustom = hS6.modules[15583].socket.handleIdentify().properties;
     const s6CustomSafeOk = s6IdCustom.os === 'CustomOS' && s6IdCustom.device === 'ProtoBox' && ({}).polluted === undefined;
-    const s6Cfg = hS6.modules[16566].SETTING_RENDERER_CONFIG;
+    const s6Cfg = hS6.modules[16567].SETTING_RENDERER_CONFIG;
     const s6SpoofEl = renderEl(s6Cfg.BETTERCORD_PLATFORMSPOOF.screen.getComponent()());
     const s6LiveBtn = findRowOnPress(s6SpoofEl, 'Apply live (drop session)');
     if (s6LiveBtn) s6LiveBtn();
@@ -3258,12 +3258,12 @@ function createHarness(opts = {}) {
         !!s6FavRow && s6FavRow.props.trailing === undefined;
     if (s6FavRow && s6FavRow.props && typeof s6FavRow.props.onPress === 'function') s6FavRow.props.onPress();
     await new Promise(r => setTimeout(r, 80));
-    const s6MsgTree = hS6.modules[12090].default({ message: { id: '98765432109876541', channel_id: '98765432109876543', author: { id: 'me-s6' }, content: 'hi' } });
+    const s6MsgTree = hS6.modules[12091].default({ message: { id: '98765432109876541', channel_id: '98765432109876543', author: { id: 'me-s6' }, content: 'hi' } });
     const s6MsgRows = s6MsgTree.props.children.filter(r => r && String(keyOf(r) || '').startsWith('bettercord-'));
     const s6SheetKeyOk = s6HiddenSheets.includes('ChannelLongPress-98765432109876543') &&
         !s6HiddenSheets.includes('ChannelLongPressActionSheet') &&
         s6MsgRows.every(r => r.props.trailing === undefined && r.props.badge === undefined);
-    const s6ProfileMenu = hS6.modules[15639].default({ user: { id: '123456789012345678', username: 'other' } });
+    const s6ProfileMenu = hS6.modules[15773].default({ user: { id: '123456789012345678', username: 'other' } });
     const s6ProfileGroups = s6ProfileMenu.props.items;
     const s6DangerGroupOk = s6ProfileGroups.length === 3 &&
         s6ProfileGroups[1].some(it => it && it.label && it.label.includes('View raw')) &&
@@ -3271,8 +3271,8 @@ function createHarness(opts = {}) {
 
     // Verify hideUpsells 355.10 coachmark + new upsells
     const s6UpsellOk = hS6.modules[11561].Coachmark({}) === null &&
-        hS6.modules[19777].default({}) === null &&
-        hS6.modules[19975].default({}) === null &&
+        hS6.modules[19778].default({}) === null &&
+        hS6.modules[19976].default({}) === null &&
         JSON.stringify(renderEl(s6Cfg.BETTERCORD_HIDEUPSELLS.screen.getComponent()())).includes('coachmark');
 
     // 357.17 additions: new hideUpsells (including FeaturedFirstCardCoachmarkAnchor children passthrough), performanceBoost trackers, composeMethodPipeline throw isolation, and PlatformSpoofSettings Copy effective JSON
@@ -3284,11 +3284,11 @@ function createHarness(opts = {}) {
             platformSpoof: true, platformSpoofDevice: 's24',
         },
     });
-    h357.reg(16577, (g, r, i, a, m, e) => { e.default = () => ({ type: 'NitroRow' }); });
-    h357.reg(18095, (g, r, i, a, m, e) => { e.default = props => ({ type: 'AnchorWrap', props }); });
-    h357.reg(18749, (g, r, i, a, m, e) => { e.useIsCheckpointRelaunchCoachmarkEligible = () => true; });
-    h357.reg(19920, (g, r, i, a, m, e) => { e.default = props => ({ type: 'TrackerWrap', props }); });
-    h357.reg(20442, (g, r, i, a, m, e) => { e.default = { trackImageLoadMetric: () => 'tracked', handleImageLoadMetricsBatch: () => 'batched' }; });
+    h357.reg(16578, (g, r, i, a, m, e) => { e.default = () => ({ type: 'NitroRow' }); });
+    h357.reg(18096, (g, r, i, a, m, e) => { e.default = props => ({ type: 'AnchorWrap', props }); });
+    h357.reg(18750, (g, r, i, a, m, e) => { e.useIsCheckpointRelaunchCoachmarkEligible = () => true; });
+    h357.reg(19921, (g, r, i, a, m, e) => { e.default = props => ({ type: 'TrackerWrap', props }); });
+    h357.reg(20443, (g, r, i, a, m, e) => { e.default = { trackImageLoadMetric: () => 'tracked', handleImageLoadMetricsBatch: () => 'batched' }; });
     let origSends = 0;
     h357.reg(6063, (g, r, i, a, m, e) => {
         e.default = {
@@ -3300,18 +3300,18 @@ function createHarness(opts = {}) {
     });
     await new Promise(r => setTimeout(r, 25));
 
-    const u16103 = h357.modules[16577].default({});
-    const a17590 = h357.modules[18095].default({ children: { type: 'FirstShopCard' } });
-    const c18225 = h357.modules[18749].useIsCheckpointRelaunchCoachmarkEligible();
-    const p19515 = h357.modules[19920].default({ children: { type: 'PlayableFrame' } });
-    const m19840a = h357.modules[20442].default.trackImageLoadMetric({ metric: 1 });
-    const m19840b = h357.modules[20442].default.handleImageLoadMetricsBatch([]);
+    const u16103 = h357.modules[16578].default({});
+    const a17590 = h357.modules[18096].default({ children: { type: 'FirstShopCard' } });
+    const c18225 = h357.modules[18750].useIsCheckpointRelaunchCoachmarkEligible();
+    const p19515 = h357.modules[19921].default({ children: { type: 'PlayableFrame' } });
+    const m19840a = h357.modules[20443].default.trackImageLoadMetric({ metric: 1 });
+    const m19840b = h357.modules[20443].default.handleImageLoadMetricsBatch([]);
     const pipedSend = h357.modules[6063].default.sendMessage('c1', { content: 'https://x.com/u/status/1?s=20' });
 
     // Check PlatformSpoof Copy effective JSON row exists & copies payload
     let copiedJson = '';
     h357.rnMock.Clipboard.setString = v => { copiedJson = v; };
-    const spoofTree = renderEl(h357.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_PLATFORMSPOOF.screen.getComponent()());
+    const spoofTree = renderEl(h357.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_PLATFORMSPOOF.screen.getComponent()());
     const copyBtn = findRowOnPress(spoofTree, 'Copy effective JSON');
     if (copyBtn) copyBtn();
 
@@ -3355,9 +3355,9 @@ function createHarness(opts = {}) {
     });
     const fakeQuests = new Map();
     hU.reg(9702, (g, r, i, a, m, e) => { e.default = { getQuest: id => fakeQuests.get(id), quests: fakeQuests, addChangeListener: () => {} }; });
-    hU.reg(18779, (g, r, i, a, m, e) => { e.default = props => ({ type: 'StockYouBtn', props }); });
+    hU.reg(18780, (g, r, i, a, m, e) => { e.default = props => ({ type: 'StockYouBtn', props }); });
     hU.reg(10750, (g, r, i, a, m, e) => { e.SettingsIcon = () => ({ type: 'SettingsIcon' }); });
-    hU.reg(18782, (g, r, i, a, m, e) => { e.default = () => ({ type: 'YouBarBtn', props: {} }); });
+    hU.reg(18783, (g, r, i, a, m, e) => { e.default = () => ({ type: 'YouBarBtn', props: {} }); });
     hU.reg(6063, (g, r, i, a, m, e) => {
         e.default = {
             ctxTag: 'msgActions-self',
@@ -3406,7 +3406,7 @@ function createHarness(opts = {}) {
         if (node.props && node.props.children) return Object.assign({}, node, { props: Object.assign({}, node.props, { children: renderFibers(node.props.children, depth + 1) }) });
         return node;
     }
-    const uQuestComp = hU.modules[16566].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent();
+    const uQuestComp = hU.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_QUESTS.screen.getComponent();
     const renderQuestFiber = () => renderFibers({ type: uQuestComp, props: {}, children: [] });
     renderQuestFiber(); // items.length = 0, quests = true, questsEnroll = false
     fakeQuests.set('q1', { id: 'q1', config: { expiresAt: new Date(Date.now() + 86400000).toISOString(), messages: { questName: 'Q1' }, taskConfigV2: { tasks: { WATCH_VIDEO: { target: 60 } } } }, userStatus: {} });
@@ -3431,7 +3431,7 @@ function createHarness(opts = {}) {
     await hU.modules[6063].default.sendMessage('c1', { content: 'https://x.com/u/1?s=20&t=z ' + 'A'.repeat(2020) });
     await new Promise(r => setTimeout(r, 30));
     const uChatEl = hU.modules[11710].default({ channelId: 'c1', stickyHeader: { type: 'StockSticky' }, children: null });
-    const uYouBarEl = renderEl(hU.modules[18782].default({}));
+    const uYouBarEl = renderEl(hU.modules[18783].default({}));
 
     const qTraceSet = perCompTraces.get('QuestSettings');
     const uFlags = {
@@ -3481,17 +3481,17 @@ function createHarness(opts = {}) {
         e.useMobileStoreFront = () => ({ country: 'US', currency: 'USD' });
         e.useNativeIAPPayments = () => ({ nativePaymentsConnected: false, storeFront: { country: 'US', currency: 'USD' }, canMakePayments: false });
     });
-    hV.reg(17180, (g, r, i, a, m, e) => {
+    hV.reg(17181, (g, r, i, a, m, e) => {
         e.useAndroidUnsyncedFilter = () => products => products.filter(p => iapProds.has(p.skuId));
     });
-    hV.reg(18083, (g, r, i, a, m, e) => {
+    hV.reg(18084, (g, r, i, a, m, e) => {
         e.default = props => {
             if (props && props.forceThrow) throw new Error('boom-test');
             const loaded = hV.modules[10132].useLoadedGoogleSkuIds(['orb_hybrid_1']);
             return { type: 'ShopOrbCard', hasSku: loaded.has('orb_hybrid_1'), size: loaded.size };
         };
     });
-    hV.reg(18114, (g, r, i, a, m, e) => {
+    hV.reg(18115, (g, r, i, a, m, e) => {
         e.default = () => {
             const loaded = hV.modules[10132].useLoadedGoogleSkuIds(['orb_only_1']);
             return { type: 'OrbsPage', hasSku: loaded.has('orb_only_1') };
@@ -3504,7 +3504,7 @@ function createHarness(opts = {}) {
     const vNativePay = hV.modules[10132].useNativeIAPPayments();
     const vPrice3Arg = hV.modules[9552].getFormattedPriceForCollectiblesProduct({ id: 'p1' }, false, true);
     const vReduceOffline = [
-        hV.modules[17180].useAndroidUnsyncedFilter(),
+        hV.modules[17181].useAndroidUnsyncedFilter(),
         prods => prods.filter(p => !p.badBundle),
         prods => prods.filter(p => p.orbPrice > 0),
     ].reduce((acc, fn) => fn(acc), [
@@ -3517,7 +3517,7 @@ function createHarness(opts = {}) {
     iapProds = new Map([['sku_ok', { price: '$4.99' }]]);
     const vSetOnline = hV.modules[10132].useLoadedGoogleSkuIds(['sku_ok', 'sku_other']);
     const vReduceOnline = [
-        hV.modules[17180].useAndroidUnsyncedFilter(),
+        hV.modules[17181].useAndroidUnsyncedFilter(),
         prods => prods.filter(p => !p.badBundle),
     ].reduce((acc, fn) => fn(acc), [
         { id: 'ok1', skuId: 'sku_ok' },
@@ -3549,9 +3549,9 @@ function createHarness(opts = {}) {
         }
         return node;
     }
-    const vFeaturedTree = JSON.stringify(renderWithBoundary(hV.modules[18083].default({})));
-    const vOrbsTree = JSON.stringify(renderWithBoundary(hV.modules[18114].default({})));
-    const vErrTree = JSON.stringify(renderWithBoundary(hV.modules[18083].default({ forceThrow: true })));
+    const vFeaturedTree = JSON.stringify(renderWithBoundary(hV.modules[18084].default({})));
+    const vOrbsTree = JSON.stringify(renderWithBoundary(hV.modules[18115].default({})));
+    const vErrTree = JSON.stringify(renderWithBoundary(hV.modules[18084].default({ forceThrow: true })));
 
     const vFlags = {
         setOffline: vSetOffline instanceof Set && typeof vSetOffline.has === 'function' && vSetOffline.has('orb_hybrid_1'),
@@ -3615,7 +3615,7 @@ function createHarness(opts = {}) {
         if (wRecordingRoot) wFiberSlots.push('R');
         return wUseHookSlot('R', init);
     };
-    hW.reg(16540, (g, r, i, a, m, e) => {
+    hW.reg(16541, (g, r, i, a, m, e) => {
         e.default = function AppContainer() {
             const ref = wReact.useRef(null);
             if (!ref || typeof ref !== 'object') { wHooksBroken = true; throw new TypeError("Cannot create property 'current' on " + typeof ref); }
@@ -3623,7 +3623,7 @@ function createHarness(opts = {}) {
             return { type: 'StockAppTree', props: {} };
         };
     });
-    hW.reg(13235, (g, r, i, a, m, e) => {
+    hW.reg(13236, (g, r, i, a, m, e) => {
         e.default = () => {
             wReact.useState('stockHideWhole');
             // Poison rendered element (getter throws on hideEditing/hideMarked inspection if ever touched)
@@ -3633,19 +3633,19 @@ function createHarness(opts = {}) {
             });
         };
     });
-    hW.reg(13239, (g, r, i, a, m, e) => {
+    hW.reg(13240, (g, r, i, a, m, e) => {
         e.default = () => ({ type: 'ChatGiftBtn', props: { ok: true } });
     });
     // Render AppContainer on mount and re-renders: slot #0 must strictly be AppContainer's 'R' (never useSettings 'S')
     wRecordingRoot = true;
     wHookIdx = 0;
-    const wAppChatEl = hW.modules[16540].default();
+    const wAppChatEl = hW.modules[16541].default();
     wMounted = true;
     const firstRenderSlots = wFiberSlots.slice();
     wFiberSlots.length = 0;
     wHookIdx = 0;
     hW.sandbox.global.__bettercordPatches.setSetting('customWallpaperScope', 'all');
-    const wAppAllEl = hW.modules[16540].default();
+    const wAppAllEl = hW.modules[16541].default();
     const secondRenderSlots = wFiberSlots.slice();
     wRecordingRoot = false;
     // Render full tree (AppContainer -> CustomWallpaperAppShell) via renderEl when scope === 'chat' vs 'all'
@@ -3657,7 +3657,7 @@ function createHarness(opts = {}) {
         wReact.useState = init => [typeof init === 'function' ? init() : init, () => {}];
         wReact.useEffect = () => {};
         wReact.useRef = init => ({ current: init });
-        try { return renderEl(hW.modules[16540].default()); }
+        try { return renderEl(hW.modules[16541].default()); }
         finally { wReact.useState = origUseState; wReact.useEffect = origUseEffect; wReact.useRef = origUseRef; }
     }
     hW.sandbox.global.__bettercordPatches.setSetting('customWallpaperScope', 'chat');
@@ -3667,8 +3667,8 @@ function createHarness(opts = {}) {
     // Trigger hideWhole post-render errors 7 times on #13262 (with removal mode on) and verify #13266 never inherits a tripped breaker
     hW.sandbox.global.__bettercordPatches.setSetting('hideAnythingSpots', 'chat.gift');
     wReact.useState = wOrigState; wReact.useEffect = wOrigEffect; wReact.useRef = wOrigRef;
-    for (let k = 0; k < 7; k++) hW.modules[13235].default();
-    const wGiftHidden = hW.modules[13239].default();
+    for (let k = 0; k < 7; k++) hW.modules[13236].default();
+    const wGiftHidden = hW.modules[13240].default();
     const wFlags = {
         appSlot0IsRefOnly: firstRenderSlots.join(',') === 'R' && secondRenderSlots.join(',') === 'R' && !wHooksBroken,
         appRendersBothScopes: !!wAppChatEl && !!wAppAllEl && !wShellChat.includes('cdn.example/wp.png') && wShellAll.includes('cdn.example/wp.png'),
@@ -3679,7 +3679,7 @@ function createHarness(opts = {}) {
 
     // Block X: #55 Project Phoenix betaFeatures opt-in gate, lazy export-shape fallback, YouBar fallback & probe
     const hPhOff = createHarness({ features: { youBarSettings: true } });
-    hPhOff.reg(17959, (g, r, i, a, m, e) => {
+    hPhOff.reg(17960, (g, r, i, a, m, e) => {
         e.getPhoenixLaunchNativeState = () => ({ shouldLaunchPhoenix: true, isPhoenixInstalled: true });
     });
     const phOffDefault = hPhOff.sandbox.global.__bettercordPatches.settings.betaFeatures === false;
@@ -3689,34 +3689,34 @@ function createHarness(opts = {}) {
         initialPrefs: { betaFeatures: true, youBarSettings: true },
     });
     await new Promise(r => setTimeout(r, 25));
-    hPhOn.reg(17959, (g, r, i, a, m, e) => {
+    hPhOn.reg(17960, (g, r, i, a, m, e) => {
         e.getPhoenixLaunchNativeState = () => ({ shouldLaunchPhoenix: true, isPhoenixInstalled: true });
     });
     // Phoenix-reshaped 16092 (default export instead of SETTING_RENDERER_CONFIG) and 16257 (default export instead of SettingsList)
-    hPhOn.reg(16566, (g, r, i, a, m, e) => {
+    hPhOn.reg(16567, (g, r, i, a, m, e) => {
         e.default = { ACCOUNT: { IconComponent: () => null } };
     });
-    hPhOn.reg(16751, (g, r, i, a, m, e) => {
+    hPhOn.reg(16752, (g, r, i, a, m, e) => {
         e.default = function PhoenixList(props) { return { type: 'PhoenixList', props }; };
     });
     hPhOn.reg(11884, (g, r, i, a, m, e) => {
         e.createList = cfg => cfg;
     });
-    hPhOn.reg(18779, (g, r, i, a, m, e) => {
+    hPhOn.reg(18780, (g, r, i, a, m, e) => {
         e.default = function YouBarBtn(p) { return { type: 'YouBarBtn', props: p }; };
     });
     hPhOn.reg(10750, (g, r, i, a, m, e) => {
         e.SettingsIcon = function SettingsIcon(p) { return { type: 'SettingsIcon', props: p }; };
     });
-    hPhOn.reg(18782, (g, r, i, a, m, e) => {
+    hPhOn.reg(18783, (g, r, i, a, m, e) => {
         e.default = () => null;
     });
     await new Promise(r => setTimeout(r, 25));
-    const phCfg = hPhOn.modules[16566].default;
+    const phCfg = hPhOn.modules[16567].default;
     const phHasBetaRow = !!(phCfg && phCfg.BETTERCORD_BETA_FEATURES && phCfg.BETTERCORD_GENERAL);
     const phSections = hPhOn.modules[11884].createList({ sections: [{ settings: ['ACCOUNT'] }] });
     const phInjectedSection = !!(phSections && Array.isArray(phSections.sections) && phSections.sections.some(s => s && Array.isArray(s.settings) && s.settings.includes('BETTERCORD_HUB')));
-    const phYouBarTree = JSON.stringify(renderEl(hPhOn.modules[18782].default({ hasNameplate: false })));
+    const phYouBarTree = JSON.stringify(renderEl(hPhOn.modules[18783].default({ hasNameplate: false })));
     const phYouBarFallback = phYouBarTree.includes('YouBarBtn');
     const phPageEl = phCfg && phCfg.BETTERCORD_PLUGINS && phCfg.BETTERCORD_PLUGINS.screen && phCfg.BETTERCORD_PLUGINS.screen.getComponent()();
     const phPageRendered = !!(phPageEl && phPageEl.type && phPageEl.type.name === 'PhoenixList');
@@ -3768,10 +3768,10 @@ function createHarness(opts = {}) {
         const socialSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
         const shopSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
         const z1 = coreSrc.includes('function installLazyBoundaryLogger()') && coreSrc.includes('later(installLazyBoundaryLogger, 2500, false)') && coreSrc.includes('boot.fatal');
-        const z2 = coreSrc.includes('const labBuild = "lab57";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
+        const z2 = coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
         const z3 = shopSrc.includes('cloneRecord fallback');
         const z4 = /hideCosmeticsDisplayNameFonts\s*:\s*false/.test(coreSrc);
-        const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5118)');
+        const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5261)');
         ok(z1, 'Block Z1: lab26 installs lazy post-boot ErrorBoundary logger (2500ms) + boot.fatal');
         ok(z2, 'Block Z2: lab28 debugLogFlush header includes +lab28 and Last ErrorBoundary summary');
         ok(z3, 'Block Z3: lab25 cloneRecord wrapped in try/catch fallback');
@@ -3840,7 +3840,7 @@ function createHarness(opts = {}) {
         const z8CoreSrc = fs.readFileSync(path.join(jsDir, '00_core.js'), 'utf8');
         const z8InitSrc = fs.readFileSync(path.join(jsDir, '70_activate_init.js'), 'utf8');
         const z8DiagSrc = fs.readFileSync(path.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
-        const case17453 = z8InitSrc.slice(z8InitSrc.indexOf('case 17959:'), z8InitSrc.indexOf('case 16566:'));
+        const case17453 = z8InitSrc.slice(z8InitSrc.indexOf('case 17960:'), z8InitSrc.indexOf('case 16567:'));
         const z8NoAssign = assignHits.length === 0;
         const z8LazyPhoenix = !case17453.includes('phoenixBridge.probe(') &&
             !z8CoreSrc.includes('logSnapshot("post-boot")') &&
@@ -3850,7 +3850,7 @@ function createHarness(opts = {}) {
         const z8Boundary = z8CoreSrc.includes('LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt"') &&
             z8CoreSrc.includes('function saveLastBoundary(') &&
             z8CoreSrc.includes('function loadLastBoundary(');
-        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab57";') &&
+        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab85";') &&
             z8CoreSrc.includes('revision + "+" + labBuild + " for Discord "');
         const z8Diag = z8DiagSrc.includes('section(out, "Phoenix")') &&
             z8DiagSrc.includes('Loaded native libs') &&
@@ -3920,7 +3920,7 @@ function createHarness(opts = {}) {
     const hasForcedFlush = coreSrc.includes('function debugLogFlush(force)') &&
         coreSrc.includes('debugLogFlush(!!settings.debugLog).catch(() => {})') &&
         coreSrc.includes('debugLog.early.concat(debugLog.lines)');
-    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab57"') &&
+    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab85"') &&
         diagSrc.includes('activity-alias:com.discord.main.MainPhoenix') &&
         diagSrc.includes('unhealthy_phoenix_launches');
     if (!hasRiskMeta || !hasForcedFlush || !hasPhoenixReadout) {
@@ -3949,7 +3949,7 @@ function createHarness(opts = {}) {
         chipNoClip: !coreSrc.includes('height:20, paddingLeft:6, paddingRight:8, borderRadius:10'),
         filtersAdded: coreSrc.includes('chip("st-caution"') && coreSrc.includes('chip("st-local"') && coreSrc.includes('if (st === "caution"') && coreSrc.includes('if (st === "local"'),
         hubPolish: hubSrc.includes('flexBasis:"46%"') && hubSrc.includes('minHeight:40') && hubSrc.includes('const rowMetaByKey = new Map();') && hubSrc.includes('accessibilityLabel:tr(label)'),
-        diagAndLog: coreSrc.includes('const labBuild = "lab57";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
+        diagAndLog: coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
     };
     const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
     if (failed.length) {
@@ -3966,7 +3966,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab43Bump: coreSrc.includes('const labBuild = "lab57";') && diagSrc.includes('private const val LAB_BUILD = "lab57"'),
+        lab43Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
         badRestStrict: qSrc.includes("!('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res)"),
         badApiCacheAndSummary: qSrc.includes('st.badApi') && qSrc.includes("skipped '+skippedBad+' non-REST candidates") && !qSrc.includes("skip api#'+c+' bad result"),
         preflightLock: qSrc.includes('preflight /users/@me non-REST result, locked fetchApi') && qSrc.includes('locked fetchApi'),
@@ -4002,7 +4002,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab44Bump: coreSrc.includes('const labBuild = "lab57";') && diagSrc.includes('private const val LAB_BUILD = "lab57"'),
+        lab44Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
         sharedBadApi: qSrc.includes('window.__bcQuestBadApi') && qSrc.includes('bad.length<128'),
         probeTimeout3s: qSrc.includes("var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;"),
         exactRestOrFetch: qSrc.includes('var isExactApi=!!(api&&api!==fetchApi&&isRest(api)') && qSrc.includes('var preferFetch=!!(fetchApi&&!isExactApi);'),
@@ -4023,7 +4023,7 @@ function createHarness(opts = {}) {
     const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
-    if (!coreSrc.includes('const labBuild = "lab57";') || !diagSrc.includes('private const val LAB_BUILD = "lab57"')) {
+    if (!coreSrc.includes('const labBuild = "lab85";') || !diagSrc.includes('private const val LAB_BUILD = "lab85"')) {
         throw new Error('Block Z15: lab45 stamp mismatch');
     }
     if (!qSrc.includes('hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY')) {

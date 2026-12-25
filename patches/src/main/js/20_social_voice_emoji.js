@@ -15,7 +15,7 @@
             return value;
         };
         let tokens=null;
-        try { const t=typeof global.__r==="function" && global.__r(575); tokens=t && (t.default || t); } catch (_) { void _; }
+        try { const t=safeRequire(575); tokens=t && (t.default || t); } catch (_) { void _; }
         const parts={TableRow:x(6857,"TableRow"),TableRowGroup:nativeRowGroup || x(6948,"TableRowGroup"),TableSwitchRow:nativeSwitchRow || x(7712,"TableSwitchRow"),
             Stack:x(5761,"Stack"),Card:x(6859,"Card"),FormRow:x(8253,"FormRow"),FormLabel:x(8253,"FormLabel"),FormSubLabel:x(8253,"FormSubLabel"),
             TextInput:x(6970,"TextInput"),Send:x(5969,"SendMessageIcon"),ActionSheet:x(7709,"ActionSheet"),Header:x(7652,"BottomSheetTitleHeader"),
@@ -68,14 +68,14 @@
         const Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow;
         const me=currentUser(), myName=me && (me.globalName || me.global_name || me.username);
         const groups=[
-            !on ? offCard("status",bcIcon(12003,"ThumbsUpIcon"), "reviewDB") :
+            !on ? offCard("status",bcIcon(12004,"ThumbsUpIcon"), "reviewDB") :
                 // Signed out, the Sign in row below says it all; signed in, the card shows who you are.
                 authenticated ? statusCard("status","You can read, write, delete and report reviews.",
                     {title:myName ? tr("Signed in as {name}",{name:myName}) : tr("Signed in"),
-                        IconComponent:bcIcon(12003,"ThumbsUpIcon"),leading:me ? avatarBubble(me,40) : null}) : null,
+                        IconComponent:bcIcon(12004,"ThumbsUpIcon"),leading:me ? avatarBubble(me,40) : null}) : null,
             // One row: the action you can take now.
             el(Group,{key:"auth",title:tr("Account")},
-                authenticated ? el(ui.TableRow,{key:"logout",label:tr("Sign out of ReviewDB"),icon:rowIcon(13871,"DoorExitIcon"),variant:"danger",onPress:clearReviewAuth,
+                authenticated ? el(ui.TableRow,{key:"logout",label:tr("Sign out of ReviewDB"),icon:rowIcon(13872,"DoorExitIcon"),variant:"danger",onPress:clearReviewAuth,
                     subLabel:tr("ReviewDB stays in Discord's Authorized Apps until you remove it there.")}) :
                 el(ui.TableRow,{key:"login",label:tr(pending ? "Signing in…" : "Sign in to ReviewDB"),icon:rowIcon(7339,"KeyIcon"),
                     arrow:true,disabled:!on || pending,onPress:authenticateReviews,subLabel:reviewAuthError || tr("Needed to post, delete or report reviews. Never uses your Discord token.")})),
@@ -129,7 +129,7 @@
         const choices=[["noDeleteLogDeleted",tr("Deleted messages"),tr("What they said, who sent them and where."),rowIcon(5978,"TrashIcon"),tr("Deletions")],
             ["noDeleteLogEdits",tr("Edits"),tr("The text before and after each edit."),rowIcon(10051,"PencilIcon"),tr("Edits")],
             ["noDeleteLogOwn",tr("Your own messages"),tr("Also log what you delete or edit yourself."),rowIcon(10686,"UserCircleIcon"),tr("Your own")],
-            ["noDeleteLogBots",tr("Bots"),tr("Also log messages from bots and apps."),rowIcon(19817,"PuzzlePieceIcon"),tr("Bots")]];
+            ["noDeleteLogBots",tr("Bots"),tr("Also log messages from bots and apps."),rowIcon(19818,"PuzzlePieceIcon"),tr("Bots")]];
         const groups=[
             !settings.noDelete ? offCard("status",bcIcon(5978,"TrashIcon"), "noDelete") : hasKept ? statusCard("status",summary,{title:pl(kept+changed,"{n} message kept","{n} messages kept"),
                 IconComponent:bcIcon(5978,"TrashIcon")}) : null,
@@ -168,9 +168,22 @@
         return stackNavigation ? stackNavigation() : null;
     }
     function openBettercordScreen(navigation, screen) {
-        if (!navigation || !screen) return;
-        try { global.__r(16754).onRouteSettingOnPress({navigation, screen}); }
-        catch (_) { try { navigation.navigate(screen.route); } catch (__) { void __; } }
+        if (!navigation || !screen) {
+            if (settings.debugLog) try { dlog("W", "nav", "openBettercordScreen missing " + (!navigation ? "navigation" : "screen")); } catch (_) { void _; }
+            return;
+        }
+        try {
+            const navMod = safeRequire(16755);
+            if (navMod && typeof navMod.onRouteSettingOnPress === "function") {
+                navMod.onRouteSettingOnPress({navigation, screen});
+                return;
+            }
+        } catch (_) { void _; }
+        try {
+            if (typeof navigation.navigate === "function") navigation.navigate(screen.route);
+        } catch (err) {
+            if (settings.debugLog) try { dlog("W", "nav", "openBettercordScreen failed for " + String(screen.route) + ": " + err); } catch (_) { void _; }
+        }
     }
     // "Message log · 1,204 entries": the row that opens a log.
     function logOpenRow(ui, nav, key, label, log, icon, on) {
@@ -183,7 +196,7 @@
     function logChoicesRow(ui, key, feature, choices, on) {
         const picked = choices.filter(choice => settings[choice[0]]).map(choice => choice[4]);
         return ui.TableRow ? el(ui.TableRow, {key, label:tr("What to log"), subLabel:picked.length ? picked.join(", ") : tr("Nothing"),
-            icon:rowIcon(17101, "FiltersHorizontalIcon"), arrow:true, disabled:!on, onPress:() => openLogChoices(feature, choices)}) : null;
+            icon:rowIcon(17102, "FiltersHorizontalIcon"), arrow:true, disabled:!on, onPress:() => openLogChoices(feature, choices)}) : null;
     }
     const LOG_CHOICES_SHEET = "BettercordLogChoices";
     function LogChoicesSheet(props) {
@@ -210,9 +223,9 @@
         pill:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#4e50584d"},
         quote:{borderLeftWidth:3, borderColor:"#4e5058", paddingLeft:10, marginTop:6}, pressed:{backgroundColor:"#ffffff0a"}};
     function useLogStyles() {
-        return useThemed("bettercordLog", c => ({card:Object.assign({}, LOG_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
-            divider:Object.assign({}, LOG_DARK.divider, {backgroundColor:c.BORDER_SUBTLE}), pill:Object.assign({}, LOG_DARK.pill, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            quote:Object.assign({}, LOG_DARK.quote, {borderColor:c.BORDER_STRONG}), pressed:{backgroundColor:c.BACKGROUND_MOD_SUBTLE}}), LOG_DARK);
+        return useThemed("bettercordLog", c => ({card:cloneRecord(LOG_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
+            divider:cloneRecord(LOG_DARK.divider, {backgroundColor:c.BORDER_SUBTLE}), pill:cloneRecord(LOG_DARK.pill, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            quote:cloneRecord(LOG_DARK.quote, {borderColor:c.BORDER_STRONG}), pressed:{backgroundColor:c.BACKGROUND_MOD_SUBTLE}}), LOG_DARK);
     }
     function logLine(value, variant, color, lines, style) {
         const Text = inspectedExport(5762, "Text");
@@ -618,7 +631,7 @@
         React.useEffect(() => {setOpen(false);},[props.guildId]);
         if (!enabled("reviewDB") || !RN || !ui.TableRow) return null;
         return el(RN.View,null,
-            el(ui.TableRowGroup || RN.View,null,el(ui.TableRow,{label:tr("Reviews"),icon:rowIcon(12003,"ThumbsUpIcon"),arrow:!open,
+            el(ui.TableRowGroup || RN.View,null,el(ui.TableRow,{label:tr("Reviews"),icon:rowIcon(12004,"ThumbsUpIcon"),arrow:!open,
                 accessibilityState:{expanded:open},onPress:() => {if (enabled("reviewDB")) setOpen(value => !value);}})),
             open ? el(ReviewSection,{key:props.guildId,userId:props.guildId,standalone:true}) : null);
     }
@@ -636,7 +649,7 @@
         const props=args[0], menu=props && props.menu, id=menu && menu.key;
         if (!enabled("reviewDB") || !menu || !Array.isArray(menu.items) || menu.items.length!==3 || typeof id!=="string" || !/^\d{17,20}$/.test(id)) return orig.apply(self,args);
         const next=Array.from(args);
-        next[0]=Object.assign({},props,{menu:Object.assign({},menu,{items:menu.items.concat([{label:tr("Reviews"),action:() => openReviewSheet(id)}])})});
+        next[0]=cloneRecord(props, {menu:cloneRecord(menu, {items:menu.items.concat([{label:tr("Reviews"),action:() => openReviewSheet(id)}])})});
         return orig.apply(self,next);
     }
     // Server info (#77, based on ServerInfo by fshin): hold a server icon in the server list and its menu
@@ -821,12 +834,12 @@
         chip:{flexDirection:"row", alignItems:"center", gap:4, paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#4e50584d"},
         acronym:{backgroundColor:"#5865f2"}};
     function useServerInfoStyles() {
-        return useThemed("serverInfo", c => ({banner:Object.assign({}, SERVER_INFO_DARK.banner, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+        return useThemed("serverInfo", c => ({banner:cloneRecord(SERVER_INFO_DARK.banner, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             ring:{borderColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_BASE_LOW, backgroundColor:c.CARD_BACKGROUND_DEFAULT},
             // The sheet itself is CARD_BACKGROUND_DEFAULT, so cards on it take the subtle tint that shows on any surface.
-            card:Object.assign({}, SERVER_INFO_DARK.card, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            tile:Object.assign({}, SERVER_INFO_DARK.tile, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            chip:Object.assign({}, SERVER_INFO_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            card:cloneRecord(SERVER_INFO_DARK.card, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            tile:cloneRecord(SERVER_INFO_DARK.tile, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            chip:cloneRecord(SERVER_INFO_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             acronym:{backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}}), SERVER_INFO_DARK);
     }
     function serverText(value, variant, color, fallback, extra) {
@@ -834,7 +847,7 @@
         return Text ? el(Text, Object.assign({variant, color}, extra), value) : el(RN.Text, Object.assign({style:fallback}, extra), value);
     }
     function serverBoostIcon(level) {
-        return level >= 3 ? bcIcon(14202, "BoostTier3Icon") : level === 2 ? bcIcon(18518, "BoostTier2Icon") : bcIcon(13615, "BoostTier1Icon");
+        return level >= 3 ? bcIcon(14203, "BoostTier3Icon") : level === 2 ? bcIcon(18519, "BoostTier2Icon") : bcIcon(13616, "BoostTier1Icon");
     }
     // The top of the sheet: banner, the server's icon over it, name, badges, description and who's online.
     function serverHero(s, snap) {
@@ -870,7 +883,7 @@
             serverText(label, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12}, {numberOfLines:1}),
             sub ? serverText(sub, "text-xxs/medium", "text-muted", {color:"#949ba4", fontSize:12}, {numberOfLines:1}) : null);
         const tiles = [
-            snap.channels ? tile("channels", bcIcon(17967, "HashmarkIcon"), snap.channels, tr("Channels"), tr("{text} text, {voice} voice", {text:snap.text, voice:snap.voice})) : null,
+            snap.channels ? tile("channels", bcIcon(17968, "HashmarkIcon"), snap.channels, tr("Channels"), tr("{text} text, {voice} voice", {text:snap.text, voice:snap.voice})) : null,
             snap.roles != null ? tile("roles", bcIcon(9235, "ShieldUserIcon"), snap.roles, tr("Roles")) : null,
             tile("emojis", bcIcon(9528, "ReactionIcon"), snap.emojis, tr("Emojis")),
             tile("stickers", bcIcon(10965, "StickerIcon"), snap.stickers, tr("Stickers")),
@@ -1146,9 +1159,9 @@
         chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:4, borderRadius:12, backgroundColor:"#4e50584d"},
         ring:{padding:4, borderRadius:34, backgroundColor:"#2b2d31"}, acronym:{backgroundColor:"#5865f2"}, error:{color:"#f23f43"}};
     function useServerEditStyles() {
-        return useThemed("serverEdit", c => ({hero:Object.assign({}, SERVER_EDIT_DARK.hero, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            chip:Object.assign({}, SERVER_EDIT_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_NORMAL || c.BACKGROUND_MOD_SUBTLE}),
-            ring:Object.assign({}, SERVER_EDIT_DARK.ring, {backgroundColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_BASE_LOW}),
+        return useThemed("serverEdit", c => ({hero:cloneRecord(SERVER_EDIT_DARK.hero, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            chip:cloneRecord(SERVER_EDIT_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_NORMAL || c.BACKGROUND_MOD_SUBTLE}),
+            ring:cloneRecord(SERVER_EDIT_DARK.ring, {backgroundColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_BASE_LOW}),
             acronym:{backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}, error:{color:c.TEXT_FEEDBACK_CRITICAL || "#f23f43"}}), SERVER_EDIT_DARK);
     }
     // A server's icon, or its initials when it has none or the picture won't load.
@@ -1224,10 +1237,10 @@
             el(RN.View, {key:"icon", style:{gap:8}},
                 el(Group, {key:"iconRows", title:tr("Icon")},
                     Row ? el(Row, {key:"phone", label:tr(busy ? "Opening\u2026" : "Choose from your phone"), subLabel:serverEditFile(icon) ? tr("Using a picture from your phone") : tr("PNG, JPG, WebP or GIF, up to 8 MB."),
-                        icon:rowIcon(19128, "ImagePlusIcon"), arrow:true, disabled:busy, onPress:pickPhone}) : null,
+                        icon:rowIcon(19129, "ImagePlusIcon"), arrow:true, disabled:busy, onPress:pickPhone}) : null,
                     Row ? el(Row, {key:"link", label:tr("Use a link"), subLabel:linkShown || undefined, icon:rowIcon(5967, "LinkIcon"), arrow:link == null,
                         onPress:() => { animateLayout(); haptic("SELECTION"); setLink(link == null ? (serverEditLink(icon) ? icon : "") : null); }}) : null,
-                    icon && Row ? el(Row, {key:"real", label:tr("Use the server's icon"), icon:rowIcon(13932, "RefreshIcon"),
+                    icon && Row ? el(Row, {key:"real", label:tr("Use the server's icon"), icon:rowIcon(13933, "RefreshIcon"),
                         onPress:() => { animateLayout(); haptic("SELECTION"); setIcon(""); setBroken(""); setLink(null); }}) : null),
                 link != null ? inputWithButton(ui, "linkInput", {value:link, placeholder:"https://", autoCapitalize:"none", autoCorrect:false, keyboardType:"url",
                     autoFocus:true, returnKeyType:"done", onSubmitEditing:useLink, accessibilityLabel:tr("Use a link")}, text => setLink(String(text || "")), "Use", useLink, !String(link).trim()) : null),
@@ -1306,7 +1319,7 @@
     function appIconObject(icon) {
         if (!enabled("appIcons") || !icon || typeof icon !== "object" || !icon.isPremium) return icon;
         let cached = appIconCache.get(icon);
-        if (!cached) appIconCache.set(icon, cached = Object.assign({}, icon, {isPremium:false}));
+        if (!cached) appIconCache.set(icon, cached = cloneRecord(icon, {isPremium:false}));
         return cached;
     }
     function appIconsList(orig, self, args) {
@@ -1357,11 +1370,11 @@
         let props = node.props;
         // AppIconRows (16590) sets title="Nitro" on the alternate icons TableRowGroup when !hasNitro.
         if (typeof props.title === "string" && /nitro/i.test(props.title))
-            props = Object.assign({}, props, {title:undefined});
+            props = cloneRecord(props, {title:undefined});
         const children = props.children, next = withoutAppIconUpsell(children, depth + 1, UpsellButton, TableRow);
         if (next !== children) {
             if (next === null || Array.isArray(next) && !next.length && props.style && !props.label && !props.icon) return null;
-            props = Object.assign({}, props, {children:next});
+            props = cloneRecord(props, {children:next});
         }
         return props === node.props ? node : React.cloneElement(node, props);
     }
@@ -1489,7 +1502,7 @@
         const record = user.premiumType === undefined && user.premium_type !== undefined ? cloneRecord(user, {premiumType:user.premium_type}) : user;
         try {
             if (typeof premiumOriginal.canUseClientThemes === "function") return !!capability("canUseClientThemes", record);
-            const gate = inspectedExport(12182, "canUseClientThemes");
+            const gate = inspectedExport(12183, "canUseClientThemes");
             if (typeof gate === "function") {
                 nativeCapabilities++;
                 try { return !!gate(record); } finally { nativeCapabilities--; }
@@ -1564,11 +1577,11 @@
             // Never change the proto object itself: for a local edit it is also what gets sent to Discord.
             const PreloadedUserSettings = inspectedExport(1197, "PreloadedUserSettings");
             let copy = null;
-            try { copy = PreloadedUserSettings && typeof PreloadedUserSettings.create === "function" ? PreloadedUserSettings.create(Object.assign({}, proto, {appearance})) : null; }
+            try { copy = PreloadedUserSettings && typeof PreloadedUserSettings.create === "function" ? PreloadedUserSettings.create(cloneRecord(proto, {appearance})) : null; }
             catch (e) { dlog("W", "nitroThemes", "PreloadedUserSettings.create failed: " + dlogText(e)); copy = null; }
-            if (!copy) copy = Object.assign(Object.create(Object.getPrototypeOf(proto)), proto, {appearance});
+            if (!copy) copy = cloneRecord(proto, {appearance});
             dlog("I", "nitroThemes", "applied preset=" + String(appearance && appearance.clientThemeSettings && appearance.clientThemeSettings.backgroundGradientPresetId && appearance.clientThemeSettings.backgroundGradientPresetId.value) + " theme=" + String(appearance && appearance.theme));
-            action.settings = Object.assign({}, incoming, {proto:copy});
+            action.settings = cloneRecord(incoming, {proto:copy});
         } catch (_) { void _; }
         return false;
     }
@@ -1633,7 +1646,7 @@
         if (sharedGradient) nitroTheme.shared = nitroThemeClean({preset:null, theme:nitroTheme.shared.theme});
         save();
         try {
-            const reset = inspectedExport(17334, "resetBackgroundGradientPreset");
+            const reset = inspectedExport(17335, "resetBackgroundGradientPreset");
             if (typeof reset === "function") reset();
         } catch (_) { void _; }
     }
@@ -1711,13 +1724,13 @@
     // spot is added to hideAnythingSpots and disappears at once. Bettercord -> Remove anything lists them to bring back.
     // Spots are matched by Discord's own components and icons, never by translated text.
     const HIDE_SPOTS = [
-        ["chat.voice", "chat", 12664, "MicrophoneIcon"], ["chat.attach", "chat", 10064, "AttachmentIcon"], ["chat.apps", "chat", 6831, "AppsIcon"],
-        ["chat.gift", "chat", 12616, "GiftIcon"], ["dm.call", "dm", 9115, "PhoneCallIcon"], ["dm.video", "dm", 10963, "VideoIcon"],
+        ["chat.voice", "chat", 12665, "MicrophoneIcon"], ["chat.attach", "chat", 10064, "AttachmentIcon"], ["chat.apps", "chat", 6831, "AppsIcon"],
+        ["chat.gift", "chat", 12617, "GiftIcon"], ["dm.call", "dm", 9115, "PhoneCallIcon"], ["dm.video", "dm", 10963, "VideoIcon"],
         ["dm.search", "dm", 7422, "MagnifyingGlassIcon"], ["messages.search", "messages", 7422, "MagnifyingGlassIcon"],
         ["messages.requests", "messages", 7451, "EnvelopeIcon"], ["messages.addFriend", "messages", 5961, "UserPlusIcon"],
         ["messages.newDM", "messages", 10074, "PlusLargeIcon"], ["profile.call", "profile", 9115, "PhoneCallIcon"],
         ["attach.apps", "attach", 6831, "AppsIcon"], ["attach.polls", "attach", 11498, "PollsIcon"], ["attach.photos", "attach", 6812, "ImageIcon"],
-        ["you.quests", "you", 14655, "QuestsIcon"], ["you.shop", "you", 13140, "ShopIcon"], ["you.nitro", "you", 8765, "NitroWheelIcon"],
+        ["you.quests", "you", 14656, "QuestsIcon"], ["you.shop", "you", 13141, "ShopIcon"], ["you.nitro", "you", 8765, "NitroWheelIcon"],
         ["you.questBanner", "you", 6984, "EyeSlashIcon"],
         ["menu.mainProfile", "menu", 7913, "MoreHorizontalIcon"], ["menu.serverProfile", "menu", 7913, "MoreHorizontalIcon"],
         ["menu.nickname", "menu", 7913, "MoreHorizontalIcon"], ["menu.invite", "menu", 7913, "MoreHorizontalIcon"],
@@ -1728,30 +1741,30 @@
         ["menu.ignore", "menu", 7913, "MoreHorizontalIcon"], ["menu.block", "menu", 7913, "MoreHorizontalIcon"],
         ["menu.report", "menu", 7913, "MoreHorizontalIcon"],
         ["profile.guildTag", "profile", 8875, "TagIcon"], ["profile.addFriend", "profile", 5961, "UserPlusIcon"], ["profile.message", "profile", 6796, "ChatIcon"],
-        ["profile.activity", "profile", 7924, "GameControllerIcon"], ["profile.wishlist", "profile", 12616, "GiftIcon"],
+        ["profile.activity", "profile", 7924, "GameControllerIcon"], ["profile.wishlist", "profile", 12617, "GiftIcon"],
         ["profile.more", "profile", 7913, "MoreHorizontalIcon"], ["profile.badges", "profile", 9891, "StarIcon"], ["profile.mutuals", "profile", 10799, "ServerIcon"],
         ["profile.discordJoined", "profile", 10569, "ClydeIcon"], ["profile.serverJoined", "profile", 9278, "CalendarIcon"], ["profile.roles", "profile", 9235, "ShieldUserIcon"],
-        ["profile.connections", "profile", 19817, "PuzzlePieceIcon"], ["profile.note", "profile", 14718, "PaperIcon"],
+        ["profile.connections", "profile", 19818, "PuzzlePieceIcon"], ["profile.note", "profile", 14719, "PaperIcon"],
         ["server.search", "server", 7422, "MagnifyingGlassIcon"], ["server.invite", "server", 5961, "UserPlusIcon"], ["server.events", "server", 9278, "CalendarIcon"],
         ["guild.community", "guild", 9225, "GlobeEarthIcon"], ["guild.boost", "guild", 10144, "BoostGemIcon"], ["guild.invite", "guild", 5961, "UserPlusIcon"],
-        ["guild.notifications", "guild", 9269, "BellIcon"], ["guild.markRead", "guild", 16966, "ChatCheckIcon"], ["guild.channelsRoles", "guild", 20653, "ListBulletsIcon"],
+        ["guild.notifications", "guild", 9269, "BellIcon"], ["guild.markRead", "guild", 16967, "ChatCheckIcon"], ["guild.channelsRoles", "guild", 20654, "ListBulletsIcon"],
         ["guild.serverProfile", "guild", 10051, "PencilIcon"], ["guild.showAll", "guild", 6986, "EyeIcon"], ["guild.hideMuted", "guild", 6984, "EyeSlashIcon"],
         ["guild.dms", "guild", 7451, "EnvelopeIcon"], ["guild.requests", "guild", 6796, "ChatIcon"], ["guild.report", "guild", 11192, "FlagIcon"],
-        ["guild.leave", "guild", 13871, "DoorExitIcon"], ["guild.emoji", "guild", 9528, "ReactionIcon"],
+        ["guild.leave", "guild", 13872, "DoorExitIcon"], ["guild.emoji", "guild", 9528, "ReactionIcon"],
         ["chat.emoji", "chat", 9528, "ReactionIcon"], ["dm.options", "dm", 10750, "SettingsIcon"], ["dm.mute", "dm", 9269, "BellIcon"],
-        ["dm.deauthorize", "dm", 13871, "DoorExitIcon"], ["dm.reportSpam", "dm", 11192, "FlagIcon"],
+        ["dm.deauthorize", "dm", 13872, "DoorExitIcon"], ["dm.reportSpam", "dm", 11192, "FlagIcon"],
         ["details.search", "details", 7422, "MagnifyingGlassIcon"], ["details.mute", "details", 9269, "BellIcon"], ["details.settings", "details", 10750, "SettingsIcon"],
         ["details.more", "details", 7913, "MoreHorizontalIcon"], ["details.members", "details", 6814, "GroupIcon"], ["details.media", "details", 6812, "ImageIcon"],
         ["details.pins", "details", 10899, "PinIcon"], ["details.links", "details", 5967, "LinkIcon"], ["details.files", "details", 6799, "FolderIcon"],
-        ["details.newGroup", "details", 12190, "ChatPlusIcon"], ["profile.pronouns", "profile", 6805, "TextIcon"],
+        ["details.newGroup", "details", 12191, "ChatPlusIcon"], ["profile.pronouns", "profile", 6805, "TextIcon"],
         ["server.memberCount", "server", 6814, "GroupIcon"], ["server.community", "server", 9225, "GlobeEarthIcon"],
         ["guild.icon", "guild", 10799, "ServerIcon"], ["guild.online", "guild", 10686, "UserCircleIcon"], ["guild.members", "guild", 6814, "GroupIcon"],
         ["guild.reviews", "guild", 9891, "StarIcon"], ["guild.serverTag", "guild", 8875, "TagIcon"],
         ["you.status", "you", 6796, "ChatIcon"], ["you.friends", "you", 6814, "GroupIcon"], ["you.orbs", "you", 8769, "OrbsIcon"],
-        ["message.reactions", "message", 9528, "ReactionIcon"], ["message.edit", "message", 10051, "PencilIcon"], ["message.reply", "message", 12133, "ArrowAngleLeftUpIcon"],
+        ["message.reactions", "message", 9528, "ReactionIcon"], ["message.edit", "message", 10051, "PencilIcon"], ["message.reply", "message", 12134, "ArrowAngleLeftUpIcon"],
         ["message.forward", "message", 9086, "ArrowAngleRightUpIcon"], ["message.thread", "message", 6798, "ThreadIcon"], ["message.translate", "message", 9628, "LanguageIcon"], ["message.localEdit", "message", 10051, "PencilIcon"], ["message.viewRaw", "message", 10984, "FileIcon"],
         ["message.copyText", "message", 5971, "CopyIcon"], ["message.markUnread", "message", 10908, "ChatMarkUnreadIcon"], ["message.pin", "message", 10899, "PinIcon"],
-        ["message.bookmark", "message", 12141, "BookmarkOutlineIcon"], ["message.reminder", "message", 5980, "ClockIcon"], ["message.apps", "message", 6831, "AppsIcon"],
+        ["message.bookmark", "message", 12142, "BookmarkOutlineIcon"], ["message.reminder", "message", 5980, "ClockIcon"], ["message.apps", "message", 6831, "AppsIcon"],
         ["message.mention", "message", 6815, "AtIcon"], ["message.copyLink", "message", 5967, "LinkIcon"], ["message.copyId", "message", 11485, "IdIcon"],
         ["message.save", "message", 5973, "DownloadIcon"], ["message.copyMedia", "message", 5967, "LinkIcon"], ["message.publish", "message", 6819, "AnnouncementsIcon"],
         ["message.removeEmbeds", "message", 11838, "XSmallBoldIcon"], ["message.removeReactions", "message", 9528, "ReactionIcon"], ["message.report", "message", 11192, "FlagIcon"],
@@ -1797,7 +1810,7 @@
     const MESSAGE_BETTERCORD_ROWS = {"bettercord-translate":"message.translate", "bettercord-local-edit":"message.localEdit", "bettercord-bulk-delete":"message.select", "bettercord-view-raw":"message.viewRaw"};
     // A message in Discord's language (intl 1126), or "" when it isn't there.
     function discordText(hash) {
-        try { const m = global.__r(1113), msg = m && m.t && m.t[hash]; return msg != null && m.intl ? String(m.intl.string(msg) || "") : ""; } catch (_) { return ""; }
+        try { const m = safeRequire(1113), msg = m && m.t && m.t[hash]; return msg != null && m.intl ? String(m.intl.string(msg) || "") : ""; } catch (_) { return ""; }
     }
     // Rows on Discord's Settings screen and Bettercord's lists (settings.KEY) and switches on Bettercord option pages (row.key) are spots too.
     // Features and Remove anything themselves can't be removed, so there is always a way back.
@@ -1818,10 +1831,10 @@
     const HIDE_SPOT_KEYS = Object.create(null);
     HIDE_SPOTS.forEach(spot => { HIDE_SPOT_KEYS[spot[0]] = spot; });
     // Modules hooked for it (also selected in targetModules).
-    const HIDE_HOOKED = {15639:1, 16753:1, 16754:1, 11401:1, 17235:1, 17339:1, 13229:1, 13235:1, 13239:1, 13252:1, 13253:1, 14737:1, 15986:1, 16540:1, 18329:1, 9632:1,
-        15538:1, 9286:1, 9288:1, 14836:1, 13286:1, 15459:1, 15465:1, 15388:1, 15473:1,
-        13652:1, 13653:1, 15979:1, 14846:1, 7697:1, 15950:1, 15865:1, 18328:1, 18433:1,
-        13496:1, 13067:1, 14823:1, 19797:1, 17910:1, 18435:1, 19716:1, 19702:1, 12168:1, 12090:1, 12129:1};
+    const HIDE_HOOKED = {15773:1, 16754:1, 16755:1, 11401:1, 17236:1, 17340:1, 13230:1, 13236:1, 13240:1, 13253:1, 13254:1, 14738:1, 15987:1, 16541:1, 18330:1, 9632:1,
+        15539:1, 9286:1, 9288:1, 14837:1, 13287:1, 15460:1, 15466:1, 15389:1, 15474:1,
+        13653:1, 13654:1, 15980:1, 14847:1, 7697:1, 15951:1, 15866:1, 18329:1, 18434:1,
+        13497:1, 13067:1, 14824:1, 19798:1, 17911:1, 18436:1, 19717:1, 19703:1, 12169:1, 12091:1, 12130:1};
     const hideEdit = {on:false, top:false, last:null};
     // Labels of the profile menu's removable items while removal mode draws them (ContextMenuItem only gets the label).
     const hideMenuLabels = new Map();
@@ -1940,19 +1953,19 @@
     }
     // A full-width strip at the top of a sheet (the message menu's quick reactions): the outline and X stay inside the sheet,
     // which can clip anything drawn past its edges.
-    const HIDE_HEAD = {cover:Object.assign({}, HIDE_MARK.cover, {top:-4, left:8, right:8, bottom:4}),
-        badge:Object.assign({}, HIDE_MARK.badge, {top:-10, right:0})};
+    const HIDE_HEAD = {cover:cloneRecord(HIDE_MARK.cover, {top:-4, left:8, right:8, bottom:4}),
+        badge:cloneRecord(HIDE_MARK.badge, {top:-10, right:0})};
     // Rows with a switch or a picture at the end keep their X clear of it.
     const HIDE_TRAIL = {right:76};
     const HIDE_ARROW = {right:44};
     // Icon-only buttons packed side by side at the top of a screen (a channel's details, a DM's header): the outline hugs the
     // button and the X sits just inside its corner, so it is never cut off by the screen's top edge or drawn over the next button.
-    const HIDE_COMPACT = {cover:Object.assign({}, HIDE_MARK.cover, {top:0, left:0, right:0, bottom:0, borderRadius:12}),
-        badge:Object.assign({}, HIDE_MARK.badge, {top:-2, right:-2, width:20, height:20, borderRadius:10})};
+    const HIDE_COMPACT = {cover:cloneRecord(HIDE_MARK.cover, {top:0, left:0, right:0, bottom:0, borderRadius:12}),
+        badge:cloneRecord(HIDE_MARK.badge, {top:-2, right:-2, width:20, height:20, borderRadius:10})};
     // Text tabs packed edge to edge (a channel's Members, Media, Pins, Links and Files): the outline stays inside the tab so
     // neighbours never overlap, and the X sits centered on its top edge, above the label instead of over its last letters.
-    const HIDE_TAB = {cover:Object.assign({}, HIDE_MARK.cover, {top:0, left:1, right:1, bottom:0, borderRadius:10}),
-        badge:Object.assign({}, HIDE_MARK.badge, {top:-9, right:undefined, left:"50%", marginLeft:-9, width:18, height:18, borderRadius:9, borderWidth:1.5})};
+    const HIDE_TAB = {cover:cloneRecord(HIDE_MARK.cover, {top:0, left:1, right:1, bottom:0, borderRadius:10}),
+        badge:cloneRecord(HIDE_MARK.badge, {top:-9, right:undefined, left:"50%", marginLeft:-9, width:18, height:18, borderRadius:9, borderWidth:1.5})};
     const HIDE_COMPACT_SPOTS = {"details.search":1, "details.mute":1, "details.settings":1, "details.more":1,
         "dm.call":1, "dm.video":1, "dm.search":1, "dm.options":1};
     function HideMark(props) {
@@ -1997,13 +2010,13 @@
     // Discord's Settings list (SettingsList 15733) reads its rows through toSettingListItems (15736) and redraws when its
     // blocklist (SettingBlocklistStore 15601) changes, so removed rows are left out there and a fresh blocklist redraws it.
     function settingTitle(key) {
-        try { const get = inspectedExport(16564, "getCachedSettingTitle"), title = typeof get === "function" ? get(key) : null; if (typeof title === "string" && title) return title; } catch (_) { void _; }
+        try { const get = inspectedExport(16565, "getCachedSettingTitle"), title = typeof get === "function" ? get(key) : null; if (typeof title === "string" && title) return title; } catch (_) { void _; }
         const words = key.replace(/^BETTERCORD_/, "").replace(/_ROW$/, "").toLowerCase().replace(/_/g, " ");
         return words.charAt(0).toUpperCase() + words.slice(1);
     }
     function pokeSettingsList() {
         try {
-            const store = inspectedExport(16565, "default"), state = store && typeof store.getState === "function" ? store.getState() : null;
+            const store = inspectedExport(16566, "default"), state = store && typeof store.getState === "function" ? store.getState() : null;
             if (state && typeof store.setState === "function") store.setState({blocklist:new Set(state.blocklist || [])});
         } catch (_) { void _; }
     }
@@ -2088,10 +2101,10 @@
             if (node.type !== Menu || !Array.isArray(props.items)) return props;
             const items = menuItems(props.items, labels, edit);
             if (!items.length) empty = true;
-            const next = items === props.items ? props : Object.assign({}, props, {items});
+            const next = items === props.items ? props : cloneRecord(props, {items});
             if (!edit || typeof props.children !== "function") return next;
             const render = props.children;
-            return Object.assign({}, next, {children:function () { const out = render.apply(this, arguments); return out ? hideMarked(out, "profile.more") : out; }});
+            return cloneRecord(next, {children:function () { const out = render.apply(this, arguments); return out ? hideMarked(out, "profile.more") : out; }});
         }, 0);
         // Nothing left in this person's menu: the ⋯ button goes too. Someone whose menu still has items keeps theirs.
         return empty ? null : tree;
@@ -2115,6 +2128,7 @@
         // React calls a component as (props) or (props, ref): those calls skip the arguments object and apply
         // (Hermes HBC98: 84.0 -> 63.5 us per 100 renders, 1.32x).
         const operation = function (orig, self, args) { useSettings("hideAnything"); return finish(orig.apply(self, args)); };
+        operation.bcName = "hideWhole:" + String(key);
         operation.call1 = (orig, self, a) => { useSettings("hideAnything"); return finish(orig.call(self, a)); };
         operation.call2 = (orig, self, a, b) => { useSettings("hideAnything"); return finish(orig.call(self, a, b)); };
         return operation;
@@ -2175,6 +2189,7 @@
             if (prepare) try { gone = prepare(); } catch (e) { recordRuntimeError("hideTree:prepare", e); }
             return finish(orig.call(self, a, b), gone);
         };
+        operation.bcName = "hideTree:" + String(classify && classify.name || "spot");
         return operation;
     }
     // A message's hold menu (LongPressMessageActionSheet 9978): each row is an ActionSheetRow with Discord's own label, matched
@@ -2215,7 +2230,7 @@
         if (hideDmIcons && hideDmIcons.size >= 7) return hideDmIcons;
         const map = new Map();
         [[9115, "PhoneCallIcon", "dm.call"], [9117, "PhoneHangUpIcon", "dm.call"], [6826, "VoiceNormalIcon", "dm.call"], [10963, "VideoIcon", "dm.video"],
-            [14762, "VideoDenyIcon", "dm.video"], [7422, "MagnifyingGlassIcon", "dm.search"], [10750, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
+            [14763, "VideoDenyIcon", "dm.video"], [7422, "MagnifyingGlassIcon", "dm.search"], [10750, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
         return hideDmIcons = map;
     }
     function iconSpot(node, depth, icons) {
@@ -2243,7 +2258,7 @@
             return icon && typeof icon === "object" && icon.type === inspectedExport(10074, "PlusLargeIcon") ? "messages.newDM" : "messages.search";
         }
         if (type === inspectedExport(5776, "Button")) return "messages.addFriend";
-        if (type === inspectedExport(18330, "default")) return "messages.requests";
+        if (type === inspectedExport(18331, "default")) return "messages.requests";
         return null;
     }
     // The message bar's actions (ChatInputActions 12892) hold the attach button next to Apps and gift/thread, which are
@@ -2254,7 +2269,7 @@
         if (!type || typeof type === "string") return null;
         if (type === inspectedExport(10052, "ContextMenu")) return "chat.attach";
         const Icon = node.props.IconComponent;
-        return Icon && (Icon === inspectedExport(13234, "MediaKeyboardButtonIcon") || Icon === inspectedExport(6812, "ImageIcon")) ? "chat.attach" : null;
+        return Icon && (Icon === inspectedExport(13235, "MediaKeyboardButtonIcon") || Icon === inspectedExport(6812, "ImageIcon")) ? "chat.attach" : null;
     }
     // Your profile's floating pill (YouBannerDecorations 9419) keys its buttons by name, like Hide extra buttons reads them.
     function youSpot(node) { const k = node.key; return k === "quests" || k === "shop" || k === "nitro" ? "you." + k : null; }
@@ -2302,7 +2317,7 @@
         }
         if (entry.items === options.items) return orig.apply(self, args);
         const next = Array.from(args);
-        next[0] = Object.assign({}, options, {items:entry.items});
+        next[0] = cloneRecord(options, {items:entry.items});
         if (typeof options.defaultIndex === "number" && options.defaultIndex >= entry.items.length) next[0].defaultIndex = 0;
         return orig.apply(self, next);
     }
@@ -2360,7 +2375,7 @@
         let entry = specsCache.get(specs);
         if (!entry) {
             const button = inspectedExport(5781, "SMALL_BUTTON_HEIGHT"), row = typeof button === "number" ? button : 32;
-            entry = Object.assign({}, specs, {headerSize:Math.max(0, specs.headerSize - row)});
+            entry = cloneRecord(specs, {headerSize:Math.max(0, specs.headerSize - row)});
             if (typeof specs.listTop === "number") entry.listTop = Math.max(0, specs.listTop - row);
             specsCache.set(specs, entry);
         }
@@ -2528,7 +2543,7 @@
         if (!Wrapped) {
             Wrapped = function (props) {
                 useSettings("hideAnything");
-                const rendered = type(props);
+                const rendered = isClassComponent(type) ? el(type, props) : type(props);
                 if (!rendered || !React || !enabled("hideAnything")) return rendered;
                 const edit = hideEditing();
                 return edit || settings.hideAnythingSpots ? hideWalk(rendered, 0, classify, edit, null) : rendered;
@@ -2540,7 +2555,7 @@
     }
     function serverHeaderOuter(orig, self, args) {
         const rendered = orig.apply(self, args);
-        if (!rendered || !React || typeof rendered.type !== "function" || !rendered.props || !("guildId" in rendered.props)) return rendered;
+        if (!rendered || !React || typeof rendered.type !== "function" || isClassComponent(rendered.type) || !rendered.props || !("guildId" in rendered.props)) return rendered;
         return el(wrapInner(rendered.type, serverHeaderSpot), Object.assign({key:rendered.key}, rendered.props));
     }
     // The server menu (GuildActionSheet 14211). Its header's Community Server pill is the one element given guildVisibility.
@@ -2621,14 +2636,14 @@
     const pronounWraps = new WeakMap();
     function pronounsNode(node) {
         const props = node.props;
-        return typeof node.type === "function" && "userTag" in props && "pronouns" in props && typeof props.pronouns === "string" && props.pronouns.length > 0;
+        return typeof node.type === "function" && !isClassComponent(node.type) && "userTag" in props && "pronouns" in props && typeof props.pronouns === "string" && props.pronouns.length > 0;
     }
     function pronounsText(children, pronouns) { return children === pronouns || Array.isArray(children) && children.indexOf(pronouns) >= 0; }
     function pronounsType(type) {
         let Wrapped = pronounWraps.get(type);
         if (!Wrapped) {
             Wrapped = function UserTagAndPronouns(props) {
-                const out = type(props);
+                const out = isClassComponent(type) ? el(type, props) : type(props);
                 return out ? hideWalk(out, 0, node => pronounsText(node.props.children, props.pronouns) ? "profile.pronouns" : null, true, () => false) : out;
             };
             pronounWraps.set(type, Wrapped);
@@ -2763,7 +2778,7 @@
         const text = settings.hideAnythingSpots, items = keptCached(searchTabCache, options.items, text, item => !!item && searchTabGone(item.id));
         if (items === options.items) return orig.apply(self, args);
         const next = Array.from(args);
-        next[0] = Object.assign({}, options, {items});
+        next[0] = cloneRecord(options, {items});
         if (Array.isArray(options.visibleTabs)) next[0].visibleTabs = keptCached(searchVisibleCache, options.visibleTabs, text, searchTabGone);
         return orig.apply(self, next);
     }
@@ -2776,9 +2791,9 @@
         const mode = !out || !dm || !enabled("hideAnything") ? null : spotHidden("details.newGroup") ? "gone" : hideEditing() ? "edit" : null;
         return React.useMemo(() => {
             if (!mode || typeof out.listActionRenderer !== "function") return out;
-            if (mode === "gone") return Object.assign({}, out, {listActionRenderer:() => null, listActionHeight:() => 0});
+            if (mode === "gone") return cloneRecord(out, {listActionRenderer:() => null, listActionHeight:() => 0});
             const render = out.listActionRenderer;
-            return Object.assign({}, out, {listActionRenderer:function () { return newGroupMarked(render.apply(this, arguments)); }});
+            return cloneRecord(out, {listActionRenderer:function () { return newGroupMarked(render.apply(this, arguments)); }});
         }, [out, mode]);
     }
     // Discord draws New Group inside a wrapper whose paddingTop is the gap above the member list, so the mark goes on the row
@@ -2793,7 +2808,7 @@
     // With the voice message button removed, the send button acts as it does where voice messages aren't allowed.
     function withoutVoiceButton(props) {
         useSettings("hideAnything");
-        return props && props.canSendVoiceMessage && !hideEditing() && spotHidden("chat.voice") ? Object.assign({}, props, {canSendVoiceMessage:false}) : props;
+        return props && props.canSendVoiceMessage && !hideEditing() && spotHidden("chat.voice") ? cloneRecord(props, {canSendVoiceMessage:false}) : props;
     }
     // The attach menu's buttons (MediaKeyboardBottomSheetActions 10331) are {text, IconComponent, onPress} in a row where each
     // grows to fill it, so the ones left share the width. In removal mode a marked button's icon carries the red X and a tap
@@ -2827,9 +2842,9 @@
             if (spotHidden(key)) { changed = true; continue; }
             if (!edit) { out.push(button); continue; }
             changed = true;
-            out.push(Object.assign({}, button, {IconComponent:attachMarked(button.IconComponent, key)}));
+            out.push(cloneRecord(button, {IconComponent:attachMarked(button.IconComponent, key)}));
         }
-        return changed && out.length ? Object.assign({}, props, {overflowButtons:out}) : props;
+        return changed && out.length ? cloneRecord(props, {overflowButtons:out}) : props;
     }
     // The bar that floats over Discord while removal mode is on. It sits beside the whole app (AppContainer 15590),
     // outside Discord's theme, so it only uses plain views and text; a boundary keeps any failure in it from reaching Discord.
@@ -2891,51 +2906,51 @@
     function hideAnythingHooks(id, exports) {
         if (!exports) return exports;
         switch (id) {
-            case 13229: return hookComponent(exports, hideTree(chatAttachSpot));
-            case 13235: return hookComponent(exports, hideWhole("chat.apps"));
-            case 13239: return hookComponent(exports, hideWhole("chat.gift"));
-            case 13253: return hookComponent(exports, hideWhole("chat.voice"));
-            case 13252: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
-            case 14737: return hookComponent(exports, hideTree(dmSpot));
-            case 15986: return hookComponent(exports, hideTree(profileSpot));
-            case 18329: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
-            case 18328: return exports && typeof exports.default === "function" ? hookExport(exports, "default", messagesSpecs) : exports;
-            case 18433: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
-            case 13652: return hookComponent(exports, profileTabsBar, "Tabs");
-            case 13653: return hookComponent(exports, segmentedItemMark, "TabItem");
-            case 15979: return hookComponent(exports, hideWhole("profile.mutuals"));
-            case 14846: return hookComponent(exports, aboutMeCard);
+            case 13230: return hookComponent(exports, hideTree(chatAttachSpot));
+            case 13236: return hookComponent(exports, hideWhole("chat.apps"));
+            case 13240: return hookComponent(exports, hideWhole("chat.gift"));
+            case 13254: return hookComponent(exports, hideWhole("chat.voice"));
+            case 13253: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
+            case 14738: return hookComponent(exports, hideTree(dmSpot));
+            case 15987: return hookComponent(exports, hideTree(profileSpot));
+            case 18330: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
+            case 18329: return exports && typeof exports.default === "function" ? hookExport(exports, "default", messagesSpecs) : exports;
+            case 18434: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
+            case 13653: return hookComponent(exports, profileTabsBar, "Tabs");
+            case 13654: return hookComponent(exports, segmentedItemMark, "TabItem");
+            case 15980: return hookComponent(exports, hideWhole("profile.mutuals"));
+            case 14847: return hookComponent(exports, aboutMeCard);
             case 7697: return hookComponent(exports, rolesCard);
-            case 15950: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
-            case 15865: return hookComponent(exports, noteSpot);
+            case 15951: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
+            case 15866: return hookComponent(exports, noteSpot);
             case 9632: return hookComponent(exports, hideTree(youSpot));
-            case 16540: return hookComponent(exports, appWithHideBar);
-            case 15639: return hookComponent(exports, profileMenu);
-            case 16753: return hookExport(exports, "renderSettingItem", settingItemMark);
-            case 16754: return hookExport(exports, "toSettingListItems", settingListItems);
+            case 16541: return hookComponent(exports, appWithHideBar);
+            case 15773: return hookComponent(exports, profileMenu);
+            case 16754: return hookExport(exports, "renderSettingItem", settingItemMark);
+            case 16755: return hookExport(exports, "toSettingListItems", settingListItems);
             case 11401: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
-            case 15538: return hookComponent(exports, menuItemMark, "ContextMenuItem");
+            case 15539: return hookComponent(exports, menuItemMark, "ContextMenuItem");
             case 9286: return hookExport(exports, "useSegmentedControlState", segmentedState);
             case 9288: return hookComponent(exports, segmentedItemMark, "SegmentedControlItem");
-            case 14836: return hookComponent(exports, primaryInfo);
-            case 13286: return hookComponent(exports, serverHeaderOuter);
-            case 15459: return hookComponent(exports, hideTree(guildHeaderSpot));
-            case 15465: return hookComponent(exports, hideTree(guildTabSpot));
-            case 15388: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
-            case 15473: return hookComponent(exports, hideWhole("guild.emoji"));
-            case 13496: return hookComponent(exports, chatBeginning);
+            case 14837: return hookComponent(exports, primaryInfo);
+            case 13287: return hookComponent(exports, serverHeaderOuter);
+            case 15460: return hookComponent(exports, hideTree(guildHeaderSpot));
+            case 15466: return hookComponent(exports, hideTree(guildTabSpot));
+            case 15389: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
+            case 15474: return hookComponent(exports, hideWhole("guild.emoji"));
+            case 13497: return hookComponent(exports, chatBeginning);
             case 13067: return hookComponent(exports, hideWhole("chat.emoji"));
-            case 14823: return hookComponent(exports, statusBubble);
-            case 19797: return hookComponent(exports, hideWhole("you.friends"));
-            case 17910: return hookComponent(exports, hideWhole("you.orbs"));
-            case 18435: return hookComponent(exports, channelStickyHeader);
-            case 19716: return hookComponent(exports, detailsBar);
-            case 19702: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
-            case 12168: return exports && typeof exports.default === "function" ? hookExport(exports, "default", memberListAction) : exports;
-            case 12090: return hookComponent(exports, messageMenu);
-            case 12129: return hookComponent(exports, quickReactions);
-            case 17235: return hideQuestHooks(exports);
-            case 17339: return hideQuestDock(exports);
+            case 14824: return hookComponent(exports, statusBubble);
+            case 19798: return hookComponent(exports, hideWhole("you.friends"));
+            case 17911: return hookComponent(exports, hideWhole("you.orbs"));
+            case 18436: return hookComponent(exports, channelStickyHeader);
+            case 19717: return hookComponent(exports, detailsBar);
+            case 19703: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
+            case 12169: return exports && typeof exports.default === "function" ? hookExport(exports, "default", memberListAction) : exports;
+            case 12091: return hookComponent(exports, messageMenu);
+            case 12130: return hookComponent(exports, quickReactions);
+            case 17236: return hideQuestHooks(exports);
+            case 17340: return hideQuestDock(exports);
         }
         return exports;
     }
@@ -2952,7 +2967,7 @@
     const HIDE_HERO_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:14},
         badge:{width:44, height:44, borderRadius:22, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}, icon:{color:"#f23f43"}};
     function HideAnythingHero(props) {
-        const s = useThemed("hideHero", c => ({card:Object.assign({}, HIDE_HERO_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
+        const s = useThemed("hideHero", c => ({card:cloneRecord(HIDE_HERO_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
             badge:HIDE_HERO_DARK.badge, icon:HIDE_HERO_DARK.icon}), HIDE_HERO_DARK);
         const Text = inspectedExport(5762, "Text"), Button = inspectedExport(5776, "Button"), X = bcIcon(10653, "XLargeIcon"), editing = hideEditing();
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
@@ -2984,7 +2999,7 @@
                 removed.map(spot => el(Row, {key:spot[0], label:hideSpotTitle(spot[0]), subLabel:hidePlaceTitle(spot[1]), icon:icon(spot), disabled:!on,
                     trailing:Button ? el(Button, {text:tr("Bring back"), size:"sm", variant:"secondary", disabled:!on, onPress:() => { haptic("SELECTION"); setSpotHidden(spot[0], false); }}) : undefined,
                     onPress:() => { haptic("SELECTION"); setSpotHidden(spot[0], false); }})).concat(removed.length > 1 ? [el(Row, {key:"all", label:tr("Bring everything back"),
-                    icon:rowIcon(17256, "UndoIcon"), disabled:!on, onPress:restoreAllSpots})] : [])) : null]
+                    icon:rowIcon(17257, "UndoIcon"), disabled:!on, onPress:restoreAllSpots})] : [])) : null]
             .concat(HIDE_PLACES.map(place => el(Group, {key:"place:" + place, title:hidePlaceTitle(place)},
                 HIDE_SPOTS.filter(spot => spot[1] === place).map(spot => Switch ? el(Switch, {key:spot[0], label:hideSpotTitle(spot[0]), icon:icon(spot),
                     value:hidden.has(spot[0]), disabled:!on, onValueChange:value => setSpotHidden(spot[0], value)}) : null))))
@@ -3031,9 +3046,9 @@
         if (uri != null && !(typeof uri === "string" && /^asset:/.test(uri))) return props;
         // An imported emoji font is registered natively as the BettercordEmoji family; asking for it draws React Native emojis with it too.
         patchHit("systemEmoji");
-        if (emojiSourceInUse === "file") return Object.assign({}, props, {forceTextEmoji:true,
+        if (emojiSourceInUse === "file") return cloneRecord(props, {forceTextEmoji:true,
             textEmojiStyle:[props.textEmojiStyle, {fontFamily:"BettercordEmoji"}]});
-        return Object.assign({}, props, {forceTextEmoji:true});
+        return cloneRecord(props, {forceTextEmoji:true});
     }
     function cloneWith(object, key, value) {
         // ES module markers, React tags, symbols and lazy getters are not necessarily enumerable.
@@ -3041,7 +3056,8 @@
         const descriptors = Object.getOwnPropertyDescriptors(object);
         const old = descriptors[key];
         descriptors[key] = { value, writable: true, configurable: true, enumerable: old ? old.enumerable : true };
-        return Object.create(Object.getPrototypeOf(object), descriptors);
+        try { return Object.create(Object.getPrototypeOf(object), descriptors); }
+        catch (_) { const patch = {}; patch[key] = value; return cloneRecord(object, patch); }
     }
     function replaceValue(object, key, value) {
         const descriptor = Object.getOwnPropertyDescriptor(object, key);
@@ -3100,7 +3116,7 @@
             return exports;
         }
         // Never wrap Reanimated UI-thread worklets (stripping __workletHash/__initData crashes Reanimated) or React class constructors.
-        if (orig.__workletHash || orig.__initData || (orig.prototype && orig.prototype.isReactComponent)) {
+        if (orig.__workletHash || orig.__initData || isClassComponent(orig)) {
             if (settings.debugLog) try {
                 dlog("W", "hooks", "refused unsafe hook on " + String(key) + (orig.__workletHash || orig.__initData ? " (worklet)" : " (class component)"));
             } catch (_) { void _; }
@@ -3181,6 +3197,10 @@
             const inner = typeof component.type === "function" ? "type" : typeof component.render === "function" ? "render" : null;
             if (!inner) return exports;
             const orig = component[inner], call2 = operation.call2, call1 = operation.call1;
+            if (isClassComponent(orig)) {
+                if (settings.debugLog) try { dlog("W", "hooks", "refused class component hook on " + String(key) + " (." + inner + ")"); } catch (_) { void _; }
+                return exports;
+            }
             const tag = nextHookTag("comp", key, operation);
             const patched = typeof call2 === "function" ?
                 function (a, b) {
@@ -3199,7 +3219,7 @@
             return replaceValue(exports, key, cloneWith(component, inner, patched));
         }
         if (typeof component === "function") {
-            if (component.prototype && component.prototype.isReactComponent) {
+            if (isClassComponent(component)) {
                 if (settings.debugLog) try { dlog("W", "hooks", "refused class component hook on " + String(key)); } catch (_) { void _; }
                 return exports;
             }
@@ -3431,7 +3451,7 @@
     function unpauseGateway() {
         let fn = bgKeepAlive.setIsPaused;
         if (typeof fn !== "function") {
-            const named = inspectedExport(15615, "setIsPaused");
+            const named = inspectedExport(15616, "setIsPaused");
             if (typeof named === "function") fn = named;
         }
         try { if (typeof fn === "function") fn(false); } catch (_) { void _; }
@@ -3545,7 +3565,7 @@
         return Promise.resolve(true);
     }
     function userNotifRequestPermissions(showFeedback) {
-        const ui = reviewUI(), pushMod = inspectedExport(13421, "default"), perm = userNotifNativePerm();
+        const ui = reviewUI(), pushMod = inspectedExport(13422, "default"), perm = userNotifNativePerm();
         const openSystemSettings = () => {
             try { if (pushMod && typeof pushMod.openNotificationSettings === "function") { pushMod.openNotificationSettings(); return; } } catch (_) { void _; }
             try { if (perm && typeof perm.openSettings === "function") perm.openSettings(); } catch (_) { void _; }
@@ -3583,7 +3603,7 @@
     // one silently replaced the one before it. A unique message_id inside userInfo keeps them all.
     let pushCounter = 0;
     function bettercordPush(title, body) {
-        const pushMod = inspectedExport(13421, "default");
+        const pushMod = inspectedExport(13422, "default");
         if (!pushMod || typeof pushMod.presentLocalNotification !== "function") return false;
         const mid = "bettercord-" + Date.now().toString(36) + "-" + (++pushCounter);
         try {
@@ -3660,7 +3680,7 @@
     function userNotifSubscribeGuild(guildId, subFn) {
         if (typeof guildId !== "string" || !/^\d{17,20}$/.test(guildId) || userNotif.subscribedGuilds.has(guildId)) return;
         userNotif.subscribedGuilds.add(guildId);
-        const sub = subFn !== undefined ? subFn : inspectedExport(12166, "subscribeGuild");
+        const sub = subFn !== undefined ? subFn : inspectedExport(12167, "subscribeGuild");
         try {
             if (typeof sub === "function") { sub(guildId); return; }
         } catch (_) { void _; }
@@ -3695,7 +3715,7 @@
             }
         } catch (_) { void _; }
         if (!Array.isArray(ids)) return;
-        const sub = inspectedExport(12166, "subscribeGuild");
+        const sub = inspectedExport(12167, "subscribeGuild");
         let asked = 0;
         for (let i = 0; i < ids.length && asked < 200; i++) {
             const guildId = ids[i];
@@ -3991,7 +4011,7 @@
             return () => stores.forEach(s => { try { if (typeof s.removeChangeListener === "function") s.removeChangeListener(wake); } catch (_) { void _; } });
         }, []);
         const theme = useThemed("userNotif", c => ({ring:{backgroundColor:c.CARD_BACKGROUND_DEFAULT}, row:{backgroundColor:c.CARD_BACKGROUND_DEFAULT},
-            button:Object.assign({}, USER_NOTIF_DARK.button, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), USER_NOTIF_DARK);
+            button:cloneRecord(USER_NOTIF_DARK.button, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), USER_NOTIF_DARK);
         if (!React || !RN) return null;
         const ringColor = theme.ring && theme.ring.backgroundColor, rowColor = theme.row && theme.row.backgroundColor;
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow, Press = RN.Pressable || RN.View;
@@ -4130,18 +4150,18 @@
     let youBarParts = null;
     function resolveYouBarParts() {
         if (youBarParts) return youBarParts;
-        const Button = inspectedExport(18779, "default"), Icon = inspectedExport(10750, "SettingsIcon");
+        const Button = inspectedExport(18780, "default"), Icon = inspectedExport(10750, "SettingsIcon");
         if (!Button || !Icon) return null;
-        const size = inspectedExport(17244, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
+        const size = inspectedExport(17245, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
         youBarParts = {Button, Icon, style:{width:size, height:size}};
         return youBarParts;
     }
     function openYouBarQuickSheet() {
         haptic("SELECTION");
         openSimpleSheet("BettercordYouBarSheet", inAppBrandLabel(), [
-            {label:tr("Open Bettercord Hub"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => openSettings("BETTERCORD_HUB")},
-            features.betterSettingsNav ? {label:tr("Quick Jump palette"), IconComponent:bcIcon(12322, "SpeedometerIcon"), onPress:() => openBettercordQuickJump(null)} : null,
-            {label:tr("Quick presets & actions"), IconComponent:bcIcon(17763, "WrenchIcon"), onPress:openPresetsSheet},
+            {label:tr("Open Bettercord Hub"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => openSettings("BETTERCORD_HUB")},
+            features.betterSettingsNav ? {label:tr("Quick Jump palette"), IconComponent:bcIcon(12323, "SpeedometerIcon"), onPress:() => openBettercordQuickJump(null)} : null,
+            {label:tr("Quick presets & actions"), IconComponent:bcIcon(17764, "WrenchIcon"), onPress:openPresetsSheet},
             features.materialYou ? {label:tr("Material You"), IconComponent:bcIcon(6812, "ImageIcon"), onPress:() => openSettings("BETTERCORD_MATERIALYOU")} : (features.customThemes ? {label:tr("Custom Themes"), IconComponent:bcIcon(6812, "ImageIcon"), onPress:() => openSettings("BETTERCORD_CUSTOMTHEMES")} : null),
             {label:tr("Features & patches"), IconComponent:bcIcon(10750, "SettingsIcon"), onPress:() => openSettings("BETTERCORD_PLUGINS")}
         ].filter(Boolean));
@@ -4175,7 +4195,7 @@
         // Ensure SettingsRendererConfig (15602) and SettingListRenderer (15733) are initialized before
         // opening SettingsNavigator so BETTERCORD_PLUGINS is registered even on first tap after app restart
         // and SettingsList is non-null so the page never renders a blank black screen (#58).
-        if (!status.menu) inspectedExport(16566, "SETTING_RENDERER_CONFIG");
+        if (!status.menu) inspectedExport(16567, "SETTING_RENDERER_CONFIG");
         if (!SettingsList) SettingsList = resolveSettingsList();
         const screen = status.menu ? (typeof target === "string" ? target : "BETTERCORD_HUB") : undefined;
         const open = inspectedExport(8274, "openUserSettings");
@@ -4229,7 +4249,7 @@
     function accountSwitcherCurrentEntry() {
         const me = currentUser();
         if (!me || !me.id) return null;
-        const statuses = inspectedExport(13428, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(13429, "MultiAccountTokenStatus");
         const validStatus = statuses && typeof statuses.VALID === "number" ? statuses.VALID : 2;
         return {id:me.id, avatar:me.avatar || null, username:me.username || "", discriminator:me.discriminator || "0", tokenStatus:validStatus};
     }
@@ -4238,14 +4258,14 @@
         if (!enabled("accountSwitcher")) return base;
         const entry = accountSwitcherCurrentEntry();
         if (!entry) return base;
-        const statuses = inspectedExport(13428, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(13429, "MultiAccountTokenStatus");
         const invalidStatus = statuses && typeof statuses.INVALID === "number" ? statuses.INVALID : 0;
         const filtered = validOnly ? base.filter(u => u && u.tokenStatus !== invalidStatus) : base;
         if (filtered.some(u => u && u.id === entry.id)) return filtered;
         return [entry].concat(filtered);
     }
     function accountSwitcherStore() {
-        return accountSwitcher.store || (accountSwitcher.store = inspectedExport(13428, "default"));
+        return accountSwitcher.store || (accountSwitcher.store = inspectedExport(13429, "default"));
     }
     function accountSwitcherUsers() {
         const store = accountSwitcherStore();
@@ -4308,7 +4328,7 @@
                     const state = store.getState() || {};
                     const saved = Array.isArray(state.users) ? state.users : [];
                     if (!saved.some(u => u && u.id === me.id)) {
-                        store.initialize(Object.assign({}, state, {users:accountSwitcherWithCurrent(saved, false), canUseMultiAccountMobile:true}));
+                        store.initialize(cloneRecord(state, {users:accountSwitcherWithCurrent(saved, false), canUseMultiAccountMobile:true}));
                         if (typeof store.asyncPersist === "function") store.asyncPersist();
                     }
                 }
@@ -4472,7 +4492,7 @@
     }
     // Sync again right away when the switch changes, instead of at Discord's next start.
     function accountSwitcherPushResync() {
-        const manager = inspectedExport(16386, "default");
+        const manager = inspectedExport(16387, "default");
         try { if (manager && manager.token && manager.canSync && typeof manager.registerToken === "function") manager.registerToken(); } catch (_) { void _; }
     }
     function hookIsStaffForMultiAccount(exports) {
@@ -4496,21 +4516,21 @@
     }
     function openAccountSwitcherSheet() {
         accountSwitcherSync();
-        const showSheet = inspectedExport(18757, "showYouAccountActionSheet");
+        const showSheet = inspectedExport(18758, "showYouAccountActionSheet");
         try { if (typeof showSheet === "function") { showSheet(false); return; } } catch (_) { void _; }
         openManageAccounts();
     }
     function openManageAccounts(screen) {
         accountSwitcherSync();
         if (!screen) {
-            const screens = inspectedExport(18764, "ManageAccountsScreens");
+            const screens = inspectedExport(18765, "ManageAccountsScreens");
             screen = screens && screens.MANAGE_ACCOUNTS || "manage_accounts";
         }
-        const openModal = inspectedExport(18762, "default");
+        const openModal = inspectedExport(18763, "default");
         try { if (typeof openModal === "function") { openModal(screen); return; } } catch (_) { void _; }
     }
     function openAddAccountModal() {
-        const screens = inspectedExport(18764, "ManageAccountsScreens");
+        const screens = inspectedExport(18765, "ManageAccountsScreens");
         const loginRoute = screens && screens.LOGIN || "login";
         openManageAccounts(loginRoute);
     }
@@ -4527,7 +4547,7 @@
     const REGISTRATION_ROUTES = ["REGISTER_IDENTITY", "REGISTER_DISPLAY_NAME", "REGISTER_ACCOUNT_INFORMATION", "VERIFY_PHONE",
         "AGE_GATE", "AGE_GATE_UNDERAGE", "COUNTRY_SELECT", "EXTERNAL_LINK"];
     function resetMultiAccountRegistration() {
-        const resetReg = inspectedExport(18233, "resetRegistration");
+        const resetReg = inspectedExport(18234, "resetRegistration");
         try { if (typeof resetReg === "function") resetReg(); } catch (_) { void _; }
     }
     function registerIdentityRoute() {
@@ -4563,7 +4583,7 @@
                 added = true;
                 const next = list.slice();
                 next.splice(last + 1, 0, el(LinkButton, {key:"bettercord-register", text:tr("Create a new account"), onPress:onRegister}));
-                return Object.assign({}, nodeProps, {children:next});
+                return cloneRecord(nodeProps, {children:next});
             }, 0, () => added);
             return withRegister;
         } catch (e) {
@@ -4582,7 +4602,7 @@
             if (parts.HeaderBackImage && parts.BackButtonWithTracking && nav && typeof nav.goBack === "function") {
                 const backImage = () => el(parts.HeaderBackImage, {});
                 opts.headerLeft = headerProps => {
-                    const backProps = Object.assign({}, headerProps, {backImage});
+                    const backProps = cloneRecord(headerProps, {backImage});
                     return typeof cfg.headerLeft === "function" ? cfg.headerLeft(backProps) : el(parts.BackButtonWithTracking, backProps);
                 };
             }
@@ -4596,14 +4616,14 @@
     function manageAccountsModalWithRegister(orig, self, args) {
         const rendered = orig.apply(self, args);
         if (!enabled("accountSwitcher") || !rendered || !React) return rendered;
-        const getAllAuthScreens = inspectedExport(18232, "getAllAuthScreens");
+        const getAllAuthScreens = inspectedExport(18233, "getAllAuthScreens");
         if (typeof getAllAuthScreens !== "function") return rendered;
         let authScreens = null;
         try { authScreens = getAllAuthScreens(); } catch (_) { void _; }
         if (!authScreens || typeof authScreens !== "object") return rendered;
-        const parts = {BackButtonWithTracking:inspectedExport(18240, "BackButtonWithTracking"), HeaderBackImage:inspectedExport(6885, "HeaderBackImage")};
-        const TrackRegistrationContext = inspectedExport(18230, "TrackRegistrationContext");
-        const getTrackRegTransition = inspectedExport(18240, "getTrackRegTransition");
+        const parts = {BackButtonWithTracking:inspectedExport(18241, "BackButtonWithTracking"), HeaderBackImage:inspectedExport(6885, "HeaderBackImage")};
+        const TrackRegistrationContext = inspectedExport(18231, "TrackRegistrationContext");
+        const getTrackRegTransition = inspectedExport(18241, "getTrackRegTransition");
         let patched = false;
         const tree = cloneTree(rendered, function (node, nodeProps) {
             if (patched) return nodeProps;
@@ -4630,7 +4650,7 @@
                 if (!cfg || (typeof cfg.render !== "function" && !cfg.screen)) continue;
                 next.push(registrationScreen(screenType, routeName, cfg, parts));
             }
-            return Object.assign({}, nodeProps, {children:next});
+            return cloneRecord(nodeProps, {children:next});
         }, 0, () => patched);
         if (TrackRegistrationContext && typeof getTrackRegTransition === "function") {
             let trackVal = null;
@@ -4672,7 +4692,7 @@
             return Promise.resolve(res).then(val => {
                 restore();
                 // A token equal to the signed-in one would only reconnect to the same account; never switch to it.
-                const tokenMgr = inspectedExport(1098, "getToken") ? global.__r(1098) : null;
+                const tokenMgr = inspectedExport(1098, "getToken") ? safeRequire(1098) : null;
                 let activeToken = null;
                 try { activeToken = tokenMgr ? tokenMgr.getToken() : null; } catch (_) { void _; }
                 if (capturedToken && capturedToken !== activeToken) {
@@ -4705,7 +4725,7 @@
         if (!enabled("accountSwitcher") || !options || typeof options !== "object" || !isSignUpUrl(options.url) || !currentUser())
             return orig.apply(self, args);
         const next = Array.prototype.slice.call(args);
-        next[0] = Object.assign({}, options, {headers:Object.assign({}, options.headers, {authorization:""})});
+        next[0] = cloneRecord(options, {headers:cloneRecord(options.headers || {}, {authorization:""})});
         return orig.apply(self, next);
     }
     function hookTrackedHttpForSignUp(exports) {
@@ -4718,9 +4738,9 @@
         const me = currentUser();
         if (me && me.id === userId) return;
         accountSwitcherSync();
-        const rawActions = safeRequire(13432);
+        const rawActions = safeRequire(13433);
         const actions = rawActions && typeof rawActions.switchAccount === "function" ? rawActions : rawActions && rawActions.default;
-        const locs = inspectedExport(13429, "MultiAccountSwitchLocation");
+        const locs = inspectedExport(13430, "MultiAccountSwitchLocation");
         const location = locs && (locs.MANAGE_ACCOUNTS_MODAL || locs.YOU_ACCOUNT_ACTION_SHEET) || "manage_accounts_modal";
         try {
             if (actions && typeof actions.switchAccount === "function") {
@@ -4733,7 +4753,7 @@
         if (typeof userId !== "string" || !userId) return;
         const me = currentUser();
         if (me && me.id === userId) return;
-        const rawActions = safeRequire(13432);
+        const rawActions = safeRequire(13433);
         const actions = rawActions && typeof rawActions.removeAccount === "function" ? rawActions : rawActions && rawActions.default;
         try { if (actions && typeof actions.removeAccount === "function") actions.removeAccount(userId); } catch (_) { void _; }
         notify("accountSwitcher");
@@ -4743,9 +4763,9 @@
         useSettings("accountSwitcherYouBar");
         if (!enabled("accountSwitcher") || !settings.accountSwitcherYouBar || !RN) return null;
         if (!accountSwitcher.youBarParts) {
-            const Button = inspectedExport(18779, "default"), Icon = inspectedExport(6814, "GroupIcon") || inspectedExport(10686, "UserCircleIcon");
+            const Button = inspectedExport(18780, "default"), Icon = inspectedExport(6814, "GroupIcon") || inspectedExport(10686, "UserCircleIcon");
             if (!Button || !Icon) return null;
-            const size = inspectedExport(17244, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
+            const size = inspectedExport(17245, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
             accountSwitcher.youBarParts = {Button, Icon, style:{width:size, height:size}};
         }
         const nameplate = !!(props && props.hasNameplate);
@@ -4813,7 +4833,7 @@
         const store = accountsReady(), tokens = accountTokens();
         if (!store || !tokens || typeof store.initialize !== "function") return {error:tr("Try again in a moment.")};
         const state = store.getState() || {}, saved = Array.isArray(state.users) ? state.users.slice() : [];
-        const me = currentUser(), statuses = inspectedExport(13428, "MultiAccountTokenStatus");
+        const me = currentUser(), statuses = inspectedExport(13429, "MultiAccountTokenStatus");
         const checking = statuses && typeof statuses.VALIDATING === "number" ? statuses.VALIDATING : 1;
         // TokenManager.setToken(token, userId) makes that token the active sign-in too (it sets the main token before
         // saving the per-account copy), and saves it. Importing used to leave the last imported account's token as the
@@ -4838,11 +4858,11 @@
         });
         if (!added) return {error:full ? tr("There's no room for more accounts.") : tr("Every account in it is already saved.")};
         try {
-            store.initialize(Object.assign({}, state, {users:accountSwitcherWithCurrent(saved, false), canUseMultiAccountMobile:true}));
+            store.initialize(cloneRecord(state, {users:accountSwitcherWithCurrent(saved, false), canUseMultiAccountMobile:true}));
             if (typeof store.asyncPersist === "function") store.asyncPersist();
             if (typeof store.emitChange === "function") store.emitChange();
         } catch (_) { return {error:tr("Try again in a moment.")}; }
-        const validate = inspectedExport(13432, "validateMultiAccountTokens");
+        const validate = inspectedExport(13433, "validateMultiAccountTokens");
         try { if (typeof validate === "function") validate(); } catch (_) { void _; }
         notify("accountSwitcher");
         return {added};
@@ -4894,7 +4914,7 @@
         const ui = reviewUI();
         React.useEffect(() => {
             accountSwitcherSync();
-            const validate = inspectedExport(13432, "validateMultiAccountTokens");
+            const validate = inspectedExport(13433, "validateMultiAccountTokens");
             try { if (enabled("accountSwitcher") && typeof validate === "function") validate(); } catch (_) { void _; }
             const wake = () => forceUpdate(n => n + 1);
             const stores = [userStore, accountSwitcherStore()].filter(Boolean);
@@ -4906,7 +4926,7 @@
         const on = enabled("accountSwitcher");
         const me = currentUser(), myId = me && me.id;
         const accounts = accountSwitcherUsers();
-        const statuses = inspectedExport(13428, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(13429, "MultiAccountTokenStatus");
         const invalidStatus = statuses && typeof statuses.INVALID === "number" ? statuses.INVALID : 0;
         const validatingStatus = statuses && typeof statuses.VALIDATING === "number" ? statuses.VALIDATING : 1;
         const accountRows = accounts.length ? accounts.map(acc => {
@@ -4949,7 +4969,7 @@
                 switchRow(Switch, "accountSwitcherYouBar", "Button on the profile bar", "Shows a Switch accounts button next to the notifications bell on the bottom bar.", rowIcon(10686, "UserCircleIcon"))),
             el(Group, {key:"shared", title:tr("Every account")},
                 switchRow(Switch, "accountSwitcherNotify", "Notifications from every account", "Get notifications for all your saved accounts, not just the one you're using. Each one shows which account it's for.", rowIcon(9269, "BellIcon")),
-                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Bettercord settings are always shared.", rowIcon(17444, "PaintPaletteIcon"))),
+                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Bettercord settings are always shared.", rowIcon(17445, "PaintPaletteIcon"))),
             footnote("note", "Tap your avatar on the You tab, or hold the You tab, to switch from anywhere. Hold an account above to remove it.")];
         return settingsBody(ui, groups);
     }
@@ -5323,7 +5343,7 @@
             ["instagram", "Instagram", "#e1306c", [8591, "InstagramNeutralIcon"], ["instagram.com"], /^\/(?:(?:[\w.]+\/)?(?:p|reels?|tv|share(?:\/(?:p|reels?))?)\/[\w-]+|stories\/[\w.]+\/\d+)/,
                 [["oginstagram", "OGInstagram", {"instagram.com":"oginstagram.com"}], ["instafix", "InstaFix", {"instagram.com":"eeinstagram.com"}],
                  ["kkinstagram", "KKInstagram", {"instagram.com":"kkinstagram.com"}], ["vxinstagram", "vxInstagram", {"instagram.com":"vxinstagram.com"}], FIXEMBED], {group:"social"}],
-            ["tiktok", "TikTok", "#ee1d52", [13346, "TiktokNeutralIcon"], ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"],
+            ["tiktok", "TikTok", "#ee1d52", [13347, "TiktokNeutralIcon"], ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"],
                 {"tiktok.com":/^\/(?:@[\w.-]+\/(?:video|photo)\/\d+|t\/\w+)/, "vm.tiktok.com":/^\/\w+/, "vt.tiktok.com":/^\/\w+/},
                 [["fxtiktok", "fxTikTok", {"tiktok.com":"tnktok.com", "vm.tiktok.com":"vm.tnktok.com", "vt.tiktok.com":"vt.tnktok.com"}, {styles:{full:"a.", gallery:"", media:"d."}}],
                  ["tiktxk", "tiktxk", {"tiktok.com":"tiktxk.com", "vm.tiktok.com":"vm.tiktxk.com", "vt.tiktok.com":"vt.tiktxk.com"}], FIXEMBED], {group:"video"}],
@@ -5357,7 +5377,7 @@
             ["bilibili", "Bilibili", "#fb7299", "B", ["bilibili.com", "b23.tv"], {"bilibili.com":/^\/video\/\w+/, "b23.tv":/^\/\w+/},
                 [["bilifix", "BiliFix", {"bilibili.com":"vxbilibili.com", "b23.tv":"vxb23.tv"}], ["fxbilibili", "fxbilibili", {"bilibili.com":"fxbilibili.seria.moe", "b23.tv":"fxbilibili.seria.moe/b23"}],
                  FIXEMBED], {group:"video"}],
-            ["spotify", "Spotify", "#1db954", [18384, "SpotifyNeutralIcon"], ["open.spotify.com"], /^\/(?:intl-[\w-]+\/)?track\/\w+/,
+            ["spotify", "Spotify", "#1db954", [18385, "SpotifyNeutralIcon"], ["open.spotify.com"], /^\/(?:intl-[\w-]+\/)?track\/\w+/,
                 [["fxspotify", "FxSpotify", {"open.spotify.com":"fxspotify.com"}]], {group:"video", off:true}],
             // phixiv shows the title and tags in English, Chinese or Korean when the link starts with the language (/en/artworks/...).
             ["pixiv", "pixiv", "#0096fa", "P", ["pixiv.net"], /^\/(?:(?:[a-z]{2}(?:_[a-z]{2})?\/)?artworks\/\d+|member_illust\.php\?(?:[^#]*&)?illust_id=\d+)/,
@@ -5534,6 +5554,7 @@
     }
     // One link: {site, service, link}, or null when it isn't a post on a site you fix. A closing ")" or "." stays outside it.
     const FIX_TAIL = /[.,!?:;'")\]}*_~]+$/, FIX_SUBDOMAIN = /^(?:www|m|mobile|old|new|web)\./, FIX_BLOG = /^[a-z0-9-]{1,32}$/;
+    const fixDarkReCache = new Map();
     function fixLink(host, rest, clean) {
         if (!fixEmbeds.hosts) fixTables();
         let bare = host.toLowerCase(), key, blog = "";
@@ -5567,8 +5588,11 @@
                 path.replace(/\/$/, "") + "/" + language) + query;
         }
         // Dark posts (#87): fxtumblr draws the post on a dark background.
-        if (service.dark && options.dark && !new RegExp("[?&]" + service.dark + "(?:[=&]|$)").test(noHash))
-            noHash += (noHash.indexOf("?") < 0 ? "?" : "&") + service.dark;
+        if (service.dark && options.dark) {
+            let dkRe = fixDarkReCache.get(service.dark);
+            if (!dkRe) { dkRe = new RegExp("[?&]" + service.dark + "(?:[=&]|$)"); if (fixDarkReCache.size < 16) fixDarkReCache.set(service.dark, dkRe); }
+            if (!dkRe.test(noHash)) noHash += (noHash.indexOf("?") < 0 ? "?" : "&") + service.dark;
+        }
         address = noHash + fragment;
         let fixed;
         if (typeof service.to === "string") fixed = service.to.replace(/\{(url|host|path)\}/g, (_, part) =>
@@ -5626,7 +5650,7 @@
         const content = fixContent(edit.content);
         if (content === edit.content || !fixFits(content, true)) return orig.apply(self, args);
         fixCounted();
-        const next = Array.from(args); next[2] = Object.assign({}, edit, {content});
+        const next = Array.from(args); next[2] = cloneRecord(edit, {content});
         return orig.apply(self, next);
     }
 
@@ -5779,7 +5803,7 @@
     }
     // The sound's own emoji (a custom one is an image, a standard one is text), or Discord's soundboard icon.
     function VoiceSoundEmoji(props) {
-        const Icon = bcIcon(13558, "SoundboardIcon"), sound = props.sound;
+        const Icon = bcIcon(13559, "SoundboardIcon"), sound = props.sound;
         if (sound.emojiId) return el(RN.Image, {style:{width:24, height:24}, source:{uri:"https://cdn.discordapp.com/emojis/" + sound.emojiId + ".webp?size=64&quality=lossless"}, accessible:false});
         if (sound.emojiName) return el(RN.Text, {style:{fontSize:20, width:24, textAlign:"center"}, accessible:false}, sound.emojiName);
         return el(RN.View, {style:{width:24, alignItems:"center"}}, el(Icon, {size:"sm", color:props.color}));
@@ -5795,19 +5819,19 @@
         let current = null, currentGuild = "";
         data.lists.forEach((list, guild) => { const found = list.find(sound => sound.id === saved); if (found) { current = found; currentGuild = guild; } });
         return el(Group, {key:"sound"}, ui.TableRow ? el(ui.TableRow, {key:"current", label:current ? current.name : tr("Choose a sound"), subLabel:current ? data.name(currentGuild) : undefined,
-            icon:current && (current.emojiId || current.emojiName) ? el(VoiceSoundEmoji, {sound:current}) : rowIcon(13558, "SoundboardIcon"),
+            icon:current && (current.emojiId || current.emojiName) ? el(VoiceSoundEmoji, {sound:current}) : rowIcon(13559, "SoundboardIcon"),
             trailing:el(Chevron, {size:"sm"}), onPress:() => { if (!props.on) return; haptic("SELECTION"); openVoiceSounds(); }, disabled:!props.on}) : null);
     }
     function VoiceSoundSheet() {
         useLanguage();
         const [query, setQuery] = React.useState(""), [server, setServer] = React.useState(""), [width, setWidth] = React.useState(0);
         const ui = reviewUI(), Text = inspectedExport(5762, "Text"), SearchField = inspectedExport(7421, "SearchBar"), Scroll = inspectedExport(6996, "BottomSheetScrollView");
-        const Press = RN.Pressable || RN.TouchableOpacity, Icon = bcIcon(13558, "SoundboardIcon");
-        const s = useThemed("voiceSounds", c => ({top:Object.assign({}, VOICE_SOUND_DARK.top, {backgroundColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_SURFACE_HIGH}),
-            chip:Object.assign({}, VOICE_SOUND_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), chipOn:{borderColor:c.BACKGROUND_BRAND},
-            initials:Object.assign({}, VOICE_SOUND_DARK.initials, {color:c.TEXT_DEFAULT}),
-            tile:Object.assign({}, VOICE_SOUND_DARK.tile, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            tileOn:{borderColor:c.BACKGROUND_BRAND, backgroundColor:c.MENTION_BACKGROUND}, name:Object.assign({}, VOICE_SOUND_DARK.name, {color:c.TEXT_STRONG}),
+        const Press = RN.Pressable || RN.TouchableOpacity, Icon = bcIcon(13559, "SoundboardIcon");
+        const s = useThemed("voiceSounds", c => ({top:cloneRecord(VOICE_SOUND_DARK.top, {backgroundColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_SURFACE_HIGH}),
+            chip:cloneRecord(VOICE_SOUND_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), chipOn:{borderColor:c.BACKGROUND_BRAND},
+            initials:cloneRecord(VOICE_SOUND_DARK.initials, {color:c.TEXT_DEFAULT}),
+            tile:cloneRecord(VOICE_SOUND_DARK.tile, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
+            tileOn:{borderColor:c.BACKGROUND_BRAND, backgroundColor:c.MENTION_BACKGROUND}, name:cloneRecord(VOICE_SOUND_DARK.name, {color:c.TEXT_STRONG}),
             head:VOICE_SOUND_DARK.head}), VOICE_SOUND_DARK);
         const data = useVoiceSounds(), saved = settings.voiceOptionsExitSound;
         const pick = sound => { haptic("SELECTION"); setSetting("voiceOptionsExitSound", sound.id === saved ? "" : sound.id); hideReviewSheet(ui, VOICE_SHEET); };
@@ -5905,7 +5929,7 @@
     // Pages of 50 (Tenor's most), fetched until the picker's limit is reached: the same page URLs every time, so they cache.
     function tenorList(path, params, limit, format) {
         const want = Math.max(1, Math.min(200, Number(limit) || 50)), video = /mp4|webm/.test(String(format || "")), out = [], seen = new Set();
-        const step = (pos, pages) => tenorRequest(path, Object.assign({}, params, {limit:50, pos, media_filter:TENOR_MEDIA})).then(body => {
+        const step = (pos, pages) => tenorRequest(path, cloneRecord(params, {limit:50, pos, media_filter:TENOR_MEDIA})).then(body => {
             const results = body && Array.isArray(body.results) ? body.results : [];
             for (let i = 0; i < results.length && out.length < want; i++) {
                 const item = tenorItem(results[i], video);
@@ -6491,7 +6515,7 @@
         if (layout.preview === undefined || layout.previewOf !== entry) { layout.previewOf = entry; layout.preview = translateNodes(entry.translated, layout); }
         if (!layout.preview || !layout.preview.length) return message;
         return cloneRecord(message, {referencedMessage:cloneRecord(message.referencedMessage,
-            {message:Object.assign({}, quoted, {content:layout.preview})})});
+            {message:cloneRecord(quoted, {content:layout.preview})})});
     }
     // Hold a message: "Translate" or "Show original", for just that message.
     function translateToggle(message) {
@@ -6547,7 +6571,7 @@
                     translateToggle(message);
                 }});
             const index = nodeProps.children.indexOf(template) + 1;
-            return Object.assign({}, nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
+            return cloneRecord(nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
         }, 0, () => added);
     }
     // Messages drawn lately, so switching on or changing an option can redraw them. Never while a redraw has
@@ -6852,7 +6876,7 @@
         const sheet = watching && state.menu ? el(RN.View, {key:"overlay", style:[k.scrim, {position:"absolute", left:0, right:0, top:0, bottom:0, justifyContent:"flex-end"}]},
             el(RN.View, {style:{flex:1}}),
             popIn("sheet", previewSheet(k, s, [
-                ["reply", bcIcon(12133, "ArrowAngleLeftUpIcon"), tr("Reply"), null],
+                ["reply", bcIcon(12134, "ArrowAngleLeftUpIcon"), tr("Reply"), null],
                 ["copy", bcIcon(5971, "CopyIcon"), tr("Copy Text"), null],
                 ["translate", Lang, actionLabel, null]], state.pulse))) : null;
         return el(RN.View, {key:"preview"},
@@ -6927,17 +6951,17 @@
         divider:{width:1, height:16, marginHorizontal:4, backgroundColor:"#ffffff1f"}};
     function useTranslateBarStyles() {
         return useThemed("translateBar", c => ({
-            bar:Object.assign({}, TRANSLATE_BAR_DARK.bar, {backgroundColor:c.BACKGROUND_SURFACE_HIGHEST || c.MOBILE_FLOATING_ACCESSORY_BACKGROUND || c.CARD_BACKGROUND_DEFAULT,
+            bar:cloneRecord(TRANSLATE_BAR_DARK.bar, {backgroundColor:c.BACKGROUND_SURFACE_HIGHEST || c.MOBILE_FLOATING_ACCESSORY_BACKGROUND || c.CARD_BACKGROUND_DEFAULT,
                 borderColor:c.BORDER_SUBTLE}),
-            badge:Object.assign({}, TRANSLATE_BAR_DARK.badge, {backgroundColor:c.BACKGROUND_BRAND}),
-            badgeOn:Object.assign({}, TRANSLATE_BAR_DARK.badgeOn, {backgroundColor:c.BACKGROUND_MOD_STRONG || c.BACKGROUND_MOD_NORMAL}),
+            badge:cloneRecord(TRANSLATE_BAR_DARK.badge, {backgroundColor:c.BACKGROUND_BRAND}),
+            badgeOn:cloneRecord(TRANSLATE_BAR_DARK.badgeOn, {backgroundColor:c.BACKGROUND_MOD_STRONG || c.BACKGROUND_MOD_NORMAL}),
             badgeIcon:{color:c.CONTROL_BRAND_FOREGROUND_NEW || c.WHITE || "#ffffff"}, text:{color:c.TEXT_STRONG}, muted:{color:c.TEXT_MUTED},
-            cog:TRANSLATE_BAR_DARK.cog, divider:Object.assign({}, TRANSLATE_BAR_DARK.divider, {backgroundColor:c.BORDER_SUBTLE})}), TRANSLATE_BAR_DARK);
+            cog:TRANSLATE_BAR_DARK.cog, divider:cloneRecord(TRANSLATE_BAR_DARK.divider, {backgroundColor:c.BORDER_SUBTLE})}), TRANSLATE_BAR_DARK);
     }
     // The pill's insides, shared by chat and the settings preview so both always look the same.
     function translatePill(s, on, label, onPress, onCog, Press, extra) {
         Press = Press || RN.View;
-        const Lang = bcIcon(9628, "LanguageIcon"), Cog = bcIcon(17101, "FiltersHorizontalIcon", bcIcon(10750, "SettingsIcon"));
+        const Lang = bcIcon(9628, "LanguageIcon"), Cog = bcIcon(17102, "FiltersHorizontalIcon", bcIcon(10750, "SettingsIcon"));
         const Text = inspectedExport(5762, "Text");
         return el(RN.View, {style:s.bar},
             el(Press, {style:{flexDirection:"row", alignItems:"center", gap:8, height:34, paddingRight:6, flexShrink:1},
@@ -6984,7 +7008,7 @@
     }
     function openTranslateSettings() {
         haptic("SELECTION");
-        if (!status.menu) inspectedExport(16566, "SETTING_RENDERER_CONFIG");
+        if (!status.menu) inspectedExport(16567, "SETTING_RENDERER_CONFIG");
         if (!SettingsList) SettingsList = resolveSettingsList();
         const open = inspectedExport(8274, "openUserSettings");
         try { if (typeof open === "function") { open({screen:status.menu ? "BETTERCORD_TRANSLATE" : undefined}); return; } } catch (_) { void _; }
@@ -7016,7 +7040,7 @@
             animateLayout(); setOpen(false); setQuery("");
         };
         const current = all.find(entry => entry.code === value);
-        const Chevron = bcIcon(open ? 12955 : 7720, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
+        const Chevron = bcIcon(open ? 12956 : 7720, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
         const subLabel = props.note ? (current && current.sub ? current.sub + " \u00b7 " : "") + props.note : current && current.sub;
         const head = ui.TableRow ? el(ui.TableRow, {key:"current", label:current ? current.label : value, subLabel,
             icon:rowIcon(9628, "LanguageIcon"), trailing:el(Chevron, {size:"sm"}), onPress:toggle, disabled:!on,
@@ -7046,7 +7070,7 @@
             on ? (translate.error || translate.translated ? statusCard("status", translateStatus(), {title:tr("Into {language}", {language:translateTargetName()}), IconComponent:bcIcon(9628, "LanguageIcon")}) : null) :
                 offCard("status", bcIcon(9628, "LanguageIcon"), "translate"),
             el(TranslatePreview, {key:"preview", on}),
-            radioGroup(ui, "mode", "When to translate", "translateMode", on, [["auto", "Automatically", "Every message on screen in another language.", rowIcon(18031, "SparklesIcon")],
+            radioGroup(ui, "mode", "When to translate", "translateMode", on, [["auto", "Automatically", "Every message on screen in another language.", rowIcon(18032, "SparklesIcon")],
                 ["manual", "Only when you ask", "From the bar at the top of a chat, or a message's menu. Nothing else is sent.", rowIcon(9528, "ReactionIcon")]]),
             // How you ask (#82): one choice, so there's always a way to translate. Only shown when it matters.
             settings.translateMode === "manual" ? el(RN.View, {key:"ask", style:{gap:8}},
@@ -7056,7 +7080,7 @@
                 footnote("hint", settings.translateAsk === "bar" ? "Chats with messages in another language show a bar at the top. Tap it to translate the chat until Discord restarts. Hold a message there to see its original." :
                     settings.translateAsk === "menu" ? "Hold a message and tap Translate. No bar at the top of chats." :
                     "Chats with messages in another language show a bar at the top. Tap it to translate the chat until Discord restarts, or hold one message and tap Translate.")) : null,
-            radioGroup(ui, "target", "Translate into", "translateTarget", on, [["discord", tr("Discord's language"), tr("{language}. Change it in Discord's Language settings.", {language:name("discord")}), rowIcon(15176, "ChatSmileIcon")],
+            radioGroup(ui, "target", "Translate into", "translateTarget", on, [["discord", tr("Discord's language"), tr("{language}. Change it in Discord's Language settings.", {language:name("discord")}), rowIcon(15177, "ChatSmileIcon")],
                 ["phone", tr("Your phone's language"), name("phone") + ".", rowIcon(7341, "MobilePhoneIcon")],
                 ["custom", tr("Another language"), translateLanguageName(settings.translateLanguage) + ".", rowIcon(9628, "LanguageIcon")]], true),
             settings.translateTarget === "custom" ? el(TranslateLanguagePicker, {key:"language", on}) : null,
@@ -7067,7 +7091,7 @@
                 settings.translateOriginal && Switch ? el(Switch, {key:"translateNote", label:tr("Show the original language"), icon:rowIcon(9225, "GlobeEarthIcon"),
                     subLabel:tr("Always shown with the original text."), value:true, disabled:true, onValueChange:() => {}}) :
                     switchRow(Switch, "translateNote", "Show the original language", "A small \"Translated from Spanish\" line under each translation.", rowIcon(9225, "GlobeEarthIcon")),
-                switchRow(Switch, "translateOriginal", "Show the original text", "The untranslated message, in a quote under the translation.", rowIcon(15022, "QuoteIcon"))),
+                switchRow(Switch, "translateOriginal", "Show the original text", "The untranslated message, in a quote under the translation.", rowIcon(15023, "QuoteIcon"))),
             // Only once something is saved: a greyed-out "Nothing saved yet" row has nothing to offer.
             saved ? el(Group, {key:"clear", title:tr("Manage")}, actionRow(ui, "clear", "Clear saved translations",
                 tr("{count} kept on this phone, so chats you reopen show them at once.", {count:count(saved, "translation")}),
@@ -8071,7 +8095,7 @@
             const wp = customWallpaperThemeSpec();
             if (!base) return wp;
             if (!(base.background && base.background.url)) {
-                return Object.assign({}, base, {
+                return cloneRecord(base, {
                     id:base.id + "+wp",
                     semanticColors:Object.assign({}, base.semanticColors || {}, wp.semanticColors)
                 });
@@ -8099,7 +8123,7 @@
             BUILTIN_THEMES.find(t => t.id === customThemes.active) || null;
     }
     function customThemesBumpFallbackContextKey() {
-        const mod = customThemes.themeContextMod || (customThemes.themeContextMod = safeRequire(5118));
+        const mod = customThemes.themeContextMod || (customThemes.themeContextMod = safeRequire(5261));
         const fb = mod && mod.FALLBACK_THEME_CONTEXT_VALUE;
         if (fb && typeof fb === "object" && typeof fb.key === "string") {
             const base = fb.key.split("#v")[0];
@@ -8227,7 +8251,7 @@
         const value = tree.props.value, key = value.key.split("#v")[0] + "#v" + customThemes.revision;
         if (value.key === key) return tree;
         let copy = themeContextRekeyed.get(value);
-        if (!copy || copy.key !== key) { copy = Object.assign({}, value, {key}); themeContextRekeyed.set(value, copy); }
+        if (!copy || copy.key !== key) { copy = cloneRecord(value, {key}); themeContextRekeyed.set(value, copy); }
         return React.cloneElement(tree, {value:copy});
     }
     function hookCreateThemedContext(exports) {
@@ -8476,10 +8500,10 @@
         add:{width:"48%", borderRadius:16, borderWidth:2, borderStyle:"dashed", borderColor:"#4e5058", alignItems:"center", justifyContent:"center", padding:12, gap:8, minHeight:132},
         addIcon:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"}};
     function useThemeTileStyles() {
-        return useThemed("themeTile", c => ({tile:Object.assign({}, THEME_TILE_DARK.tile, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
-            on:{borderColor:c.BACKGROUND_BRAND || "#5865f2"}, check:Object.assign({}, THEME_TILE_DARK.check, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            add:Object.assign({}, THEME_TILE_DARK.add, {borderColor:c.BORDER_STRONG || c.BACKGROUND_MOD_STRONG || "#4e5058"}),
-            addIcon:Object.assign({}, THEME_TILE_DARK.addIcon, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), THEME_TILE_DARK);
+        return useThemed("themeTile", c => ({tile:cloneRecord(THEME_TILE_DARK.tile, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
+            on:{borderColor:c.BACKGROUND_BRAND || "#5865f2"}, check:cloneRecord(THEME_TILE_DARK.check, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
+            add:cloneRecord(THEME_TILE_DARK.add, {borderColor:c.BORDER_STRONG || c.BACKGROUND_MOD_STRONG || "#4e5058"}),
+            addIcon:cloneRecord(THEME_TILE_DARK.addIcon, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), THEME_TILE_DARK);
     }
     // One theme in the gallery: its mini chat, its name and one short line. The one in use has a ring and a check.
     function themeTile(s, opts) {

@@ -18,21 +18,21 @@
             case 328: return features.iconPacks ? hookImageModule(exports) : exports;
             case 5957: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
             case 10100: return features.appIcons ? hookAppIconConstants(exports) : exports;
-            case 20337: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
-            case 17726: case 17727: case 19947: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
+            case 20338: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
+            case 17727: case 17728: case 19948: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case 5268: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
             case 5273: return features.nitroThemes ? hookHexagonCampaignTheme(exports) : exports;
-            case 16008: return features.nitroThemes ? hookExport(exports, "isNitroGatedMobileTheme", nitroThemeGatedFalse) : exports;
+            case 16009: return features.nitroThemes ? hookExport(exports, "isNitroGatedMobileTheme", nitroThemeGatedFalse) : exports;
             case 5073: {
                 const creators = (features.nitroThemes || features.accountSwitcher) && exports && exports.PreloadedUserSettingsActionCreators;
                 if (creators && typeof creators.updateAsync === "function") hookExport(creators, "updateAsync", nitroThemeUpdateAsync);
                 return exports;
             }
-            case 17450: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
+            case 17451: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
             case 577: return features.customThemes || features.amoledPreset || features.materialYou || features.customWallpaper ? hookSemanticColorsModule(exports) : exports;
             case 579: return features.customThemes || features.amoledPreset || features.materialYou || features.customWallpaper ? hookRawColorsModule(exports) : exports;
             case 578: return features.customThemes || features.amoledPreset || features.materialYou || features.customWallpaper ? hookExperimentColorsModule(exports) : exports;
-            case 14587: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks || features.customWallpaper) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
+            case 14588: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks || features.customWallpaper) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
             case 1193: if ((features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks || features.customWallpaper) && exports && exports.default) customThemes.themeStore = exports.default; return exports;
             case 5261: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks || features.customWallpaper) ? hookCreateThemedContext(exports) : exports;
             case 5262: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks || features.customWallpaper) ? hookComponent(exports, nestedThemeContextProvider, "ThemeContextProvider") : exports;
@@ -46,27 +46,27 @@
                 if (features.customThemes || features.customWallpaper) ops.push(chatViewWrapperThemeBackground);
                 return ops.length ? hookComponent(exports, composeMethodPipeline("ChatViewWrapper", ops)) : exports;
             }
-            case 13428: return features.accountSwitcher ? hookMultiAccountStore(exports) : exports;
-            case 13427: return features.accountSwitcher ? hookPushNotificationActions(exports) : exports;
-            case 13432: return features.accountSwitcher ? hookMultiAccountActions(exports) : exports;
+            case 13429: return features.accountSwitcher ? hookMultiAccountStore(exports) : exports;
+            case 13428: return features.accountSwitcher ? hookPushNotificationActions(exports) : exports;
+            case 13433: return features.accountSwitcher ? hookMultiAccountActions(exports) : exports;
             case 7323: return features.accountSwitcher ? hookComponent(exports, addAccountLogin) : exports;
-            case 18763: return features.accountSwitcher ? hookComponent(exports, manageAccountsModalWithRegister) : exports;
-            case 18243: return features.accountSwitcher ? hookRegisterForMultiAccount(exports) : exports;
+            case 18764: return features.accountSwitcher ? hookComponent(exports, manageAccountsModalWithRegister) : exports;
+            case 18244: return features.accountSwitcher ? hookRegisterForMultiAccount(exports) : exports;
             case 5914: return features.accountSwitcher ? hookTrackedHttpForSignUp(exports) : exports;
-            case 13430: return features.accountSwitcher ? hookIsStaffForMultiAccount(exports) : exports;
+            case 13431: return features.accountSwitcher ? hookIsStaffForMultiAccount(exports) : exports;
             case 5186:
                 if (features.hideBlocked && exports && exports.default) hideBlocked.relationships = exports.default;
                 if (features.userNotif && exports && exports.default) { userNotif.relationships = exports.default; userNotifSeedStatuses(); }
                 return exports;
             case 1405: return features.experiments ? hookStaffEnv(exports) : exports;
             case 8439: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
-            case 12010:
-            case 19904:
+            case 12011:
+            case 19905:
                 return features.hideBlocked ? hookExport(exports, "default", (orig, self, args) => {
                     if (enabled("hideBlocked") && (settings.hideBlockedBlocked || settings.hideBlockedIgnored)) { patchHit("hideBlocked"); return null; }
                     return orig.apply(self, args);
                 }) : exports;
-            case 12973: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case 12974: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter || features.cleanUsernames || features.localNicknames || features.userTimezones) && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5115:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
@@ -76,12 +76,12 @@
                 if (features.fullImages) exports = hookFullAvatars(exports);
                 return exports;
             case 11077: if ((features.quests || features.badges || features.userNotif || features.removedAlerts) && exports && exports.default) { bgKeepAlive.fg = exports.default; backgroundSync(); } return exports;
-            case 15582:
+            case 15583:
                 if (features.platformSpoof) exports = platformSpoofHook(exports);
                 return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookGatewaySocket(exports) : exports;
             case 1351: return features.platformSpoof ? platformSpoofSuperHook(exports) : exports;
-            case 21038: return features.platformSpoof ? platformSpoofApiCfgHook(exports) : exports;
-            case 15615: return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookPauseGateway(exports) : exports;
+            case 21039: return features.platformSpoof ? platformSpoofApiCfgHook(exports) : exports;
+            case 15616: return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookPauseGateway(exports) : exports;
             case 7802: if (features.dndBanners && exports && exports.default) dndBanners.presence = exports.default; return features.badges ? hookSelfPresenceStore(exports) : exports;
             case 11162: return (features.cloneExpressions || features.saveExpressions) ? hookComponent(exports, cloneEmojiSheet) : exports;
             case 11244: return (features.cloneExpressions || features.saveExpressions) ? hookComponent(exports, cloneStickerSheet) : exports;
@@ -93,12 +93,12 @@
                 else if (features.dndBanners || features.quietHours) exports = hookExport(exports, "shouldNotify", dndShouldNotify);
                 return exports;
             case 502: if (features.forceMobileNotifications && exports && exports.default) forceNotifyState.authStore = exports.default; return exports;
-            case 16849: if (features.forceMobileNotifications && exports && exports.default) forceNotifyState.authSessionsStore = exports.default; return exports;
-            case 17047: if (features.forceMobileNotifications) forceNotifyState.authActions = exports; return exports;
+            case 16850: if (features.forceMobileNotifications && exports && exports.default) forceNotifyState.authSessionsStore = exports.default; return exports;
+            case 17048: if (features.forceMobileNotifications) forceNotifyState.authActions = exports; return exports;
             case 10948: return (features.dndBanners || features.quietHours) ? hookExport(exports, "playInAppMessageSound", dndBannerSound) : exports;
             case 5418: return features.landscapeFull ? hookExport(hookExport(exports, "default", landscapeChatLayoutHook), "getChatLayout", landscapeChatLayout) : exports;
             case 8907: if (features.badges && exports && exports.default) badgesAttachStore(exports.default); return exports;
-            case 12090: {
+            case 12091: {
                 const ops = [];
                 if (features.translate) ops.push(translateSheet);
                 if (features.noDelete) ops.push(noDeleteSheet);
@@ -129,29 +129,30 @@
                 return ops.length ? hookComponent(exports, composeAfterHooks(ops)) : exports;
             }
             case 9984: return features.splitMessages ? maxLengthModule(exports) : exports;
-            case 18782: return (features.youBarSettings || features.accountSwitcher || features.betterSettingsNav || features.questRewardsBadge) ? hookComponent(exports, youBarButtons) : exports;
+            case 18783: return (features.youBarSettings || features.accountSwitcher || features.betterSettingsNav || features.questRewardsBadge) ? hookComponent(exports, youBarButtons) : exports;
             // MurmurHashV3 is CommonJS (module.exports=function), not an ES default export.
             case 1253: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.default; return exports;
             case 5156: if (features.pastelize || features.roleMembers) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
             case 8416:
-                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators) && exports.default && exports.default.prototype)
+                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators || features.readMoreCollapse || features.betterPolls || features.quickEditLast) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
             case 5623: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
             case 5444: if (features.platformIndicators) sessionsStore = exports.default; return exports;
-            case 14836:
+            case 14837:
+                if (features.showPronouns) exports = hookComponent(exports, (orig, self, args) => { if (enabled("showPronouns")) patchHit("showPronouns"); return orig.apply(self, args); });
                 if (features.cleanUsernames) exports = hookComponent(exports, cleanUsernamesPrimaryInfo);
                 if (!features.platformIndicators) return exports;
                 displayNameType = exports.DisplayName;
                 exports = hookExport(exports, "DisplayName", platformName);
                 return hookComponent(exports, (orig, self, args) => wrapProfileTree(orig.apply(self, args), displayNameType, platformName, platformWrappers));
-            case 14747: return features.platformIndicators ? hookComponent(exports, platformHeader) : exports;
-            case 18337: return features.platformIndicators ? hookComponent(exports, platformDmRow) : exports;
+            case 14748: return features.platformIndicators ? hookComponent(exports, platformHeader) : exports;
+            case 18338: return features.platformIndicators ? hookComponent(exports, platformDmRow) : exports;
             // User list rows (UserRow, default export) and voice panel rows (FormComponents' named MemberRowItem).
             case 10624: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList")) : exports;
             case 9316: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList"), "MemberRowItem") : exports;
             // Profile "in voice" users (UserProfileActivityVoiceChannelUsers): private UserRow rows.
-            case 15843:
+            case 15844:
                 return features.platformIndicators ? hookComponent(exports, (orig, self, args) => {
                     const tree = orig.apply(self, args);
                     if (!enabled("platformIndicators") || !settings.piUserList || !React || !tree) return tree;
@@ -165,31 +166,31 @@
                             platformRenderers.set(render, renderItem);
                             platformWrappedFns.add(renderItem);
                         }
-                        return Object.assign({}, p, {renderItem});
+                        return cloneRecord(p, {renderItem});
                     }, 0);
                 }) : exports;
             // Plain status dot on avatars: avatar Status (design/void/Status,
             // 15185) draws a phone badge when isMobileOnline; show the plain dot instead.
-            case 16131: {
+            case 16132: {
                 if (!features.platformIndicators) return exports;
                 const plain = (orig, self, args) => {
                     const props = args[0];
                     if (!enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline) return orig.apply(self, args);
-                    const next = Array.from(args); next[0] = Object.assign({}, props, {isMobileOnline:false}); return orig.apply(self, next);
+                    const next = Array.from(args); next[0] = cloneRecord(props, {isMobileOnline:false}); return orig.apply(self, next);
                 };
                 plain.call1 = (orig, self, props) => !enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline ?
-                    orig.call(self, props) : orig.call(self, Object.assign({}, props, {isMobileOnline:false}));
+                    orig.call(self, props) : orig.call(self, cloneRecord(props, {isMobileOnline:false}));
                 return hookExport(hookExport(exports, "default", plain), "StatusWithTyping", plain);
             }
-            case 16140: {
+            case 16141: {
                 if (!features.platformIndicators) return exports;
                 const plainAvatar = (orig, self, args) => {
                     const props = args[0];
                     if (!enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline) return orig.apply(self, args);
-                    const next = Array.from(args); next[0] = Object.assign({}, props, {isMobileOnline:false}); return orig.apply(self, next);
+                    const next = Array.from(args); next[0] = cloneRecord(props, {isMobileOnline:false}); return orig.apply(self, next);
                 };
                 plainAvatar.call1 = (orig, self, props) => !enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline ?
-                    orig.call(self, props) : orig.call(self, Object.assign({}, props, {isMobileOnline:false}));
+                    orig.call(self, props) : orig.call(self, cloneRecord(props, {isMobileOnline:false}));
                 return exports && typeof exports.default === "function" ? hookExport(exports, "default", plainAvatar) : exports;
             }
             case 7704:
@@ -206,18 +207,18 @@
                 return exports;
             case 7980:
                 return features.openSpotifyInApp ? hookExport(exports, "handleClick", openSpotifyHandleClick) : exports;
-            case 12256:
+            case 12257:
                 return features.openSpotifyInApp ? hookExport(exports, "openUrl", openSpotifyHandleClick) : exports;
-            case 14713:
+            case 14714:
                 return features.callTimer ? hookComponent(exports, callTimerOngoingHook) : exports;
-            case 18819:
+            case 18820:
                 if (!features.voiceChannelStatus) return exports;
                 exports = hookExport(exports, "canSetVoiceChannelStatus", voiceStatusCanHook);
                 return hookExport(exports, "_canSetVoiceChannelStatus", voiceStatusCanHook);
             case 10:
                 if (!features.startupTimings || !exports || !exports.default) return exports;
                 return replaceValue(exports, "default", hookExport(hookExport(exports.default, "mark", startupMarkHook), "markAndLog", startupMarkHook));
-            case 14740: return features.callConfirm ? hookExport(exports, "confirmStartCall", callConfirmHook) : exports;
+            case 14741: return features.callConfirm ? hookExport(exports, "confirmStartCall", callConfirmHook) : exports;
             case 5932:
                 if (!features.bypassGates) return exports;
                 exports = hookExport(exports, "currentUserCanSeeNSFW", bypassNsfwTrue);
@@ -283,7 +284,7 @@
             }
             case 11475: return features.reduceAnimations ? hookComponent(exports, reduceBurstAnim) : exports;
             case 5202: return features.reduceAnimations ? hookExport(exports, "useBurstReactionAnimationSource", reduceBurstAnim) : exports;
-            case 13001: return features.reduceAnimations ? hookComponent(exports, reduceTypingAnim) : exports;
+            case 13002: return features.reduceAnimations ? hookComponent(exports, reduceTypingAnim) : exports;
             case 5486: return features.unlockStreamQuality ? unlockStreamVideoQuality(exports) : exports;
             case 5640:
                 if (!features.unlockStreamQuality) return exports;
@@ -293,58 +294,58 @@
                 exports = hookExport(exports, "getMaxQuality", unlockStreamMaxQuality);
                 exports = hookExport(exports, "useMaxQuality", unlockStreamMaxQuality);
                 return hookExport(exports, "getPremiumRequirement", unlockStreamNull);
-            case 12315:
+            case 12316:
                 exports = hookExport(exports, "startStream", screenshareStartStreamHook);
                 return hookExport(exports, "tryStartScreenShare", screenshareTryStartHook);
-            case 14738:
+            case 14739:
                 if (!features.unlockStreamQuality || !exports || !exports.VideoGuardExperiment) return exports;
                 return replaceValue(exports, "VideoGuardExperiment", hookExport(hookExport(exports.VideoGuardExperiment, "useConfig", (orig, self, args) => {
                     const cfg = orig.apply(self, args);
-                    if (enabled("unlockStreamQuality") && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return Object.assign({}, cfg, {videoEnabled:true}); }
+                    if (enabled("unlockStreamQuality") && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return cloneRecord(cfg, {videoEnabled:true}); }
                     return cfg;
                 }), "getConfig", (orig, self, args) => {
                     const cfg = orig.apply(self, args);
-                    if (enabled("unlockStreamQuality") && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return Object.assign({}, cfg, {videoEnabled:true}); }
+                    if (enabled("unlockStreamQuality") && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return cloneRecord(cfg, {videoEnabled:true}); }
                     return cfg;
                 }));
-            case 12317:
+            case 12318:
                 if (!features.unlockStreamQuality) return exports;
                 exports = hookExport(exports, "default", unlockStreamSettingsForPreset);
                 exports = hookExport(exports, "canStreamWithPreset", unlockStreamTrue);
                 exports = hookExport(exports, "getApplicationStreamPresetValues", unlockStreamPresetValues);
                 exports = hookExport(exports, "getMaxSettingsForPreset", unlockStreamMaxSettings);
                 return exports;
-            case 12318: return features.unlockStreamQuality ? hookExport(exports, "default", unlockStreamTrue) : exports;
-            case 12320: return features.unlockStreamQuality ? hookExport(exports, "default", unlockStreamTrue) : exports;
-            case 12321:
+            case 12319: return features.unlockStreamQuality ? hookExport(exports, "default", unlockStreamTrue) : exports;
+            case 12321: return features.unlockStreamQuality ? hookExport(exports, "default", unlockStreamTrue) : exports;
+            case 12322:
                 if (!features.unlockStreamQuality || !exports || !exports.default) return exports;
                 return replaceValue(exports, "default", hookExport(hookExport(exports.default, "useConfig", (orig, self, args) => {
                     const cfg = orig.apply(self, args);
-                    if (enabled("unlockStreamQuality") && settings.unlockStreamQualityBypassUpsell !== false && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return Object.assign({}, cfg, {showMobileGoLiveUpsell:false}); }
+                    if (enabled("unlockStreamQuality") && settings.unlockStreamQualityBypassUpsell !== false && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return cloneRecord(cfg, {showMobileGoLiveUpsell:false}); }
                     return cfg;
                 }), "getConfig", (orig, self, args) => {
                     const cfg = orig.apply(self, args);
-                    if (enabled("unlockStreamQuality") && settings.unlockStreamQualityBypassUpsell !== false && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return Object.assign({}, cfg, {showMobileGoLiveUpsell:false}); }
+                    if (enabled("unlockStreamQuality") && settings.unlockStreamQualityBypassUpsell !== false && cfg && typeof cfg === "object") { patchHit("unlockStreamQuality"); return cloneRecord(cfg, {showMobileGoLiveUpsell:false}); }
                     return cfg;
                 }));
-            case 12257:
+            case 12258:
                 if (!features.unlockSpotifyFree) return exports;
                 exports = hookExport(exports, "isSpotifyPremium", unlockSpotifyTrue);
                 exports = hookExport(exports, "isSpotifyPlayable", unlockSpotifyTrue);
                 exports = hookExport(exports, "ensureSpotifyPlayable", unlockSpotifyResolve);
                 return hookExport(exports, "ensureSpotifyPremium", unlockSpotifyResolve);
-            case 12984: return features.noVoiceCancel ? hookExport(exports, "setVoiceMessageAnimationState", noVoiceCancelState) : exports;
-            case 13254: return features.noVoiceCancel ? hookExport(exports, "endAudioRecording", noVoiceCancelEndHook) : exports;
-            case 14483:
+            case 12985: return features.noVoiceCancel ? hookExport(exports, "setVoiceMessageAnimationState", noVoiceCancelState) : exports;
+            case 13255: return features.noVoiceCancel ? hookExport(exports, "endAudioRecording", noVoiceCancelEndHook) : exports;
+            case 14484:
                 if (!features.unlockSoundboard) return exports;
                 exports = hookExport(exports, "canUseSoundboardSound", unlockSoundboardCanUse);
                 return hookExport(exports, "playSound", unlockSoundboardPlay);
             case 10095: return features.unlockSoundboard ? hookExport(exports, "isSoundboardSectionNitroLocked", unlockSoundboardSectionFalse) : exports;
-            case 18873: return (features.unlockSoundboard || features.hideUpsells) ? hookComponent(exports, (orig, self, args) => {
+            case 18874: return (features.unlockSoundboard || features.hideUpsells) ? hookComponent(exports, (orig, self, args) => {
                 if (features.unlockSoundboard && enabled("unlockSoundboard")) { patchHit("unlockSoundboard"); return null; }
                 return features.hideUpsells ? hideUpsellsBanner(orig, self, args) : orig.apply(self, args);
             }) : exports;
-            case 18869: return features.unlockSoundboard ? hookExport(exports, "useSoundboardSoundLock", unlockSoundboardLockHook) : exports;
+            case 18870: return features.unlockSoundboard ? hookExport(exports, "useSoundboardSoundLock", unlockSoundboardLockHook) : exports;
             case 9986:
                 if (!features.bypassSlowmode || !exports || !exports.default) return exports;
                 if (typeof exports.default.getSlowmodeCooldownGuess === "function")
@@ -355,8 +356,8 @@
                 exports = hookExport(exports, "canBypassSlowmode", bypassSlowmodeTrue);
                 exports = hookExport(exports, "canBypassSlowmodeHelper", bypassSlowmodeTrue);
                 return hookExport(exports, "useCanBypassSlowmode", bypassSlowmodeTrue);
-            case 12988: return features.typingNames ? hookExport(exports, "useTypingUserIdsForDisplay", typingNamesDisplay) : exports;
-            case 12486: return features.typingNames ? hookExport(exports, "default", typingNamesTextHook) : exports;
+            case 12989: return features.typingNames ? hookExport(exports, "useTypingUserIdsForDisplay", typingNamesDisplay) : exports;
+            case 12487: return features.typingNames ? hookExport(exports, "default", typingNamesTextHook) : exports;
             case 11765: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("block")) : exports;
             case 11768: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("ignore")) : exports;
             case 7465:
@@ -403,7 +404,7 @@
                     inv = hookExport(inv, "acceptInviteAndTransitionToInviteChannel", inviteConfirmAccept);
                     return replaceValue(exports, "default", inv);
                 }
-            case 17732:
+            case 17733:
                 if (!features.alwaysDeveloperMode || !exports || !exports.default) return exports;
                 return replaceValue(exports, "default", hookExport(exports.default, "useValue", (orig, self, args) => {
                     const res = orig.apply(self, args);
@@ -436,9 +437,9 @@
                 return hookExport(exports, "useShouldTrackVoiceInviteEmbedViews", perfFalse);
             case 8027: return (features.performanceBoost || features.hideUpsells) && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getCurrentSurvey", surveyGuardHook)) : exports;
             case 8028: return (features.performanceBoost || features.hideUpsells) ? hookExport(exports, "surveyFetch", perfPromiseNull) : exports;
-            case 19920: return features.performanceBoost ? hookComponent(exports, perfChildrenPassthrough) : exports;
-            case 17237: return features.performanceBoost ? hookExport(exports, "trackPlayableEvent", perfNoop) : exports;
-            case 20442: {
+            case 19921: return features.performanceBoost ? hookComponent(exports, perfChildrenPassthrough) : exports;
+            case 17238: return features.performanceBoost ? hookExport(exports, "trackPlayableEvent", perfNoop) : exports;
+            case 20443: {
                 if (!features.performanceBoost || !exports || !exports.default) return exports;
                 let mgr = exports.default;
                 if (typeof mgr.trackImageLoadMetric === "function") mgr = hookExport(mgr, "trackImageLoadMetric", perfNoop);
@@ -450,12 +451,14 @@
                 privateSortStore = exports.default;
                 if (!features.pinDMs) return exports;
                 return replaceValue(exports, "default", hookExport(hookExport(exports.default, "getPrivateChannelIds", pinDMsReorderIds), "getSortedChannels", pinDMsReorderSorted));
-            case 8457: return features.confirmReactions ? hookExport(exports, "addReaction", confirmReactionsHook) : exports;
-            case 13229: return features.cleanComposer ? hookComponent(exports, cleanComposerActionsHook) : exports;
-            case 13235: return features.cleanComposer ? hookComponent(exports, cleanComposerAppsButtonHook) : exports;
-            case 13239: return features.cleanComposer ? hookComponent(exports, cleanComposerGiftButtonHook) : exports;
-            case 13252: return features.cleanComposer ? hookComponent(exports, cleanComposerSendHook) : exports;
-            case 13661:
+            case 8457:
+                if (features.autoReact && exports) autoReactState.mod = exports;
+                return features.confirmReactions ? hookExport(exports, "addReaction", confirmReactionsHook) : exports;
+            case 13230: return features.cleanComposer ? hookComponent(exports, cleanComposerActionsHook) : exports;
+            case 13236: return features.cleanComposer ? hookComponent(exports, cleanComposerAppsButtonHook) : exports;
+            case 13240: return features.cleanComposer ? hookComponent(exports, cleanComposerGiftButtonHook) : exports;
+            case 13253: return features.cleanComposer ? hookComponent(exports, cleanComposerSendHook) : exports;
+            case 13662:
                 if (!features.friendConfirm) return exports;
                 exports = hookExport(exports, "confirmRemoveFriend", friendConfirmHook);
                 exports = hookExport(exports, "confirmRemoveGameFriend", friendConfirmHook);
@@ -466,20 +469,20 @@
             case 10030: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
             case 10031: case 11247: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsNoop) : exports;
             case 11561: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark, "Coachmark") : exports;
-            case 11443: case 14658: case 14669: case 10806: case 11143: case 11156: case 11248: case 11257: case 14839: case 14751: case 10077: case 15798: case 15990: case 19676: case 19787: case 19975: case 20718: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
-            case 19777: case 19778: case 19782: case 19791: case 19792: case 19949: case 19961: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
+            case 11443: case 14659: case 14670: case 10806: case 11143: case 11156: case 11248: case 11257: case 14840: case 14752: case 10077: case 15799: case 15991: case 19677: case 19788: case 19976: case 20719: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
+            case 19778: case 19779: case 19783: case 19792: case 19793: case 19950: case 19962: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
             case 10079: return features.hideUpsells ? hookComponent(exports, hideUpsellsNitroButtonHook) : exports;
-            case 16575: case 16646: case 16681: case 16682: case 16731: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
-            case 16733: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner, "UserProfilePremiumUpsellCard") : exports;
+            case 16576: case 16647: case 16682: case 16683: case 16732: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
+            case 16734: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner, "UserProfilePremiumUpsellCard") : exports;
             case 11142: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner, "PremiumSearchUpsell") : exports;
             case 11144: return features.hideUpsells && exports && typeof exports.default === "function" ? hookExport(exports, "default", hideUpsellsShowCallback) : exports;
-            case 14861: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner) : exports;
-            case 14860: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner, exports && typeof exports.ShopNitroUpsellBanner === "function" ? "ShopNitroUpsellBanner" : "default") : exports;
-            case 16577: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
-            case 14200: case 14214: case 14216: case 14242: case 17149: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
-            case 18095: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmarkAnchor) : exports;
-            case 18096: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
-            case 18748: case 18749: return features.hideUpsells ? hookExport(exports, "useIsCheckpointRelaunchCoachmarkEligible", hideUpsellsCoachmarkFalse) : exports;
+            case 14862: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner) : exports;
+            case 14861: return features.hideUpsells ? hookComponent(exports, hideUpsellsShopBanner, exports && typeof exports.ShopNitroUpsellBanner === "function" ? "ShopNitroUpsellBanner" : "default") : exports;
+            case 16578: return features.hideUpsells ? hookComponent(exports, hideUpsellsProfileBanner) : exports;
+            case 14201: case 14215: case 14217: case 14243: case 17150: return features.hideUpsells ? hookComponent(exports, hideUpsellsBanner) : exports;
+            case 18096: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmarkAnchor) : exports;
+            case 18097: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
+            case 18749: case 18750: return features.hideUpsells ? hookExport(exports, "useIsCheckpointRelaunchCoachmarkEligible", hideUpsellsCoachmarkFalse) : exports;
             case 8394: if (exports && exports.default) shopState.homeStore = exports.default; return exports;
             case 8351: shopState.actions = exports; return exports;
             case 10254: return hookComponent(exports, nitroScreenFallbackHook);
@@ -495,15 +498,15 @@
                 exports = hookExport(exports, "extractPriceByPurchaseTypes", shopExtractPriceFallbackHook);
                 exports = hookExport(exports, "isGPlaySynced", shopGPlaySyncedHook);
                 return hookExport(exports, "filterGPlaySyncedCategories", shopFilterCategoriesHook);
-            case 17180: return hookExport(exports, "useAndroidUnsyncedFilter", shopUnsyncedFilterHook);
-            case 18083: case 18114: return hookComponent(exports, shopPageResilienceHook);
+            case 17181: return hookExport(exports, "useAndroidUnsyncedFilter", shopUnsyncedFilterHook);
+            case 18084: case 18115: return hookComponent(exports, shopPageResilienceHook);
             case 10132:
                 exports = hookExport(exports, "useGoogleSkuIds", shopBillingSafeObj);
                 exports = hookExport(exports, "useLoadedGoogleSkuIds", shopBillingSafeSet);
                 exports = hookExport(exports, "useMobileStoreFront", shopBillingSafeStoreFront);
                 return hookExport(exports, "useNativeIAPPayments", shopBillingSafeNativePayments);
-            case 18675: return features.readAll && exports && typeof exports.default === "function" ? hookExport(exports, "default", readAllBarProps) : exports;
-            case 18669: {
+            case 18676: return features.readAll && exports && typeof exports.default === "function" ? hookExport(exports, "default", readAllBarProps) : exports;
+            case 18670: {
                 const ops = [];
                 if (features.betterServerMenu) ops.push(betterServerMenuBase);
                 if (features.serverEdit) ops.push(serverEditMenu);
@@ -523,16 +526,16 @@
             case 7898: if (features.reviewDB) oauthModal = exports.default; return exports;
             case 6948: if (features.reviewDB) nativeRowGroup = exports.TableRowGroup; return exports;
             case 7712: if (features.reviewDB) nativeSwitchRow = exports.TableSwitchRow; return exports;
-            case 18530:
+            case 18531:
                 return features.hiddenChannels ? hookComponent(exports, hiddenInfo) : exports;
-            case 15865: return features.reviewDB ? hookComponent(exports, reviewNote) : exports;
-            case 15540: return features.reviewDB ? hookExport(exports, "ContextMenuPopout", reviewMenu) : exports;
-            case 15470: return features.reviewDB ? hookComponent(exports, reviewGuild) : exports;
+            case 15866: return features.reviewDB ? hookComponent(exports, reviewNote) : exports;
+            case 15541: return features.reviewDB ? hookExport(exports, "ContextMenuPopout", reviewMenu) : exports;
+            case 15471: return features.reviewDB ? hookComponent(exports, reviewGuild) : exports;
             case 7633: return features.systemEmoji && exports && exports.default ? replaceValue(exports, "default", propsComponent(exports.default, systemEmojiProps)) : exports;
-            case 17959:
+            case 17960:
                 try { phoenixBridge.launchStateMod = exports; } catch (_) { void _; }
                 return exports;
-            case 16566: {
+            case 16567: {
                 const cfg = resolveSettingsConfig(exports);
                 if (!cfg) return exports;
                 const key = exports.SETTING_RENDERER_CONFIG ? "SETTING_RENDERER_CONFIG" : "default";
@@ -541,8 +544,8 @@
             case 11884:
                 if (features.voiceVolumeBoost) exports = hookExport(exports, "createVolumeSlider", voiceVolumeBoostBuilder);
                 return (exports && typeof exports.createList === "function") ? hookExport(exports, "createList", settingsSections) : exports;
-            case 16751: SettingsList = (exports && (exports.SettingsList || exports.SearchableSettingsList || exports.default)) || SettingsList; return exports;
-            case 14847: return (features.copyBios || features.expandBios) ? hookComponent(exports, copyBio) : exports;
+            case 16752: SettingsList = (exports && (exports.SettingsList || exports.SearchableSettingsList || exports.default)) || SettingsList; return exports;
+            case 14848: return (features.copyBios || features.expandBios) ? hookComponent(exports, copyBio) : exports;
             case 5858:
                 if (!features.hiddenChannels && !features.cleanChannels) return exports;
                 exports = hookExport(exports, "computeChannelName", channelLabel);
@@ -553,7 +556,7 @@
                 if (typeof exports.createParserState === "function") exports = hookExport(exports, "createParserState", parserStateChannels);
                 if (exports.default && typeof exports.default.createParserState === "function") exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
                 return exports;
-            case 14788: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
+            case 14789: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
             case 1287:
                 if (exports && exports.HTTP) {
                     let http = exports.HTTP;
@@ -567,7 +570,7 @@
             case 11203: return features.tenorGifs ? hookExport(exports, "getSearchPlaceholder", tenorPlaceholder) : exports;
             case 11202: return features.favouriteAnything ? hookExport(exports, "addFavoriteGIF", favouriteAdd) : exports;
             case 11207: return features.favouriteAnything ? hookExport(exports, "useFavoriteGIFsMobile", favouriteList) : exports;
-            case 15979: {
+            case 15980: {
                 const ops = [];
                 if (features.mutualGroupDMs) ops.push(mutualGroupsRow);
                 if (features.creationDate) ops.push(creationDateProfileRow);
@@ -576,7 +579,9 @@
                 return ops.length ? hookComponent(exports, composeAfterHooks(ops)) : exports;
             }
             case 5093: channelStore = exports.default; return exports;
-            case 13013: return (features.noTyping || features.privacyQuickPanel) ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args)), "stopTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args))) : exports;
+            case 13014:
+                if (features.typingSpoofer && exports && exports.default) typingSpooferState.mod = exports.default;
+                return (features.noTyping || features.privacyQuickPanel) ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args)), "stopTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args))) : exports;
             case 10683: {
                 const ops = [];
                 if (features.fastDeleteChannels) ops.push(fastDeleteSheet);
@@ -592,9 +597,9 @@
                 if (features.betterChannelMenu) ops.push(betterChannelMenuSheet);
                 return ops.length ? hookComponent(exports, sheetInnerPipeline(ops)) : exports;
             }
-            case 18417: return features.viewRaw ? hookComponent(exports, viewRawThreadMenu) : exports;
+            case 18418: return features.viewRaw ? hookComponent(exports, viewRawThreadMenu) : exports;
             case 11060: return features.viewRaw ? hookComponent(exports, viewRawPostMenu) : exports;
-            case 15639: {
+            case 15773: {
                 const ops = [];
                 if (features.saveMediaAssets) ops.push(saveMediaProfileMenu);
                 if (features.spotifyShare) ops.push(spotifyShareMenu);
@@ -612,14 +617,14 @@
                 return features.viewRaw ? hookComponent(exports, viewRawRolesCard) : exports;
             case 7706: return features.viewRaw ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
             case 1113: if (features.quickDelete || features.noConfirmPin || features.fastDeleteChannels) locale = exports; return exports;
-            case 15844:
+            case 15845:
                 if (features.listenAlong) exports = hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton");
                 return features.unlockSpotifyFree ? hookComponent(exports, unlockSpotifyButtonFallback, "PlayOnSpotifyButton") : exports;
-            case 12099: return features.quietReplies ? hookExport(hookExport(exports, "createPendingReply", quietReplyCreate), "createShallowPendingReply", quietReplyCreate) : exports;
+            case 12100: return features.quietReplies ? hookExport(hookExport(exports, "createPendingReply", quietReplyCreate), "createShallowPendingReply", quietReplyCreate) : exports;
             case 5670: return features.quickDelete || features.noConfirmPin || features.fastDeleteChannels ? replaceValue(exports, "default", hookExport(exports.default, "show", quickConfirm)) : exports;
             case 6170: if (features.noDelete) { messageRecords = exports; restoreDeleted(); } return exports;
-            case 15620: return features.fakeDeafen && exports && exports.default ? fakeDeafAttach(exports) : exports;
-            case 20270:
+            case 15621: return features.fakeDeafen && exports && exports.default ? fakeDeafAttach(exports) : exports;
+            case 20271:
                 if (features.fakeDeafen) exports = hookComponent(exports, fakeDeafSwitch, "DeafenSwitch");
                 return features.betterVoicePanel ? hookComponent(exports, betterVoiceControl, "DeafenSwitch") : exports;
             case 1389:
@@ -640,31 +645,31 @@
             case 8699: return features.alwaysTrust ? hookExport(exports, "isSuspiciousDownload", alwaysTrustFile) : exports;
             case 6605: return features.compressUploads ? hookCompressVideo(exports) : exports;
             case 11082: return features.compressUploads ? hookExport(exports, "getPreCompressionFileSize", compressPreSize) : exports;
-            case 13798: return features.guildLurk ? hookComponent(exports, invitePreviewDetails) : exports;
-            case 16540: return features.customWallpaper ? hookComponent(exports, appWithCustomWallpaper) : exports;
+            case 13799: return features.guildLurk ? hookComponent(exports, invitePreviewDetails) : exports;
+            case 16541: return features.customWallpaper ? hookComponent(exports, appWithCustomWallpaper) : exports;
             case 5245: return features.smoothAnimations ? hookSmoothA11yModule(exports) : exports;
             case 5775: return features.smoothAnimations ? hookSmoothA11ySharedValue(exports) : exports;
-            case 6696: case 1630: case 5779: case 10440: case 10685: case 11692: case 15556: case 17244: case 18228: case 18301: case 18319: case 18324: case 7654: return features.smoothAnimations ? hookSmoothConfigModule(exports) : exports;
+            case 6696: case 1630: case 5779: case 10440: case 10685: case 11692: case 15557: case 17245: case 18229: case 18302: case 18320: case 18325: case 7654: return features.smoothAnimations ? hookSmoothConfigModule(exports) : exports;
             case 6996: return features.smoothAnimations ? hookSmoothBottomSheetModule(exports) : exports;
             case 7372:
             case 7385: return features.smoothAnimations ? hookSmoothTransitionModule(exports) : exports;
             case 1659: return features.smoothAnimations ? hookSmoothReanimModule(exports) : exports;
-            case 20349: return features.noBandwidthKick ? noBandwidthKickHook(exports) : exports;
-            case 20350: return features.noBandwidthKick ? noBandwidthKickExpHook(exports) : exports;
+            case 20350: return features.noBandwidthKick ? noBandwidthKickHook(exports) : exports;
+            case 20351: return features.noBandwidthKick ? noBandwidthKickExpHook(exports) : exports;
             case 8017: {
                 if (features.silentLeave && exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", silentLeaveClose));
                 if (features.guardLeaveGroup && exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", guardLeaveGroupClose));
                 return exports;
             }
-            case 13247: {
+            case 13248: {
                 if (features.inAppBranding && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, inAppBrandingComposerProps));
                 if (features.charCounter && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, charCounterComposerProps));
                 if (features.clickableMentions && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, clickableMentionsProps));
                 return features.expandBar && exports && typeof exports.default === "function" ? replaceValue(exports, "default", expandBarWrap(exports.default)) : exports;
             }
-            case 13018: return features.expandBar ? expandBarHeights(exports) : exports;
-            case 13017: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
-            case 12982: {
+            case 13019: return features.expandBar ? expandBarHeights(exports) : exports;
+            case 13018: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
+            case 12983: {
                 const ops = [];
                 if (features.expandBar) ops.push(expandBarPill);
                 if (features.charCounter) ops.push(charCounterPill);
@@ -731,7 +736,7 @@
                 return exports;
             }
             case 1071: case 1082:
-                if (id === 1071 && features.customIdle) exports = customIdleApply(exports);
+                if (id === 1071 && (features.customIdle || features.alwaysOnline)) exports = customIdleApply(exports);
                 if (features.hiddenChannels && exports.Permissions) viewPermission = exports.Permissions.VIEW_CHANNEL;
                 if (features.bulkDelete && exports.Permissions && bulkDelete.managePermission === undefined)
                     bulkDelete.managePermission = exports.Permissions.MANAGE_MESSAGES;
@@ -779,15 +784,15 @@
             }
             case 5147: return features.hiddenChannels && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getChannelId", hiddenSelectedChannel)) : exports;
             case 9944: if (features.jumpToTop || features.bulkDelete) chatHeight = exports; return exports;
-            case 13266: if (features.jumpToTop) jumpPill = exports.default; return exports;
+            case 13267: if (features.jumpToTop) jumpPill = exports.default; return exports;
             // 352.17's arrow is a registered image asset: Metro exports the asset id itself, not a default.
             case 13153: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
-            case 13265: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
+            case 13266: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
             case 8480: return features.gestures ? hookExport(exports, "handleAddDefaultDoubleTapReaction", doubleTapMessage) : exports;
             // Discord's "double-tap to react" tips, reminders and banners would point at a gesture that now replies.
-            case 12132: return features.gestures ? hookExport(exports, "DoubleTapEmojiEditNudge", hideWhenGestures) : exports;
+            case 12133: return features.gestures ? hookExport(exports, "DoubleTapEmojiEditNudge", hideWhenGestures) : exports;
             case 11555: return features.gestures ? hookExport(exports, "maybeShowDoubleTapReminderToast", (orig, self, args) => enabled("gestures") ? undefined : orig.apply(self, args)) : exports;
-            case 13279: return features.gestures ? hookExport(exports, "DoubleTapToReactChatInputBanner", hideWhenGestures) : exports;
+            case 13280: return features.gestures ? hookExport(exports, "DoubleTapToReactChatInputBanner", hideWhenGestures) : exports;
             case 11945: return (features.gestures || features.bulkDelete || features.noDelete || features.voiceDownload) ? hookTapHandlers(exports) : exports;
             case 6063: {
                 let actions = exports.default;
@@ -815,6 +820,11 @@
                 if (features.silentEdit) editOps.push(silentEdit);
                 if (features.stickerConfirm) stickerOps.push(stickerConfirmSend);
                 if (features.bypassSlowmode) sendOps.push(bypassSlowmodeSend);
+                if (features.undoSend) sendOps.push(undoSendHook);
+                if (features.autoRetrySend) sendOps.push(autoRetrySendHook);
+                if (features.stripHiddenChars) { sendOps.push(stripHiddenCharsSend); editOps.push(stripHiddenCharsEdit); }
+                if (features.scamLinkWarnings) sendOps.push(scamLinkWarningsSend);
+                if (features.sendGuards) sendOps.push(sendGuardsHook);
                 if (delOps.length) actions = hookExport(actions, "deleteMessage", composeMethodPipeline("deleteMessage", delOps));
                 if (sendOps.length) actions = hookExport(actions, "sendMessage", composeMethodPipeline("sendMessage", sendOps));
                 if (editOps.length) actions = hookExport(actions, "editMessage", composeMethodPipeline("editMessage", editOps));
@@ -822,7 +832,55 @@
                 msgActions = actions;
                 return replaceValue(exports, "default", actions);
             }
-            case 12182: {
+            case 11935: {
+                if (!features.voiceSpeed) return exports;
+                exports = hookExport(exports, "getIsVoiceMessagePlaybackSpeedEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("voiceSpeed") ? true : res; });
+                exports = hookExport(exports, "useIsVoiceMessagePlaybackSpeedEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("voiceSpeed") ? true : res; });
+                return exports;
+            }
+            case 11708: {
+                if (!features.channelSummaries) return exports;
+                exports = hookExport(exports, "canSeeChannelSummaries", (orig, self, args) => { const res = orig.apply(self, args); return enabled("channelSummaries") ? true : res; });
+                exports = hookExport(exports, "useChannelSummariesExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("channelSummaries") ? true : res; });
+                return exports;
+            }
+            case 6609: {
+                if (!features.losslessUploadV2) return exports;
+                return hookExport(exports, "useMobileLosslessImageUploadV2Experiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("losslessUploadV2") ? true : res; });
+            }
+            case 6743: {
+                if (!features.soundmojiUnlock) return exports;
+                exports = hookExport(exports, "getSoundmojiRenderingExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? true : res; });
+                exports = hookExport(exports, "useSoundmojiRenderingExperiment", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? true : res; });
+                return exports;
+            }
+            case 6748: {
+                if (!features.soundmojiUnlock) return exports;
+                return hookExport(exports, "isNitroPremiumSoundPack", (orig, self, args) => { const res = orig.apply(self, args); return enabled("soundmojiUnlock") ? false : res; });
+            }
+            case 5243: {
+                if (!features.superReactionsUx) return exports;
+                return hookExport(exports, "openBurstReactionFirstSendActionSheet", (orig, self, args) => enabled("superReactionsUx") ? undefined : orig.apply(self, args));
+            }
+            case 11541: {
+                if (!features.superReactionsUx) return exports;
+                return hookExport(exports, "handleOutOfSuperReactions", (orig, self, args) => enabled("superReactionsUx") ? undefined : orig.apply(self, args));
+            }
+            case 12093: {
+                if (!features.betterForwards) return exports;
+                exports = hookExport(exports, "canForwardMessage", (orig, self, args) => { const res = orig.apply(self, args); return enabled("betterForwards") ? true : res; });
+                exports = hookExport(exports, "useCanForwardMessage", (orig, self, args) => { const res = orig.apply(self, args); return enabled("betterForwards") ? true : res; });
+                return exports;
+            }
+            case 6079: {
+                if (!features.mediaVoiceExperiments) return exports;
+                return hookExport(exports, "useIsStageVideoEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("mediaVoiceExperiments") ? true : res; });
+            }
+            case 8929: {
+                if (!features.mediaVoiceExperiments) return exports;
+                return hookExport(exports, "useIsMediaViewerVideoPerfEnabled", (orig, self, args) => { const res = orig.apply(self, args); return enabled("mediaVoiceExperiments") ? true : res; });
+            }
+            case 12183: {
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockStreamQuality && !features.unlockSoundboard) return exports;
                 if (features.freeNitro) {
                     exports = hookExport(exports, "canUseEmojisEverywhere", premiumOverride("canUseEmojisEverywhere", "emojis", "freeNitro"));
@@ -841,7 +899,7 @@
                 }
                 return exports;
             }
-            case 12183:
+            case 12184:
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockSoundboard && !features.unlockStreamQuality) return exports;
                 return hookExport(exports, "canUserUse", catalogEligibility);
             case 6118: if (features.freeNitro) emojiStore = exports.default; return exports;
@@ -886,15 +944,15 @@
                 exports = hookExport(exports, "isSendableSticker", sendableSticker);
                 stickerRules = exports;
                 return exports;
-            case 16090:
+            case 16091:
                 return features.forceKrisp ? hookExport(exports, "default", forceKrispHook) : exports;
-            case 14478:
+            case 14479:
                 return features.voiceVolumeBoost && exports && exports.default ? replaceValue(exports, "default", propsComponent(exports.default, voiceVolumeBoostProps)) : exports;
-            case 15532:
+            case 15533:
                 return features.voiceVolumeBoost && exports && exports.TableSliderRow ? replaceValue(exports, "TableSliderRow", propsComponent(exports.TableSliderRow, voiceVolumeBoostSliderProps)) : exports;
-            case 17434:
+            case 17435:
                 return features.voiceVolumeBoost && exports && exports.default ? replaceValue(exports, "default", voiceVolumeBoostPatchSliderObj(exports.default)) : exports;
-            case 16097:
+            case 16098:
                 return features.voiceVolumeBoost ? hookExport(exports, "updatePendingSettings", voiceBoostUpdatePending) : exports;
             case 5602:
                 return features.voiceVolumeBoost && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "setLocalVolume", voiceBoostSetLocalVolume)) : exports;
@@ -902,7 +960,7 @@
                 return features.voiceVolumeBoost && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getLocalVolume", voiceBoostMediaEngineGet)) : exports;
             case 5484:
                 return features.voiceVolumeBoost ? voiceBoostConnHook(exports) : exports;
-            case 14787:
+            case 14788:
                 return features.betterMediaViewer ? hookComponent(exports, betterMediaViewerHeader, "MediaModalOverlayHeader") : exports;
             default:
                 return exports;
@@ -920,6 +978,7 @@
         if (features.voice && owns(exports, "CloudUpload")) instrumentCloudUpload(exports.CloudUpload);
         if (features.compressUploads && owns(exports, "CloudUpload")) instrumentCompressUpload(exports.CloudUpload);
         if (features.imageEditor && owns(exports, "CloudUpload")) instrumentImageEditorUpload(exports.CloudUpload);
+        if (features.exifStrip && owns(exports, "CloudUpload")) instrumentExifStripUpload(exports.CloudUpload);
         if (features.picker) {
             const patched = pickerComponent(exports);
             if (patched !== exports) { wireFeature("picker"); return patched; }
@@ -988,13 +1047,13 @@
         7704:["cleanLinks"], 8017:["silentLeave"], 6063:["fixEmbeds", "silentDelete", "silentEdit"],
         8416:["messageHighlight", "voice", "voiceDownload"], 6605:["compressUploads"], 6617:["anonFiles"],
         8480:["gestures"], 7982:["alwaysTrust"], 9984:["splitMessages"], 9944:["jumpToTop"],
-        11162:["cloneExpressions"], 12090:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw"],
-        12099:["quietReplies"], 10683:["fastDeleteChannels"], 7898:["reviewDB"], 11710:["bulkDelete"],
-        14847:["copyBios"], 13247:["clickableMentions", "expandBar"],
-        12973:["disableStickerAutopreview", "pastelize", "staffTag", "timeoutDuration"], 13013:["noTyping"],
-        13798:["guildLurk"], 14788:["favouriteAnything"], 15844:["listenAlong"], 15979:["mutualGroupDMs"],
-        15582:["platformSpoof"], 15620:["fakeDeafen"], 18530:["hiddenChannels"],
-        18669:["pauseInvites", "serverInfo"], 18675:["readAll"], 18782:["youBarSettings"]
+        11162:["cloneExpressions"], 12091:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw"],
+        12100:["quietReplies"], 10683:["fastDeleteChannels"], 7898:["reviewDB"], 11710:["bulkDelete"],
+        14848:["copyBios"], 13248:["clickableMentions", "expandBar"],
+        12974:["disableStickerAutopreview", "pastelize", "staffTag", "timeoutDuration"], 13014:["noTyping"],
+        13799:["guildLurk"], 14789:["favouriteAnything"], 15845:["listenAlong"], 15980:["mutualGroupDMs"],
+        15583:["platformSpoof"], 15621:["fakeDeafen"], 18531:["hiddenChannels"],
+        18670:["pauseInvites", "serverInfo"], 18676:["readAll"], 18783:["youBarSettings"]
     };
     const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1287, 6571, 6568]);
     function activateModule(id, module) {
@@ -1030,8 +1089,8 @@
                 // 7517 (the channel list) and the modules that must keep Discord's real answers get their own imports.
                 // Discord's own server settings (8910 GuildSettingsActionCreators, 8911 GuildSettingsStore, 18678 its landing page)
                 // read GuildStore without Edit servers locally, so a local name or icon can never be saved to the real server.
-                if (features.hiddenChannels && (id === 9796 || id === 5432 || id === 9092 || id === 15442 || id === 15683 || id === 18364 || id === 8986) ||
-                    features.serverEdit && (id === 9251 || id === 9252 || id === 20586)) {
+                if (features.hiddenChannels && (id === 9796 || id === 5432 || id === 9092 || id === 15443 || id === 15684 || id === 18365 || id === 8986) ||
+                    features.serverEdit && (id === 9251 || id === 9252 || id === 20587)) {
                     let factoryArgs = arguments;
                     try {
                         const wrapped = Array.from(arguments);
@@ -1058,7 +1117,7 @@
                 if (module && module.exports) {
                     // Before anything reads them: DraftStore keeps its length cap from the moment it loads.
                     if (features.splitMessages && id === 1071) { try { lengthConstants(module.exports); } catch (_) { void _; } }
-                    if (features.accountSwitcher && id === 13429) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
+                    if (features.accountSwitcher && id === 13430) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
                     if (id === 120) {
                         const initialize = module.exports.default;
                         let initializing = false;
