@@ -60,6 +60,27 @@ Discord 359.20's own AssetRegistry and BaseIconImage modules.
 Custom branding renames the package, its permission and its providers the same way Morphe's
 "Clone app" patch does. Its code is written for this project against Discord 359.20's manifest.
 
+"Stay on classic Discord" fingerprints Discord's Phoenix launcher decision the same way
+Sunbird's Morphe launcher patch does (sunbird-tools/morphe-patches, GPL-3.0) and inverts
+it to return false, keeping the classic React Native client. Credit: Sunbird.
+
 Bring back Tenor GIFs is based on the idea of Livie's BringBackTenor Vendetta plugin (lvwmwm/vendettian-plugins). Its
 code is written for this project against Discord 359.20's own GIF picker. It asks Tenor's public v1 API
 (g.tenor.com) for GIFs only while it's on. Bettercord isn't affiliated with or endorsed by Tenor or Google.
+
+Selected feature ideas (such as chat micro-tools, send guards, scam-link warnings, and hidden-character
+stripping) were inspired by community Morphe patch catalogs including 10kx/lustx-patches (GPL-3.0). All
+code is written cleanly for Bettercord against Discord's pinned bundle.
+
+Bettercord Phoenix Runtime
+--------------------------
+
+Bettercord's independent native and QuickJS-NG runtime for Discord Project Phoenix on Android:
+
+- QuickJS-NG (MIT License) — https://github.com/quickjs-ng/quickjs
+  Embedded JavaScript plugin runtime inside libbcphoenix.so.
+- sunbird-tools/sunbird (EUPL-1.2) — https://github.com/sunbird-tools/sunbird
+- sunbird-tools/morphe-patches (GPL-3.0) — https://github.com/sunbird-tools/morphe-patches
+  Referenced solely for high-level Android Phoenix lifecycle notes and offline binary
+  inspection patterns. No prebuilt Sunbird binaries, CDN URLs, icons, plugins, or
+  access-gate bypass code are included.

@@ -70,11 +70,11 @@
         let next = message;
         if (exact && typeof next.timestamp === "string" && next.timestamp.indexOf(exact) < 0) {
             patchHit("messageTimestamps");
-            next = Object.assign({}, next, {timestamp:next.timestamp + " (" + exact + ")"});
+            next = cloneRecord(next, {timestamp:next.timestamp + " (" + exact + ")"});
         }
         if (settings.messageTimestampsEdit && source && source.editedTimestamp && typeof next.edited === "string" && next.edited.indexOf(":") < 0) {
             const editExact = formatExactTime(source.editedTimestamp);
-            if (editExact) next = Object.assign({}, next, {edited:next.edited + " " + editExact});
+            if (editExact) next = cloneRecord(next, {edited:next.edited + " " + editExact});
         }
         return next;
     }
@@ -164,7 +164,7 @@
         const tree = orig.apply(self, args), props = args[0], message = props && props.message;
         if (!enabled("textTransforms") || !React || !tree || !message || typeof message.content !== "string" || !message.content.trim()) return tree;
         const text = message.content;
-        return sheetAddRow(tree, props, "bettercord-transform", tr("Transform text"), bcIcon(17867, "LettersIcon"), () => {
+        return sheetAddRow(tree, props, "bettercord-transform", tr("Transform text"), bcIcon(17868, "LettersIcon"), () => {
             patchHit("textTransforms");
             const ui = reviewUI(), clip = ui.clipboard || RN.Clipboard;
             const copyMode = (mode, label) => () => {
@@ -173,10 +173,10 @@
                 reviewToast(ui, label, bcIcon(7683, "CircleCheckIcon"));
             };
             openSimpleSheet("BettercordTransformText", tr("Transform text"), [
-                {label:tr("sPoNgEbOb MoCk"), IconComponent:bcIcon(17867, "LettersIcon"), onPress:copyMode("mock", "Mock text copied")},
+                {label:tr("sPoNgEbOb MoCk"), IconComponent:bcIcon(17868, "LettersIcon"), onPress:copyMode("mock", "Mock text copied")},
                 {label:tr("Letter spoilers"), IconComponent:bcIcon(6984, "EyeSlashIcon"), onPress:copyMode("spoiler", "Spoiler text copied")},
-                {label:tr("L33tspeak"), IconComponent:bcIcon(17867, "LettersIcon"), onPress:copyMode("leet", "L33t text copied")},
-                {label:tr("UPPERCASE"), IconComponent:bcIcon(17867, "LettersIcon"), onPress:copyMode("upper", "Uppercase copied")},
+                {label:tr("L33tspeak"), IconComponent:bcIcon(17868, "LettersIcon"), onPress:copyMode("leet", "L33t text copied")},
+                {label:tr("UPPERCASE"), IconComponent:bcIcon(17868, "LettersIcon"), onPress:copyMode("upper", "Uppercase copied")},
                 {label:tr("Code block"), IconComponent:bcIcon(10984, "FileIcon"), onPress:copyMode("code", "Code block copied")}
             ]);
         });
@@ -188,7 +188,7 @@
         if (!React || !RN) return null;
         const on = enabled("textTransforms");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(17867, "LettersIcon"), "textTransforms"),
+            on ? null : offCard("status", bcIcon(17868, "LettersIcon"), "textTransforms"),
             radioGroup(ui, "auto", "Auto-transform sent messages", "textTransformsAuto", on, [
                 ["none", "Off (menu only)", "Use Transform text from any message's hold menu."],
                 ["mock", "sPoNgEbOb MoCk", "Alternates letter casing on every message you send."],
@@ -280,10 +280,10 @@
             on ? null : offCard("status", bcIcon(6984, "EyeSlashIcon"), "hideCosmetics"),
             el(Group, {key:"opts", title:tr("Hide in chat and profiles")},
                 switchRow(Switch, "hideCosmeticsDecorations", "Avatar decorations", "Hides animated avatar frames in chat, member lists, and profiles.", rowIcon(10686, "UserCircleIcon")),
-                switchRow(Switch, "hideCosmeticsEffects", "Profile effects", "Hides full-screen animated effects on user profiles.", rowIcon(18031, "SparklesIcon")),
+                switchRow(Switch, "hideCosmeticsEffects", "Profile effects", "Hides full-screen animated effects on user profiles.", rowIcon(18032, "SparklesIcon")),
                 switchRow(Switch, "hideCosmeticsNameplates", "Nameplates", "Hides animated nameplate backgrounds in member and DM lists.", rowIcon(8875, "TagIcon")),
                 switchRow(Switch, "hideCosmeticsTags", "Server / Clan tags", "Hides server tag chiplets next to usernames in chat and lists.", rowIcon(10799, "ServerIcon")),
-                switchRow(Switch, "hideCosmeticsDisplayNameFonts", "Display name fonts", "Hides custom Display Name Style fonts on usernames.", rowIcon(17867, "LettersIcon"))),
+                switchRow(Switch, "hideCosmeticsDisplayNameFonts", "Display name fonts", "Hides custom Display Name Style fonts on usernames.", rowIcon(17868, "LettersIcon"))),
             footnote("note", "Updates open chats live and improves scrolling smoothness on busy servers.")
         ].filter(Boolean));
     }
@@ -440,12 +440,12 @@
         const body = [
             el(Group, {key:"info", title:tr("Role details")},
                 Row ? el(Row, {key:"id", label:tr("Copy Role ID"), subLabel:String(role.id || ""), icon:rowIcon(11485, "IdIcon"), onPress:copyVal(role.id || "", "Role ID copied")}) : null,
-                Row ? el(Row, {key:"color", label:tr("Copy Color Hex"), subLabel:hex, icon:rowIcon(17539, "EyeDropperIcon"), onPress:copyVal(hex, "Color hex copied")}) : null,
+                Row ? el(Row, {key:"color", label:tr("Copy Color Hex"), subLabel:hex, icon:rowIcon(17540, "EyeDropperIcon"), onPress:copyVal(hex, "Color hex copied")}) : null,
                 Row ? el(Row, {key:"mention", label:tr("Copy Mention"), subLabel:"<@&" + (role.id || "") + ">", icon:rowIcon(6815, "AtIcon"), onPress:copyVal("<@&" + (role.id || "") + ">", "Role mention copied")}) : null,
                 allMembers.length && Row ? el(Row, {key:"copy-all", label:tr("Copy all member IDs ({n})", {n:allMembers.length}), icon:rowIcon(5971, "CopyIcon"), onPress:copyVal(allMembers.map(m => m.id).join(", "), "Member IDs copied")}) : null),
             el(Group, {key:"members", title:tr("Cached members ({n})", {n:allMembers.length})},
                 allMembers.length ? el(RN.View, {key:"search", style:{paddingHorizontal:12, paddingVertical:8}}, searchField) : null,
-                shownMembers.length && Row ? shownMembers.map(m => el(Row, {key:m.id, label:m.name, subLabel:String(m.id), icon:rowIcon(12435, "UserIcon"), onPress:copyVal(m.id, "User ID copied")})) :
+                shownMembers.length && Row ? shownMembers.map(m => el(Row, {key:m.id, label:m.name, subLabel:String(m.id), icon:rowIcon(12436, "UserIcon"), onPress:copyVal(m.id, "User ID copied")})) :
                 statusCard("none", q ? "No matching members found." : "No cached members found for this role yet.", {IconComponent:bcIcon(6814, "GroupIcon")}))
         ];
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}}, body.filter(Boolean)));
@@ -465,22 +465,23 @@
         }
         const props = node.props;
         if (!props) return node;
-        if (typeof node.type === "function" && match(props)) return React.createElement(roleMembersWrapType(node.type, make), Object.assign({}, props, {key:node.key}));
+        if (typeof node.type === "function" && !isClassComponent(node.type) && match(props)) return React.createElement(roleMembersWrapType(node.type, make), cloneRecord(props, {key:node.key}));
         const children = props.children;
         if (children == null || typeof children !== "object") return node;
         const next = roleMembersSwap(children, match, make, depth + 1);
         return next === children ? node : React.cloneElement(node, {children:next});
     }
     function roleMembersItemWrap(type) {
+        if (isClassComponent(type)) return type;
         return function RoleMembersItem(props) {
-            const out = type(props), role = props && props.role;
+            const out = isClassComponent(type) ? React.createElement(type, props) : type(props), role = props && props.role;
             if (!out || !role || typeof role !== "object" || !props.guildId) return out;
             const openMembers = function () { haptic("IMPACT_LIGHT"); roleMembersOpen(props.guildId, role); };
             let done = false;
             const tree = cloneTree(out, (node, nodeProps) => {
                 if (done || (!("onPress" in nodeProps) && !("onLongPress" in nodeProps))) return nodeProps;
                 done = true;
-                return Object.assign({}, nodeProps, {onPress:openMembers});
+                return cloneRecord(nodeProps, {onPress:openMembers});
             }, 0);
             if (done) return tree;
             if (!RN || !RN.Pressable) return out;
@@ -492,7 +493,9 @@
         };
     }
     function roleMembersListWrap(type) {
+        if (isClassComponent(type)) return type;
         return function RoleMembersList(props) {
+            if (isClassComponent(type)) return React.createElement(type, props);
             return roleMembersSwap(type(props), p => !!p.role && typeof p.role === "object" && typeof p.role.id === "string" && "guildId" in p, roleMembersItemWrap, 0);
         };
     }
@@ -581,7 +584,7 @@
         const target = streamQualityTarget();
         const patch = {[hqKey]:[target]};
         if (vidKey != null) patch[vidKey] = [target];
-        return Object.assign({}, map, patch);
+        return cloneRecord(map, patch);
     }
     function unlockStreamMaxSettings(orig, self, args) {
         const res = orig.apply(self, args);
@@ -603,7 +606,7 @@
             const needFps = curFps < t.fps;
             if (!needRes && !needFps) return out;
             patchHit("unlockStreamQuality");
-            return Object.assign({}, out, {
+            return cloneRecord(out, {
                 resolution: needRes ? t.resolution : out.resolution,
                 fps: needFps ? t.fps : out.fps,
                 maxResolution: out.maxResolution != null ? (needRes ? t.resolution : out.maxResolution) : out.maxResolution,
@@ -617,11 +620,11 @@
         try {
             const t = streamQualityTarget();
             patchHit("unlockStreamQuality");
-            const next = Object.assign({}, out, {
+            const next = cloneRecord(out, {
                 maxFrameRate: Math.max(Number(out.maxFrameRate) || 0, t.fps)
             });
             if (out.maxResolution && typeof out.maxResolution === "object") {
-                next.maxResolution = Object.assign({}, out.maxResolution,
+                next.maxResolution = cloneRecord(out.maxResolution,
                     t.resolution === 0 ? {type:"SOURCE", resolution:0} : {type:"FIXED", resolution:t.resolution});
             }
             return next;
@@ -686,7 +689,7 @@
         }
         // Always release bgKeepAlive's dataSync (type 0) handler so ForegroundService transitions cleanly to SCREEN_SHARE (type 2).
         bgKeepAliveDetach();
-        const veMod = inspectedExport(2138, "getVoiceEngine");
+        const veMod = inspectedExport(2139, "getVoiceEngine");
         const ve = typeof veMod === "function" ? veMod() : null;
         if (!ve || ve.platform !== "android" || typeof ve.startBroadcast !== "function") {
             return fallbackOrig.apply(self, args);
@@ -806,7 +809,7 @@
     function screenshareTryStartHook(orig, self, args) {
         if (safeModeState.active || settings.masterPause) return orig.apply(self, args);
         const channel = args[0];
-        const getPerm = inspectedExport(12314, "getVideoPermission");
+        const getPerm = inspectedExport(12315, "getVideoPermission");
         const allowed = typeof getPerm === "function" ? getPerm(channel) : true;
         if (!allowed) {
             const ui = reviewUI();
@@ -852,7 +855,7 @@
                 [30, "30 FPS (Battery Saver)", "Keeps HD/Source resolution while conserving battery and thermals.", rowIcon(5980, "ClockIcon")]
             ]),
             el(Group, {key:"opts", title:tr("GoLive Experience")},
-                switchRow(Switch, "unlockStreamQualityBypassUpsell", "Hide GoLive Nitro upsell", "Suppresses Nitro quality upgrade prompts inside the mobile GoLive sheet.", rowIcon(18031, "SparklesIcon"))),
+                switchRow(Switch, "unlockStreamQualityBypassUpsell", "Hide GoLive Nitro upsell", "Suppresses Nitro quality upgrade prompts inside the mobile GoLive sheet.", rowIcon(18032, "SparklesIcon"))),
             statusCard("ss-diag", fgsSummary, {title:tr("Android Screenshare Readiness"), IconComponent:bcIcon(9590, "ScreenIcon"), accent:!!(diag && diag.postNotifications)}),
             footnote("note", "Select High Quality in Discord's Screenshare sheet. Video encoding happens locally on your phone over WebRTC.")
         ].filter(Boolean));
@@ -875,7 +878,7 @@
         return cloneTree(tree, (node, p) => {
             if (!p || typeof p.onPress !== "function" || p.__bcSpotifyWrapped) return p;
             const prev = p.onPress;
-            return Object.assign({}, p, {__bcSpotifyWrapped:true, onPress:function () {
+            return cloneRecord(p, {__bcSpotifyWrapped:true, onPress:function () {
                 patchHit("unlockSpotifyFree");
                 try {
                     const out = prev.apply(this, arguments);
@@ -890,8 +893,8 @@
     let noVoiceCancelBlockedAt = 0;
     function noVoiceCancelState(orig, self, args) {
         if (enabled("noVoiceCancel")) {
-            const c = inspectedExport(12985, "VoiceMessageAnimationState");
-            const store = inspectedExport(12984, "useVoiceMessagesUIStore");
+            const c = inspectedExport(12986, "VoiceMessageAnimationState");
+            const store = inspectedExport(12985, "useVoiceMessagesUIStore");
             const st = store && typeof store.getState === "function" ? store.getState() : null;
             const val = args[0];
             const isCancelling = c ? (val === c.CANCELLING || (Array.isArray(val) && val.indexOf(c.CANCELLING) >= 0)) : String(val).toUpperCase().indexOf("CANCEL") >= 0;
@@ -905,7 +908,7 @@
     }
     function noVoiceCancelEndHook(orig, self, args) {
         if (enabled("noVoiceCancel") && noVoiceCancelBlockedAt && (Date.now() - noVoiceCancelBlockedAt) < 1200) {
-            const store = inspectedExport(12984, "useVoiceMessagesUIStore");
+            const store = inspectedExport(12985, "useVoiceMessagesUIStore");
             const st = store && typeof store.getState === "function" ? store.getState() : null;
             if (st && st.recordingStatus === "STARTED") {
                 patchHit("noVoiceCancel");
@@ -922,7 +925,7 @@
         const res = orig.apply(self, args);
         if (!enabled("unlockSoundboard") || !res || typeof res !== "object") return res;
         patchHit("unlockSoundboard");
-        return Object.assign({}, res, {isLocked:false, lockedReason:undefined});
+        return cloneRecord(res, {isLocked:false, lockedReason:undefined});
     }
     function unlockSoundboardCanUse(orig, self, args) {
         const res = orig.apply(self, args);
@@ -940,14 +943,14 @@
         return res.catch(() => {
             patchHit("unlockSoundboard");
             try {
-                const getUrl = inspectedExport(16527, "default");
+                const getUrl = inspectedExport(16528, "default");
                 const url = typeof getUrl === "function" && sound && sound.soundId ? getUrl(sound.soundId) : "";
                 const ui = reviewUI();
                 if (url && ui && (ui.clipboard || RN.Clipboard)) {
                     (ui.clipboard || RN.Clipboard).setString(url);
-                    reviewToast(ui, "Played locally \u00b7 Sound link copied", bcIcon(13558, "SoundboardIcon"));
+                    reviewToast(ui, "Played locally \u00b7 Sound link copied", bcIcon(13559, "SoundboardIcon"));
                 } else {
-                    reviewToast(ui, "Played locally (server requires Nitro)", bcIcon(13558, "SoundboardIcon"));
+                    reviewToast(ui, "Played locally (server requires Nitro)", bcIcon(13559, "SoundboardIcon"));
                 }
             } catch (e) { dlog("W", "unlockSoundboard", e); }
         });
@@ -1016,7 +1019,7 @@
             if (rx.burst_count > 0) collectType(1);
             const allIds = users.map(u => u.id).join(", ");
             return el(Group, {key:"rx-" + idx, title:label},
-                users.length && Row ? users.slice(0, 50).map(u => el(Row, {key:u.id, label:u.globalName || u.username || String(u.id), subLabel:String(u.id), icon:rowIcon(12435, "UserIcon"), onPress:copyVal(u.id, "User ID copied")})) :
+                users.length && Row ? users.slice(0, 50).map(u => el(Row, {key:u.id, label:u.globalName || u.username || String(u.id), subLabel:String(u.id), icon:rowIcon(12436, "UserIcon"), onPress:copyVal(u.id, "User ID copied")})) :
                     Row ? el(Row, {key:"loading-" + idx, label:loaded ? tr("No reactors loaded") : tr("Loading reactors\u2026"), subLabel:em.id ? "Emoji ID: " + em.id : undefined, icon:rowIcon(9528, "ReactionIcon"), onPress:em.id ? copyVal(em.id, "Emoji ID copied") : undefined}) : null,
                 allIds && Row ? el(Row, {key:"copy-all-" + idx, label:tr("Copy all reactor IDs"), icon:rowIcon(5971, "CopyIcon"), onPress:copyVal(allIds, "Reactor IDs copied")}) : null);
         });
@@ -1062,7 +1065,7 @@
             const delay = Math.max(350, (baseMs - now) + (waitMs > 300 ? waitMs : 0) + 250);
             slowmodeQueueTail.set(channelId, now + delay);
             const secs = (delay / 1000).toFixed(1);
-            reviewToast(reviewUI(), tr("Queued · sending in {s}s", {s:secs}), bcIcon(12197, "TimerIcon"));
+            reviewToast(reviewUI(), tr("Queued · sending in {s}s", {s:secs}), bcIcon(12198, "TimerIcon"));
             const savedArgs = Array.from(args);
             return new Promise((resolve, reject) => {
                 later(() => {
@@ -1083,9 +1086,9 @@
         if (!React || !RN) return null;
         const on = enabled("bypassSlowmode"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(12197, "TimerIcon"), "bypassSlowmode"),
+            on ? null : offCard("status", bcIcon(12198, "TimerIcon"), "bypassSlowmode"),
             el(Group, {key:"opts", title:tr("Slowmode")},
-                switchRow(Switch, "bypassSlowmodeQueue", "Auto-queue early sends", "Automatically queues messages sent during slowmode and dispatches them the instant the cooldown ends.", rowIcon(12197, "TimerIcon"))),
+                switchRow(Switch, "bypassSlowmodeQueue", "Auto-queue early sends", "Automatically queues messages sent during slowmode and dispatches them the instant the cooldown ends.", rowIcon(12198, "TimerIcon"))),
             footnote("note", "Unlocks the composer immediately so you can type and hit Send right away without hitting server rate-limit errors.")
         ].filter(Boolean));
     }
@@ -1223,7 +1226,7 @@
     const devModeChannelSheet = sheetInnerHook(function (tree, props) {
         const channelId = props && (props.channelId || (props.channel && props.channel.id));
         if (!enabled("alwaysDeveloperMode") || !React || !tree || !channelId) return tree;
-        return sheetAddRow(tree, props, "bettercord-dev-chan", tr("Copy Channel Mention"), bcIcon(17967, "HashmarkIcon"),
+        return sheetAddRow(tree, props, "bettercord-dev-chan", tr("Copy Channel Mention"), bcIcon(17968, "HashmarkIcon"),
             () => devModeCopy("<#" + channelId + ">", "Channel mention copied"), "ChannelLongPress-" + channelId);
     });
 
@@ -1318,7 +1321,7 @@
             if (!silent) {
                 const freed = (info && info.freedBytes || 0) + (info && info.cacheFreedBytes || 0);
                 haptic("IMPACT_LIGHT");
-                reviewToast(reviewUI(), freed > 0 ? tr("Freed {size} of memory & cache", {size:dlogBytes(freed)}) : tr("Image & memory caches trimmed"), bcIcon(12322, "SpeedometerIcon"));
+                reviewToast(reviewUI(), freed > 0 ? tr("Freed {size} of memory & cache", {size:dlogBytes(freed)}) : tr("Image & memory caches trimmed"), bcIcon(12323, "SpeedometerIcon"));
             }
             return info;
         }, () => {
@@ -1391,26 +1394,26 @@
             dlogHeap();
         return settingsBody(ui, [
             el(ReloadBanner, {key:"reload"}),
-            on ? null : offCard("status", bcIcon(12322, "SpeedometerIcon"), "performanceBoost"),
+            on ? null : offCard("status", bcIcon(12323, "SpeedometerIcon"), "performanceBoost"),
             statusCard("hero", dlogHeap() + (debugLog.health ? " \u00b7 " + tr("Longest JS stall: {ms} ms", {ms:Math.max(0, debugLog.health.worst)}) : ""),
-                {title:on ? tr("Performance Booster Active") : tr("Performance & Speed"), IconComponent:bcIcon(12322, "SpeedometerIcon"), accent:on}),
+                {title:on ? tr("Performance Booster Active") : tr("Performance & Speed"), IconComponent:bcIcon(12323, "SpeedometerIcon"), accent:on}),
             el(Group, {key:"master", title:tr("Engine")},
-                switchRow(Switch, "performanceBoost", "Performance & Speed Booster", "Master switch for all Bettercord runtime speed optimizations.", rowIcon(12322, "SpeedometerIcon"))),
+                switchRow(Switch, "performanceBoost", "Performance & Speed Booster", "Master switch for all Bettercord runtime speed optimizations.", rowIcon(12323, "SpeedometerIcon"))),
             el(Group, {key:"boosts", title:tr("Optimizations")},
                 switchRow(Switch, "perfStopTrackers", "Stop scroll & viewability trackers", "No-ops Discord's TelemetryRing, ImpressionStore, Shop card impressions, and Survey fetches during scrolling.", rowIcon(10895, "ShieldIcon")),
                 switchRow(Switch, "perfNetworkSaver", "Block background analytics beacons", perfState.blocked ? pl(perfState.blocked, "{n} telemetry request blocked", "{n} telemetry requests blocked") : "Drops non-essential /science and /metrics network calls to save data & battery.", rowIcon(10895, "ShieldIcon")),
-                switchRow(Switch, "perfBatterySaver", "Battery-friendly background mode", "Trims caches 5s after leaving Discord to cut background wakeups and memory drain.", rowIcon(12322, "SpeedometerIcon")),
+                switchRow(Switch, "perfBatterySaver", "Battery-friendly background mode", "Trims caches 5s after leaving Discord to cut background wakeups and memory drain.", rowIcon(12323, "SpeedometerIcon")),
                 switchRow(Switch, "perfFreezeMedia", "Pause idle GIFs, emojis & stickers", "Stops background decoding of looping GIFs, animated emojis, and stickers until you interact with them.", rowIcon(11219, "GifIcon")),
                 switchRow(Switch, "perfPauseScrollGifs", "Pause GIFs while scrolling", "Pauses animated GIFs & stickers during fast chat flings so scrolling stays smooth, then resumes when stopped.", rowIcon(11219, "GifIcon")),
-                switchRow(Switch, "perfAutoTrimBg", "Auto-trim image cache in background", "Automatically clears image & memory caches after leaving Discord to prevent OS kills.", rowIcon(13563, "ImagesIcon"))),
+                switchRow(Switch, "perfAutoTrimBg", "Auto-trim image cache in background", "Automatically clears image & memory caches after leaving Discord to prevent OS kills.", rowIcon(13564, "ImagesIcon"))),
             el(Group, {key:"tools", title:tr("Live Memory Tools")},
                 Row ? el(Row, {key:"trim", label:perfState.busy ? tr("Trimming\u2026") : tr("Free Memory & Clear Image Cache"), subLabel:trimSub,
                     icon:rowIcon(5978, "TrashIcon"), disabled:perfState.busy, onPress:() => perfRunTrim(false)}) : null,
                 Row ? el(Row, {key:"diskcache", label:perfState.cacheBusy ? tr("Clearing disk cache\u2026") : tr("Clear Disk & Fresco Image Cache"),
                     subLabel:perfState.cacheStats ? tr("Cached media & temp files: {size}", {size:dlogBytes(perfState.cacheStats.totalBytes || 0)}) : tr("Purges Fresco image disk cache and stale temp files without logging out."),
-                    icon:rowIcon(13563, "ImagesIcon"), disabled:perfState.cacheBusy, onPress:perfRunClearCache}) : null,
+                    icon:rowIcon(13564, "ImagesIcon"), disabled:perfState.cacheBusy, onPress:perfRunClearCache}) : null,
                 Row ? el(Row, {key:"restart", label:tr("Restart Discord cleanly"), subLabel:tr("Cold-reloads Hermes and Android views to reclaim fragmented memory."),
-                    icon:rowIcon(13156, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
+                    icon:rowIcon(13157, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
             footnote("note", "Debug logging is off by default for maximum speed. All memory numbers come directly from Hermes and Android Runtime.")
         ].filter(Boolean));
     }
@@ -1602,7 +1605,7 @@
         if (!enabled("copyEmbeds") || !React || !tree || !message || !Array.isArray(message.embeds) || !message.embeds.length) return tree;
         const formatted = formatMessageEmbeds(message.embeds);
         if (!formatted) return tree;
-        return sheetAddRow(tree, props, "bettercord-copy-embed", tr("Copy embed text"), bcIcon(15184, "EmbedIcon"), () => {
+        return sheetAddRow(tree, props, "bettercord-copy-embed", tr("Copy embed text"), bcIcon(15185, "EmbedIcon"), () => {
             patchHit("copyEmbeds");
             const ui = reviewUI(), clip = ui.clipboard || RN.Clipboard;
             try { if (clip && clip.setString) clip.setString(formatted); } catch (_) { void _; }
@@ -1793,7 +1796,7 @@
         const props = args[0];
         if (enabled("cleanComposer") && settings.cleanComposerApps && props && typeof props === "object" && props.isAppLauncherEnabled) {
             patchHit("cleanComposer");
-            const next = Object.assign({}, props, {isAppLauncherEnabled:false});
+            const next = cloneRecord(props, {isAppLauncherEnabled:false});
             return args.length === 1 ? orig.call(self, next) : orig.apply(self, [next].concat(Array.prototype.slice.call(args, 1)));
         }
         return orig.apply(self, args);
@@ -1819,7 +1822,7 @@
         const props = args[0];
         if (enabled("cleanComposer") && settings.cleanComposerVoice && props && typeof props === "object" && props.canSendVoiceMessage) {
             patchHit("cleanComposer");
-            const next = Object.assign({}, props, {canSendVoiceMessage:false});
+            const next = cloneRecord(props, {canSendVoiceMessage:false});
             return args.length === 1 ? orig.call(self, next) : orig.apply(self, [next].concat(Array.prototype.slice.call(args, 1)));
         }
         return orig.apply(self, args);
@@ -1835,7 +1838,7 @@
             el(Group, {key:"btns", title:tr("Hide composer buttons")},
                 switchRow(Switch, "cleanComposerGift", "Hide Gift Nitro button", "Removes the Nitro gift box icon next to the message bar.", rowIcon(8765, "NitroWheelIcon")),
                 switchRow(Switch, "cleanComposerApps", "Hide Apps / Commands button", "Removes the application launcher icon from the message bar.", rowIcon(6831, "AppsIcon")),
-                switchRow(Switch, "cleanComposerVoice", "Hide Voice Message button", "Hides the microphone button when the message bar is empty.", rowIcon(12664, "MicrophoneIcon"))),
+                switchRow(Switch, "cleanComposerVoice", "Hide Voice Message button", "Hides the microphone button when the message bar is empty.", rowIcon(12665, "MicrophoneIcon"))),
             footnote("note", "Gives you more typing room in the message bar without needing manual element picking.")
         ].filter(Boolean));
     }
@@ -1873,7 +1876,7 @@
             confirmAction("Revoke all friend links?", "Existing friend invite links you created will stop working.", "Revoke all", () => {
                 setBusy(true);
                 patchHit("friendInvites");
-                const fn = inspectedExport(20325, "revokeAllFriendInvites");
+                const fn = inspectedExport(20326, "revokeAllFriendInvites");
                 const req = typeof fn === "function" ? Promise.resolve(fn()) : httpCall("del", {url:"/users/@me/invites"});
                 req.then(() => { setBusy(false); setLastUrl(""); reviewToast(ui, "All friend invites revoked", bcIcon(7683, "CircleCheckIcon")); },
                     () => { setBusy(false); reviewToast(ui, "Couldn't revoke invites", bcIcon(8104, "WarningIcon")); });
@@ -1981,19 +1984,19 @@
             };
             const opts = [];
             if (user.username) opts.push({label:tr("Copy username (@{u})", {u:user.username}), IconComponent:bcIcon(6815, "AtIcon"), onPress:copy(user.username, "Username copied")});
-            if (user.globalName) opts.push({label:tr("Copy display name"), IconComponent:bcIcon(12435, "UserIcon"), onPress:copy(user.globalName, "Display name copied")});
+            if (user.globalName) opts.push({label:tr("Copy display name"), IconComponent:bcIcon(12436, "UserIcon"), onPress:copy(user.globalName, "Display name copied")});
             const guildBio = guildProfile && typeof guildProfile.bio === "string" ? guildProfile.bio.trim() : "";
             const bio = baseProfile && typeof baseProfile.bio === "string" ? baseProfile.bio.trim() : "";
             if (guildBio && guildBio !== bio) opts.push({label:tr("Copy server bio"), IconComponent:bcIcon(10984, "FileIcon"), onPress:copy(guildBio, "Server bio copied")});
             if (bio) opts.push({label:tr("Copy bio"), IconComponent:bcIcon(10984, "FileIcon"), onPress:copy(bio, "Bio copied")});
             const pronouns = (guildProfile && typeof guildProfile.pronouns === "string" && guildProfile.pronouns.trim()) ||
                 (baseProfile && typeof baseProfile.pronouns === "string" && baseProfile.pronouns.trim()) || "";
-            if (pronouns) opts.push({label:tr("Copy pronouns ({p})", {p:pronouns}), IconComponent:bcIcon(12435, "UserIcon"), onPress:copy(pronouns, "Pronouns copied")});
+            if (pronouns) opts.push({label:tr("Copy pronouns ({p})", {p:pronouns}), IconComponent:bcIcon(12436, "UserIcon"), onPress:copy(pronouns, "Pronouns copied")});
             const bannerHash = (guildProfile && guildProfile.banner) || (baseProfile && baseProfile.banner) || user.banner;
             if (bannerHash) {
                 const ext = String(bannerHash).startsWith("a_") ? "gif" : "png";
                 const bannerUrl = "https://cdn.discordapp.com/banners/" + user.id + "/" + bannerHash + "." + ext + "?size=4096";
-                opts.push({label:tr("Copy banner link"), IconComponent:bcIcon(13563, "ImagesIcon"), onPress:copy(bannerUrl, "Banner link copied")});
+                opts.push({label:tr("Copy banner link"), IconComponent:bcIcon(13564, "ImagesIcon"), onPress:copy(bannerUrl, "Banner link copied")});
             }
             try {
                 const pStore = presenceStore || inspectedExport(5623, "default");
@@ -2457,11 +2460,11 @@
             }
         } catch (_) { void _; }
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(12322, "SpeedometerIcon"), "startupTimings"),
-            statusCard("heap", heap + " \u00b7 " + gcLine, {title:tr("Live Hermes Runtime"), IconComponent:bcIcon(12322, "SpeedometerIcon"), accent:true}),
+            on ? null : offCard("status", bcIcon(12323, "SpeedometerIcon"), "startupTimings"),
+            statusCard("heap", heap + " \u00b7 " + gcLine, {title:tr("Live Hermes Runtime"), IconComponent:bcIcon(12323, "SpeedometerIcon"), accent:true}),
             el(Group, {key:"act", title:tr("Memory & Profiling")},
                 Row ? el(Row, {key:"ref", label:tr("Refresh telemetry"), subLabel:tr("Reads live Hermes JS heap, GC pause time, and startup marks."),
-                    icon:rowIcon(12322, "SpeedometerIcon"), onPress:() => { patchHit("startupTimings"); bump(n => n + 1); }}) : null,
+                    icon:rowIcon(12323, "SpeedometerIcon"), onPress:() => { patchHit("startupTimings"); bump(n => n + 1); }}) : null,
                 Row ? el(Row, {key:"trim", label:tr("Trim memory & image cache now"), subLabel:tr("Triggers native ComponentCallbacks2 + Fresco cache eviction."),
                     icon:rowIcon(5978, "TrashIcon"), onPress:() => diagCall("trim", "").then(() => { bump(n => n + 1); reviewToast(ui, "Memory trimmed", bcIcon(7683, "CircleCheckIcon")); })}) : null),
             el(Group, {key:"marks", title:tr("Measured Startup Marks ({n})", {n:marks.length})},
@@ -3316,7 +3319,7 @@
                         }}) : null;
                 })) : null,
             rpcTab === "buttons" ? el(Group, {key:"opts", title:tr("Behavior")},
-                switchRow(ui.TableSwitchRow, "customRPCYieldReal", "Pause while playing or listening", "Automatically hides Custom RPC when Spotify or a real game activity is active.", rowIcon(13560, "HeadphonesIcon")),
+                switchRow(ui.TableSwitchRow, "customRPCYieldReal", "Pause while playing or listening", "Automatically hides Custom RPC when Spotify or a real game activity is active.", rowIcon(13561, "HeadphonesIcon")),
                 switchRow(ui.TableSwitchRow, "customRPCAutoMedia", "Auto-detect Listening/Watching media", "Adapts RPC type and text to active Spotify/media playback when detected.", rowIcon(7966, "PlayIcon"))) : null,
             el(Group, {key:"act", title:tr("Apply & save")},
                 actionRow(ui, "save-rpc", "Save & apply presence", "Updates your live Discord profile activity immediately.", saveFields, false),
@@ -3365,6 +3368,7 @@
         }
         return out;
     }
+    const textMacroReCache = new Map();
     function textMacrosExpand(text) {
         if (typeof text !== "string" || !text) return text;
         const masks = [];
@@ -3410,8 +3414,14 @@
         for (let i = 0; i < custom.length; i++) {
             const trig = custom[i][0], rep = custom[i][1];
             if (out.indexOf(trig) < 0) continue;
-            const esc = trig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            out = out.replace(new RegExp("(^|\\s)" + esc + "(?=$|\\s|[.,!?])", "g"), (_, lead) => lead + rep);
+            let re = textMacroReCache.get(trig);
+            if (!re) {
+                const esc = trig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                re = new RegExp("(^|\\s)" + esc + "(?=$|\\s|[.,!?])", "g");
+                if (textMacroReCache.size > 64) textMacroReCache.clear();
+                textMacroReCache.set(trig, re);
+            }
+            out = out.replace(re, (_, lead) => lead + rep);
         }
         if (masks.length) out = out.replace(/\uE000BC_MASK_(\d+)\uE001/g, (_, idx) => masks[Number(idx)] || "");
         return out;
@@ -3446,7 +3456,7 @@
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11534, "KeyboardIcon"), "textMacros"),
             el(Group, {key:"opts", title:tr("Built-in macros")},
-                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15176, "ChatSmileIcon")),
+                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15177, "ChatSmileIcon")),
                 switchRow(Switch, "textMacrosTimestamps", "Dynamic /ts timestamps", "Expands /ts, /ts +30m, /ts +2h and /ts 18:30 into live Discord timestamps.", rowIcon(5980, "ClockIcon"))),
             el(Group, {key:"custom", title:tr("Custom macros (trigger=replacement)")},
                 macroInput ? el(RN.View, {key:"input", style:{paddingHorizontal:14, paddingVertical:10}}, macroInput) : null,
@@ -3530,9 +3540,9 @@
         if (!React || !RN) return null;
         const on = enabled("autoVoiceMute"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(12664, "MicrophoneIcon"), "autoVoiceMute"),
+            on ? null : offCard("status", bcIcon(12665, "MicrophoneIcon"), "autoVoiceMute"),
             el(Group, {key:"opts", title:tr("On voice join")},
-                switchRow(Switch, "autoVoiceMuteMic", "Mute microphone on join", "Automatically mutes your mic whenever you enter a call.", rowIcon(12664, "MicrophoneIcon")),
+                switchRow(Switch, "autoVoiceMuteMic", "Mute microphone on join", "Automatically mutes your mic whenever you enter a call.", rowIcon(12665, "MicrophoneIcon")),
                 switchRow(Switch, "autoVoiceMuteDeaf", "Deafen on join", "Automatically deafens audio and mic when joining a call.", rowIcon(9322, "HeadphonesSlashIcon")),
                 switchRow(Switch, "autoVoiceMuteServersOnly", "Servers only (skip DMs)", "Only auto-mutes in server voice channels; leaves DM calls untouched.", rowIcon(10799, "ServerIcon"))),
             footnote("note", "Only triggers on fresh voice joins and never fights manual unmuting mid-call.")
@@ -3655,7 +3665,7 @@
         const ph = (settings.inAppBrandingComposer || "").trim();
         if (!ph || typeof props.placeholder !== "string" || props.placeholder === ph) return props;
         patchHit("inAppBranding");
-        return Object.assign({}, props, {placeholder:ph});
+        return cloneRecord(props, {placeholder:ph});
     }
     function InAppBrandingSettings() {
         useSettings("inAppBranding");
@@ -3685,8 +3695,8 @@
         };
         return settingsBody(ui, [
             el(ReloadBanner, {key:"reload"}),
-            on ? null : offCard("status", bcIcon(17444, "PaintPaletteIcon"), "inAppBranding"),
-            statusCard("prev", (settings.inAppBrandingSub || "").trim() || tr("Settings & Hub custom wordmark"), {title:inAppBrandLabel() + " " + revision, IconComponent:bcIcon(17444, "PaintPaletteIcon"), accent:on}),
+            on ? null : offCard("status", bcIcon(17445, "PaintPaletteIcon"), "inAppBranding"),
+            statusCard("prev", (settings.inAppBrandingSub || "").trim() || tr("Settings & Hub custom wordmark"), {title:inAppBrandLabel() + " " + revision, IconComponent:bcIcon(17445, "PaintPaletteIcon"), accent:on}),
             el(Group, {key:"fields", title:tr("Custom text")},
                 (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"in", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
                     renderInput("br-name", nameDraft, setNameDraft, tr("Brand name (default: Bettercord)"), 40),
@@ -3713,8 +3723,8 @@
     function statusPresetsApply(preset) {
         const ui = reviewUI();
         try {
-            const setCS = inspectedExport(14829, "default");
-            const cav = inspectedExport(14826, "ClearAfterValues");
+            const setCS = inspectedExport(14830, "default");
+            const cav = inspectedExport(14827, "ClearAfterValues");
             const us = inspectedExport(5068);
             if (typeof setCS === "function") {
                 const clearKey = preset && preset.clearAfter ? String(preset.clearAfter) : "DONT_CLEAR";
@@ -3766,7 +3776,7 @@
         };
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(15176, "ChatSmileIcon"), "statusPresets"),
+            on ? null : offCard("status", bcIcon(15177, "ChatSmileIcon"), "statusPresets"),
             el(Group, {key:"quick", title:tr("Built-in status presets")},
                 Row ? STATUS_PRESETS_DEFAULTS.map(p => el(Row, {key:"d:" + p.label, label:(p.emoji ? p.emoji + " " : "") + p.label, subLabel:p.text + " \u00b7 " + p.presence, onPress:() => statusPresetsApply(p)})) : null,
                 actionRow(ui, "clear-st", "Clear custom status", "Removes your current custom status text and emoji.", () => statusPresetsApply(null), false)),
@@ -3814,7 +3824,7 @@
     }
     function keepScreenAwakeSync() {
         try {
-            const mod = inspectedExport(13691, "default");
+            const mod = inspectedExport(13692, "default");
             if (!mod || typeof mod.requestLock !== "function" || typeof mod.releaseLock !== "function") return;
             const sel = inspectedExport(5147, "default");
             const voiceChId = sel && typeof sel.getVoiceChannelId === "function" ? sel.getVoiceChannelId() : null;
@@ -4040,7 +4050,7 @@
             const opts = [];
             if (summary) opts.push({label:tr("Copy song & artist"), IconComponent:bcIcon(5971, "CopyIcon"), onPress:() => saveMediaCopyUrl("Song & artist copied", summary)});
             if (trackUrl) opts.push({label:tr("Copy Spotify track link"), IconComponent:bcIcon(5967, "LinkIcon"), onPress:() => saveMediaCopyUrl("Spotify link copied", trackUrl)});
-            if (trackUrl) opts.push({label:tr("Open in Spotify"), IconComponent:bcIcon(18384, "SpotifyNeutralIcon"), onPress:() => openLink(trackUrl)});
+            if (trackUrl) opts.push({label:tr("Open in Spotify"), IconComponent:bcIcon(18385, "SpotifyNeutralIcon"), onPress:() => openLink(trackUrl)});
             if (coverUrl) opts.push({label:tr("Save 640px album cover"), IconComponent:bcIcon(5973, "DownloadIcon"), onPress:() => saveMediaDownload("Album cover saved", coverUrl, "spotifyShare")});
             if (coverUrl) opts.push({label:tr("Copy album cover URL"), IconComponent:bcIcon(6812, "ImageIcon"), onPress:() => saveMediaCopyUrl("Cover URL copied", coverUrl)});
             if (album) opts.push({label:tr("Copy album name"), IconComponent:bcIcon(5971, "CopyIcon"), onPress:() => saveMediaCopyUrl("Album name copied", album)});
@@ -4074,7 +4084,7 @@
         const result = orig.apply(self, args);
         if (!result || typeof result !== "object" || !autoSpoilerShouldApply(args[0])) return result;
         patchHit("autoSpoilerUploads");
-        const out = Object.assign({}, result, {is_spoiler:true});
+        const out = cloneRecord(result, {is_spoiler:true});
         if (typeof out.filename === "string" && !/^SPOILER_/i.test(out.filename)) out.filename = "SPOILER_" + out.filename;
         return out;
     }
@@ -4092,7 +4102,7 @@
                 ["nsfw", "NSFW channels only", "Only auto-spoilers uploads inside age-restricted channels."]
             ]),
             el(Group, {key:"opts", title:tr("File types")},
-                switchRow(Switch, "autoSpoilerUploadsMediaOnly", "Photos & videos only", "Leaves PDFs, audio, and documents unblurred when enabled.", rowIcon(13563, "ImagesIcon"))),
+                switchRow(Switch, "autoSpoilerUploadsMediaOnly", "Photos & videos only", "Leaves PDFs, audio, and documents unblurred when enabled.", rowIcon(13564, "ImagesIcon"))),
             footnote("note", "Sets Discord's native is_spoiler flag and SPOILER_ filename prefix automatically when uploading.")
         ].filter(Boolean));
     }
@@ -4101,7 +4111,7 @@
     function noteIndicatorsGet(userId) {
         if (!userId) return "";
         try {
-            const nStore = inspectedExport(15727, "default");
+            const nStore = inspectedExport(15728, "default");
             const rec = nStore && typeof nStore.getNote === "function" ? nStore.getNote(String(userId)) : null;
             const txt = rec && typeof rec.note === "string" ? rec.note.trim() : typeof rec === "string" ? rec.trim() : "";
             return txt;
@@ -4382,7 +4392,7 @@
                 return origText(text);
             };
         }
-        return Object.assign({}, props, patch);
+        return cloneRecord(props, patch);
     }
     function CharCounterBadge() {
         useSettings("charCounter", "expandBar");
@@ -4406,7 +4416,7 @@
             if (added || !("onStartShouldSetResponder" in props) || !("onResponderRelease" in props) || !("accessibilityElementsHidden" in props) || props.collapsable !== false) return props;
             added = true;
             const kids = Array.isArray(props.children) ? props.children : props.children == null ? [] : [props.children];
-            return Object.assign({}, props, {children:kids.concat([el(CharCounterBadge, {key:"bettercord-char-counter"})])});
+            return cloneRecord(props, {children:kids.concat([el(CharCounterBadge, {key:"bettercord-char-counter"})])});
         }, 0, () => added);
     }
     function CharCounterSettings() {
@@ -4416,7 +4426,7 @@
         if (!React || !RN) return null;
         const on = enabled("charCounter");
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(17867, "LettersIcon"), "charCounter"),
+            on ? null : offCard("status", bcIcon(17868, "LettersIcon"), "charCounter"),
             radioGroup(ui, "thresh", "Show counter when typing", "charCounterThreshold", on, [
                 [0, "Always (as soon as you type)", "Shows count / limit whenever the message bar is not empty."],
                 [100, "At 100+ characters", "Keeps short replies uncluttered; appears for longer drafts."],
@@ -4755,7 +4765,7 @@
                 el(Press, {onPress:() => stepChannel(idx, -16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "-16")),
                 el(Press, {onPress:() => stepChannel(idx, 16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "+16")))}) : null;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(17539, "EyeDropperIcon"), "amoledPreset"),
+            on ? null : offCard("status", bcIcon(17540, "EyeDropperIcon"), "amoledPreset"),
             el(ThemeGalleryPreview, {key:"preview", palette:palKey, accent:accKey, customHex:curCustom, on}),
             radioGroup(ui, "palette", "Theme palette", "amoledPresetPalette", on, [
                 ["amoled", "Pitch-Black AMOLED", "Pure #000000 OLED black to save battery on AMOLED displays."],
@@ -4848,7 +4858,7 @@
         if (!enabled("shareAsQuote") || !React || !tree || !message) return tree;
         const content = typeof message.content === "string" ? message.content.trim() : "";
         if (!content) return tree;
-        return sheetAddRow(tree, props, "bettercord-share-quote", tr("Share as quote"), bcIcon(15022, "QuoteIcon"), () => {
+        return sheetAddRow(tree, props, "bettercord-share-quote", tr("Share as quote"), bcIcon(15023, "QuoteIcon"), () => {
             patchHit("shareAsQuote");
             const author = (message.author && (message.author.globalName || message.author.username)) || tr("Unknown");
             let dateStr = "";
@@ -4873,9 +4883,9 @@
         if (!React || !RN) return null;
         const on = enabled("shareAsQuote"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(15022, "QuoteIcon"), "shareAsQuote"),
+            on ? null : offCard("status", bcIcon(15023, "QuoteIcon"), "shareAsQuote"),
             el(Group, {key:"opts", title:tr("Quote format")},
-                switchRow(Switch, "shareAsQuoteMeta", "Include author name and date", "Appends \"— Author (date)\" under the quoted message text.", rowIcon(15022, "QuoteIcon"))),
+                switchRow(Switch, "shareAsQuoteMeta", "Include author name and date", "Appends \"— Author (date)\" under the quoted message text.", rowIcon(15023, "QuoteIcon"))),
             footnote("note", "Hold any text message and tap Share as quote to send it to any app via Android's share sheet.")
         ].filter(Boolean));
     }
@@ -4900,7 +4910,7 @@
         }
         patchHit("voiceVolumeBoost");
         const next = Array.from(args);
-        next[2] = Object.assign({}, patch, {volume:200});
+        next[2] = cloneRecord(patch, {volume:200});
         return orig.apply(self, next);
     }
     function voiceBoostSetLocalVolume(orig, self, args) {
@@ -4974,7 +4984,7 @@
         const curMax = typeof props.maxVolume === "number" ? props.maxVolume : 200;
         if (curMax >= cap) return props;
         patchHit("voiceVolumeBoost");
-        return Object.assign({}, props, {maxVolume:cap});
+        return cloneRecord(props, {maxVolume:cap});
     }
     function voiceVolumeBoostSliderProps(props) {
         if (!enabled("voiceVolumeBoost") || !props || typeof props !== "object") return props;
@@ -4982,7 +4992,7 @@
         const cap = Number(settings.voiceVolumeBoostMax) || 400;
         if (cap <= 200) return props;
         patchHit("voiceVolumeBoost");
-        return Object.assign({}, props, {maxValue:cap});
+        return cloneRecord(props, {maxValue:cap});
     }
     function voiceVolumeBoostPatchSliderObj(obj) {
         if (!obj || typeof obj !== "object" || obj.maximum !== 200) return obj;

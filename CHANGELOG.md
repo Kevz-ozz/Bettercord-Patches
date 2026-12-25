@@ -1,3 +1,27 @@
+## [0.0.14](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.13...v0.0.14) (2026-12-26)
+
+### 🚀 Updated App Support
+
+* **Discord - 359.24 Stable Port (218 patches):** Christmas release targeting Discord `359.24 - Stable` (`359024`) with 218 Morphe patches, updated HBC98 prelude offsets, privacy targets, Metro module IDs, and 29-locale i18n parity
+
+### ✨ New Features
+
+* **Discord - Phoenix Runtime & 32 QuickJS-NG Plugins (Opt-In):** Universal 4-ABI QuickJS-NG runtime (`default = false`) with draggable `MainPhoenix`-only BC Hub pill, animated 3-tab Hub sheet, and 32 starter plugins (adds 15 new plugins including Zalgo cleaner, Unicode confusables, invite sanitizer, ping guard, markdown table hint, extra shortcodes, hidden-chars strip, tone indicators, scam-link guard, calc, unit convert, dice roll, color hex preview, md decode, and spoiler count hint)
+* **Discord - 18 New Patches & Hub Overhaul:** Added 18 new patches bringing the total to 218, upgraded `FeaturePageShell` with color-coded filter bar and `ExtensionsStudio`, upgraded 12 settings pages with plain-English descriptions, added real Live Hub Pill, and wired live hooks (`readMoreCollapse`, `betterPolls`, `alwaysOnline`, `typingSpoofer`, `autoReact`, `quickEditLast`, `showPronouns`, `dynamicPill`)
+* **Discord - Stay on Classic Discord (Opt-In):** Added opt-in **Stay on classic Discord** patch (`default = false`) to force the classic React Native client without silently blocking the Phoenix Runtime lab patch (credit `@Deoxizn`, PR `#90`)
+
+### 🐛 Bug Fixes
+
+* **Discord - 359.24 MessageViewReplyPreview & Label Fixes:** Fixed `359.24` `MessageViewReplyPreview` crash, 15 missing option keys, 16 row icons, `segKeys`, and `bcName` labels (`lab82`)
+* **Discord - Bettercord Lock, Biometrics & Voice DSP:** Fixed `USE_BIOMETRIC` permission crash, declared `biometricManifest` before `bettercordSettings`, hardened launch/resume with Keyguard fallback, synced `voiceChanger` DSP, fixed 5 stale UI screens, and quieted RN 0.86 worklet logs
+* **Discord - Hard Desktop Quest Logout Block (`#45`, `#57`):** Fixed background desktop Quest heartbeats revoking mobile tokens by intentionally blocking desktop-only quests (`PLAY_ON_DESKTOP*`, `STREAM_ON_DESKTOP*`, desktop-only `PLAY_ACTIVITY`) on Android
+* **Discord - Message Highlights, Gemini Nano & Issue `#92`:** Fixed `#84` stale gutter width lookup, `#79` Gemini Nano preview fallback (PR `#83`, `@KuroZantetsuken`), `#92` fix, `quickEditRemember` undeclared identifier, and Hermes record cloning crashes
+
+### 🔧 Improvements
+
+* **Discord - Christmas Release Notes & Known Limitations:** This Christmas release is not fully tested across every device or toggle yet; desktop-only quests remain intentionally blocked on Android to protect logins, Voice Changer is EQ-only for now, and `#50` Display Name Style font preview, `#88` SFX, and Vice City theme fixes are still pending
+* **Discord - Credits & Thanks:** Thanks to `@Deoxizn` (PR `#90` Stay on classic Discord), `@KuroZantetsuken` (PR `#83` Gemini Nano fallback), QuickJS-NG (MIT), and `sunbird-tools` (`sunbird` EUPL-1.2 / `morphe-patches` GPL-3.0) for Phoenix lifecycle notes and reference patterns
+
 ## [0.0.14-beta.5](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14-beta.4...v0.0.14-beta.5) (2026-12-24)
 
 ### ✨ New Features

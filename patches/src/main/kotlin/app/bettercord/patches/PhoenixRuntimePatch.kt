@@ -21,7 +21,22 @@ private val PHOENIX_BUNDLED_PLUGINS = listOf(
     "spoiler-guard.js",
     "smart-quotes.js",
     "code-fence-lang.js",
-    "link-preview-hint.js"
+    "link-preview-hint.js",
+    "zalgo-cleaner.js",
+    "unicode-confusables.js",
+    "invite-sanitizer.js",
+    "ping-guard.js",
+    "markdown-table-hint.js",
+    "shortcodes-extra.js",
+    "hidden-chars-strip.js",
+    "tone-indicators.js",
+    "scam-link-guard.js",
+    "calc-cmd.js",
+    "unit-convert.js",
+    "dice-roll.js",
+    "color-hex-preview.js",
+    "md-decode-cmd.js",
+    "spoiler-count-hint.js"
 )
 
 private val phoenixNativeLibsResourcePatch = rawResourcePatch {
@@ -50,7 +65,7 @@ private val phoenixNativeLibsResourcePatch = rawResourcePatch {
 @Suppress("unused")
 val bettercordPhoenixRuntimePatch = bytecodePatch(
     name = "Bettercord Phoenix Runtime & Hub (Lab)",
-    description = "Universal 4-ABI QuickJS-NG runtime, 3-tab Bettercord Phoenix Hub v2, and 17 starter plugins (BC Hub pill shows strictly in MainPhoenix).",
+    description = "Universal 4-ABI QuickJS-NG runtime, 3-tab Bettercord Phoenix Hub v2, and 32 starter plugins (BC Hub pill shows strictly in MainPhoenix).",
     default = false
 ) {
     dependsOn(discordBundleGuard, phoenixNativeLibsResourcePatch)

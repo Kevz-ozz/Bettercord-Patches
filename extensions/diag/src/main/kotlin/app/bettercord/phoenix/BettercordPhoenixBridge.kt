@@ -81,7 +81,22 @@ object BettercordPhoenixBridge {
         "spoiler-guard.js",
         "smart-quotes.js",
         "code-fence-lang.js",
-        "link-preview-hint.js"
+        "link-preview-hint.js",
+        "zalgo-cleaner.js",
+        "unicode-confusables.js",
+        "invite-sanitizer.js",
+        "ping-guard.js",
+        "markdown-table-hint.js",
+        "shortcodes-extra.js",
+        "hidden-chars-strip.js",
+        "tone-indicators.js",
+        "scam-link-guard.js",
+        "calc-cmd.js",
+        "unit-convert.js",
+        "dice-roll.js",
+        "color-hex-preview.js",
+        "md-decode-cmd.js",
+        "spoiler-count-hint.js"
     )
 
     private val installed = AtomicBoolean(false)
@@ -507,9 +522,9 @@ object BettercordPhoenixBridge {
 
     private fun cardBg(ctx: Context, dark: Boolean): GradientDrawable {
         val gd = GradientDrawable()
-        gd.cornerRadius = dp(ctx, 12).toFloat()
-        gd.setColor(if (dark) Color.parseColor("#2B2D31") else Color.parseColor("#F2F3F5"))
-        gd.setStroke(dp(ctx, 1), if (dark) Color.parseColor("#22FFFFFF") else Color.parseColor("#1A000000"))
+        gd.cornerRadius = dp(ctx, 16).toFloat()
+        gd.setColor(if (dark) Color.parseColor("#232428") else Color.parseColor("#F4F5F7"))
+        gd.setStroke(dp(ctx, 1), if (dark) Color.parseColor("#2E5865F2") else Color.parseColor("#18000000"))
         return gd
     }
 
@@ -854,6 +869,8 @@ object BettercordPhoenixBridge {
             qrRow.addView(qrBtn)
             body.addView(qrRow)
 
+            addExtraQuickCommands(activity, ctx, body)
+
             val resetPillBtn = makeButton(activity, "Reset Pill Position")
             resetPillBtn.setOnClickListener(object : View.OnClickListener {
                 override fun onClick(v: View) {
@@ -1016,6 +1033,53 @@ object BettercordPhoenixBridge {
         }
     }
 
+    private fun addExtraQuickCommands(activity: Activity, ctx: Context, body: LinearLayout) {
+        val extraRow = LinearLayout(activity)
+        extraRow.orientation = LinearLayout.HORIZONTAL
+        val flipBtn = makeButton(activity, "Copy /tableflip")
+        val flLp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        flLp.topMargin = dp(activity, 6)
+        flipBtn.layoutParams = flLp
+        flipBtn.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(v: View) {
+                if (!nativeReady.get()) {
+                    toast(ctx, "Runtime not active")
+                } else {
+                    val res = try { nativeRunCommand("tableflip", "{}") } catch (_: Throwable) { "" }
+                    if (res.length > 0) {
+                        copyText(ctx, "Tableflip", res)
+                        toast(ctx, "Copied tableflip")
+                    } else {
+                        toast(ctx, "Enable shortcodes-extra plugin first")
+                    }
+                }
+            }
+        })
+        val lookBtn = makeButton(activity, "Copy /disapprove")
+        val lkLp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        lkLp.leftMargin = dp(activity, 6)
+        lkLp.topMargin = dp(activity, 6)
+        lookBtn.layoutParams = lkLp
+        lookBtn.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(v: View) {
+                if (!nativeReady.get()) {
+                    toast(ctx, "Runtime not active")
+                } else {
+                    val res = try { nativeRunCommand("disapprove", "{}") } catch (_: Throwable) { "" }
+                    if (res.length > 0) {
+                        copyText(ctx, "Disapprove", res)
+                        toast(ctx, "Copied disapprove")
+                    } else {
+                        toast(ctx, "Enable shortcodes-extra plugin first")
+                    }
+                }
+            }
+        })
+        extraRow.addView(flipBtn)
+        extraRow.addView(lookBtn)
+        body.addView(extraRow)
+    }
+
     private fun addDiagBanner(
         activity: Activity,
         body: LinearLayout,
@@ -1041,16 +1105,17 @@ object BettercordPhoenixBridge {
         val banner = makeText(activity, textSb.toString(), 12f, Color.WHITE, true)
         banner.gravity = Gravity.CENTER
         val bannerBg = GradientDrawable()
-        bannerBg.cornerRadius = dp(activity, 10).toFloat()
+        bannerBg.cornerRadius = dp(activity, 14).toFloat()
         bannerBg.setColor(statusColor)
+        bannerBg.setStroke(dp(activity, 1), Color.parseColor("#33FFFFFF"))
         banner.background = bannerBg
-        val bp = dp(activity, 10)
+        val bp = dp(activity, 12)
         banner.setPadding(bp, bp, bp, bp)
         val bLp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        bLp.bottomMargin = dp(activity, 8)
+        bLp.bottomMargin = dp(activity, 10)
         banner.layoutParams = bLp
         body.addView(banner)
     }

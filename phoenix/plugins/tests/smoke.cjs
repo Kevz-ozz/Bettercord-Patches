@@ -134,4 +134,67 @@ const beforeLogs = logs.length;
 for (const fn of listeners["phoenix.event"] || []) fn({ kind: "launch", detail: "MainPhoenix" });
 assert(logs.length === beforeLogs + 1 && logs[logs.length - 1].tag === "ph:launch", "Expected event-logger to record ph:launch");
 
+// zalgo-cleaner trims excessive combining marks while preserving normal accents
+assert.strictEqual(runBefore("message.render", "a\u0301\u0302\u0303\u0304\u0305"), "a\u0301\u0302");
+assert.strictEqual(runBefore("message.render", "caf\u00e9"), "caf\u00e9");
+
+// unicode-confusables flags punycode domains
+assert.strictEqual(
+    runBefore("message.render", "check https://xn--d1acpjx3f.example/login"),
+    "check https://xn--d1acpjx3f.example/login (\u26a0 punycode)"
+);
+
+// invite-sanitizer extracts clean invite URL
+assert.strictEqual(bc.commands.run("invite", { url: "https://discord.com/invite/bettercord?utm=1" }), "https://discord.gg/bettercord");
+assert.strictEqual(bc.commands.run("invite", { url: "not an invite" }), "");
+
+// ping-guard neutralizes @everyone/@here only when enabled
+assert.strictEqual(runBefore("message.send", "hi @everyone"), "hi @everyone");
+assert.strictEqual(bc.commands.run("ping-guard", { enabled: true }), "on");
+assert.strictEqual(runBefore("message.send", "hi @everyone and @here"), "hi @\u200beveryone and @\u200bhere");
+assert.strictEqual(bc.commands.run("ping-guard", { enabled: false }), "off");
+
+// markdown-table-hint /quote formatter
+assert.strictEqual(bc.commands.run("quote", { text: "line 1\nline 2", author: "Bob" }), "> line 1\n> line 2\n> \u2014 *Bob*");
+
+// shortcodes-extra commands
+assert.ok(bc.commands.run("tableflip", {}).length > 0);
+assert.ok(bc.commands.run("unflip", {}).length > 0);
+assert.ok(bc.commands.run("disapprove", {}).length > 0);
+
+// hidden-chars-strip removes zero-width chars
+assert.strictEqual(runBefore("message.render", "he\u200bllo\ufeff!"), "hello!");
+assert.strictEqual(runBefore("message.send", "te\u2060st\u200d"), "test");
+
+// tone-indicators appends inline meaning
+assert.strictEqual(runBefore("message.render", "oh sure /s"), "oh sure /s (sarcastic)");
+assert.strictEqual(runBefore("message.render", "plain message"), "plain message");
+
+// scam-link-guard flags lookalikes while leaving legit domains alone
+assert.strictEqual(runBefore("message.render", "https://discord.com/app"), "https://discord.com/app");
+assert.strictEqual(runBefore("message.render", "https://disc0rd.com/nitro"), "https://disc0rd.com/nitro [\u26a0 scam lookalike]");
+
+// calc-cmd evaluates arithmetic safely without eval()
+assert.strictEqual(runBefore("message.send", "/calc (2 + 3) * 4"), "(2 + 3) * 4 = 20");
+assert.strictEqual(runBefore("message.send", "/calc 10 / 4"), "10 / 4 = 2.5");
+
+// unit-convert converts common units offline
+assert.strictEqual(runBefore("message.send", "/convert 100 c"), "100 \u00b0C = 212 \u00b0F");
+assert.strictEqual(runBefore("message.send", "/convert 10 mi"), "10 mi = 16.09 km");
+
+// dice-roll /roll and /flip
+assert.match(runBefore("message.send", "/flip"), /^Coin flip: (Heads|Tails)$/);
+assert.match(runBefore("message.send", "/roll 2d6"), /^Rolled 2d6: \[\d+, \d+\] = \d+$/);
+
+// color-hex-preview annotates standalone hex codes with RGB
+assert.strictEqual(runBefore("message.render", "color #5865F2"), "color #5865F2 [rgb(88,101,242)]");
+
+// md-decode-cmd offline /rot13 and /hex
+assert.strictEqual(runBefore("message.send", "/rot13 Hello"), "Uryyb");
+assert.strictEqual(runBefore("message.send", "/hex Hi"), "48 69");
+
+// spoiler-count-hint annotates 2+ spoilers
+assert.strictEqual(runBefore("message.render", "||a|| and ||b||"), "||a|| and ||b|| [2 spoilers]");
+assert.strictEqual(runBefore("message.render", "only ||one||"), "only ||one||");
+
 console.log(`phoenix plugin smoke: ALL PASSED (${files.length} plugins, ${logs.length} logs)`);

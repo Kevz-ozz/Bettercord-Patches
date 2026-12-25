@@ -6,58 +6,72 @@
         const [sysOpen, setSysOpen] = React.useState(false);
         const ui = reviewUI();
         const HUB_DARK = {
-            hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:12},
-            studioCard:{minWidth:148, flexGrow:1, flexBasis:"46%", minHeight:56, backgroundColor:"#2b2d31", borderRadius:14, padding:12, gap:6, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
-            studioCardAccent:{borderColor:"#5865f2"},
-            studioTitle:{color:"#f2f3f5", fontSize:13, fontWeight:"700", flex:1},
-            studioSub:{color:"#949ba4", fontSize:12, fontWeight:"500"},
-            studioSubAccent:{color:"#45d483", fontSize:12, fontWeight:"600"},
-            accentIcon:{color:"#c9cdfb"},
+            hero:{backgroundColor:"#232428", borderRadius:20, padding:16, gap:12, borderWidth:1, borderColor:"rgba(88,101,242,0.32)"},
+            heroTop:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:10},
+            heroBadgeRow:{flexDirection:"row", alignItems:"center", gap:6, flexWrap:"wrap"},
+            heroTitle:{color:"#f2f3f5", fontSize:20, fontWeight:"800", letterSpacing:-0.3},
+            countPill:{paddingHorizontal:9, paddingVertical:3, borderRadius:10, backgroundColor:"#23a55a26"},
+            countPillText:{color:"#45d483", fontSize:11, fontWeight:"700"},
+            betaPill:{paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#9b84ff28"},
+            betaText:{color:"#c4b5fd", fontSize:11, fontWeight:"700"},
+            statusStrip:{flexDirection:"row", flexWrap:"wrap", gap:6},
+            actionRow:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingTop:2},
+            studioCard:{minWidth:148, flexGrow:1, flexBasis:"46%", minHeight:86, backgroundColor:"#2b2d31", borderRadius:16, padding:13, justifyContent:"space-between", gap:8, borderWidth:1, borderColor:"rgba(255,255,255,0.07)"},
+            studioTitle:{color:"#f2f3f5", fontSize:13, fontWeight:"700", flex:1, lineHeight:17},
+            studioSub:{color:"#949ba4", fontSize:11, fontWeight:"500", lineHeight:15},
             textStrong:{color:"#f2f3f5", fontSize:12, fontWeight:"600"},
             textMuted:{color:"#949ba4", fontSize:12},
-            heroTitle:{color:"#f2f3f5", fontSize:18, fontWeight:"700"},
-            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#4e50584d"},
-            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f23f4329"},
-            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#23a55a26"},
-            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, backgroundColor:"#f0b23226"},
-            chipOkText:{color:"#45d483", fontSize:12, fontWeight:"600"},
-            chipWarnText:{color:"#f0b232", fontSize:12, fontWeight:"600"},
-            chipErrText:{color:"#f57376", fontSize:12, fontWeight:"600"},
-            betaPill:{paddingHorizontal:7, paddingVertical:2, borderRadius:8, backgroundColor:"#c59bff26"},
-            betaText:{color:"#c59bff", fontSize:12, fontWeight:"700"},
-            studioIconBox:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#4e505833"},
-            studioIconBoxAccent:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f22e"},
-            activeDot:{width:8, height:8, borderRadius:4, backgroundColor:"#23a55a"}
+            chip:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:11, paddingVertical:7, borderRadius:18, backgroundColor:"#4e50584d", borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
+            chipPrimary:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:14, backgroundColor:"#5865f226", borderWidth:1, borderColor:"rgba(88,101,242,0.40)"},
+            chipErr:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:11, paddingVertical:7, borderRadius:18, backgroundColor:"#f23f4329", borderWidth:1, borderColor:"rgba(242,63,67,0.35)"},
+            chipOk:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:11, paddingVertical:7, borderRadius:18, backgroundColor:"#23a55a24", borderWidth:1, borderColor:"rgba(35,165,90,0.32)"},
+            chipWarn:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingHorizontal:11, paddingVertical:7, borderRadius:18, backgroundColor:"#f0b23224", borderWidth:1, borderColor:"rgba(240,178,50,0.32)"},
+            chipOkText:{color:"#45d483", fontSize:11, fontWeight:"700"},
+            chipWarnText:{color:"#f0b232", fontSize:11, fontWeight:"700"},
+            chipErrText:{color:"#f57376", fontSize:11, fontWeight:"700"},
+            studioIconBox:{width:36, height:36, borderRadius:11, alignItems:"center", justifyContent:"center", backgroundColor:"#4e505833"},
+            statusMini:{paddingHorizontal:7, paddingVertical:2, borderRadius:8, backgroundColor:"#4e505838"},
+            statusMiniText:{color:"#949ba4", fontSize:10, fontWeight:"700"},
+            drawerBadge:{paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#5865f224"},
+            drawerBadgeText:{color:"#c9cdfb", fontSize:11, fontWeight:"700"},
+            sectionLabel:{color:"#949ba4", fontSize:11, fontWeight:"700", letterSpacing:0.6, paddingHorizontal:4, marginTop:4, marginBottom:2}
         };
         const s = useThemed("hub", c => ({
-            hero:cloneRecord(HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"}),
-            studioCard:cloneRecord(HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
-            studioCardAccent:{borderColor:c.BACKGROUND_BRAND || "#5865f2"},
+            hero:cloneRecord(HUB_DARK.hero, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#232428", borderColor:(c.BACKGROUND_BRAND || "#5865f2") + "52"}),
+            heroTop:HUB_DARK.heroTop,
+            heroBadgeRow:HUB_DARK.heroBadgeRow,
+            heroTitle:cloneRecord(HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
+            countPill:cloneRecord(HUB_DARK.countPill, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
+            countPillText:cloneRecord(HUB_DARK.countPillText, {color:c.TEXT_POSITIVE || "#45d483"}),
+            betaPill:cloneRecord(HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#9b84ff28"}),
+            betaText:cloneRecord(HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c4b5fd"}),
+            statusStrip:HUB_DARK.statusStrip,
+            actionRow:HUB_DARK.actionRow,
+            studioCard:cloneRecord(HUB_DARK.studioCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.07)"}),
             studioTitle:cloneRecord(HUB_DARK.studioTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
             studioSub:cloneRecord(HUB_DARK.studioSub, {color:c.TEXT_MUTED || "#949ba4"}),
-            studioSubAccent:cloneRecord(HUB_DARK.studioSubAccent, {color:c.TEXT_POSITIVE || "#23a55a"}),
-            accentIcon:{color:c.ICON_BRAND || c.TEXT_BRAND || "#c9cdfb"},
             textStrong:cloneRecord(HUB_DARK.textStrong, {color:c.TEXT_STRONG || "#f2f3f5"}),
             textMuted:cloneRecord(HUB_DARK.textMuted, {color:c.TEXT_MUTED || "#949ba4"}),
-            heroTitle:cloneRecord(HUB_DARK.heroTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            chip:cloneRecord(HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
+            chip:cloneRecord(HUB_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d", borderColor:c.BORDER_SUBTLE || "rgba(255,255,255,0.06)"}),
+            chipPrimary:cloneRecord(HUB_DARK.chipPrimary, {backgroundColor:c.MENTION_BACKGROUND || "#5865f226", borderColor:(c.BACKGROUND_BRAND || "#5865f2") + "66"}),
             chipErr:cloneRecord(HUB_DARK.chipErr, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f4329"}),
-            chipOk:cloneRecord(HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a26"}),
-            chipWarn:cloneRecord(HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23226"}),
-            chipOkText:cloneRecord(HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#23a55a"}),
+            chipOk:cloneRecord(HUB_DARK.chipOk, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || "#23a55a24"}),
+            chipWarn:cloneRecord(HUB_DARK.chipWarn, {backgroundColor:c.BACKGROUND_FEEDBACK_WARNING || "#f0b23224"}),
+            chipOkText:cloneRecord(HUB_DARK.chipOkText, {color:c.TEXT_POSITIVE || "#45d483"}),
             chipWarnText:cloneRecord(HUB_DARK.chipWarnText, {color:c.TEXT_WARNING || "#f0b232"}),
-            chipErrText:cloneRecord(HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f23f43"}),
-            betaPill:cloneRecord(HUB_DARK.betaPill, {backgroundColor:c.MENTION_BACKGROUND || c.BACKGROUND_MOD_SUBTLE || "#c59bff26"}),
-            betaText:cloneRecord(HUB_DARK.betaText, {color:c.TEXT_BRAND || "#c59bff"}),
+            chipErrText:cloneRecord(HUB_DARK.chipErrText, {color:c.TEXT_DANGER || "#f57376"}),
             studioIconBox:cloneRecord(HUB_DARK.studioIconBox, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e505833"}),
-            studioIconBoxAccent:cloneRecord(HUB_DARK.studioIconBoxAccent, {backgroundColor:c.MENTION_BACKGROUND || "#5865f22e"}),
-            activeDot:cloneRecord(HUB_DARK.activeDot, {backgroundColor:c.TEXT_POSITIVE || "#23a55a"})
+            statusMini:cloneRecord(HUB_DARK.statusMini, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e505838"}),
+            statusMiniText:cloneRecord(HUB_DARK.statusMiniText, {color:c.TEXT_MUTED || "#949ba4"}),
+            drawerBadge:cloneRecord(HUB_DARK.drawerBadge, {backgroundColor:c.MENTION_BACKGROUND || "#5865f224"}),
+            drawerBadgeText:cloneRecord(HUB_DARK.drawerBadgeText, {color:c.TEXT_BRAND || "#c9cdfb"}),
+            sectionLabel:cloneRecord(HUB_DARK.sectionLabel, {color:c.TEXT_MUTED || "#949ba4"})
         }), HUB_DARK);
         if (stackNavigation === undefined) stackNavigation = inspectedExport(1506, "useStackNavigation") || null;
         const nav = stackNavigation ? stackNavigation() : null;
         if (!React || !RN) return null;
         const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5762, "Text");
-        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Scroll = RN.ScrollView || RN.View;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         const go = key => () => {
             try {
                 if (nav && typeof nav.navigate === "function") nav.navigate(key);
@@ -73,7 +87,7 @@
         if (featureSearch && Array.isArray(featureSearch.rows)) featureSearch.rows.forEach(e => { if (e && e.key) rowMetaByKey.set(e.key, e); });
         const quickChip = (key, label, iconId, iconName, onPress, styleOverride, colorOverride) => el(Press, {key, hitSlop:{top:4, bottom:4, left:4, right:4}, style:styleOverride || s.chip, onPress, accessibilityRole:"button", accessibilityLabel:tr(label)},
             el(bcIcon(iconId, iconName), colorOverride ? {size:"xs", color:colorOverride} : {size:"xs"}),
-            Text && !colorOverride ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr(label)) : el(RN.Text, {style:colorOverride ? {color:colorOverride, fontSize:12, fontWeight:"600"} : s.textStrong}, tr(label)));
+            Text && !colorOverride ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr(label)) : el(RN.Text, {style:colorOverride ? {color:colorOverride, fontSize:11, fontWeight:"700"} : s.textStrong}, tr(label)));
         const openOrToggleFeature = k => () => {
             if (WRAPPED_FEATURE_PAGES.has(k)) { go(featureRouteId(k))(); return; }
             haptic("SELECTION");
@@ -85,26 +99,27 @@
                 let d = null;
                 try { d = JSON.parse(raw); } catch (_) { void _; }
                 const mb = d ? ((Number(d.freedBytes || 0) + Number(d.cacheFreedBytes || 0)) / 1048576).toFixed(1) : "0.0";
-                reviewToast(ui, tr("Trimmed {mb} MB cache & memory", {mb}), bcIcon(12322, "SpeedometerIcon"));
-            }).catch(() => reviewToast(ui, "Memory trim requested", bcIcon(12322, "SpeedometerIcon")));
+                reviewToast(ui, tr("Trimmed {mb} MB cache & memory", {mb}), bcIcon(12323, "SpeedometerIcon"));
+            }).catch(() => reviewToast(ui, "Memory trim requested", bcIcon(12323, "SpeedometerIcon")));
         };
         const bmCount = localBookmarksMap ? localBookmarksMap.size : 0;
         const delCount = deleted ? deleted.size : 0;
-        const heroSub = keys.length === 0 ? tr("No features were patched in.") : settings.masterPause ? tr("All patches paused · Running stock Discord") :
-            ((features.inAppBranding && enabled("inAppBranding") && (settings.inAppBrandingSub || "").trim()) || tr("{on} of {total} features active \u00b7 Discord {v}", {on:activeCount, total:keys.length, v:DISCORD_VERSION}));
+        const errCount = (typeof debugLog !== "undefined" && debugLog.counts && debugLog.counts.E) ? debugLog.counts.E : 0;
+        const heroSub = keys.length === 0 ? tr("No features were patched in.") : settings.masterPause ? tr("All patches paused \u00b7 Running stock Discord") :
+            ((features.inAppBranding && enabled("inAppBranding") && (settings.inAppBrandingSub || "").trim()) || tr("Discord {v} \u00b7 Offline-first suite", {v:DISCORD_VERSION}));
         const studioCards = [
-            keys.length > 0 ? {key:"sc-feat", title:tr("All Patches"), sub:tr("{on}/{total} active", {on:activeCount, total:keys.length}), iconId:19817, iconName:"PuzzlePieceIcon", route:"BETTERCORD_PLUGINS"} : null,
-            features.aiReply ? {key:"sc-ai", title:tr("AI Companion Studio (Beta)"), sub:settings.aiReplyProvider === "nano" ? tr("Gemini Nano (Local)") : ((settings.aiReplyModel || "").trim() || (String(settings.aiReplyProvider || "AI").toUpperCase() + " \u00b7 " + tr("Auto-detect"))), iconId:18031, iconName:"SparklesIcon", route:"BETTERCORD_AIREPLY", accent:enabled("aiReply")} : null,
-            features.quests ? {key:"sc-qst", title:tr("Quest Studio"), sub:quest.running ? quest.running.name : tr("Auto-complete & Claim"), iconId:14655, iconName:"QuestsIcon", route:"BETTERCORD_QUESTS", accent:enabled("quests")} : null,
-            features.customRPC ? {key:"sc-rpc", title:tr("Rich Presence"), sub:enabled("customRPC") ? ((settings.customRPCName || "").trim() || "Bettercord") : tr("Profiles & Timers"), iconId:7924, iconName:"GameControllerIcon", route:"BETTERCORD_CUSTOMRPC", accent:enabled("customRPC")} : null,
-            hasExtensionsFeatures() ? {key:"sc-ext", title:tr("Themes & Looks"), sub:extensionsSummary(), iconId:17444, iconName:"PaintPaletteIcon", route:"BETTERCORD_EXTENSIONS"} : null,
-            availPresets.length > 0 ? {key:"sc-pre", title:tr("Quick Presets"), sub:tr("{n} setup packs", {n:availPresets.length}), iconId:18031, iconName:"SparklesIcon", route:"BETTERCORD_PRESETS"} : null,
-            features.forceMobileNotifications ? {key:"sc-fn", title:tr("Force Notifications"), sub:tr("Per-device push"), iconId:9269, iconName:"BellIcon", route:"BETTERCORD_FORCEMOBILENOTIFICATIONS", accent:enabled("forceMobileNotifications")} : null,
-            features.privacyQuickPanel ? {key:"sc-priv", title:tr("Privacy Controls"), sub:tr("Status & Stealth"), iconId:10895, iconName:"ShieldIcon", route:"BETTERCORD_PRIVACYPANEL"} : null
+            keys.length > 0 ? {key:"sc-feat", title:tr("All Patches"), sub:tr("{on} of {total} active", {on:activeCount, total:keys.length}), iconId:19818, iconName:"PuzzlePieceIcon", route:"BETTERCORD_PLUGINS", color:"#5865f2", accent:activeCount > 0, badge:activeCount > 0 ? String(activeCount) + " ON" : "BROWSE"} : null,
+            features.aiReply ? {key:"sc-ai", title:tr("AI Companion Studio"), sub:settings.aiReplyProvider === "nano" ? tr("Gemini Nano (Local)") : ((settings.aiReplyModel || "").trim() || (String(settings.aiReplyProvider || "AI").toUpperCase() + " \u00b7 " + tr("Auto-detect"))), iconId:18032, iconName:"SparklesIcon", route:"BETTERCORD_AIREPLY", color:"#9b84ff", accent:enabled("aiReply"), badge:enabled("aiReply") ? "ON" : "BETA"} : null,
+            features.quests ? {key:"sc-qst", title:tr("Quest Studio"), sub:quest.running ? quest.running.name : tr("Auto-complete & claim"), iconId:14656, iconName:"QuestsIcon", route:"BETTERCORD_QUESTS", color:"#f5a623", accent:enabled("quests"), badge:settings.questsSafeMode !== false ? "SAFE" : "ON"} : null,
+            features.customRPC ? {key:"sc-rpc", title:tr("Rich Presence"), sub:enabled("customRPC") ? ((settings.customRPCName || "").trim() || "Bettercord") : tr("Profiles & timers"), iconId:7924, iconName:"GameControllerIcon", route:"BETTERCORD_CUSTOMRPC", color:"#6366f1", accent:enabled("customRPC"), badge:enabled("customRPC") ? "ON" : "OFF"} : null,
+            hasExtensionsFeatures() ? {key:"sc-ext", title:tr("Themes & Looks"), sub:extensionsSummary(), iconId:17445, iconName:"PaintPaletteIcon", route:"BETTERCORD_EXTENSIONS", color:"#ec4899", accent:true, badge:"STYLE"} : null,
+            availPresets.length > 0 ? {key:"sc-pre", title:tr("Quick Presets"), sub:tr("{n} one-tap setup packs", {n:availPresets.length}), iconId:18032, iconName:"SparklesIcon", route:"BETTERCORD_PRESETS", color:"#a855f7", accent:false, badge:String(availPresets.length) + " PACKS"} : null,
+            features.forceMobileNotifications ? {key:"sc-fn", title:tr("Force Notifications"), sub:tr("Per-device push alerts"), iconId:9269, iconName:"BellIcon", route:"BETTERCORD_FORCEMOBILENOTIFICATIONS", color:"#22c55e", accent:enabled("forceMobileNotifications"), badge:enabled("forceMobileNotifications") ? "ON" : "OFF"} : null,
+            features.privacyQuickPanel ? {key:"sc-priv", title:tr("Privacy Controls"), sub:tr("Status, typing & stealth"), iconId:10895, iconName:"ShieldIcon", route:"BETTERCORD_PRIVACYPANEL", color:"#38bdf8", accent:!!settings.privacyShield, badge:settings.privacyShield ? "SHIELD" : "OPEN"} : null
         ].filter(Boolean);
         const toolsRows = [
             features.customWallpaper && Row ? el(Row, {key:"wp", label:tr("Custom Wallpapers"), subLabel:settings.customWallpaperUri ? tr("Active wallpaper") : tr("Upload device photo or URL with blur & tint"), icon:rowIcon(6812, "ImageIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMWALLPAPER")}) : null,
-            features.customAddons && Row ? el(Row, {key:"addons", label:tr("Custom & Local Add-ons"), subLabel:tr("Experimental (untested)") + " \u00b7 " + pl(customAddonsState.list.length, "{n} add-on", "{n} add-ons"), icon:rowIcon(19817, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMADDONS")}) : null,
+            features.customAddons && Row ? el(Row, {key:"addons", label:tr("Custom & Local Add-ons"), subLabel:tr("Experimental (untested)") + " \u00b7 " + pl(customAddonsState.list.length, "{n} add-on", "{n} add-ons"), icon:rowIcon(19818, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMADDONS")}) : null,
             features.achievements && Row ? el(Row, {key:"ach", label:tr("Discord Achievements"), subLabel:tr("{done} / {total} unlocked", {done:Object.keys(achievementsBucket().unlocked).length, total:ACHIEVEMENTS_LIST.length}), icon:rowIcon(9451, "TrophyIcon"), arrow:true, onPress:go("BETTERCORD_ACHIEVEMENTS")}) : null,
             features.messageReminders && Row ? el(Row, {key:"rem", label:tr("Message Reminders"), subLabel:pl(messageRemindersParse().length, "{n} reminder", "{n} reminders"), icon:rowIcon(9269, "BellIcon"), arrow:true, onPress:go("BETTERCORD_MESSAGEREMINDERS")}) : null,
             features.timestampBuilder && Row ? el(Row, {key:"tsb", label:tr("Timestamp Builder"), subLabel:tr("Build & copy <t:unix:style> tags"), icon:rowIcon(5980, "ClockIcon"), arrow:true, onPress:go("BETTERCORD_TIMESTAMPBUILDER")}) : null,
@@ -115,43 +130,66 @@
             features.localBookmarks && Row ? el(Row, {key:"bms", label:tr("Saved Bookmarks"), subLabel:pl(bmCount, "{n} bookmark saved", "{n} bookmarks saved"), icon:rowIcon(11621, "BookmarkIcon"), arrow:true, onPress:go("BETTERCORD_BOOKMARKS_LIST")}) : null,
             features.userNotif && Row ? el(Row, {key:"actlog", label:tr("Activity Log"), subLabel:tr("Status, typing, and message alerts"), icon:rowIcon(9269, "BellIcon"), arrow:true, onPress:go("BETTERCORD_USERNOTIF_LOG")}) : null
         ].filter(Boolean);
+        const drawerBadge = text => el(RN.View, {style:s.drawerBadge}, el(RN.Text, {style:s.drawerBadgeText}, text));
+        const qc = (() => { try { return (features.questRewardsBadge && enabled("questRewardsBadge")) ? questClaimableList().length : 0; } catch (_) { return 0; } })();
+        const riskyOn = (() => { try { return keys.filter(k => !!RISKY_FEATURES[k] && !!settings[k]).length; } catch (_) { return 0; } })();
+        const hasRisky = (() => { try { return keys.some(k => !!RISKY_FEATURES[k]); } catch (_) { return false; } })();
         return settingsBody(ui, [
             el(SafeModeBanner, {key:"safemode"}),
             el(ReloadBanner, {key:"reload"}),
             el(RN.View, {key:"hero", style:s.hero},
-                el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:8}},
-                    el(RN.View, {style:{gap:2, flexGrow:1, minWidth:160}},
-                        el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6, flexWrap:"wrap"}},
-                            Text ? el(Text, {variant:"heading-md/bold", color:"text-strong"}, inAppBrandLabel() + " " + revision) : el(RN.Text, {style:s.heroTitle}, inAppBrandLabel() + " " + revision),
+                el(RN.View, {style:s.heroTop},
+                    el(RN.View, {style:{gap:4, flexGrow:1, minWidth:160}},
+                        el(RN.View, {style:s.heroBadgeRow},
+                            Text ? el(Text, {variant:"heading-md/bold", color:"text-strong"}, inAppBrandLabel()) : el(RN.Text, {style:s.heroTitle}, inAppBrandLabel()),
+                            el(RN.View, {style:s.countPill},
+                                el(RN.Text, {style:s.countPillText}, activeCount + "/" + keys.length + " ON")),
                             /-beta/i.test(revision) ? el(RN.View, {style:s.betaPill},
                                 el(RN.Text, {style:s.betaText}, "BETA")) : null),
-                        Text ? el(Text, {variant:"text-xs/medium", color:"text-muted", style:{fontSize:12}}, heroSub) :
-                            el(RN.Text, {style:s.textMuted}, heroSub)),
+                        Text ? el(Text, {variant:"text-xs/medium", color:"text-muted", style:{fontSize:12}}, revision + " \u00b7 " + heroSub) :
+                            el(RN.Text, {style:s.textMuted}, revision + " \u00b7 " + heroSub)),
                     el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
-                        keys.length > 0 ? el(Press, {onPress:() => openBettercordQuickJump(nav), hitSlop:{top:6, bottom:6, left:2, right:2}, accessibilityRole:"button", style:s.chip},
-                            el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"xs"}),
-                            Text ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr("Jump")) : el(RN.Text, {style:s.textStrong}, tr("Jump"))) : null,
+                        keys.length > 0 ? el(Press, {onPress:() => openBettercordQuickJump(nav), hitSlop:{top:6, bottom:6, left:2, right:2}, accessibilityRole:"button", style:s.chipPrimary},
+                            el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"xs", color:"#c9cdfb"}),
+                            el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"700"}}, tr("Jump"))) : null,
                         availPresets.length > 0 ? el(Press, {onPress:openPresetsSheet, hitSlop:{top:6, bottom:6, left:2, right:2}, accessibilityRole:"button", style:s.chip},
-                            el(bcIcon(18031, "SparklesIcon"), {size:"xs"}),
+                            el(bcIcon(18032, "SparklesIcon"), {size:"xs"}),
                             Text ? el(Text, {variant:"text-xs/semibold", color:"text-strong", style:{fontSize:12}}, tr("Presets")) : el(RN.Text, {style:s.textStrong}, tr("Presets"))) : null)),
                 keys.length ? el(BettercordProgress, {key:"bar", value:settings.masterPause ? 0 : activeCount / keys.length}) : null,
-                keys.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingTop:2}},
-                    quickChip("qa-search", tr("All Patches"), 19817, "PuzzlePieceIcon", () => { featureList.category = "all"; featureList.status = "all"; go("BETTERCORD_PLUGINS")(); }),
-                    activeCount > 0 ? quickChip("qa-active", tr("Active ({n})", {n:activeCount}), 7636, "CheckmarkSmallIcon", () => { featureList.category = "all"; featureList.status = "on"; go("BETTERCORD_PLUGINS")(); }, s.chipOk, s.chipOkText.color) : null,
-                    betterKeys.length > 0 ? quickChip("qa-better", tr("Better X"), 18031, "SparklesIcon", () => { featureList.category = "all"; featureList.status = "better"; go("BETTERCORD_PLUGINS")(); }) : null,
-                    (() => { try { const qc = (features.questRewardsBadge && enabled("questRewardsBadge")) ? questClaimableList().length : 0; return qc > 0 ? quickChip("qa-qclaim", tr("Claim {n} Quests", {n:qc}), 12616, "GiftIcon", go("BETTERCORD_QUESTS"), s.chipOk, s.chipOkText.color) : null; } catch (_) { return null; } })(),
-                    pendingReload.needed ? quickChip("qa-reload", tr("Restart needed"), 13156, "ArrowsUpDownIcon", reopenDiscord, s.chipWarn, s.chipWarnText.color) : null,
-                    features.quests ? quickChip("qa-qsafe", settings.questsSafeMode !== false ? tr("Quest Safe") : tr("Safe Mode OFF"), 10895, "ShieldIcon", go("BETTERCORD_QUESTS"), settings.questsSafeMode !== false ? s.chipOk : s.chipWarn, settings.questsSafeMode !== false ? s.chipOkText.color : s.chipWarnText.color) : null,
-                    features.smoothAnimations ? quickChip("qa-motion", (settings.smoothAnimationsFeel === "crisp" ? tr("Crisp") : tr("Spring")) + " " + (settings.smoothAnimationsScale || "0.5") + "x", 18031, "SparklesIcon", go("BETTERCORD_SMOOTHANIMATIONS")) : null,
-                    quickChip("qa-pause", settings.masterPause ? tr("Resume patches") : tr("Pause all"), 12197, "TimerIcon", () => { haptic("SELECTION"); setSetting("masterPause", !settings.masterPause); }, settings.masterPause ? s.chipErr : s.chip, settings.masterPause ? s.chipErrText.color : undefined)) : null),
+                keys.length ? el(RN.View, {style:s.statusStrip},
+                    quickChip("qa-health", errCount > 0 ? tr("{n} errors", {n:errCount}) : tr("Healthy"), errCount > 0 ? 8104 : 7636, errCount > 0 ? "WarningIcon" : "CheckmarkSmallIcon", go("BETTERCORD_GENERAL"), errCount > 0 ? s.chipErr : s.chipOk, errCount > 0 ? s.chipErrText.color : s.chipOkText.color),
+                    features.quests ? quickChip("qa-qsafe", settings.questsSafeMode !== false ? tr("Quest Safe") : tr("Safe OFF"), 10895, "ShieldIcon", go("BETTERCORD_QUESTS"), settings.questsSafeMode !== false ? s.chipOk : s.chipWarn, settings.questsSafeMode !== false ? s.chipOkText.color : s.chipWarnText.color) : null,
+                    quickChip("qa-shield", settings.privacyShield ? tr("Shield ON") : tr("Shield"), 10895, "ShieldIcon", () => { haptic("SELECTION"); const next = !settings.privacyShield; setSetting("privacyShield", next); if (typeof debugLog !== "undefined") debugLog.privacyShield = next; }, settings.privacyShield ? s.chipWarn : s.chip, settings.privacyShield ? s.chipWarnText.color : undefined),
+                    quickChip("qa-pause", settings.masterPause ? tr("Resume") : tr("Pause"), 12198, "TimerIcon", () => { haptic("SELECTION"); setSetting("masterPause", !settings.masterPause); }, settings.masterPause ? s.chipErr : s.chip, settings.masterPause ? s.chipErrText.color : undefined),
+                    qc > 0 ? quickChip("qa-qclaim", tr("Claim {n}", {n:qc}), 12617, "GiftIcon", go("BETTERCORD_QUESTS"), s.chipOk, s.chipOkText.color) : null,
+                    pendingReload.needed ? quickChip("qa-reload", tr("Restart"), 13157, "ArrowsUpDownIcon", reopenDiscord, s.chipWarn, s.chipWarnText.color) : null,
+                    (features.dynamicPill && enabled("dynamicPill") && dynamicPillSummary()) ? quickChip("qa-dpill", dynamicPillSummary(), 18032, "SparklesIcon", () => {
+                        haptic("SELECTION");
+                        const act = String(settings.dynamicPillTap || "hub");
+                        if (act === "copy") {
+                            try { if (RN && RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(dynamicPillSummary()); } catch (_) { void _; }
+                            reviewToast(ui, tr("Copied live status"), bcIcon(5971, "CopyIcon"));
+                        } else if (act === "controls") {
+                            go("BETTERCORD_DYNAMICPILL")();
+                        } else {
+                            go("BETTERCORD_PLUGINS")();
+                        }
+                    }, s.chipPrimary) : null) : null,
+                keys.length ? el(RN.View, {style:s.actionRow},
+                    quickChip("qa-search", tr("All Patches"), 19818, "PuzzlePieceIcon", () => { featureList.category = "all"; featureList.status = "all"; go("BETTERCORD_PLUGINS")(); }),
+                    betterKeys.length > 0 ? quickChip("qa-better", tr("Better X"), 18032, "SparklesIcon", () => { featureList.category = "all"; featureList.status = "better"; go("BETTERCORD_PLUGINS")(); }) : null,
+                    hasRisky ? quickChip("qa-risk", riskyOn > 0 ? tr("Risk ({on})", {on:riskyOn}) : tr("Risk"), 8104, "WarningIcon", () => { featureList.category = "all"; featureList.status = "risky"; go("BETTERCORD_PLUGINS")(); }, riskyOn > 0 ? s.chipWarn : s.chip, riskyOn > 0 ? s.chipWarnText.color : undefined) : null) : null),
+            studioCards.length ? el(RN.Text, {key:"studio-hdr", style:s.sectionLabel}, tr("STUDIOS")) : null,
             studioCards.length ? el(BettercordReveal, {key:"studio-reveal", index:0}, el(RN.View, {key:"studio-grid", style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", gap:8, marginBottom:4}}, studioCards.map(c =>
-                el(Press, {key:c.key, onPress:go(c.route), accessibilityRole:"button", style:[s.studioCard, c.accent ? s.studioCardAccent : null]},
-                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
-                        el(RN.View, {style:c.accent ? s.studioIconBoxAccent : s.studioIconBox},
-                            el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.accent ? s.accentIcon.color : undefined})),
+                el(Press, {key:c.key, onPress:go(c.route), accessibilityRole:"button", style:[s.studioCard, c.accent ? {borderColor:c.color + "66"} : null]},
+                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
+                        el(RN.View, {style:[s.studioIconBox, {backgroundColor:c.color + (c.accent ? "2e" : "1a")}]},
+                            el(bcIcon(c.iconId, c.iconName), {size:"sm", color:c.color})),
+                        c.badge ? el(RN.View, {style:[s.statusMini, c.accent ? {backgroundColor:c.color + "28"} : null]},
+                            el(RN.Text, {style:[s.statusMiniText, c.accent ? {color:c.color} : null]}, c.badge)) : null),
+                    el(RN.View, {style:{gap:2}},
                         el(RN.Text, {numberOfLines:2, style:s.studioTitle}, c.title),
-                        c.accent ? el(RN.View, {style:s.activeDot}) : null),
-                    el(RN.Text, {numberOfLines:2, style:c.accent ? s.studioSubAccent : s.studioSub}, c.sub))))) : null,
+                        el(RN.Text, {numberOfLines:2, style:s.studioSub}, c.sub)))))) : null,
             pinned.length && Row ? el(Group, {key:"pinned", title:tr("Pinned Favorites")},
                 pinned.map(pk => {
                     const rowMeta = rowMetaByKey.get(pk);
@@ -162,22 +200,28 @@
                         icon:rowIcon(ic[0], ic[1]), arrow:WRAPPED_FEATURE_PAGES.has(pk), onPress:openOrToggleFeature(pk)});
                 })) : null,
             toolsRows.length && Row ? el(Group, {key:"tools-drawer", title:tr("Tools & Archives")},
-                el(Row, {key:"tools-tog", label:toolsOpen ? tr("Hide Tools & Archives") : tr("Show Tools, Logs & Add-ons ({n})", {n:toolsRows.length}),
-                    icon:rowIcon(17763, "WrenchIcon"), onPress:() => { haptic("SELECTION"); animateLayout(); setToolsOpen(v => !v); }}),
+                el(Row, {key:"tools-tog", label:toolsOpen ? tr("Hide Tools & Archives") : tr("Tools, Logs & Add-ons"),
+                    subLabel:toolsOpen ? tr("Tap to collapse") : tr("Wallpapers, add-ons, bookmarks & message log"),
+                    icon:rowIcon(17764, "WrenchIcon"),
+                    trailing:drawerBadge(String(toolsRows.length)),
+                    onPress:() => { haptic("SELECTION"); animateLayout(); setToolsOpen(v => !v); }}),
                 toolsOpen ? toolsRows : null) : null,
             el(Group, {key:"sys-drawer", title:tr("System & Diagnostics")},
                 Row ? el(Row, {key:"sys-tog", label:sysOpen ? tr("Hide System Controls") : tr("Backup, Language, Trim RAM & Diagnostics"),
-                    icon:rowIcon(10750, "SettingsIcon"), onPress:() => { haptic("SELECTION"); animateLayout(); setSysOpen(v => !v); }}) : null,
+                    subLabel:sysOpen ? tr("Tap to collapse") : tr("Tools, reports & restarts"),
+                    icon:rowIcon(10750, "SettingsIcon"),
+                    trailing:drawerBadge(errCount > 0 ? errCount + " ERR" : "OK"),
+                    onPress:() => { haptic("SELECTION"); animateLayout(); setSysOpen(v => !v); }}) : null,
                 sysOpen && settings.betaFeatures && Row ? el(Row, {key:"phoenix", label:tr("Project Phoenix Bridge"),
                     subLabel:(phoenixBridge.phoenixActive ? tr("Phoenix active") : tr("Stock Settings")) + " \u00b7 " + (phoenixBridge.fallbackActive ? tr("Fallback active") : tr("Direct hooks")),
-                    icon:rowIcon(18031, "SparklesIcon"), onPress:() => { const p = phoenixBridge.probe(); reviewToast(ui, p ? (p.phoenixActive ? "Phoenix active" : "Stock Settings OK") : "Beta features off", bcIcon(18031, "SparklesIcon")); }}) : null,
-                sysOpen && Row ? el(Row, {key:"trim", label:tr("Trim RAM & Image Cache"), subLabel:dlogHeap(), icon:rowIcon(12322, "SpeedometerIcon"), onPress:runTrimNow}) : null,
-                sysOpen && features.performanceBoost && Row ? el(Row, {key:"perf", label:tr("Performance & Speed"), subLabel:tr("Trackers, animated GIFs & idle trimming"), icon:rowIcon(12322, "SpeedometerIcon"), arrow:true, onPress:go("BETTERCORD_PERFORMANCE")}) : null,
+                    icon:rowIcon(18032, "SparklesIcon"), onPress:() => { const p = phoenixBridge.probe(); reviewToast(ui, p ? (p.phoenixActive ? "Phoenix active" : "Stock Settings OK") : "Beta features off", bcIcon(18032, "SparklesIcon")); }}) : null,
+                sysOpen && Row ? el(Row, {key:"trim", label:tr("Trim RAM & Image Cache"), subLabel:dlogHeap(), icon:rowIcon(12323, "SpeedometerIcon"), onPress:runTrimNow}) : null,
+                sysOpen && features.performanceBoost && Row ? el(Row, {key:"perf", label:tr("Performance & Speed"), subLabel:tr("Trackers, animated GIFs & idle trimming"), icon:rowIcon(12323, "SpeedometerIcon"), arrow:true, onPress:go("BETTERCORD_PERFORMANCE")}) : null,
                 sysOpen && Row ? el(Row, {key:"backup", label:tr("Backup and restore"), subLabel:backup.last ? backupAgo() : tr("Export or import all Bettercord settings."), icon:rowIcon(5973, "DownloadIcon"), arrow:true, onPress:go("BETTERCORD_BACKUP")}) : null,
                 sysOpen && Row ? el(Row, {key:"lang", label:tr("Language"), subLabel:languageLabel(settings.language), icon:rowIcon(9628, "LanguageIcon"), arrow:true, onPress:go("BETTERCORD_LANGUAGE")}) : null,
                 sysOpen && Row ? el(Row, {key:"copylog", label:tr("Copy diagnostic report"), subLabel:tr("Copies logs, crash info, and active patches for GitHub issues."), icon:rowIcon(5971, "CopyIcon"), onPress:() => debugLogExport(true)}) : null,
                 sysOpen && Row ? el(Row, {key:"about", label:tr("About & Troubleshooting"), subLabel:tr("Version info, debug logging, crash screen, and links."), icon:rowIcon(5975, "CircleInformationIcon"), arrow:true, onPress:go("BETTERCORD_GENERAL")}) : null,
-                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(13156, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null)
+                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(13157, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null)
         ].filter(Boolean));
     }
 
@@ -204,40 +248,48 @@
         if (stackNavigation === undefined) stackNavigation = inspectedExport(1506, "useStackNavigation") || null;
         const nav = stackNavigation ? stackNavigation() : null;
         const go = key => () => { try { if (nav && typeof nav.navigate === "function") nav.navigate(key); } catch (e) { dlog("W", "nav", e); } };
-        const extRow = (featureKey, routeKey, title, hint, iconId, iconName) => {
+        const extKeys = ["customThemes", "amoledPreset", "customWallpaper", "materialYou", "nitroThemes", "inAppBranding", "iconPacks", "appIcons", "systemFont", "systemEmoji", "smoothAnimations", "reduceAnimations", "hideUpsells", "hideCosmetics", "cleanComposer", "hideAnything"].filter(k => features[k]);
+        const extOn = extKeys.filter(k => !!settings[k]).length;
+        const extIcon = (id, name, color, active) => el(RN.View, {style:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:color + (active ? "2e" : "18")}},
+            el(bcIcon(id, name), {size:"xs", color}));
+        const extRow = (featureKey, routeKey, title, hint, iconId, iconName, color) => {
             if (!features[featureKey] || !Row) return null;
-            return el(Row, {key:featureKey, label:tr(title), subLabel:tr(hint), icon:rowIcon(iconId, iconName),
-                trailing:el(SubpageTrailing, {setting:featureKey, label:tr(title), open:go(routeKey)}), onPress:go(routeKey)});
+            const on = !!settings[featureKey];
+            return el(Row, {key:featureKey, label:tr(title), subLabel:tr(hint), icon:extIcon(iconId, iconName, color, on),
+                trailing:el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                    el(RN.View, {style:{paddingHorizontal:7, paddingVertical:2, borderRadius:8, backgroundColor:on ? color + "28" : "#4e505838"}},
+                        el(RN.Text, {style:{color:on ? color : "#949ba4", fontSize:10, fontWeight:"700"}}, on ? "ON" : "OFF")),
+                    el(SubpageTrailing, {setting:featureKey, label:tr(title), open:go(routeKey)})),
+                onPress:go(routeKey)});
         };
         const themesRows = [
-            extRow("customThemes", "BETTERCORD_CUSTOMTHEMES", "Custom Themes", "Install Revenge, Vendetta, and Bunny JSON color themes from links.", 17539, "EyeDropperIcon"),
-            extRow("amoledPreset", "BETTERCORD_AMOLEDPRESET", "Theme Gallery & AMOLED", "6 built-in offline dark & OLED palettes with selectable accent colors.", 17539, "EyeDropperIcon"),
-            extRow("customWallpaper", "BETTERCORD_CUSTOMWALLPAPER", "Custom Wallpapers", "Device photo or URL wallpaper with blur, brightness, tint, and per-channel scope.", 6812, "ImageIcon"),
-            extRow("materialYou", "BETTERCORD_MATERIALYOU", "Material You Colors", "Dynamic wallpaper palette across light and dark modes.", 17444, "PaintPaletteIcon"),
-            features.nitroThemes && Switch ? switchRow(Switch, "nitroThemes", "Unlock Nitro Gradient Themes", "Use Discord's built-in gradient themes locally without Nitro.", rowIcon(18031, "SparklesIcon")) : null
+            extRow("customThemes", "BETTERCORD_CUSTOMTHEMES", "Custom Themes", "Install Revenge, Vendetta, and Bunny JSON color themes from links.", 17540, "EyeDropperIcon", "#ec4899"),
+            extRow("amoledPreset", "BETTERCORD_AMOLEDPRESET", "Theme Gallery & AMOLED", "6 built-in offline dark & OLED palettes with selectable accent colors.", 17540, "EyeDropperIcon", "#ec4899"),
+            extRow("customWallpaper", "BETTERCORD_CUSTOMWALLPAPER", "Custom Wallpapers", "Device photo or URL wallpaper with blur, brightness, tint, and per-channel scope.", 6812, "ImageIcon", "#ec4899"),
+            extRow("materialYou", "BETTERCORD_MATERIALYOU", "Material You Colors", "Dynamic wallpaper palette across light and dark modes.", 17445, "PaintPaletteIcon", "#ec4899"),
+            features.nitroThemes && Switch ? switchRow(Switch, "nitroThemes", "Unlock Nitro Gradient Themes", "Use Discord's built-in gradient themes locally without Nitro.", extIcon(18032, "SparklesIcon", "#ec4899", !!settings.nitroThemes)) : null
         ].filter(Boolean);
         const iconsRows = [
-            extRow("inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom In-App Branding", "Customize Bettercord's Settings title, Hub wordmark, and composer placeholder.", 17444, "PaintPaletteIcon"),
-            extRow("iconPacks", "BETTERCORD_ICONPACKS", "Icon Packs", "Swap Discord's icons with community icon packs or custom packs.", 12324, "ImageSparkleIcon"),
-            features.appIcons && Switch ? switchRow(Switch, "appIcons", "Unlock App Icons", "Use any Discord launcher icon without Nitro.", rowIcon(6831, "AppsIcon")) : null
+            extRow("inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom In-App Branding", "Customize Bettercord's Settings title, Hub wordmark, and composer placeholder.", 17445, "PaintPaletteIcon", "#a855f7"),
+            extRow("iconPacks", "BETTERCORD_ICONPACKS", "Icon Packs", "Swap Discord's icons with community icon packs or custom packs.", 12325, "ImageSparkleIcon", "#a855f7"),
+            features.appIcons && Switch ? switchRow(Switch, "appIcons", "Unlock App Icons", "Use any Discord launcher icon without Nitro.", extIcon(6831, "AppsIcon", "#a855f7", !!settings.appIcons)) : null
         ].filter(Boolean);
         const typeRows = [
-            extRow("systemFont", "BETTERCORD_SYSTEMFONT", "Custom & System Fonts", "Use your phone's system font or import any .ttf/.otf font file.", 17867, "LettersIcon"),
-            extRow("systemEmoji", "BETTERCORD_SYSTEMEMOJI", "Custom & System Emojis", "Use your phone's emojis or import an emoji font pack.", 15176, "ChatSmileIcon")
+            extRow("systemFont", "BETTERCORD_SYSTEMFONT", "Custom & System Fonts", "Use your phone's system font or import any .ttf/.otf font file.", 17868, "LettersIcon", "#38bdf8"),
+            extRow("systemEmoji", "BETTERCORD_SYSTEMEMOJI", "Custom & System Emojis", "Use your phone's emojis or import an emoji font pack.", 15177, "ChatSmileIcon", "#38bdf8")
         ].filter(Boolean);
         const declutterRows = [
-            extRow("smoothAnimations", "BETTERCORD_SMOOTHANIMATIONS", "Animation Speed & Smoothness", "Scale Discord's UI transition speeds from instant to snappy or silky smooth.", 12322, "SpeedometerIcon"),
-            extRow("reduceAnimations", "BETTERCORD_REDUCEANIMATIONS", "Reduce chat animations", "Disables heavy super reaction burst animations and custom typing animations.", 12322, "SpeedometerIcon"),
-            features.hideUpsells && Switch ? switchRow(Switch, "hideUpsells", "Hide Nitro & Shop Upsells", "Removes Nitro popups, Shop banners, and profile upsell cards.", rowIcon(18031, "SparklesIcon")) : null,
-            extRow("hideCosmetics", "BETTERCORD_HIDECOSMETICS", "Hide Profile Cosmetics", "Hide avatar frames, profile effects, nameplates, and server tags.", 6984, "EyeSlashIcon"),
-            extRow("cleanComposer", "BETTERCORD_CLEANCOMPOSER", "Clean Chat Input Bar", "Hide Gift Nitro, Apps, or Voice Message buttons in chat.", 11534, "KeyboardIcon"),
-            extRow("hideAnything", "BETTERCORD_HIDEANYTHING", "Remove Anything", "Tap any button in Discord to hide it permanently.", 10653, "XLargeIcon")
+            extRow("smoothAnimations", "BETTERCORD_SMOOTHANIMATIONS", "Animation Speed & Smoothness", "Scale Discord's UI transition speeds from instant to snappy or silky smooth.", 12323, "SpeedometerIcon", "#22c55e"),
+            extRow("reduceAnimations", "BETTERCORD_REDUCEANIMATIONS", "Reduce chat animations", "Disables heavy super reaction burst animations and custom typing animations.", 12323, "SpeedometerIcon", "#22c55e"),
+            features.hideUpsells && Switch ? switchRow(Switch, "hideUpsells", "Hide Nitro & Shop Upsells", "Removes Nitro popups, Shop banners, and profile upsell cards.", extIcon(18032, "SparklesIcon", "#22c55e", !!settings.hideUpsells)) : null,
+            extRow("hideCosmetics", "BETTERCORD_HIDECOSMETICS", "Hide Profile Cosmetics", "Hide avatar frames, profile effects, nameplates, and server tags.", 6984, "EyeSlashIcon", "#22c55e"),
+            extRow("cleanComposer", "BETTERCORD_CLEANCOMPOSER", "Clean Chat Input Bar", "Hide Gift Nitro, Apps, or Voice Message buttons in chat.", 11534, "KeyboardIcon", "#22c55e"),
+            extRow("hideAnything", "BETTERCORD_HIDEANYTHING", "Remove Anything", "Tap any button in Discord to hide it permanently.", 10653, "XLargeIcon", "#22c55e")
         ].filter(Boolean);
-        const anyThemeAccent = !!((features.customThemes && settings.customThemes) || (features.amoledPreset && settings.amoledPreset) ||
-            (features.customWallpaper && settings.customWallpaper) || (features.materialYou && settings.materialYou) || (features.iconPacks && settings.iconPacks));
+        const anyThemeAccent = extOn > 0;
         return settingsBody(ui, [
             el(ReloadBanner, {key:"reload"}),
-            statusCard("hero", extensionsSummary(), {title:tr("Extensions & Styling Studio"), IconComponent:bcIcon(17444, "PaintPaletteIcon"), accent:anyThemeAccent}),
+            statusCard("hero", tr("{on} of {total} styling extensions active", {on:extOn, total:extKeys.length}) + " \u00b7 " + extensionsSummary(), {title:tr("Extensions & Styling Studio"), IconComponent:bcIcon(17445, "PaintPaletteIcon"), accent:anyThemeAccent}),
             themesRows.length ? el(Group, {key:"themes", title:tr("Themes & Colors")}, themesRows) : null,
             iconsRows.length ? el(Group, {key:"icons", title:tr("Icons & App Branding")}, iconsRows) : null,
             typeRows.length ? el(Group, {key:"type", title:tr("Typography & Emojis")}, typeRows) : null,
@@ -284,8 +336,8 @@
         const rows = Row ? HYPESQUAD_HOUSES.map(([id, , color]) => el(Row, {key:id, label:houseName(id), icon:dot(color), disabled:!on || hype.busy,
             trailing:id === current ? el(Check, {size:"md"}) : undefined, onPress:() => { if (id !== current) { haptic("SELECTION"); hypeSquadJoin(id); } }})) : [];
         const groups = [
-            on ? null : offCard("status", bcIcon(14745, "HomeIcon"), "hypeSquad"),
-            statusCard("now", house ? tr("You're in {house}.", {house:houseName(house[0])}) : "You're not in a HypeSquad house.", {IconComponent:bcIcon(14745, "HomeIcon")}),
+            on ? null : offCard("status", bcIcon(14746, "HomeIcon"), "hypeSquad"),
+            statusCard("now", house ? tr("You're in {house}.", {house:houseName(house[0])}) : "You're not in a HypeSquad house.", {IconComponent:bcIcon(14746, "HomeIcon")}),
             el(Group, {key:"houses", title:tr("Pick a house")}, rows),
             current ? el(Group, {key:"leave"}, actionRow(ui, "leave", "Leave HypeSquad", "You keep your account. Only the house badge goes.",
                 () => confirmAction("Leave HypeSquad?", "Your house badge is removed from your profile.", "Leave", () => hypeSquadJoin(0)), !on || hype.busy, true, rowIcon(6941, "XSmallIcon"))) : null,
@@ -296,6 +348,7 @@
     // object whose valueOf answers with the current choice makes that comparison live, with no restart.
     function customIdleValue(value) { const n = Math.round(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(720, n)) : CUSTOM_IDLE_DEFAULT; }
     function customIdleMillis() {
+        if (enabled("alwaysOnline")) { patchHit("alwaysOnline"); return Infinity; }
         if (!enabled("customIdle")) return CUSTOM_IDLE_DEFAULT * 60000;
         patchHit("customIdle");
         const minutes = customIdleValue(settings.customIdleMinutes);
@@ -310,7 +363,7 @@
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("customIdle"), minutes = customIdleValue(settings.customIdleMinutes), Icon = bcIcon(15987, "UserClockIcon");
+        const on = enabled("customIdle"), minutes = customIdleValue(settings.customIdleMinutes), Icon = bcIcon(15988, "UserClockIcon");
         const text = n => n === 0 ? tr("Never") : n >= 60 && n % 60 === 0 ? tr("{n} h", {n:n / 60}) : tr("{n} min", {n});
         const groups = [
             on ? null : offCard("status", Icon, "customIdle"),
@@ -348,7 +401,7 @@
         const guild = pauseInvitesGuild(guildId);
         if (!guild || !pauseInvitesAllowed(guild)) return items;
         const paused = pauseInvitesPaused(guild);
-        return items.concat([{IconComponent:paused ? bcIcon(17256, "UndoIcon") : bcIcon(8931, "PauseIcon"), label:tr(paused ? "Resume invites" : "Pause invites"),
+        return items.concat([{IconComponent:paused ? bcIcon(17257, "UndoIcon") : bcIcon(8931, "PauseIcon"), label:tr(paused ? "Resume invites" : "Pause invites"),
             action:() => pauseInvitesSet(guildId, !paused)}]);
     }
     // Pausing adds INVITES_DISABLED. Resuming removes it and also ends a timed pause from Discord's own menu, so one tap
@@ -405,7 +458,7 @@
         const on = enabled("fastDeleteChannels"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
             riskCard("risk", "Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone."),
-            on ? null : offCard("status", bcIcon(20587, "ChannelListIcon"), "fastDeleteChannels"),
+            on ? null : offCard("status", bcIcon(20588, "ChannelListIcon"), "fastDeleteChannels"),
             el(Group, {key:"opts", title:tr("Delete faster")},
                 switchRow(Switch, "fastDeleteChannelsConfirm", "Skip the confirmation", "Channel settings deletes right away, without asking first.", rowIcon(6980, "CircleXIcon")),
                 switchRow(Switch, "fastDeleteChannelsMenu", "Delete from the channel menu", "Hold a channel to delete it from its menu. Needs Manage Channels.", rowIcon(5978, "TrashIcon"))),
@@ -457,13 +510,13 @@
     // What the viewer shows: the kind (its name and icon), a title, the id, and the JSON text. null when Discord has nothing.
     function rawKind(channel) {
         const type = channel && channel.type;
-        if (type === 1) return {label:tr("Direct message"), icon:[12435, "UserIcon"]};
+        if (type === 1) return {label:tr("Direct message"), icon:[12436, "UserIcon"]};
         if (type === 3) return {label:tr("Group DM"), icon:[6814, "GroupIcon"]};
         if (type === 10 || type === 11 || type === 12) {
             const parent = serverCall(serverStore(5093), "getChannel", channel.parent_id);
             return parent && (parent.type === 15 || parent.type === 16) ? {label:tr("Forum post"), icon:[6813, "ForumIcon"]} : {label:tr("Thread"), icon:[6798, "ThreadIcon"]};
         }
-        return type === 15 || type === 16 ? {label:tr("Channel"), icon:[6813, "ForumIcon"]} : {label:tr("Channel"), icon:[17967, "HashmarkIcon"]};
+        return type === 15 || type === 16 ? {label:tr("Channel"), icon:[6813, "ForumIcon"]} : {label:tr("Channel"), icon:[17968, "HashmarkIcon"]};
     }
     // A role's own color as #rrggbb (roles with no color are 0), so its badge in the viewer can wear it.
     function rawColor(role) {
@@ -499,7 +552,7 @@
             // In a server, what the server holds about them (nickname, roles, join date) follows the person's own data.
             const member = spec.guildId ? serverCall(serverStore(5156), "getMember", spec.guildId, spec.id) : null;
             if (member && data && typeof data === "object") data.member = rawValue(member, ctx, 1);
-            kind = {label:tr("User"), icon:[12435, "UserIcon"]};
+            kind = {label:tr("User"), icon:[12436, "UserIcon"]};
             title = user.globalName || user.username || "";
         } else if (spec.kind === "role") {
             const role = (spec.guildId ? serverCall(serverStore(5150), "getRole", spec.guildId, spec.id) : null) || spec.role;
@@ -518,8 +571,8 @@
         pad:{paddingHorizontal:14, paddingVertical:12}, code:{fontFamily:"monospace", fontSize:12, lineHeight:18, color:"#dbdee1"},
         empty:{fontSize:14, color:"#949ba4"}, badge:{width:44, height:44, borderRadius:22, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f229"}, badgeIcon:{color:"#94a8ff"}};
     function useViewRawStyles() {
-        return useThemed("viewRaw", c => ({card:Object.assign({}, VIEW_RAW_DARK.card, {backgroundColor:c.BACKGROUND_BASE_LOWER, borderColor:c.BORDER_SUBTLE}),
-            pad:VIEW_RAW_DARK.pad, code:Object.assign({}, VIEW_RAW_DARK.code, {color:c.TEXT_DEFAULT}), empty:Object.assign({}, VIEW_RAW_DARK.empty, {color:c.TEXT_MUTED}),
+        return useThemed("viewRaw", c => ({card:cloneRecord(VIEW_RAW_DARK.card, {backgroundColor:c.BACKGROUND_BASE_LOWER, borderColor:c.BORDER_SUBTLE}),
+            pad:VIEW_RAW_DARK.pad, code:cloneRecord(VIEW_RAW_DARK.code, {color:c.TEXT_DEFAULT}), empty:cloneRecord(VIEW_RAW_DARK.empty, {color:c.TEXT_MUTED}),
             badge:VIEW_RAW_DARK.badge, badgeIcon:{color:c.TEXT_BRAND || VIEW_RAW_DARK.badgeIcon.color}}), VIEW_RAW_DARK);
     }
     function ViewRawSheet(props) {
@@ -615,7 +668,7 @@
             const danger = Array.isArray(last) && last.some(entry => entry && (entry.variant === "destructive" || entry.variant === "danger"));
             const grouped = items.some(Array.isArray);
             const next = !grouped ? items.concat([item]) : danger ? items.slice(0, -1).concat([[item], last]) : items.concat([[item]]);
-            return Object.assign({}, nodeProps, {items:next});
+            return cloneRecord(nodeProps, {items:next});
         }, 0);
     }
     // Roles: a role on a profile opens its own little menu when you hold it (Copy ID), drawn by showSimpleActionSheet (7167).
@@ -636,15 +689,16 @@
         }
         const props = node.props;
         if (!props) return node;
-        if (typeof node.type === "function" && match(props)) return React.createElement(viewRawType(node.type, make), Object.assign({}, props, {key:node.key}));
+        if (typeof node.type === "function" && !isClassComponent(node.type) && match(props)) return React.createElement(viewRawType(node.type, make), cloneRecord(props, {key:node.key}));
         const children = props.children;
         if (children == null || typeof children !== "object") return node;
         const next = viewRawSwap(children, match, make, depth + 1);
         return next === children ? node : React.cloneElement(node, {children:next});
     }
     function viewRawRoleItem(type) {
+        if (isClassComponent(type)) return type;
         return function ViewRawRoleItem(props) {
-            const out = type(props), role = props && props.role;
+            const out = isClassComponent(type) ? React.createElement(type, props) : type(props), role = props && props.role;
             if (!out || !role || typeof role !== "object") return out;
             const openRaw = function () {
                 haptic("IMPACT_LIGHT");
@@ -656,8 +710,8 @@
                 if (done || !("onLongPress" in nodeProps) || !("onPress" in nodeProps)) return nodeProps;
                 done = true;
                 const press = nodeProps.onLongPress;
-                if (typeof press !== "function") return Object.assign({}, nodeProps, {onLongPress:openRaw});
-                return Object.assign({}, nodeProps, {onLongPress:function () {
+                if (typeof press !== "function") return cloneRecord(nodeProps, {onLongPress:openRaw});
+                return cloneRecord(nodeProps, {onLongPress:function () {
                     viewRawRole = {guildId:props.guildId, role};
                     try { return press.apply(this, arguments); } finally { viewRawRole = null; }
                 }});
@@ -676,7 +730,9 @@
         };
     }
     function viewRawRoleList(type) {
+        if (isClassComponent(type)) return type;
         return function ViewRawRoleList(props) {
+            if (isClassComponent(type)) return React.createElement(type, props);
             return viewRawSwap(type(props), p => !!p.role && typeof p.role === "object" && typeof p.role.id === "string" && "guildId" in p, viewRawRoleItem, 0);
         };
     }
@@ -692,7 +748,7 @@
         const id = String(ctx.role.id), guildId = ctx.guildId ? String(ctx.guildId) : "";
         const option = {label:tr("View raw data"), icon:params.options.some(o => o && o.icon) ? bcIcon(10984, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role:ctx.role}), 60)};
         const next = Array.from(args);
-        next[0] = Object.assign({}, params, {options:params.options.concat([option])});
+        next[0] = cloneRecord(params, {options:params.options.concat([option])});
         return orig.apply(self, next);
     }
     const VIEW_RAW_SAMPLE = "{\n  \"id\": \"1234567890123456789\",\n  \"type\": 0,\n  \"content\": \"Hello!\",\n  \"author\": {\n    \"username\": \"sam\",\n    \"globalName\": \"Sam\"\n  }\n}";
@@ -708,12 +764,12 @@
                 el(RN.View, {style:s.pad}, el(RN.Text, {style:s.code}, VIEW_RAW_SAMPLE))),
             el(Group, {key:"where", title:tr("Where to show it")},
                 switchRow(Switch, "viewRawMessages", "Messages", "In the menu when you hold a message.", rowIcon(6796, "ChatIcon")),
-                switchRow(Switch, "viewRawChannels", "Channels", "In the menu for channels, threads, forum posts and DMs.", rowIcon(20587, "ChannelListIcon")),
+                switchRow(Switch, "viewRawChannels", "Channels", "In the menu for channels, threads, forum posts and DMs.", rowIcon(20588, "ChannelListIcon")),
                 switchRow(Switch, "viewRawServers", "Servers", "In the menu when you hold a server's icon.", rowIcon(10799, "ServerIcon")),
-                switchRow(Switch, "viewRawPeople", "People", "In the \u22ef menu on a profile.", rowIcon(12435, "UserIcon")),
+                switchRow(Switch, "viewRawPeople", "People", "In the \u22ef menu on a profile.", rowIcon(12436, "UserIcon")),
                 switchRow(Switch, "viewRawRoles", "Roles", "In the menu when you hold a role on a profile.", rowIcon(9235, "ShieldUserIcon"))),
             el(Group, {key:"viewer", title:tr("Viewer")},
-                switchRow(Switch, "viewRawHideContact", "Leave out email and phone", "Hides them from a person's raw data. Yours too.", rowIcon(14678, "ShieldLockIcon")),
+                switchRow(Switch, "viewRawHideContact", "Leave out email and phone", "Hides them from a person's raw data. Yours too.", rowIcon(14679, "ShieldLockIcon")),
                 switchRow(Switch, "viewRawWrap", "Wrap lines", "Long lines wrap instead of scrolling sideways.", rowIcon(6805, "TextIcon")))];
         return settingsBody(ui, groups);
     }
@@ -838,7 +894,7 @@
         platformSpoof.applied = platformSpoofSignature();
         if (!enabled("platformSpoof") || !result || typeof result !== "object" || !result.properties || typeof result.properties !== "object") return result;
         patchHit("platformSpoof");
-        return Object.assign({}, result, {properties:platformSpoofCurrentProps(result.properties)});
+        return cloneRecord(result, {properties:platformSpoofCurrentProps(result.properties)});
     }
     function platformSpoofHook(exports) {
         const socket = exports && exports.socket;
@@ -898,13 +954,13 @@
             if (sup && typeof sup.extendSuperProperties === "function") sup.extendSuperProperties({});
         } catch (_) { void _; }
         try {
-            const mgr = platformSpoof.apiCfg || inspectedExport(21038, "default");
+            const mgr = platformSpoof.apiCfg || inspectedExport(21039, "default");
             if (mgr && mgr.actions && typeof mgr.actions.handleUpdate === "function") mgr.actions.handleUpdate();
         } catch (_) { void _; }
     }
     function platformSpoofApplyLive(manual) {
         platformSpoofSyncRest();
-        const sock = platformSpoof.socket || inspectedExport(15582, "socket");
+        const sock = platformSpoof.socket || inspectedExport(15583, "socket");
         let resetOk = false;
         if (sock) {
             try {
@@ -1013,7 +1069,7 @@
         }, [playing]);
         const seek = delta => { haptic("SELECTION"); setState(st => ({at:Math.max(0, Math.min(MEDIA_PREVIEW_MS - 500, st.at + delta)), playing:st.playing})); };
         const toggle = () => { haptic("SELECTION"); setState(st => ({at:st.at, playing:!st.playing})); };
-        const Play = bcIcon(7966, "PlayIcon"), Pause = bcIcon(8931, "PauseIcon"), Skip = bcIcon(11006, "RetryIcon"), Phones = bcIcon(13560, "HeadphonesIcon");
+        const Play = bcIcon(7966, "PlayIcon"), Pause = bcIcon(8931, "PauseIcon"), Skip = bcIcon(11006, "RetryIcon"), Phones = bcIcon(13561, "HeadphonesIcon");
         const width = (Math.max(0, Math.min(1, state.at / MEDIA_PREVIEW_MS)) * 100).toFixed(1) + "%";
         const caption = text => el(RN.Text, {style:[s.muted, {fontSize:12, fontWeight:"700", letterSpacing:0.3}]}, text);
         const skipButton = (key, forward, big, color, live) => el(Press, {key, disabled:!live, onPress:() => seek((forward ? 1 : -1) * skip * 1000),
@@ -1074,7 +1130,7 @@
             !on ? offCard("status", Icon, "backgroundMedia") : !any ? statusCard("status", "Turn on at least one option below.", {title:tr("Nothing keeps playing"), IconComponent:Icon}) : null,
             el(BackgroundMediaPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("When you leave Discord")},
-                switchRow(Switch, "backgroundMediaAudio", "Voice messages and audio", "Keep playing in the background, with controls in your notifications and on the lock screen.", rowIcon(13560, "HeadphonesIcon")),
+                switchRow(Switch, "backgroundMediaAudio", "Voice messages and audio", "Keep playing in the background, with controls in your notifications and on the lock screen.", rowIcon(13561, "HeadphonesIcon")),
                 switchRow(Switch, "backgroundMediaVideo", "Videos", "Pop out into a small window over other apps, or keep playing audio-only.", rowIcon(10963, "VideoIcon"))),
             settings.backgroundMediaVideo ? el(RN.View, {key:"vmode", style:{gap:10}},
                 groupTitle("vmodeTitle", "Background video mode"),
@@ -1122,7 +1178,7 @@
                 ["s24", "Samsung Galaxy S24", "Android 15 / SM-S921B in Settings > Devices", rowIcon(5963, "UserPlatformIcon")],
                 ["pixel", "Google Pixel 9 Pro", "Android 15 / Pixel 9 Pro in Settings > Devices", rowIcon(5963, "UserPlatformIcon")],
                 ["ios", "Apple iPhone 16 Pro", "iOS 18.3 / Discord iOS (iPhone17,1)", rowIcon(5963, "UserPlatformIcon")],
-                ["custom", "Custom JSON Override", "Merge raw JSON fields below (os, browser, device, client_build_number)", rowIcon(17763, "WrenchIcon")]]),
+                ["custom", "Custom JSON Override", "Merge raw JSON fields below (os, browser, device, client_build_number)", rowIcon(17764, "WrenchIcon")]]),
             el(Group, {key:"custom-json", title:tr("Custom JSON Overrides")},
                 TextInput ? el(RN.View, {style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
                     el(TextInput, {value:jsonDraft, onChangeText:setJsonDraft, multiline:true, editable:on,
@@ -1166,7 +1222,7 @@
             };
             mentionTaps.set(orig, wrapped);
         }
-        return Object.assign({}, props, {onSelectionOrTextChange:wrapped});
+        return cloneRecord(props, {onSelectionOrTextChange:wrapped});
     }
     function mentionTapCheck(state, e) {
         if (!e || typeof e.text !== "string") return;
@@ -1245,7 +1301,7 @@
             return el(Svg, {width:size, height:size, viewBox:"0 0 24 24", fill:"none"}, lines.map(d =>
                 el(Path, {key:d, d, stroke:color, strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round", fill:"none"})));
         }
-        return el(bcIcon(17142, "FullscreenEnterIcon"), {size:"sm", color});
+        return el(bcIcon(17143, "FullscreenEnterIcon"), {size:"sm", color});
     }
     // Worklets are plain functions that carry __closure, __workletHash and __initData; on the UI thread Reanimated rebuilds
     // them from __initData.code (release builds carry only the code) and binds this to the closure. The JS body does the
@@ -1261,7 +1317,9 @@
                 if (settings.debugLog) {
                     const mk = mc ? Object.keys(mc).join(",") : "none";
                     const tk = tc ? Object.keys(tc).join(",") : "none";
-                    bcWarnOnce("expandBar.worklets", "expand message bar: worklet shape changed (max=[" + mk + "], timing=[" + tk + "])");
+                    const numeric = /^[0-9,]+$/.test(mk) && /^[0-9,]+$/.test(tk);
+                    if (numeric) dlog("I", "expandBar.worklets", "expand message bar: using stock (compiled worklet format on RN 0.86)");
+                    else bcWarnOnce("expandBar.worklets", "expand message bar: worklet shape changed (max=[" + mk + "], timing=[" + tk + "])");
                 }
                 return exports;
             }
@@ -1444,7 +1502,7 @@
             if (added || !("onStartShouldSetResponder" in props) || !("onResponderRelease" in props) || !("accessibilityElementsHidden" in props) || props.collapsable !== false) return props;
             added = true;
             const kids = Array.isArray(props.children) ? props.children : props.children == null ? [] : [props.children];
-            return Object.assign({}, props, {children:kids.concat([el(ExpandBarButton, {key:"bettercord-expand-button"})])});
+            return cloneRecord(props, {children:kids.concat([el(ExpandBarButton, {key:"bettercord-expand-button"})])});
         }, 0, () => added);
         expandBar.pill = added;
         if (!added && settings.debugLog) dlog("W", "hooks", "expand message bar: the bar's box wasn't found, so the button goes beside the text");
@@ -1511,7 +1569,7 @@
         if (!React || !RN) return null;
         const on = enabled("expandBar"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            !on ? offCard("status", bcIcon(17142, "FullscreenEnterIcon"), "expandBar") : null,
+            !on ? offCard("status", bcIcon(17143, "FullscreenEnterIcon"), "expandBar") : null,
             el(ExpandBarPreview, {key:"preview", on}),
             el(Group, {key:"options", title:tr("Collapse")},
                 switchRow(Switch, "expandBarSending", "Collapse after sending", "The message bar closes again when you send your message.", rowIcon(5969, "SendMessageIcon")),
@@ -1525,7 +1583,7 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("fullImages"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = bcIcon(13563, "ImagesIcon");
+        const Icon = bcIcon(13564, "ImagesIcon");
         const where = !!(settings.fullImagesChat || settings.fullImagesViewer || settings.fullImagesAvatars);
         const groups = [
             // On, the switches below already say what loads in full; the card only speaks up when none of them is on.
@@ -1533,7 +1591,7 @@
                 title:tr("Nothing loads in full"), body:tr("Turn on at least one option below.")}),
             el(Group, {key:"where", title:tr("Load in full")},
                 switchRow(Switch, "fullImagesChat", "In chat", "Pictures in messages, as soon as they appear.", rowIcon(6796, "ChatIcon")),
-                switchRow(Switch, "fullImagesViewer", "When opened", "Pictures you tap to view full screen.", rowIcon(17142, "FullscreenEnterIcon")),
+                switchRow(Switch, "fullImagesViewer", "When opened", "Pictures you tap to view full screen.", rowIcon(17143, "FullscreenEnterIcon")),
                 switchRow(Switch, "fullImagesAvatars", "Profile pictures and banners", "Sharp at any size, instead of Discord's small copy.", rowIcon(10686, "UserCircleIcon"))),
             el(Group, {key:"data", title:tr("Mobile data")},
                 switchRow(Switch, "fullImagesGifs", "GIFs and animated pictures", "Loads the whole GIF instead of Discord's lighter copy. Can use a lot of data.", rowIcon(11219, "GifIcon"))),
@@ -1547,7 +1605,7 @@
     function CleanChannelsPreview(props) {
         useSettings("cleanChannels");
         const s = useChatPreviewStyles(), k = usePreviewChrome(), on = !!props.on;
-        const Hash = bcIcon(17967, "HashmarkIcon"), Speaker = bcIcon(13560, "HeadphonesIcon"), Down = bcIcon(12955, "ChevronSmallDownIcon");
+        const Hash = bcIcon(17968, "HashmarkIcon"), Speaker = bcIcon(13561, "HeadphonesIcon"), Down = bcIcon(12956, "ChevronSmallDownIcon");
         const opts = {emoji:settings.cleanChannelsEmoji, symbols:settings.cleanChannelsSymbols, fonts:settings.cleanChannelsFonts};
         const anything = opts.emoji || opts.symbols || opts.fonts;
         const show = ([type, name]) => {
@@ -1590,10 +1648,10 @@
             el(CleanChannelsPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("Remove from names")},
                 switchRow(Switch, "cleanChannelsEmoji", "Emoji", "\ud83c\udfab, \ud83d\udee0\ufe0f, \ud83c\udf89 and flags, wherever they are in the name.", rowIcon(9528, "ReactionIcon")),
-                switchRow(Switch, "cleanChannelsSymbols", "Symbols and dividers", "\u2503, \u30fb, \u2726, \u300c\u300d and the bars around category names.", rowIcon(12239, "SlashBoxIcon")),
-                switchRow(Switch, "cleanChannelsFonts", "Fancy letters", "Turns \ud835\udc02\ud835\udc0e\ud835\udc0c\ud835\udc0c\ud835\udc14\ud835\udc0d\ud835\udc08\ud835\udc13\ud835\udc18 and \ud835\udcf0\ud835\udcee\ud835\udcf7\ud835\udcee\ud835\udcfb\ud835\udcea\ud835\udcf5 into plain letters.", rowIcon(17867, "LettersIcon"))),
+                switchRow(Switch, "cleanChannelsSymbols", "Symbols and dividers", "\u2503, \u30fb, \u2726, \u300c\u300d and the bars around category names.", rowIcon(12240, "SlashBoxIcon")),
+                switchRow(Switch, "cleanChannelsFonts", "Fancy letters", "Turns \ud835\udc02\ud835\udc0e\ud835\udc0c\ud835\udc0c\ud835\udc14\ud835\udc0d\ud835\udc08\ud835\udc13\ud835\udc18 and \ud835\udcf0\ud835\udcee\ud835\udcf7\ud835\udcee\ud835\udcfb\ud835\udcea\ud835\udcf5 into plain letters.", rowIcon(17868, "LettersIcon"))),
             el(Group, {key:"spaces", title:tr("Text channels")},
-                switchRow(Switch, "cleanChannelsSpaces", "Spaces instead of dashes", "Shows \"general chat\" instead of \"general-chat\".", rowIcon(17967, "HashmarkIcon"))),
+                switchRow(Switch, "cleanChannelsSpaces", "Spaces instead of dashes", "Shows \"general chat\" instead of \"general-chat\".", rowIcon(17968, "HashmarkIcon"))),
             footnote("note", "Only how names look changes: links, mentions and search still use the real name. A name with nothing else in it is left as it is.")
         ];
         return settingsBody(ui, groups);
@@ -2178,7 +2236,7 @@
             });
             added = true;
             const index = delIndex + 1;
-            return Object.assign({}, nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
+            return cloneRecord(nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
         }, 0, () => added);
         if (added) return withUnderDelete;
         // Fallback (e.g. a cached deleted message whose sheet has no Delete Message row): place at the end of the sheet's action rows, like Translate.
@@ -2201,7 +2259,7 @@
                 onPress
             });
             const index = nodeProps.children.indexOf(template) + 1;
-            return Object.assign({}, nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
+            return cloneRecord(nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
         }, 0, () => added);
     }
     // The selection bar takes the composer's own slot while you select (like Telegram or Discord on desktop): typing is
@@ -2225,18 +2283,18 @@
     };
     function useBulkBarStyles() {
         return useThemed("bulkDeleteBar", c => ({
-            wrap:Object.assign({}, BULK_BAR_DARK.wrap, {backgroundColor:c.CHANNEL_BACKGROUND_DEFAULT || c.BACKGROUND_BASE_LOWER}),
-            bar:Object.assign({}, BULK_BAR_DARK.bar, {backgroundColor:c.BACKGROUND_SURFACE_HIGHEST || c.BACKGROUND_FLOATING || c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_BASE_LOW, borderColor:c.BORDER_SUBTLE}),
-            badge:Object.assign({}, BULK_BAR_DARK.badge, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            badgeMuted:Object.assign({}, BULK_BAR_DARK.badgeMuted, {backgroundColor:c.BACKGROUND_MOD_STRONG || "#4e505880"}),
+            wrap:cloneRecord(BULK_BAR_DARK.wrap, {backgroundColor:c.CHANNEL_BACKGROUND_DEFAULT || c.BACKGROUND_BASE_LOWER}),
+            bar:cloneRecord(BULK_BAR_DARK.bar, {backgroundColor:c.BACKGROUND_SURFACE_HIGHEST || c.BACKGROUND_FLOATING || c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_BASE_LOW, borderColor:c.BORDER_SUBTLE}),
+            badge:cloneRecord(BULK_BAR_DARK.badge, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
+            badgeMuted:cloneRecord(BULK_BAR_DARK.badgeMuted, {backgroundColor:c.BACKGROUND_MOD_STRONG || "#4e505880"}),
             badgeText:BULK_BAR_DARK.badgeText,
-            title:Object.assign({}, BULK_BAR_DARK.title, {color:c.TEXT_STRONG}),
-            link:Object.assign({}, BULK_BAR_DARK.link, {color:c.TEXT_LINK || "#00a8fc"}),
-            pillText:Object.assign({}, BULK_BAR_DARK.pillText, {color:c.TEXT_DEFAULT}),
-            del:Object.assign({}, BULK_BAR_DARK.del, {backgroundColor:c.STATUS_DANGER || "#f23f43"}),
+            title:cloneRecord(BULK_BAR_DARK.title, {color:c.TEXT_STRONG}),
+            link:cloneRecord(BULK_BAR_DARK.link, {color:c.TEXT_LINK || "#00a8fc"}),
+            pillText:cloneRecord(BULK_BAR_DARK.pillText, {color:c.TEXT_DEFAULT}),
+            del:cloneRecord(BULK_BAR_DARK.del, {backgroundColor:c.STATUS_DANGER || "#f23f43"}),
             delDisabled:BULK_BAR_DARK.delDisabled,
             delText:BULK_BAR_DARK.delText,
-            close:Object.assign({}, BULK_BAR_DARK.close, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})
+            close:cloneRecord(BULK_BAR_DARK.close, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})
         }), BULK_BAR_DARK);
     }
     function BulkDeleteBar(props) {
@@ -2246,7 +2304,7 @@
         const s = useBulkBarStyles();
         // The composer's measured height (the same store JumpToPresentButton reads): the bar fills exactly that slot.
         // (inspectedExport needs a key; this reads the whole module, in case it loaded before Bettercord could keep it.)
-        if (!chatHeight && typeof global.__r === "function") try { chatHeight = global.__r(9944) || null; } catch (_) { void _; }
+        if (!chatHeight) try { chatHeight = safeRequire(9944) || null; } catch (_) { void _; }
         const heightMod = chatHeight;
         let inputHeight = 0;
         try {
@@ -2387,7 +2445,7 @@
         // DCDChatList's native GestureDetector on Android and receives touches directly instead of passing through to chat.
         const bar = el(BulkDeleteBar, {key:"bettercord-bulk-bar", channelId:props.channelId});
         const children = Array.isArray(props.children) ? props.children.concat([bar]) : [props.children, bar];
-        return Object.assign({}, props, {children});
+        return cloneRecord(props, {children});
     }
     function bulkDeleteChatFooter(orig, self, args) {
         const props = args[0];
@@ -2559,7 +2617,7 @@
         try {
             const auth = forceNotifyState.authStore || inspectedExport(502, "default");
             const curHash = auth && typeof auth.getAuthSessionIdHash === "function" ? String(auth.getAuthSessionIdHash() || "") : "";
-            const asStore = forceNotifyState.authSessionsStore || inspectedExport(16849, "default");
+            const asStore = forceNotifyState.authSessionsStore || inspectedExport(16850, "default");
             const list = asStore && typeof asStore.getSessions === "function" ? asStore.getSessions() : null;
             if (Array.isArray(list)) {
                 for (let i = 0; i < list.length; i++) {
@@ -2593,7 +2651,7 @@
     function forceNotifyScanDevices() {
         forceNotifyState.loading = true;
         notify("forceMobileNotifications");
-        const act = forceNotifyState.authActions || inspectedExport(17047);
+        const act = forceNotifyState.authActions || inspectedExport(17048);
         const done = () => { forceNotifyState.loading = false; forceNotifyReadDevices(); notify("forceMobileNotifications"); };
         try {
             if (act && typeof act.fetchAuthSessions === "function") {
@@ -2692,7 +2750,9 @@
                 if (!forceNotifyShouldFireThisDevice()) return;
                 const nowMs = Date.now();
                 const prevMs = forceNotifyState.lastChannelMs.get(cid) || 0;
-                if (cid && nowMs - prevMs < 1500) return;
+                const isDirectPing = !!(me && me.id && ((Array.isArray(msg.mentions) && msg.mentions.some(u => u && String(u.id || u) === String(me.id))) ||
+                    (msg.referenced_message && msg.referenced_message.author && String(msg.referenced_message.author.id) === String(me.id))));
+                if (cid && !isDirectPing && nowMs - prevMs < 3000) return;
                 if (forceNotifyState.lastChannelMs.size > 200) forceNotifyState.lastChannelMs.clear();
                 if (cid) forceNotifyState.lastChannelMs.set(cid, nowMs);
                 const cs = channelStore || inspectedExport(5093, "default");
@@ -2712,8 +2772,20 @@
                 if (features.quietHours && enabled("quietHours") && quietHoursActive()) return;
                 if (!forceNotifyShouldFireThisDevice()) return;
                 const cid = String(ev.channelId || "");
+                let callerLabel = tr("Someone is calling you");
+                try {
+                    const cs = channelStore || inspectedExport(5093, "default");
+                    const ch = cid && cs && typeof cs.getChannel === "function" ? cs.getChannel(cid) : null;
+                    if (ch && ch.name) {
+                        callerLabel = tr("Incoming call in {name}", {name:ch.name});
+                    } else if (ch && Array.isArray(ch.recipients) && ch.recipients.length === 1 && userStore && typeof userStore.getUser === "function") {
+                        const u = userStore.getUser(String(ch.recipients[0]));
+                        const nm = u && (u.globalName || u.global_name || u.username);
+                        if (nm) callerLabel = tr("{name} is calling you", {name:nm});
+                    }
+                } catch (_) { void _; }
                 const link = cid ? "https://discord.com/channels/@me/" + cid : "";
-                diagCall("notify:post", JSON.stringify({kind:"call", title:tr("Incoming Call"), subText:tr("Discord Voice / DM"), body:tr("Someone is calling you"), tag:"bc-call-" + cid, deepLink:link})).catch(() => {});
+                diagCall("notify:post", JSON.stringify({kind:"call", title:tr("Incoming Call"), subText:tr("Discord Voice / DM"), body:callerLabel, tag:"bc-call-" + cid, deepLink:link})).catch(() => {});
                 patchHit("forceMobileNotifications");
             });
         } catch (e) { dlog("W", "forceMobileNotifications", e); }
@@ -2742,7 +2814,7 @@
     function aiReplySaveKeyFor(provider, rawKey) {
         const p = provider || settings.aiReplyProvider || "nano";
         const clean = String(rawKey || "").trim().slice(0, 256);
-        const nextMap = Object.assign({}, aiReplyKeyMapObj());
+        const nextMap = cloneRecord(aiReplyKeyMapObj(), {});
         if (clean) nextMap[p] = clean;
         else delete nextMap[p];
         setSetting("aiReplyApiKeyMap", JSON.stringify(nextMap));
@@ -2781,6 +2853,7 @@
         return !has;
     }
     // Opt-in 100% local typing-style analyzer (redacted from backups/logs).
+    const aiReplySpeakerReCache = new Map();
     function aiReplyScrubSample(raw) {
         return String(raw || "")
             .replace(/https?:\/\/\S+/gi, "")
@@ -3047,8 +3120,14 @@
         }
         txt = txt.replace(/^ME\s*(?:\([^)]{1,40}\))?\s*:\s*/i, "");
         if (idInfo && idInfo.myName && idInfo.myName.length >= 2) {
-            const esc = idInfo.myName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            txt = txt.replace(new RegExp("^" + esc + "(?:\\s*\\(ME\\))?\\s*:\\s*", "i"), "");
+            let spRe = aiReplySpeakerReCache.get(idInfo.myName);
+            if (!spRe) {
+                const esc = idInfo.myName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                spRe = new RegExp("^" + esc + "(?:\\s*\\(ME\\))?\\s*:\\s*", "i");
+                if (aiReplySpeakerReCache.size > 16) aiReplySpeakerReCache.clear();
+                aiReplySpeakerReCache.set(idInfo.myName, spRe);
+            }
+            txt = txt.replace(spRe, "");
         }
         return txt.trim();
     }
@@ -3274,7 +3353,7 @@
                 const msg = nanoSt === "available"
                     ? (localCnt > 0 ? tr("Gemini Nano ready · {n} local server(s)", {n:localCnt}) : tr("Gemini Nano ready on-device (offline)"))
                     : tr("Nano: {status} · Local servers: {n}", {status:nanoSt, n:localCnt});
-                reviewToast(ui, msg, bcIcon(18031, "SparklesIcon"));
+                reviewToast(ui, msg, bcIcon(18032, "SparklesIcon"));
             }
             return res;
         }).catch(() => {
@@ -3288,7 +3367,7 @@
         if (aiReplyState.downloading) return Promise.resolve(null);
         aiReplyState.downloading = true;
         notify("aiReply");
-        reviewToast(ui, tr("Starting Gemini Nano model download\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("Starting Gemini Nano model download\u2026"), bcIcon(18032, "SparklesIcon"));
         return diagCall("ai:nanoDownload").then(raw => {
             const res = aiReplyParseDiag(raw);
             aiReplyState.downloading = false;
@@ -3440,7 +3519,7 @@
         const defTemp = settings.aiReplyTemp === "precise" ? 0.2 : settings.aiReplyTemp === "creative" ? 0.8 : 0.5;
         const reqTemp = opts && typeof opts.temperature === "number" ? opts.temperature : defTemp;
         const reqMaxTok = (opts && opts.maxTokens) || Number(settings.aiReplyMaxTokens) || 240;
-        const effOpts = Object.assign({}, opts, {temperature:reqTemp, maxTokens:reqMaxTok, _seq:mySeq});
+        const effOpts = cloneRecord(opts || {}, {temperature:reqTemp, maxTokens:reqMaxTok, _seq:mySeq});
         if (provider === "nano") {
             let timer;
             const timeout = new Promise((_, rej) => { timer = later(() => rej(new Error(tr("Gemini Nano timed out — try shorter context or Test Live Reply"))), 65000, false); });
@@ -3456,7 +3535,7 @@
                     const errText = (res && res.error) || tr("Gemini Nano could not generate a response.");
                     aiReplyState.lastError = String(errText).slice(0, 160);
                     const fb = !(opts && opts.providerOverride) && aiReplyResolveFallback();
-                    if (fb) return aiReplyInvokeEngine(systemPrompt, userPrompt, Object.assign({}, effOpts, {providerOverride:fb.provider, fallbackLocal:fb}));
+                    if (fb) return aiReplyInvokeEngine(systemPrompt, userPrompt, cloneRecord(effOpts, {providerOverride:fb.provider, fallbackLocal:fb}));
                     throw new Error(String(errText).slice(0, 160));
                 }
                 const txt = String(res.text || "").trim();
@@ -3764,13 +3843,13 @@
                 return true;
             } catch (_) { void _; }
         }
-        reviewToast(ui, tr("AI Companion Ready"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("AI Companion Ready"), bcIcon(18032, "SparklesIcon"));
         return false;
     }
     function aiReplyDraftToBox(channelId, targetMsg, toneOverride) {
         const ui = reviewUI();
         if (!enabled("aiReply")) return Promise.resolve(false);
-        if (aiReplyState.busy) { reviewToast(ui, tr("Generating AI draft\u2026"), bcIcon(18031, "SparklesIcon")); return Promise.resolve(false); }
+        if (aiReplyState.busy) { reviewToast(ui, tr("Generating AI draft\u2026"), bcIcon(18032, "SparklesIcon")); return Promise.resolve(false); }
         if (!aiReplyChannelAllowed(channelId)) {
             reviewToast(ui, tr("AI Draft Reply is limited to DMs (change scope in AI settings)"), bcIcon(8104, "WarningIcon"));
             return Promise.resolve(false);
@@ -3785,7 +3864,7 @@
         aiReplyState.busy = true;
         aiReplyState.lastError = "";
         notify("aiReply");
-        reviewToast(ui, tr("Drafting AI reply\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("Drafting AI reply\u2026"), bcIcon(18032, "SparklesIcon"));
         const tone = toneOverride || settings.aiReplyTone || "natural";
         const toneGuide = AI_TONE_INSTRUCTIONS[tone] || "";
         const basePrompt = (settings.aiReplySystemPrompt || "Reply concisely in a natural casual tone matching the conversation.").trim();
@@ -3821,7 +3900,7 @@
     function aiReplySuggest3(channelId, targetMsg) {
         const ui = reviewUI();
         if (!enabled("aiReply") || !channelId) return Promise.resolve(false);
-        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18031, "SparklesIcon")); return Promise.resolve(false); }
+        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18032, "SparklesIcon")); return Promise.resolve(false); }
         if (!aiReplyChannelAllowed(channelId)) {
             reviewToast(ui, tr("AI Draft Reply is limited to DMs (change scope in AI settings)"), bcIcon(8104, "WarningIcon"));
             return Promise.resolve(false);
@@ -3833,7 +3912,7 @@
         aiReplyState.busy = true;
         aiReplyState.lastError = "";
         notify("aiReply");
-        reviewToast(ui, tr("Generating 3 reply ideas\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("Generating 3 reply ideas\u2026"), bcIcon(18032, "SparklesIcon"));
         const idGuide = aiReplyIdentityGuide(pkt.identity, {mode:"draft", targetIsMe:pkt.targetIsMe});
         const sysPrompt = ["Write exactly 3 short, distinct natural reply options numbered 1., 2., 3. on separate lines (relaxed, direct, playful). Return only the 3 lines.", idGuide, aiReplyStyleGuide(), aiReplyLanguageGuide()].filter(Boolean).join(" ");
         return aiReplyInvokeEngine(sysPrompt, pkt.text, {maxTokens:280, temperature:0.7}).then(res => {
@@ -3845,7 +3924,7 @@
             if (picks.length > 1) {
                 const opts = picks.map((pTxt, idx) => ({
                     label:(idx + 1) + ". " + pTxt,
-                    IconComponent:bcIcon(18031, "SparklesIcon"),
+                    IconComponent:bcIcon(18032, "SparklesIcon"),
                     onPress:() => {
                         hide();
                         aiReplySavePrev(channelId);
@@ -3854,7 +3933,7 @@
                             reviewToast(ui, tr("AI draft ready — review before sending"), bcIcon(7683, "CircleCheckIcon"));
                         }
                     }
-                })).concat([{label:tr("Regenerate 3 ideas"), IconComponent:bcIcon(13156, "ArrowsUpDownIcon"), onPress:() => { hide(); aiReplySuggest3(channelId, targetMsg); }}]);
+                })).concat([{label:tr("Regenerate 3 ideas"), IconComponent:bcIcon(13157, "ArrowsUpDownIcon"), onPress:() => { hide(); aiReplySuggest3(channelId, targetMsg); }}]);
                 if (openSimpleSheet("BettercordAiPick3", tr("Pick an AI Reply"), opts)) return true;
             }
             aiReplyOpenResultSheet("3 Reply Ideas", res.model + " \u00b7 " + res.elapsedMs + " ms", res.text, channelId, () => aiReplySuggest3(channelId, targetMsg));
@@ -3873,7 +3952,7 @@
         if (!enabled("aiReply") || !channelId) return Promise.resolve(false);
         const cur = betterComposerReadDraft(channelId).trim();
         if (!cur) { reviewToast(ui, tr("Type a draft first to rewrite it"), bcIcon(8104, "WarningIcon")); return Promise.resolve(false); }
-        if (aiReplyState.busy) { reviewToast(ui, tr("Generating AI draft\u2026"), bcIcon(18031, "SparklesIcon")); return Promise.resolve(false); }
+        if (aiReplyState.busy) { reviewToast(ui, tr("Generating AI draft\u2026"), bcIcon(18032, "SparklesIcon")); return Promise.resolve(false); }
         const modes = {
             grammar:"Fix spelling, grammar, and clarity while keeping the exact meaning and tone. Return only the rewritten message.",
             shorter:"Make this message much shorter and punchier while keeping the key point. Return only the rewritten message.",
@@ -3885,7 +3964,7 @@
         aiReplyState.busy = true;
         aiReplyState.lastError = "";
         notify("aiReply");
-        reviewToast(ui, tr("Rewriting draft\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("Rewriting draft\u2026"), bcIcon(18032, "SparklesIcon"));
         return aiReplyInvokeEngine(sysPrompt, cur.slice(0, 1500), {maxTokens:260, temperature:0.5}).then(res => {
             aiReplySavePrev(channelId);
             if (betterComposerWriteDraft(channelId, res.text.slice(0, 1800))) {
@@ -3908,13 +3987,13 @@
     function aiReplySummarizeChannel(channelId, focusMsg) {
         const ui = reviewUI();
         if (!enabled("aiReply") || !channelId) return Promise.resolve(false);
-        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18031, "SparklesIcon")); return Promise.resolve(false); }
+        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18032, "SparklesIcon")); return Promise.resolve(false); }
         const pkt = aiReplyBuildPacket(channelId, focusMsg, {limit:Math.max(12, Math.min(20, Number(settings.aiReplyContextCount) || 12))});
         if (!pkt.lines.length) { reviewToast(ui, tr("No recent messages found to summarize"), bcIcon(8104, "WarningIcon")); return Promise.resolve(false); }
         aiReplyState.busy = true;
         aiReplyState.lastError = "";
         notify("aiReply");
-        reviewToast(ui, tr("Summarizing conversation\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, tr("Summarizing conversation\u2026"), bcIcon(18032, "SparklesIcon"));
         const idGuide = aiReplyIdentityGuide(pkt.identity, {mode:"summary"});
         const sysPrompt = ["Summarize these chat messages into 3 to 5 crisp bullet points covering key topics, decisions, or unanswered questions. Keep names clear and concise.", idGuide, aiReplyLanguageGuide()].filter(Boolean).join(" ");
         return aiReplyInvokeEngine(sysPrompt, pkt.text, {maxTokens:360, temperature:0.35}).then(res => {
@@ -3936,7 +4015,7 @@
         const ui = reviewUI();
         const raw = msg && String(msg.content || "").trim();
         if (!enabled("aiReply") || !raw) { reviewToast(ui, tr("Message has no text to analyze"), bcIcon(8104, "WarningIcon")); return Promise.resolve(false); }
-        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18031, "SparklesIcon")); return Promise.resolve(false); }
+        if (aiReplyState.busy) { reviewToast(ui, tr("AI is busy\u2026"), bcIcon(18032, "SparklesIcon")); return Promise.resolve(false); }
         aiReplyState.busy = true;
         aiReplyState.lastError = "";
         notify("aiReply");
@@ -3944,7 +4023,7 @@
         const sysPrompt = translateMode
             ? ("Translate this Discord message naturally into language code '" + lang + "' and explain any slang briefly if needed.")
             : "Briefly explain what this Discord message means, its tone/subtext, and any jargon or acronyms, in 2-4 plain sentences.";
-        reviewToast(ui, translateMode ? tr("Translating with AI\u2026") : tr("Explaining message\u2026"), bcIcon(18031, "SparklesIcon"));
+        reviewToast(ui, translateMode ? tr("Translating with AI\u2026") : tr("Explaining message\u2026"), bcIcon(18032, "SparklesIcon"));
         return aiReplyInvokeEngine(sysPrompt, raw.slice(0, 1500), {maxTokens:300, temperature:0.35}).then(res => {
             aiReplyState.busy = false;
             patchHit("aiReply");
@@ -3992,23 +4071,23 @@
         const idInfo = betaOn ? aiReplyResolveIdentity(channelId, targetMsg || null) : null;
         const opts = [
             idInfo ? {label:tr("Beta Identity: {badge}", {badge:idInfo.badgeText}), IconComponent:bcIcon(10895, "ShieldIcon"), onPress:() => { hide(); openAiContextPreviewSheet(channelId, targetMsg || null); }} : null,
-            allowDraft ? {label:tr(idInfo && idInfo.targetIsMe ? "Continue My Message (Default)" : "Draft Reply (Default)"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null); }} : null,
-            allowDraft ? {label:tr("Suggest 3 Quick Replies"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => { hide(); aiReplySuggest3(channelId, targetMsg || null); }} : null,
+            allowDraft ? {label:tr(idInfo && idInfo.targetIsMe ? "Continue My Message (Default)" : "Draft Reply (Default)"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null); }} : null,
+            allowDraft ? {label:tr("Suggest 3 Quick Replies"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => { hide(); aiReplySuggest3(channelId, targetMsg || null); }} : null,
             allowDraft ? {label:tr("Draft: Casual & Friendly"), IconComponent:bcIcon(6796, "ChatIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "casual"); }} : null,
-            allowDraft ? {label:tr("Draft: Crisp & Concise"), IconComponent:bcIcon(12322, "SpeedometerIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "concise"); }} : null,
-            allowDraft ? {label:tr("Draft: Playful / Funny"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "funny"); }} : null,
+            allowDraft ? {label:tr("Draft: Crisp & Concise"), IconComponent:bcIcon(12323, "SpeedometerIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "concise"); }} : null,
+            allowDraft ? {label:tr("Draft: Playful / Funny"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "funny"); }} : null,
             allowDraft ? {label:tr("Draft: Formal & Clear"), IconComponent:bcIcon(10895, "ShieldIcon"), onPress:() => { hide(); aiReplyDraftToBox(channelId, targetMsg || null, "formal"); }} : null,
             {label:tr("Ask AI Anything..."), IconComponent:bcIcon(7422, "MagnifyingGlassIcon"), onPress:() => { hide(); openAiPromptSheet(channelId); }},
-            hasDraft ? {label:tr("Proofread / Fix Draft Grammar"), IconComponent:bcIcon(17763, "WrenchIcon"), onPress:() => { hide(); aiReplyPolishDraft(channelId, "grammar"); }} : null,
-            hasDraft ? {label:tr("Make Draft Shorter"), IconComponent:bcIcon(12322, "SpeedometerIcon"), onPress:() => { hide(); aiReplyPolishDraft(channelId, "shorter"); }} : null,
+            hasDraft ? {label:tr("Proofread / Fix Draft Grammar"), IconComponent:bcIcon(17764, "WrenchIcon"), onPress:() => { hide(); aiReplyPolishDraft(channelId, "grammar"); }} : null,
+            hasDraft ? {label:tr("Make Draft Shorter"), IconComponent:bcIcon(12323, "SpeedometerIcon"), onPress:() => { hide(); aiReplyPolishDraft(channelId, "shorter"); }} : null,
             {label:tr("TL;DR Summarize Recent Chat"), IconComponent:bcIcon(7422, "MagnifyingGlassIcon"), onPress:() => { hide(); aiReplySummarizeChannel(channelId, targetMsg || null); }},
             targetMsg && targetMsg.content ? {label:tr("Explain Message Tone / Meaning"), IconComponent:bcIcon(6796, "ChatIcon"), onPress:() => { hide(); aiReplyExplainMessage(targetMsg, false); }} : null,
             targetMsg && targetMsg.content ? {label:tr("Translate Message with AI"), IconComponent:bcIcon(9628, "LanguageIcon"), onPress:() => { hide(); aiReplyExplainMessage(targetMsg, true); }} : null,
             {label:tr("Preview AI Context Packet (Beta)"), IconComponent:bcIcon(6986, "EyeIcon"), onPress:() => { hide(); openAiContextPreviewSheet(channelId, targetMsg || null); }},
-            {label:tr("Learn My Typing Style from This Chat"), IconComponent:bcIcon(18031, "SparklesIcon"), onPress:() => { hide(); if (!settings.aiReplyLearnStyle) setSetting("aiReplyLearnStyle", true); aiReplyAnalyzeMyMessages(channelId, true); }},
+            {label:tr("Learn My Typing Style from This Chat"), IconComponent:bcIcon(18032, "SparklesIcon"), onPress:() => { hide(); if (!settings.aiReplyLearnStyle) setSetting("aiReplyLearnStyle", true); aiReplyAnalyzeMyMessages(channelId, true); }},
             {label:tr(isMuted ? "Show AI Bar in This Chat" : "Hide AI Bar in This Chat"), IconComponent:bcIcon(9269, "BellIcon"), onPress:() => { hide(); aiReplyToggleMuteChannel(channelId); }},
-            aiReplyState.undoChannelId === channelId ? {label:tr("Undo Last AI Draft"), IconComponent:bcIcon(13156, "ArrowsUpDownIcon"), onPress:() => { hide(); aiReplyUndoDraft(channelId); }} : null,
-            {label:tr("Open AI Companion Settings"), IconComponent:bcIcon(17763, "WrenchIcon"), onPress:() => { hide(); openSettings("BETTERCORD_AIREPLY"); }}
+            aiReplyState.undoChannelId === channelId ? {label:tr("Undo Last AI Draft"), IconComponent:bcIcon(13157, "ArrowsUpDownIcon"), onPress:() => { hide(); aiReplyUndoDraft(channelId); }} : null,
+            {label:tr("Open AI Companion Settings"), IconComponent:bcIcon(17764, "WrenchIcon"), onPress:() => { hide(); openSettings("BETTERCORD_AIREPLY"); }}
         ].filter(Boolean);
         return openSimpleSheet("BettercordAiToolsSheet", tr("AI Companion Tools"), opts);
     }
@@ -4028,16 +4107,16 @@
         useSettings("aiReply", "betterComposer");
         useLanguage();
         const ac = useThemed("aiQuickChip", c => ({
-            chip:Object.assign({}, AI_CHIP_DARK.chip, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_STRONG || "rgba(255,255,255,0.12)"}),
-            chipPrimary:Object.assign({}, AI_CHIP_DARK.chipPrimary, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            chipBusy:Object.assign({}, AI_CHIP_DARK.chipBusy, {borderColor:c.TEXT_DANGER || "#f23f43"}),
-            chipProof:Object.assign({}, AI_CHIP_DARK.chipProof, {borderColor:c.TEXT_POSITIVE || "#23a55a"}),
-            chipUndo:Object.assign({}, AI_CHIP_DARK.chipUndo, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "rgba(242,169,59,0.16)", borderColor:c.TEXT_WARNING || "#f2a93b"}),
-            text:Object.assign({}, AI_CHIP_DARK.text, {color:c.TEXT_DEFAULT || "#dbdee1"}),
-            textAccent:Object.assign({}, AI_CHIP_DARK.textAccent, {color:c.TEXT_BRAND || "#c9cdfb"}),
-            textBusy:Object.assign({}, AI_CHIP_DARK.textBusy, {color:c.TEXT_DANGER || "#f23f43"}),
-            textProof:Object.assign({}, AI_CHIP_DARK.textProof, {color:c.TEXT_POSITIVE || "#45d483"}),
-            textUndo:Object.assign({}, AI_CHIP_DARK.textUndo, {color:c.TEXT_WARNING || "#f2a93b"})
+            chip:cloneRecord(AI_CHIP_DARK.chip, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_STRONG || "rgba(255,255,255,0.12)"}),
+            chipPrimary:cloneRecord(AI_CHIP_DARK.chipPrimary, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BACKGROUND_BRAND || "#5865f2"}),
+            chipBusy:cloneRecord(AI_CHIP_DARK.chipBusy, {borderColor:c.TEXT_DANGER || "#f23f43"}),
+            chipProof:cloneRecord(AI_CHIP_DARK.chipProof, {borderColor:c.TEXT_POSITIVE || "#23a55a"}),
+            chipUndo:cloneRecord(AI_CHIP_DARK.chipUndo, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "rgba(242,169,59,0.16)", borderColor:c.TEXT_WARNING || "#f2a93b"}),
+            text:cloneRecord(AI_CHIP_DARK.text, {color:c.TEXT_DEFAULT || "#dbdee1"}),
+            textAccent:cloneRecord(AI_CHIP_DARK.textAccent, {color:c.TEXT_BRAND || "#c9cdfb"}),
+            textBusy:cloneRecord(AI_CHIP_DARK.textBusy, {color:c.TEXT_DANGER || "#f23f43"}),
+            textProof:cloneRecord(AI_CHIP_DARK.textProof, {color:c.TEXT_POSITIVE || "#45d483"}),
+            textUndo:cloneRecord(AI_CHIP_DARK.textUndo, {color:c.TEXT_WARNING || "#f2a93b"})
         }), AI_CHIP_DARK);
         if (!React || !RN || !enabled("aiReply")) return null;
         const chId = betterComposerCurrentChannel();
@@ -4058,7 +4137,7 @@
         const chips = [
             allowDraft ? el(RN.Pressable, {key:"draft", accessibilityRole:"button", accessibilityLabel:busy ? tr("Cancel AI draft generation") : tr("Generate AI draft reply"), accessibilityState:{busy}, hitSlop:hit, onPress:() => busy ? aiReplyCancel() : aiReplyDraftToBox(chId, null),
                 style:busy ? ac.chipBusy : ac.chipPrimary},
-                el(bcIcon(18031, "SparklesIcon"), {size:"xs", color:busy ? ac.textBusy.color : ac.textAccent.color}),
+                el(bcIcon(18032, "SparklesIcon"), {size:"xs", color:busy ? ac.textBusy.color : ac.textAccent.color}),
                 el(RN.Text, {style:busy ? ac.textBusy : ac.textAccent}, busy ? tr("Cancel AI") : tr("AI Draft Reply"))) : null,
             allowDraft && !busy ? el(RN.Pressable, {key:"ideas", accessibilityRole:"button", accessibilityLabel:tr("Generate 3 AI reply ideas"), hitSlop:hit, onPress:() => aiReplySuggest3(chId, null),
                 style:ac.chipPrimary},
@@ -4068,7 +4147,7 @@
                 el(RN.Text, {style:ac.textProof}, tr("Proofread"))) : null,
             el(RN.Pressable, {key:"tools", accessibilityRole:"button", accessibilityLabel:tr("Open AI Tools"), hitSlop:hit, onPress:() => openAiToolsSheet(chId, null),
                 style:ac.chip},
-                el(bcIcon(17763, "WrenchIcon"), {size:"xs", color:ac.text.color}),
+                el(bcIcon(17764, "WrenchIcon"), {size:"xs", color:ac.text.color}),
                 el(RN.Text, {style:ac.text}, tr("AI Tools"))),
             el(RN.Pressable, {key:"ask", accessibilityRole:"button", accessibilityLabel:tr("Ask AI anything"), hitSlop:hit, onPress:() => openAiPromptSheet(chId),
                 style:ac.chip},
@@ -4092,7 +4171,7 @@
                 if (added || !("onStartShouldSetResponder" in nodeProps) || !("onResponderRelease" in nodeProps) || !("accessibilityElementsHidden" in nodeProps) || nodeProps.collapsable !== false) return nodeProps;
                 added = true;
                 const kids = Array.isArray(nodeProps.children) ? nodeProps.children : nodeProps.children == null ? [] : [nodeProps.children];
-                return Object.assign({}, nodeProps, {children:[el(AiReplyQuickChip, {key:"bc-ai-draft-strip"})].concat(kids)});
+                return cloneRecord(nodeProps, {children:[el(AiReplyQuickChip, {key:"bc-ai-draft-strip"})].concat(kids)});
             }, 0, () => added);
             return added ? cloned : el(RN.View, {key:"bc-ai-wrap"}, el(AiReplyQuickChip, {key:"bc-ai-draft-strip"}), tree);
         } catch (_) { return tree; }
@@ -4105,11 +4184,11 @@
         const me = us && typeof us.getCurrentUser === "function" ? us.getCurrentUser() : null;
         const msgIsMe = !!(me && me.id && msg.author && String(msg.author.id) === String(me.id));
         if (aiReplyChannelAllowed(msg.channel_id)) {
-            next = sheetAddRow(next, props, "bettercord-ai-draft", tr(msgIsMe ? "Continue with AI" : "Draft AI reply"), bcIcon(18031, "SparklesIcon"), () => {
+            next = sheetAddRow(next, props, "bettercord-ai-draft", tr(msgIsMe ? "Continue with AI" : "Draft AI reply"), bcIcon(18032, "SparklesIcon"), () => {
                 aiReplyDraftToBox(msg.channel_id, msg);
             });
         }
-        next = sheetAddRow(next, props, "bettercord-ai-tools", tr("AI Message Tools"), bcIcon(17763, "WrenchIcon"), () => {
+        next = sheetAddRow(next, props, "bettercord-ai-tools", tr("AI Message Tools"), bcIcon(17764, "WrenchIcon"), () => {
             openAiToolsSheet(msg.channel_id, msg);
         });
         return next;
@@ -4191,7 +4270,7 @@
         };
         const engineTabBody = [
             el(Group, {key:"prov", title:tr("AI Engine ({name})", {name:activeMeta.short})},
-                Row ? el(Row, {key:"active-eng", label:activeMeta.name, subLabel:activeMeta.sub + "\n" + tr("Model: {model}", {model:activeModelLabel}), icon:rowIcon(18031, "SparklesIcon")}) : null,
+                Row ? el(Row, {key:"active-eng", label:activeMeta.name, subLabel:activeMeta.sub + "\n" + tr("Model: {model}", {model:activeModelLabel}), icon:rowIcon(18032, "SparklesIcon")}) : null,
                 el(RN.View, {key:"prov-pills", style:{flexDirection:"row", flexWrap:"wrap", gap:6, paddingHorizontal:12, paddingBottom:10}},
                     providerMeta.map(pm => {
                         const sel = provider === pm.id;
@@ -4206,7 +4285,7 @@
             el(Group, {key:"device-ai", title:tr("On-Device AICore & Local Servers")},
                 Row ? el(Row, {key:"nano-row", label:nano && nano.status === "available" ? tr("Gemini Nano: Ready") : tr("Gemini Nano Status"),
                     subLabel:nanoLabel + (hwInfo ? "\n" + hwInfo : ""),
-                    icon:rowIcon(18031, "SparklesIcon")}) : null,
+                    icon:rowIcon(18032, "SparklesIcon")}) : null,
                 localFound.length ? el(RN.View, {key:"local-detected", style:{paddingHorizontal:12, paddingBottom:10, gap:6}},
                     el(RN.Text, {style:{color:"#23a55a", fontSize:12, fontWeight:"700"}}, tr("Detected local AI servers on this phone:")),
                     el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, localFound.map((srv, idx) => el(Press, {
@@ -4280,7 +4359,7 @@
                 switchRow(Switch, "aiReplyIncludeDraft", "Continue unfinished draft (Beta)", "Includes text already typed in the message box so AI finishes or refines your thought as ME.", rowIcon(10051, "PencilIcon")),
                 actionRow(ui, "preview-pkt", tr("Preview AI Context Packet"), tr("Inspect offline what speaker labels and messages the AI sees for your active chat."), () => openAiContextPreviewSheet(curCh, null), !on || !curCh)),
             el(Group, {key:"style-sec", title:tr("Personal Typing Style (Opt-In & Local)")},
-                switchRow(Switch, "aiReplyLearnStyle", "Learn my typing style (100% local)", "Scans your own recent cached messages locally (scrubbing links, mentions & IDs) so drafts sound like you.", rowIcon(18031, "SparklesIcon")),
+                switchRow(Switch, "aiReplyLearnStyle", "Learn my typing style (100% local)", "Scans your own recent cached messages locally (scrubbing links, mentions & IDs) so drafts sound like you.", rowIcon(18032, "SparklesIcon")),
                 settings.aiReplyLearnStyle ? el(RN.View, {key:"style-box", style:{paddingHorizontal:12, paddingBottom:10, gap:8}},
                     el(RN.Text, {style:{color:"#949ba4", fontSize:12, lineHeight:16}},
                         styleProf
@@ -4338,9 +4417,9 @@
                     groupTitle("ctx-lbl", "Recent messages sent as context"),
                     bettercordSegmented({key:"ctx-seg", value:settings.aiReplyContextCount || 8, disabled:!on, onChange:v => setSetting("aiReplyContextCount", v),
                         items:[4, 8, 12, 16].map(n => ({value:n, label:String(n)}))})),
-                switchRow(Switch, "aiReplyAutoFallback", "Auto-fallback if Nano is unavailable", "Uses your configured Local AI or Cloud BYOK key cleanly when Gemini Nano isn't ready.", rowIcon(13156, "ArrowsUpDownIcon")),
+                switchRow(Switch, "aiReplyAutoFallback", "Auto-fallback if Nano is unavailable", "Uses your configured Local AI or Cloud BYOK key cleanly when Gemini Nano isn't ready.", rowIcon(13157, "ArrowsUpDownIcon")),
                 switchRow(Switch, "aiReplySmartSearch", "Ask AI natural-language settings search", "Adds an Ask AI button inside Bettercord's Features search bar (like Morphe YouTube).", rowIcon(7422, "MagnifyingGlassIcon")),
-                switchRow(Switch, "aiReplyPrefix", "Prepend [AI] tag to drafts", "Clearly labels generated drafts so you know before sending (removable in editor).", rowIcon(18031, "SparklesIcon")),
+                switchRow(Switch, "aiReplyPrefix", "Prepend [AI] tag to drafts", "Clearly labels generated drafts so you know before sending (removable in editor).", rowIcon(18032, "SparklesIcon")),
                 el(RN.View, {key:"sys-box", style:{paddingHorizontal:12, paddingVertical:8}},
                     inputWithButton(ui, "ai-sys", {value:promptDraft, label:tr("Custom tone & instructions"), placeholder:"Reply concisely..."}, t => setPromptDraft(String(t || "")), tr("Save"), () => {
                         setSetting("aiReplySystemPrompt", promptDraft); reviewToast(ui, tr("Prompt updated"), bcIcon(7683, "CircleCheckIcon"));
@@ -4348,7 +4427,7 @@
             resetFeatureRow(ui, "aiReply")
         ].filter(Boolean);
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(18031, "SparklesIcon"), "aiReply"),
+            on ? null : offCard("status", bcIcon(18032, "SparklesIcon"), "aiReply"),
             statusCard("safe", "Beta Feature · Draft-Only Mode: AI Companion is in active beta and NEVER auto-sends messages. Drafts fill your text box so you always review and tap Send manually.", {title:tr("AI Companion (Beta) — Draft-Only Mode"), IconComponent:bcIcon(10895, "ShieldIcon"), accent:true}),
             chMuted ? el(Group, {key:"unmute-cur"}, el(RN.View, {style:{padding:12, flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
                 el(RN.Text, {style:{color:"#f2a93b", fontSize:12, fontWeight:"700", flex:1}}, tr("AI quick bar is currently hidden in this chat.")),
@@ -4399,6 +4478,7 @@
                 switchRow(Switch, "forceNotifyCalls", "Force call notifications", "Fires high-priority local alerts for incoming DM or group calls.", rowIcon(6826, "VoiceNormalIcon")),
                 switchRow(Switch, "forceNotifyForeground", "Alert while app is open", "Also fires local notifications while Discord is actively open on screen.", rowIcon(9269, "BellIcon")),
                 switchRow(Switch, "forceNotifyShortIdle", "Faster desktop push handoff (60s)", "Sets Discord desktop AFK push timeout to 60s so mobile alerts take over faster.", rowIcon(5980, "ClockIcon"))),
+            statusCard("fn-summary", tr("Cooldown: 3s per channel (direct @mentions & replies bypass immediately) · Calls show caller or DM name."), {title:tr("Smart Alert Pacing"), IconComponent:bcIcon(9269, "BellIcon")}),
             radioGroup(ui, "fn-scope", "Message scope", "forceNotifyScope", on && settings.forceNotifyMessages, [
                 ["dms_mentions", "DMs & @mentions only (Recommended)", "Notifies for DMs, Group DMs, and direct @mentions/replies without muted-server spam."],
                 ["all_unmuted", "All unmuted servers & DMs", "Fires alerts for every unmuted channel across your servers and DMs (skips muted/blocked)."]
