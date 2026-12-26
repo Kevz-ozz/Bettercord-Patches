@@ -5,7 +5,7 @@
     {
       "name": "1-tap edit last message",
       "description": "Quickly jumps to editing your most recent sent message in the current channel.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -176,7 +176,7 @@
     {
       "name": "Always Super Reactions UX",
       "description": "Skips the First Send action sheet (#5243) and suppresses local out-of-super-reactions prompts (#11541). Server quota still applies.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -244,7 +244,7 @@
     {
       "name": "Always online keeper (Risk)",
       "description": "Account Risk: opt-in anti-idle presence keeper for testing (pairs with Custom idle).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -278,7 +278,7 @@
     {
       "name": "Always open links externally",
       "description": "Opens all web links directly in your default browser instead of Discord's in-app browser.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -312,7 +312,7 @@
     {
       "name": "Always trust links and files",
       "description": "Opens links and files without Discord's \"Are you sure?\" warnings. Based on AlwaysTrust by zt and Trwy.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -414,7 +414,7 @@
     {
       "name": "App biometric lock (Beta)",
       "description": "Locks Discord behind fingerprint or device credential via native BettercordLock.kt after a chosen timeout.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -448,7 +448,7 @@
     {
       "name": "Auto-mute / deafen on voice join",
       "description": "Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -516,7 +516,7 @@
     {
       "name": "Auto-retry failed sends",
       "description": "Automatically queues failed outgoing messages (offline, 429, 5xx) and retries with backoff.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -550,7 +550,7 @@
     {
       "name": "Auto-spoiler media uploads",
       "description": "Automatically marks outgoing photos, videos, or all file uploads as spoilers across all chats, servers, or NSFW channels.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -618,7 +618,7 @@
     {
       "name": "Better channel menu",
       "description": "Collapses Bettercord's channel long-press actions into a single Bettercord Channel Tools sheet while keeping top pinned actions inline.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -652,7 +652,7 @@
     {
       "name": "Better chat composer",
       "description": "Adds a collapsible Bettercord Quick Bar above the chat input with 1-tap Timestamp, Quick Reply, @silent, /shorten, and Char Count tools.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -686,7 +686,7 @@
     {
       "name": "Better device sessions",
       "description": "Adds local custom labels for your signed-in Discord devices (#16849/#17048).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -720,7 +720,7 @@
     {
       "name": "Better media viewer",
       "description": "Adds a native Edit (pencil) button and Better Media Tools menu (HD save, copy URL, reverse search, info) directly to Discord's media viewer.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -754,7 +754,7 @@
     {
       "name": "Better message forwards",
       "description": "Unlocks client-side Forward checks (#12093) and enhances forward metadata.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -788,7 +788,7 @@
     {
       "name": "Better message menu",
       "description": "Collapses Bettercord's message long-press actions into a single categorized Bettercord Tools sheet with optional pinned shortcuts.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -822,7 +822,7 @@
     {
       "name": "Better poll details",
       "description": "Cleaner poll leader indicators, totals, and countdown display (#8455/#12127).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -856,7 +856,7 @@
     {
       "name": "Better server menu",
       "description": "Groups overflow Bettercord server hold-menu tools cleanly into a Bettercord Server Tools sheet without cluttering Discord's stock menu.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -890,7 +890,7 @@
     {
       "name": "Better settings quick jump",
       "description": "Adds a 1-tap Bettercord Quick Jump launcher button to the YouBar & Settings so any patch, studio, or log opens effortlessly.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -924,7 +924,7 @@
     {
       "name": "Better user profile card",
       "description": "Injects a compact Better Profile card showing Snowflake creation date, account age, local timezone, local nickname, and quick ID/avatar actions.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -958,7 +958,7 @@
     {
       "name": "Better voice control bar",
       "description": "Adds a live voice quick strip in calls with 1-tap Fake Deafen, Sleep Timer, Volume Boost cap, and Call Timer controls.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1203,7 +1203,7 @@
     {
       "name": "Built-in link shortener",
       "description": "Shorten URLs in chat using /shorten: <url> via TinyURL or is.gd without leaving Discord.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1237,7 +1237,7 @@
     {
       "name": "Bulk delete messages",
       "description": "Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1271,7 +1271,7 @@
     {
       "name": "Bypass NSFW and spoiler gates",
       "description": "Auto-reveals blurred spoilers and bypasses client-side NSFW channel and sensitive media gates.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1305,7 +1305,7 @@
     {
       "name": "Bypass client slowmode lock",
       "description": "Unlocks the message composer during slowmode and auto-queues early messages to send the instant slowmode ends.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1373,7 +1373,7 @@
     {
       "name": "Channel Summaries (Unlock)",
       "description": "Unlocks Discord's built-in hidden Channel Summaries experiment on mobile (#11708).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1441,7 +1441,7 @@
     {
       "name": "Clean channel names",
       "description": "Removes emoji and symbols from channel names, and can show spaces instead of dashes.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -1475,7 +1475,7 @@
     {
       "name": "Clean chat input buttons",
       "description": "Individually hide the Gift Nitro, Apps/Commands, or Voice Message buttons from the message composer bar.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -1611,7 +1611,7 @@
     {
       "name": "Collapse long messages",
       "description": "Folds giant walls of text behind a clean Read more / Show less toggle.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1645,7 +1645,7 @@
     {
       "name": "Complete Quests automatically",
       "description": "Account risk: Finishes Video Quests on mobile and includes an isolated Web Quest Runner for Play, Stream & Activity Quests without logging out. Discord may pause Quests or restrict accounts.",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -1679,7 +1679,7 @@
     {
       "name": "Complete badges automatically",
       "description": "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS.",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -1747,7 +1747,7 @@
     {
       "name": "Confirm before calling",
       "description": "Asks before starting voice or video calls so you never dial by accident, or skips Discord's call prompt.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -1781,7 +1781,7 @@
     {
       "name": "Confirm before joining servers",
       "description": "Ask for confirmation before accepting a server invite link or embed.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1815,7 +1815,7 @@
     {
       "name": "Confirm before reacting",
       "description": "Asks before adding reactions on older messages or tap-reactions so scrolling never adds accidental reactions.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -1849,7 +1849,7 @@
     {
       "name": "Confirm before sending stickers",
       "description": "Ask for confirmation before sending a sticker to prevent accidental taps in the picker.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -2455,7 +2455,7 @@
     {
       "name": "Delete without a trace",
       "description": "Account risk: Blanks your message before deleting it, creating extra rapid API calls per delete.",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -2672,7 +2672,7 @@
     {
       "name": "Disable auto-emoji conversion",
       "description": "Stop Discord from automatically converting typed emoticons like :) into emojis.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -2776,7 +2776,7 @@
     {
       "name": "Disable swipe-to-reply",
       "description": "Disable Discord's swipe-to-reply gesture on chat messages.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -2981,7 +2981,7 @@
     {
       "name": "Dynamic status pill (Beta)",
       "description": "Shows a compact edge-to-edge status pill for active call timer, voice speed, and Undo Send countdown.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -3015,7 +3015,7 @@
     {
       "name": "Edit messages on this phone",
       "description": "Hold any message and change how it reads to you. Only you see the change.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -3083,7 +3083,7 @@
     {
       "name": "Edit without \"(edited)\"",
       "description": "Account risk: Edit a message without the \"(edited)\" tag by re-sending and deleting the old one (extra API calls; latest message only).",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -3219,7 +3219,7 @@
     {
       "name": "Fake deafen",
       "description": "Look deafened in a call while you can still hear. Choose whether your mic stays muted.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -3253,7 +3253,7 @@
     {
       "name": "Fast delete channels",
       "description": "Account risk: Delete a channel without confirmation or from its hold menu. Needs Manage Channels. Permanent, no undo.",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -3389,7 +3389,7 @@
     {
       "name": "Force Krisp fullband noise cancellation",
       "description": "Client-only: Unlocks Discord's Krisp fullband voice noise cancellation option locally on Android devices.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -3423,7 +3423,7 @@
     {
       "name": "Force mobile notifications",
       "description": "Forces local Android alerts for chosen accounts and devices while connected, keeping device lists strictly local and private.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -3457,7 +3457,7 @@
     {
       "name": "Freeze animated stickers",
       "description": "Stops looping animated stickers in chat until you tap them, saving battery and reducing visual clutter.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -3593,7 +3593,7 @@
     {
       "name": "Hide blocked or ignored messages",
       "description": "Removes the \"blocked messages\" and \"ignored messages\" rows from chat, and can hide replies to them too. From Rain.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -3627,7 +3627,7 @@
     {
       "name": "Hide profile cosmetics",
       "description": "Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -3661,7 +3661,7 @@
     {
       "name": "Hide system messages",
       "description": "Filters noisy join, boost, pin, thread creation, and poll result system notices from chat.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -3865,7 +3865,7 @@
     {
       "name": "Keep Bluetooth audio clear in calls",
       "description": "Headphones stay in music quality in calls. Your phone's mic picks up your voice.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -4002,7 +4002,7 @@
     {
       "name": "Leave group DMs silently",
       "description": "Leave group DMs without the \"left the group\" message. Based on SilentLeave by coder.gg.",
-      "default": false,
+      "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
         "Bettercord settings"
@@ -4036,7 +4036,7 @@
     {
       "name": "Listen along",
       "description": "Play what a friend is listening to on Spotify, from their profile. Needs Spotify Premium.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -4274,7 +4274,7 @@
     {
       "name": "Lossless image upload V2",
       "description": "Enables Discord's built-in mobile lossless image upload pipeline experiment (#6609).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -4308,7 +4308,7 @@
     {
       "name": "Material You colors",
       "description": "Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings",
@@ -4343,7 +4343,7 @@
     {
       "name": "Media & Voice experiments",
       "description": "Unlocks hidden mobile experiments: Voice in Threads, Media Viewer Video Perf, AV1 bitrate, and Stage Video.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -4377,7 +4377,7 @@
     {
       "name": "Message highlights",
       "description": "Pick bar width and colors for replies, mentions and deleted messages.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -4479,7 +4479,7 @@
     {
       "name": "Offline chat micro-tools",
       "description": "Built-in calculator, dice roller, Base64/Hex/ROT13 encoder, and unit converter right in Bettercord.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -4513,7 +4513,7 @@
     {
       "name": "Open Spotify links in app",
       "description": "Routes open.spotify.com links directly into the native Spotify Android app via spotify: URIs.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -4547,7 +4547,7 @@
     {
       "name": "Pastel name colors",
       "description": "Names without a role color get a soft pastel one.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -4854,7 +4854,7 @@
     {
       "name": "Platform & device spoof",
       "description": "Account risk: Spoofs Gateway IDENTIFY and REST X-Super-Properties as Galaxy S24, Pixel, iOS, Desktop, Web, Console or custom JSON. Violates Discord ToS; use at your own risk.",
-      "default": false,
+      "default": true,
       "category": "Account Risk (Use at own risk)",
       "dependencies": [
         "Bettercord settings"
@@ -4888,7 +4888,7 @@
     {
       "name": "Pre-send secret & token guard",
       "description": "Warns before accidentally sending a Discord token, API key, JWT, or private key.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -5024,7 +5024,7 @@
     {
       "name": "Preview servers without joining",
       "description": "Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin.",
-      "default": false,
+      "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
         "Bettercord settings"
@@ -5228,7 +5228,7 @@
     {
       "name": "Quote & forward anywhere",
       "description": "Forward any message (text, attachments, embeds, and attribution) to any DM or channel, bypassing forward restrictions.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -5330,7 +5330,7 @@
     {
       "name": "Reduce chat animations",
       "description": "Disables heavy super reaction burst animations and custom animated typing indicators.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -5364,7 +5364,7 @@
     {
       "name": "Remove anything",
       "description": "Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -5432,7 +5432,7 @@
     {
       "name": "Request Inspector",
       "description": "Dedicated page showing redacted HTTP request counts, 4xx/5xx error counts, Copy JSON, and Clear controls.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -5500,7 +5500,7 @@
     {
       "name": "Reverse image search",
       "description": "Hold any image, sticker, or profile avatar to search it instantly in Google Lens, SauceNAO, TinEye, IQDB, or Yandex.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -5568,7 +5568,7 @@
     {
       "name": "Rule-based auto-react (Risk)",
       "description": "Account Risk: single-emoji auto-reaction for chosen test channels with a hard 3s+ cooldown.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -5670,7 +5670,7 @@
     {
       "name": "Scam & phishing link warnings",
       "description": "Offline lookalike host detector (dlscord, discrod, punycode, suspicious .gift) that warns before opening or sending.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -5806,7 +5806,7 @@
     {
       "name": "Send audio as voice messages",
       "description": "Audio files are sent as voice messages. Android 10 or newer.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -5874,7 +5874,7 @@
     {
       "name": "Send silent messages",
       "description": "Sends messages silently without push notifications (@silent), with a quick toggle option.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6180,7 +6180,7 @@
     {
       "name": "Show pronouns helper",
       "description": "Surfaces Discord's pronoun formatter cleanly (#5952/#14837).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6248,7 +6248,7 @@
     {
       "name": "Skip block/ignore confirmation",
       "description": "Skips Discord's multi-step confirmation sheets for instant one-tap blocking and ignoring.",
-      "default": false,
+      "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
         "Bettercord settings"
@@ -6282,7 +6282,7 @@
     {
       "name": "Skip delete confirmation",
       "description": "Messages and link previews are removed right away, with no \"Are you sure?\". It can't be undone.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6316,7 +6316,7 @@
     {
       "name": "Skip pin confirmation",
       "description": "Pins and unpins messages without asking first. Based on NoConfirmPin by Skamt.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6350,7 +6350,7 @@
     {
       "name": "Skip server onboarding",
       "description": "Automatically dismisses mandatory multi-page server onboarding quizzes when opening Community servers.",
-      "default": false,
+      "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
         "Bettercord settings"
@@ -6384,7 +6384,7 @@
     {
       "name": "Soundmoji & soundpacks",
       "description": "Unlocks hidden Soundmoji rendering (#6743) and local notification soundpacks (#6748).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6518,7 +6518,7 @@
     {
       "name": "Storage Manager",
       "description": "Dedicated page showing Bettercord's local storage and buffer footprint with 1-tap Clear controls.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6552,7 +6552,7 @@
     {
       "name": "Strip JPEG EXIF metadata",
       "description": "Removes GPS, camera, XMP, and IPTC metadata segments from JPEG images before upload.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6586,7 +6586,7 @@
     {
       "name": "Strip hidden zero-width chars",
       "description": "Removes invisible zero-width Unicode characters and bidi overrides from outgoing messages.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6654,7 +6654,7 @@
     {
       "name": "Tone indicators helper",
       "description": "Quick reference and picker for /s, /j, /hj, /gen, /srs, /lh, /pos, /neg, and /nm tags.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6756,7 +6756,7 @@
     {
       "name": "Typing indicator spoofer (Risk)",
       "description": "Account Risk: keeps the typing indicator active for testing with a mandatory auto-stop timer.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6790,7 +6790,7 @@
     {
       "name": "Undo Send delay",
       "description": "Holds outgoing messages for 3, 5, or 10 seconds so you can cancel before they are sent.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -6824,7 +6824,7 @@
     {
       "name": "Unfriend & request guard",
       "description": "Configure extra confirmation before removing friends or enable one-tap friend request cleanup.",
-      "default": false,
+      "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
         "Bettercord settings"
@@ -6960,7 +6960,7 @@
     {
       "name": "Unlock Spotify free features",
       "description": "Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app.",
-      "default": false,
+      "default": true,
       "category": "Voice & Media",
       "dependencies": [
         "Bettercord settings"
@@ -7096,7 +7096,7 @@
     {
       "name": "Use your phone's emojis",
       "description": "In chat, reactions and the emoji picker, or from an emoji font you import.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -7130,7 +7130,7 @@
     {
       "name": "Use your phone's font",
       "description": "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.",
-      "default": false,
+      "default": true,
       "category": "Appearance & Themes",
       "dependencies": [
         "Bettercord settings"
@@ -7198,7 +7198,7 @@
     {
       "name": "User and server reviews",
       "description": "Read and write reviews on profiles and servers, from the community ReviewDB service (manti.vendicated.dev).",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -7334,7 +7334,7 @@
     {
       "name": "Voice changer preset (Beta)",
       "description": "Configures Beta voice preset & AudioEffect EQ/BassBoost profiles via BettercordVoiceDsp.kt. Live mic PCM shifting requires a native ADM hook.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
@@ -7504,7 +7504,7 @@
     {
       "name": "Voice-message speed pill",
       "description": "Choose your default voice-message playback speed (1.0x / 1.25x / 1.5x / 2.0x) right from Features.",
-      "default": false,
+      "default": true,
       "category": "Chat & Messages",
       "dependencies": [
         "Bettercord settings"
