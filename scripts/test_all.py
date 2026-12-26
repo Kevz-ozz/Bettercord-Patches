@@ -114,6 +114,7 @@ def run_ci_suite(env):
     run_step("Whole-suite patch audit", ["node", "tests/audit_all_patches.cjs"], env, failures)
     run_step("OFF passthrough frozen suite", ["node", "tests/off_passthrough.cjs"], env, failures)
     run_step("Feature hook tests", ["node", "tests/feature_hooks.cjs"], env, failures)
+    run_step("Hook signature & Rules-of-Hooks contracts", ["node", "tests/hook_contracts.cjs"], env, failures)
     if build_ok:
         run_step("Built bundle runtime audit", ["node", "scripts/hbc/runtime_audit.cjs", "--built"], env, failures)
     if failures:
