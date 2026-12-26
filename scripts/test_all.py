@@ -89,6 +89,7 @@ def run_ci_suite(env):
     run_step("JS syntax check (bootstrap.js)", ["node", "-c", "patches/src/main/resources/bettercord/bootstrap.js"], env, failures)
     run_step("Modular JS & version sync", [py, "scripts/bc_tool.py", "check-sync"], env, failures)
     run_step("Release notes check", [py, "scripts/release_notes.py", "--check"], env, failures)
+    run_step("Release metadata parity check", [py, "scripts/sync_release_meta.py", "--check"], env, failures)
     t0 = time.time()
     print("\n==> i18n parity check", flush=True)
     ok_i18n, msg_i18n = check_i18n_parity("node")
