@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14"><img src="https://img.shields.io/badge/Stable-v0.0.14-6366f1?style=flat" alt="Stable v0.0.14" /></a>
-  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4"><img src="https://img.shields.io/badge/Pre--release-v0.0.14--beta.4-f59e0b?style=flat" alt="Pre-release v0.0.14-beta.4" /></a>
+  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14"><img src="https://img.shields.io/badge/Pre--release-matches%20v0.0.14-f59e0b?style=flat" alt="Pre-release matches v0.0.14" /></a>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest"><img src="https://img.shields.io/badge/Discord-359.24%20Stable-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord 359.24 Stable" /></a>
   <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-218-10b981?style=flat" alt="218 Morphe Patches" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-475569?style=flat" alt="License GPL-3.0" /></a>
@@ -44,7 +44,7 @@
 | Channel | Branch | Version | Notes |
 | :--- | :--- | :--- | :--- |
 | **Stable** | `main` | [`v0.0.14`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14) | Recommended default — selected automatically in Morphe Manager. |
-| **Pre-release** | `dev` | [`v0.0.14-beta.4`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14-beta.4) | Early fixes and UI polish. Enable **Pre-release patches** in Morphe Manager (`refs/heads/dev/patches-bundle.json`). |
+| **Pre-release** | `dev` | [`v0.0.14`](https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14) | No newer pre-release yet — matches current stable (`refs/heads/dev/patches-bundle.json`). |
 
 **Current status:** Targeting Discord **`359.24 - Stable` (`359024`)** with **`218` patches** and **`32` opt-in QuickJS-NG Phoenix plugins** signed via **`MorpheSig1` (Ed25519)**. Classic React Native remains default; Phoenix Runtime and Stay on classic Discord are both opt-in (`default = false`).
 
