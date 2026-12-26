@@ -43,7 +43,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
@@ -166,3 +166,29 @@ jobs:
               --title "$VERSION" \
               --notes-file /tmp/notes.md
           fi
+
+      - name: Verify published GitHub Release (post-tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/sync_release_meta.py --check
+          EXPECTED_PRE=false
+          case "$GITHUB_REF_NAME" in
+            *-beta*|*-dev*|*-alpha*|*-rc*) EXPECTED_PRE=true ;;
+          esac
+          python3 - "$GITHUB_REF_NAME" "$EXPECTED_PRE" << 'PYEOF'
+          import json, subprocess, sys
+          tag, exp_pre = sys.argv[1], sys.argv[2] == "true"
+          out = subprocess.check_output(
+              ["gh", "release", "view", tag, "--json", "isPrerelease,isDraft,assets"],
+              text=True,
+          )
+          data = json.loads(out)
+          assert not data["isDraft"], "Release must not remain draft"
+          assert data["isPrerelease"] == exp_pre, f"isPrerelease={data['isPrerelease']} != expected {exp_pre}"
+          assets = {a["name"]: a["size"] for a in data["assets"]}
+          for req in (f"patches-{tag.lstrip('v')}.mpp", "patches-list.json", "SHA256SUMS"):
+              assert req in assets and assets[req] > 0, f"Missing or empty release asset: {req}"
+          print(f"Verified release {tag}: isPrerelease={data['isPrerelease']}, assets={assets}")
+          PYEOF
