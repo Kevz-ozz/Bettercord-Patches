@@ -4,7 +4,9 @@
 
 # 🎄 Bettercord
 
-**❄️ Happy Holidays! 218 offline-first patches, 32 QuickJS-NG Phoenix plugins, QoL tools, studios, and privacy guards for Discord on Android. ❄️**
+**218 offline-first patches, 32 QuickJS-NG Phoenix plugins, QoL tools, studios, and privacy guards for Discord on Android.**
+
+<sub>❄️ Happy Holidays from Bettercord! ❄️</sub>
 
 <p>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14"><img src="https://img.shields.io/badge/Latest%20Release-v0.0.14-c41e3a?style=flat-square&logo=github&logoColor=white" alt="Latest Release v0.0.14" /></a>
