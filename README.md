@@ -25,6 +25,7 @@
   <a href="#stable-vs-pre-release"><strong>Releases</strong></a> &nbsp;·&nbsp;
   <a href="#features"><strong>Features</strong></a> &nbsp;·&nbsp;
   <a href="#reference--troubleshooting"><strong>Troubleshooting</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/discussions"><strong>Discussions</strong></a> &nbsp;·&nbsp;
   <a href="#support-bettercord"><strong>Support</strong></a>
 </p>
 
@@ -147,7 +148,7 @@ python3 scripts/verify_apk.py <discord.apkm>  # patches & verifies signed APK vi
 
 ## Docs & Contributing
 
-[**Morphe Patching Guide**](docs/morphe-patching-guide.md) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md) &nbsp;·&nbsp; [**Bug Reports**](https://github.com/Kevz-ozz/Bettercord-Patches/issues/new?template=bug_report.yml) &nbsp;·&nbsp; [**Phoenix Logs**](https://github.com/Kevz-ozz/Bettercord-Patches/issues/new?template=phoenix_logs.yml) &nbsp;·&nbsp; [**All Issues**](https://github.com/Kevz-ozz/Bettercord-Patches/issues)
+[**Morphe Patching Guide**](docs/morphe-patching-guide.md) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md) &nbsp;·&nbsp; [**Discussions**](https://github.com/Kevz-ozz/Bettercord-Patches/discussions) &nbsp;·&nbsp; [**Feature Requests**](https://github.com/Kevz-ozz/Bettercord-Patches/issues/new?template=feature_request.yml) &nbsp;·&nbsp; [**Bug Reports**](https://github.com/Kevz-ozz/Bettercord-Patches/issues/new?template=bug_report.yml) &nbsp;·&nbsp; [**Phoenix Logs**](https://github.com/Kevz-ozz/Bettercord-Patches/issues/new?template=phoenix_logs.yml) &nbsp;·&nbsp; [**All Issues**](https://github.com/Kevz-ozz/Bettercord-Patches/issues)
 
 <br/>
 
