@@ -1,8 +1,44 @@
+    function bcGenerateThemeFromHex(baseHex, mode, nameStr) {
+        const clean = /^#?[0-9a-fA-F]{6}$/.test(String(baseHex || "").trim()) ? ("#" + String(baseHex).trim().replace(/^#/, "")).toUpperCase() : "#5865F2";
+        const hct = hctFromRgb(parseHexRgb(clean));
+        const hue = Number.isFinite(hct.hue) ? hct.hue : 250;
+        const softC = Math.max(4, Math.min(20, (hct.chroma || 40) * 0.2));
+        const hexAt = (h, c, tn) => {
+            const rgb = hctToRgb(h, c, tn);
+            return rgbToHexStr(rgb[0], rgb[1], rgb[2]);
+        };
+        const isLight = mode === "light";
+        const isOled = mode === "oled";
+        const bgPri = isLight ? hexAt(hue, softC * 0.5, 96) : isOled ? "#000000" : hexAt(hue, softC, 12);
+        const bgSec = isLight ? hexAt(hue, softC * 0.65, 92) : isOled ? hexAt(hue, softC * 0.5, 5) : hexAt(hue, softC, 9);
+        const bgTer = isLight ? hexAt(hue, softC * 0.8, 88) : isOled ? "#000000" : hexAt(hue, softC, 6);
+        const card = isLight ? "#FFFFFF" : isOled ? hexAt(hue, softC * 0.6, 8) : hexAt(hue, softC, 15);
+        const subtle = isLight ? hexAt(hue, softC * 0.7, 87) : isOled ? hexAt(hue, softC * 0.7, 11) : hexAt(hue, softC, 18);
+        const text = isLight ? "#1E2028" : "#F2F3F5";
+        const muted = isLight ? "#555B6E" : "#A6ADC8";
+        const header = isLight ? "#0C0D12" : "#FFFFFF";
+        const link = isLight ? hexAt(hue, Math.max(36, hct.chroma * 0.8), 42) : hexAt(hue, Math.max(36, hct.chroma * 0.8), 76);
+        return {
+            id:"hct-" + clean.slice(1).toLowerCase() + "-" + (mode || "dark"),
+            category:isLight ? "light" : isOled ? "oled" : "dark",
+            name:String(nameStr || "").trim() || ("Custom " + clean + " (" + (isLight ? "Light" : isOled ? "OLED" : "Dark") + ")"),
+            authors:"Bettercord HCT",
+            rawColors:{PRIMARY_600:bgPri, PRIMARY_630:bgSec, PRIMARY_660:bgTer, BRAND_500:clean},
+            semanticColors:{
+                BACKGROUND_PRIMARY:[bgPri], BACKGROUND_MOBILE_PRIMARY:[bgPri], BACKGROUND_SECONDARY:[bgSec], BACKGROUND_MOBILE_SECONDARY:[bgSec],
+                BACKGROUND_TERTIARY:[bgTer], CHAT_BACKGROUND:[bgPri], BG_BASE_PRIMARY:[bgPri], BG_BASE_SECONDARY:[bgSec],
+                CARD_BACKGROUND_DEFAULT:[card], CARD_PRIMARY_BG:[card], BACKGROUND_MOD_SUBTLE:[subtle], CHANNELTEXTAREA_BACKGROUND:[subtle],
+                BACKGROUND_MENTIONED:[clean], TEXT_NORMAL:[text], TEXT_MUTED:[muted], HEADER_PRIMARY:[header],
+                TEXT_LINK:[link], TEXT_POSITIVE:[isLight ? "#1B874B" : "#45D483"], TEXT_DANGER:[isLight ? "#D93038" : "#F57376"]
+            }
+        };
+    }
     function LiveThemeStudioModal(props) {
         useLanguage();
         const ui = reviewUI();
+        const t = bcUiTokens(ui && ui.colors);
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
-        const seed = props.initial || {name:"My Custom Theme", bg:"#1e1e2e", sec:"#181825", ter:"#11111b", chat:"#1e1e2e", text:"#cdd6f4", muted:"#a6adc8", header:"#ffffff", accent:"#5865f2", link:"#7983f5"};
+        const seed = props.initial || {name:"My Custom Theme", bg:"#1e1e2e", sec:"#181825", ter:"#11111b", chat:"#1e1e2e", text:"#cdd6f4", muted:"#a6adc8", header:"#ffffff", accent:BC_DEFAULT_ACCENT, link:"#7983f5"};
         const slotDefaults = {
             BACKGROUND_PRIMARY:themeColorOf(seed, ["BACKGROUND_PRIMARY", "PRIMARY_600"]) || "#1e1e2e",
             BACKGROUND_SECONDARY:themeColorOf(seed, ["BACKGROUND_SECONDARY", "PRIMARY_630"]) || "#181825",
@@ -10,12 +46,12 @@
             CHAT_BACKGROUND:themeColorOf(seed, ["CHAT_BACKGROUND", "BACKGROUND_PRIMARY"]) || "#1e1e2e",
             CARD_BACKGROUND_DEFAULT:themeColorOf(seed, ["CARD_BACKGROUND_DEFAULT", "BACKGROUND_SECONDARY"]) || "#181825",
             BG_BASE_SECONDARY:themeColorOf(seed, ["BG_BASE_SECONDARY", "BACKGROUND_SECONDARY"]) || "#14141f",
-            BACKGROUND_MOD_SUBTLE:themeColorOf(seed, ["BACKGROUND_MOD_SUBTLE", "CHANNELTEXTAREA_BACKGROUND"]) || "#2b2d31",
-            BACKGROUND_MENTIONED:themeColorOf(seed, ["BACKGROUND_MENTIONED", "BRAND_500"]) || "#5865f2",
+            BACKGROUND_MOD_SUBTLE:themeColorOf(seed, ["BACKGROUND_MOD_SUBTLE", "CHANNELTEXTAREA_BACKGROUND"]) || "#232428",
+            BACKGROUND_MENTIONED:themeColorOf(seed, ["BACKGROUND_MENTIONED", "BRAND_500"]) || BC_DEFAULT_ACCENT,
             TEXT_NORMAL:themeColorOf(seed, ["TEXT_NORMAL"]) || "#cdd6f4",
             TEXT_MUTED:themeColorOf(seed, ["TEXT_MUTED"]) || "#a6adc8",
             HEADER_PRIMARY:themeColorOf(seed, ["HEADER_PRIMARY"]) || "#ffffff",
-            BRAND_500:themeColorOf(seed, ["BRAND_500"]) || "#5865f2",
+            BRAND_500:themeColorOf(seed, ["BRAND_500"]) || BC_DEFAULT_ACCENT,
             TEXT_LINK:themeColorOf(seed, ["TEXT_LINK"]) || "#7983f5",
             TEXT_POSITIVE:themeColorOf(seed, ["TEXT_POSITIVE"]) || "#23a55a",
             TEXT_DANGER:themeColorOf(seed, ["TEXT_DANGER"]) || "#f23f43"
@@ -30,7 +66,7 @@
         const [undoStack, setUndoStack] = React.useState([]);
         const [groupKey, setGroupKey] = React.useState("bg");
         const [slotKey, setSlotKey] = React.useState("BACKGROUND_PRIMARY");
-        const curHex = (palette[slotKey] || "#5865F2").toUpperCase();
+        const curHex = (palette[slotKey] || t.accent).toUpperCase();
         const [hexInput, setHexInput] = React.useState(curHex);
         React.useEffect(() => { setHexInput(curHex); }, [curHex, slotKey]);
         const updateSlot = (k, nextHex) => {
@@ -59,22 +95,30 @@
             }));
             reviewToast(ui, "Applied pitch-black OLED surfaces", bcIcon(17540, "EyeDropperIcon"));
         };
+        const generateFromAccent = mode => {
+            const gen = bcGenerateThemeFromHex(palette.BRAND_500 || hexInput || t.accent, mode, name);
+            setUndoStack(prev => prev.concat([palette]).slice(-15));
+            const next = cloneRecord(palette);
+            Object.keys(next).forEach(sk => { const c = themeColorOf(gen, [sk]); if (c) next[sk] = c; });
+            setPalette(next);
+            reviewToast(ui, tr("Generated {mode} palette from accent", {mode}), bcIcon(17445, "PaintPaletteIcon"));
+        };
         const pasteJsonFromClipboard = () => {
             const clip = ui.clipboard || RN && RN.Clipboard;
             if (!clip || typeof clip.getString !== "function") return;
             Promise.resolve(clip.getString()).then(raw => {
-                const parsed = safeJsonParse(String(raw || "").trim(), null);
+                const parsed = customThemesDecodeCode(String(raw || "").trim());
                 if (!parsed || typeof parsed !== "object" || (!parsed.semanticColors && !parsed.rawColors)) {
-                    reviewToast(ui, "Clipboard has no valid theme JSON", bcIcon(8104, "WarningIcon"));
+                    reviewToast(ui, "Clipboard has no valid theme JSON or BCT1 code", bcIcon(8104, "WarningIcon"));
                     return;
                 }
                 setUndoStack(prev => prev.concat([palette]).slice(-15));
                 if (parsed.name) setName(String(parsed.name).slice(0, 40));
                 if (parsed.background && parsed.background.url) setBgUrl(String(parsed.background.url));
-                const next = Object.assign({}, palette);
+                const next = cloneRecord(palette);
                 Object.keys(next).forEach(sk => { const c = themeColorOf(parsed, [sk]); if (c) next[sk] = c; });
                 setPalette(next);
-                reviewToast(ui, "Loaded theme JSON into Studio", bcIcon(7683, "CircleCheckIcon"));
+                reviewToast(ui, "Loaded theme into Studio", bcIcon(7683, "CircleCheckIcon"));
             }).catch(() => {});
         };
         const [r, g, b] = parseHexRgb(curHex);
@@ -108,13 +152,19 @@
             const spec = sanitizeThemeSpec(buildSpec(), "studio:" + name);
             customThemes.loaded = true;
             customThemes.editCounter++;
-            const idx = customThemes.list.findIndex(t => t.id === spec.id);
+            const idx = customThemes.list.findIndex(th => th.id === spec.id);
             if (idx >= 0) customThemes.list[idx] = spec; else customThemes.list.unshift(spec);
             customThemes.active = spec.id;
             customThemesPersist();
             customThemesApply();
             reviewToast(ui, tr("Saved & applied {name}", {name:spec.name}), bcIcon(7683, "CircleCheckIcon"));
             if (props.onDone) props.onDone();
+        };
+        const copyShareCode = () => {
+            const code = customThemesEncodeCode(buildSpec());
+            if (!code) return;
+            try { (ui.clipboard || RN.Clipboard).setString(code); } catch (_) { void _; }
+            reviewToast(ui, tr("Copied BCT1 share code"), bcIcon(5971, "CopyIcon"));
         };
         const exportJson = () => {
             const jsonText = JSON.stringify(buildSpec(), null, 2);
@@ -132,7 +182,7 @@
         const activeGroup = THEME_EDITOR_GROUPS.find(grp => grp.key === groupKey) || THEME_EDITOR_GROUPS[0];
         const contrastRatio = themeWcagRatio(palette.TEXT_NORMAL, palette.CHAT_BACKGROUND);
         const lowContrast = contrastRatio < 4.5;
-        const preview = el(RN.View, {key:"live-mock", style:{borderRadius:14, borderWidth:1, borderColor:lowContrast ? "#f2a93b" : "rgba(255,255,255,0.14)", overflow:"hidden", backgroundColor:palette.BACKGROUND_TERTIARY}},
+        const preview = el(RN.View, {key:"live-mock", style:{borderRadius:14, borderWidth:1, borderColor:lowContrast ? "#f2a93b" : t.cardBorder, overflow:"hidden", backgroundColor:palette.BACKGROUND_TERTIARY}},
             el(RN.View, {style:{flexDirection:"row", height:142}},
                 el(RN.View, {style:{width:42, backgroundColor:palette.BACKGROUND_TERTIARY, alignItems:"center", paddingTop:10, gap:8}},
                     el(RN.View, {style:{width:26, height:26, borderRadius:10, backgroundColor:palette.BRAND_500}}),
@@ -153,39 +203,43 @@
                         el(RN.View, {style:{flex:1, height:24, borderRadius:12, backgroundColor:palette.BACKGROUND_MOD_SUBTLE || palette.BACKGROUND_PRIMARY, borderWidth:1, borderColor:palette.CARD_BACKGROUND_DEFAULT || palette.BACKGROUND_SECONDARY, justifyContent:"center", paddingHorizontal:8}},
                             el(RN.Text, {style:{color:palette.TEXT_MUTED, fontSize:12}}, "Message #theme-preview")),
                         el(RN.View, {style:{width:24, height:24, borderRadius:12, backgroundColor:palette.BRAND_500}})))));
-        return el(RN.View, {key:"studio", style:{padding:12, gap:10, backgroundColor:"#18191d", borderRadius:14, borderWidth:1, borderColor:"rgba(255,255,255,0.08)"}},
+        return el(RN.View, {key:"studio", style:{padding:12, gap:10, backgroundColor:t.cardBg, borderRadius:14, borderWidth:1, borderColor:t.cardBorder, elevation:0}},
             preview,
             lowContrast ? el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
                 el(RN.Text, {style:{flex:1, color:"#f2a93b", fontSize:12, fontWeight:"600"}}, tr("Low text contrast ({ratio}:1 < 4.5:1) — lighten Body Text or darken Chat Canvas.", {ratio:contrastRatio.toFixed(1)})),
-                el(Press, {onPress:autoFixContrast, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#f0b23233", borderWidth:1, borderColor:"#f0b232"}},
+                el(Press, {onPress:autoFixContrast, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"rgba(240,178,50,0.2)", borderWidth:1, borderColor:"#f0b232"}},
                     el(RN.Text, {style:{color:"#f2a93b", fontSize:12, fontWeight:"700"}}, tr("Fix Contrast")))) : null,
             el(RN.ScrollView || RN.View, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", gap:6}},
-                el(Press, {key:"act-oled", onPress:makeOled, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:"#000", borderWidth:1, borderColor:"rgba(255,255,255,0.22)"}},
+                el(Press, {key:"act-oled", onPress:makeOled, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:"#000", borderWidth:1, borderColor:t.cardBorder}},
                     el(RN.Text, {style:{color:"#ffffff", fontSize:12, fontWeight:"700"}}, tr("OLED Black"))),
-                el(Press, {key:"act-paste", onPress:pasteJsonFromClipboard, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:"#23252a", borderWidth:1, borderColor:"rgba(255,255,255,0.16)"}},
-                    el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"700"}}, tr("Paste JSON"))),
+                el(Press, {key:"act-hct-d", onPress:() => generateFromAccent("dark"), style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:t.accentSoft, borderWidth:1, borderColor:t.accentBorder}},
+                    el(RN.Text, {style:{color:t.accentText, fontSize:12, fontWeight:"700"}}, tr("Auto Dark"))),
+                el(Press, {key:"act-hct-l", onPress:() => generateFromAccent("light"), style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:t.subtleBg, borderWidth:1, borderColor:t.cardBorder}},
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, tr("Auto Light"))),
+                el(Press, {key:"act-paste", onPress:pasteJsonFromClipboard, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:t.subtleBg, borderWidth:1, borderColor:t.cardBorder}},
+                    el(RN.Text, {style:{color:t.accentText, fontSize:12, fontWeight:"700"}}, tr("Paste JSON / BCT1"))),
                 THEME_STUDIO_STARTERS.map(st => el(Press, {key:st.label, onPress:() => {
                     setUndoStack(prev => prev.concat([palette]).slice(-15));
                     setName(st.label);
-                    setPalette(prev => Object.assign({}, prev, st.palette));
-                }, style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:"#23252a", borderWidth:1, borderColor:"rgba(255,255,255,0.1)"}},
+                    setPalette(prev => cloneRecord(prev, st.palette));
+                }, style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:t.subtleBg, borderWidth:1, borderColor:t.cardBorder}},
                     el(RN.View, {style:{width:10, height:10, borderRadius:5, backgroundColor:st.palette.BRAND_500}}),
-                    el(RN.Text, {style:{color:"#dbdee1", fontSize:12, fontWeight:"600"}}, tr(st.label))))),
-            ui.TextInput ? el(ui.TextInput, {value:name, onChange:t => setName(String(t || "")), placeholder:tr("Theme name"), maxLength:40}) :
-                el(RN.TextInput, {value:name, onChangeText:t => setName(String(t || "")), placeholder:tr("Theme name"), maxLength:40, style:{color:"#f2f3f5", fontSize:15, paddingVertical:6}}),
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"600"}}, tr(st.label))))),
+            ui.TextInput ? el(ui.TextInput, {value:name, onChange:tx => setName(String(tx || "")), placeholder:tr("Theme name"), maxLength:40}) :
+                el(RN.TextInput, {value:name, onChangeText:tx => setName(String(tx || "")), placeholder:tr("Theme name"), placeholderTextColor:t.textMuted, maxLength:40, style:{color:t.textPrimary, fontSize:15, paddingVertical:6}}),
             el(RN.View, {style:{flexDirection:"row", gap:6, flexWrap:"wrap"}},
                 THEME_EDITOR_GROUPS.map(grp => el(Press, {key:grp.key, onPress:() => { setGroupKey(grp.key); setSlotKey(grp.slots[0][0]); },
-                    style:{paddingHorizontal:10, paddingVertical:6, borderRadius:10, backgroundColor:groupKey === grp.key ? "#5865F2" : "#2b2d31"}},
-                    el(RN.Text, {style:{color:"#ffffff", fontSize:12, fontWeight:"700"}}, tr(grp.label))))),
+                    style:{paddingHorizontal:10, paddingVertical:6, borderRadius:10, backgroundColor:groupKey === grp.key ? t.accent : t.subtleBg}},
+                    el(RN.Text, {style:{color:groupKey === grp.key ? "#ffffff" : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(grp.label))))),
             el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
                 activeGroup.slots.map(([k, lbl]) => el(Press, {key:k, onPress:() => setSlotKey(k),
-                    style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:9, paddingVertical:6, borderRadius:10, backgroundColor:slotKey === k ? "rgba(88,101,242,0.28)" : "#23252a", borderWidth:1, borderColor:slotKey === k ? "#5865F2" : "rgba(255,255,255,0.08)"}},
-                    el(RN.View, {style:{width:14, height:14, borderRadius:7, backgroundColor:palette[k], borderWidth:1, borderColor:"rgba(255,255,255,0.35)"}}),
-                    el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"600"}}, tr(lbl))))),
+                    style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:9, paddingVertical:6, borderRadius:10, backgroundColor:slotKey === k ? t.accentSoft : t.subtleBg, borderWidth:1, borderColor:slotKey === k ? t.accent : t.cardBorder}},
+                    el(RN.View, {style:{width:14, height:14, borderRadius:7, backgroundColor:palette[k], borderWidth:1, borderColor:t.cardBorder}}),
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"600"}}, tr(lbl))))),
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
-                el(RN.View, {style:{width:26, height:26, borderRadius:8, backgroundColor:curHex, borderWidth:1, borderColor:"rgba(255,255,255,0.3)"}}),
-                el(RN.View, {style:{flex:1}}, ui.TextInput ? el(ui.TextInput, {value:hexInput, onChange:t => setHexInput(String(t || "").toUpperCase()), maxLength:7}) :
-                    el(RN.TextInput, {value:hexInput, onChangeText:t => setHexInput(String(t || "").toUpperCase()), maxLength:7, style:{color:"#f2f3f5", fontSize:14}})),
+                el(RN.View, {style:{width:26, height:26, borderRadius:8, backgroundColor:curHex, borderWidth:1, borderColor:t.cardBorder}}),
+                el(RN.View, {style:{flex:1}}, ui.TextInput ? el(ui.TextInput, {value:hexInput, onChange:tx => setHexInput(String(tx || "").toUpperCase()), maxLength:7}) :
+                    el(RN.TextInput, {value:hexInput, onChangeText:tx => setHexInput(String(tx || "").toUpperCase()), maxLength:7, style:{color:t.textPrimary, fontSize:14}})),
                 el(Press, {onPress:() => {
                     const clip = ui.clipboard || (RN && RN.Clipboard);
                     if (!clip || typeof clip.getString !== "function") return;
@@ -195,35 +249,37 @@
                         const hx = "#" + hexMatch[1].toUpperCase();
                         setHexInput(hx); updateSlot(slotKey, hx);
                     }).catch(() => {});
-                }, style:{paddingHorizontal:10, paddingVertical:6, borderRadius:8, backgroundColor:palette.BACKGROUND_SECONDARY}},
-                    el(RN.Text, {style:{color:"#dbdee1", fontSize:12, fontWeight:"700"}}, tr("Paste"))),
-                el(Press, {onPress:() => updateSlot(slotKey, hexInput), style:{paddingHorizontal:10, paddingVertical:6, borderRadius:8, backgroundColor:"#5865F2"}},
+                }, style:{paddingHorizontal:10, paddingVertical:6, borderRadius:8, backgroundColor:t.subtleBg}},
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, tr("Paste"))),
+                el(Press, {onPress:() => updateSlot(slotKey, hexInput), style:{paddingHorizontal:10, paddingVertical:6, borderRadius:8, backgroundColor:t.accent}},
                     el(RN.Text, {style:{color:"#fff", fontSize:12, fontWeight:"700"}}, tr("Set")))),
             el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
-                ["#000000", "#11111b", "#1e1e2e", "#2b2d31", "#313338", "#5865F2", "#23A55A", "#EB459E", "#ED4245", "#F2F3F5"].map(sw =>
-                    el(Press, {key:sw, onPress:() => updateSlot(slotKey, sw), style:{width:24, height:24, borderRadius:12, backgroundColor:sw, borderWidth:curHex === sw ? 2 : 1, borderColor:curHex === sw ? "#fff" : "rgba(255,255,255,0.22)"}}))),
+                ["#000000", "#11111b", "#1e1e2e", "#232428", "#313338", "#5865F2", "#23A55A", "#EB459E", "#ED4245", "#F2F3F5"].map(sw =>
+                    el(Press, {key:sw, onPress:() => updateSlot(slotKey, sw), style:{width:24, height:24, borderRadius:12, backgroundColor:sw, borderWidth:curHex === sw ? 2 : 1, borderColor:curHex === sw ? t.accent : t.cardBorder}}))),
             el(RN.View, {style:{flexDirection:"row", justifyContent:"space-between", gap:6}},
                 [["R", 0, r], ["G", 1, g], ["B", 2, b]].map(([cLbl, idx, val]) =>
-                    el(RN.View, {key:cLbl, style:{flex:1, flexDirection:"row", alignItems:"center", justifyContent:"space-between", backgroundColor:"#23252a", borderRadius:8, paddingHorizontal:6, paddingVertical:4}},
-                        el(Press, {onPress:() => stepRgb(idx, -16)}, el(RN.Text, {style:{color:"#b5bac1", fontWeight:"700", paddingHorizontal:4}}, "-")),
-                        el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"700"}}, cLbl + " " + val),
-                        el(Press, {onPress:() => stepRgb(idx, 16)}, el(RN.Text, {style:{color:"#b5bac1", fontWeight:"700", paddingHorizontal:4}}, "+"))))),
-            el(RN.View, {style:{gap:6, paddingTop:4, borderTopWidth:1, borderTopColor:"rgba(255,255,255,0.06)"}},
-                el(RN.Text, {style:{color:"#b5bac1", fontSize:12, fontWeight:"700"}}, tr("Theme background image (optional)")),
-                ui.TextInput ? el(ui.TextInput, {value:bgUrl, onChange:t => setBgUrl(String(t || "")), placeholder:"https://.../wallpaper.png", maxLength:512}) :
-                    el(RN.TextInput, {value:bgUrl, onChangeText:t => setBgUrl(String(t || "")), placeholder:"https://.../wallpaper.png", maxLength:512, style:{color:"#f2f3f5", fontSize:13, paddingVertical:4}}),
+                    el(RN.View, {key:cLbl, style:{flex:1, flexDirection:"row", alignItems:"center", justifyContent:"space-between", backgroundColor:t.subtleBg, borderRadius:8, paddingHorizontal:6, paddingVertical:4}},
+                        el(Press, {onPress:() => stepRgb(idx, -16)}, el(RN.Text, {style:{color:t.textMuted, fontWeight:"700", paddingHorizontal:4}}, "-")),
+                        el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, cLbl + " " + val),
+                        el(Press, {onPress:() => stepRgb(idx, 16)}, el(RN.Text, {style:{color:t.textMuted, fontWeight:"700", paddingHorizontal:4}}, "+"))))),
+            el(RN.View, {style:{gap:6, paddingTop:4, borderTopWidth:1, borderTopColor:t.cardBorder}},
+                el(RN.Text, {style:{color:t.textMuted, fontSize:12, fontWeight:"700"}}, tr("Theme background image (optional)")),
+                ui.TextInput ? el(ui.TextInput, {value:bgUrl, onChange:tx => setBgUrl(String(tx || "")), placeholder:"https://.../wallpaper.png", maxLength:512}) :
+                    el(RN.TextInput, {value:bgUrl, onChangeText:tx => setBgUrl(String(tx || "")), placeholder:"https://.../wallpaper.png", placeholderTextColor:t.textMuted, maxLength:512, style:{color:t.textPrimary, fontSize:13, paddingVertical:4}}),
                 /^https?:\/\//i.test(bgUrl.trim()) ? el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
-                    el(RN.Text, {style:{color:"#dbdee1", fontSize:12}}, tr("Background visibility: {n}%", {n:bgAlpha})),
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:12}}, tr("Background visibility: {n}%", {n:bgAlpha})),
                     el(RN.View, {style:{flexDirection:"row", gap:6}},
-                        el(Press, {onPress:() => setBgAlpha(a => Math.max(20, a - 10)), style:{paddingHorizontal:8, paddingVertical:3, borderRadius:6, backgroundColor:palette.BACKGROUND_SECONDARY}}, el(RN.Text, {style:{color:"#fff", fontSize:12, fontWeight:"700"}}, "-10%")),
-                        el(Press, {onPress:() => setBgAlpha(a => Math.min(100, a + 10)), style:{paddingHorizontal:8, paddingVertical:3, borderRadius:6, backgroundColor:palette.BACKGROUND_SECONDARY}}, el(RN.Text, {style:{color:"#fff", fontSize:12, fontWeight:"700"}}, "+10%")))) : null),
-            el(RN.View, {style:{flexDirection:"row", gap:8, marginTop:4}},
+                        el(Press, {onPress:() => setBgAlpha(a => Math.max(20, a - 10)), style:{paddingHorizontal:8, paddingVertical:3, borderRadius:6, backgroundColor:t.subtleBg}}, el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, "-10%")),
+                        el(Press, {onPress:() => setBgAlpha(a => Math.min(100, a + 10)), style:{paddingHorizontal:8, paddingVertical:3, borderRadius:6, backgroundColor:t.subtleBg}}, el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, "+10%")))) : null),
+            el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, marginTop:4}},
                 el(Press, {disabled:!undoStack.length, onPress:() => { const prev = undoStack[undoStack.length - 1]; if (prev) { setUndoStack(u => u.slice(0, -1)); setPalette(prev); } },
-                    style:{paddingHorizontal:12, paddingVertical:9, borderRadius:10, backgroundColor:palette.BACKGROUND_SECONDARY, opacity:undoStack.length ? 1 : 0.45}},
-                    el(RN.Text, {style:{color:"#f2f3f5", fontWeight:"700", fontSize:12}}, tr("Undo"))),
-                el(Press, {onPress:exportJson, style:{paddingHorizontal:12, paddingVertical:9, borderRadius:10, backgroundColor:palette.BACKGROUND_SECONDARY}},
-                    el(RN.Text, {style:{color:"#f2f3f5", fontWeight:"700", fontSize:12}}, tr("Export JSON"))),
-                el(Press, {onPress:saveAndApply, style:{flex:1, alignItems:"center", paddingVertical:9, borderRadius:10, backgroundColor:"#5865F2"}},
+                    style:{paddingHorizontal:12, paddingVertical:9, borderRadius:10, backgroundColor:t.subtleBg, opacity:undoStack.length ? 1 : 0.45}},
+                    el(RN.Text, {style:{color:t.textPrimary, fontWeight:"700", fontSize:12}}, tr("Undo"))),
+                el(Press, {onPress:copyShareCode, style:{paddingHorizontal:12, paddingVertical:9, borderRadius:10, backgroundColor:t.accentSoft, borderWidth:1, borderColor:t.accentBorder}},
+                    el(RN.Text, {style:{color:t.accentText, fontWeight:"700", fontSize:12}}, tr("Copy Code"))),
+                el(Press, {onPress:exportJson, style:{paddingHorizontal:12, paddingVertical:9, borderRadius:10, backgroundColor:t.subtleBg}},
+                    el(RN.Text, {style:{color:t.textPrimary, fontWeight:"700", fontSize:12}}, tr("Export JSON"))),
+                el(Press, {onPress:saveAndApply, style:{flex:1, minWidth:120, alignItems:"center", paddingVertical:9, borderRadius:10, backgroundColor:t.accent}},
                     el(RN.Text, {style:{color:"#ffffff", fontWeight:"700", fontSize:12}}, tr("Save & Apply"))))
         );
     }
@@ -240,10 +296,14 @@
         useSettings("customThemes");
         useLanguage();
         const [urlDraft, setUrlDraft] = React.useState("");
+        const [themeQuery, setThemeQuery] = React.useState("");
+        const [themeCat, setThemeCat] = React.useState("all");
+        const [genHex, setGenHex] = React.useState(BC_DEFAULT_ACCENT);
         const [studioOpen, setStudioOpen] = React.useState(false);
         const [studioSeed, setStudioSeed] = React.useState(null);
         React.useEffect(() => { safCall("status").then(st => { if (st && st.linked) safRefreshList(); }); }, []);
         const ui = reviewUI();
+        const t = bcUiTokens(ui && ui.colors);
         React.useEffect(() => {
             if (enabled("customThemes")) customThemesRestore();
         }, []);
@@ -251,7 +311,8 @@
         const s = useThemeTileStyles();
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(5762, "Text"), Press = RN.Pressable || RN.View;
         const on = enabled("customThemes"), busy = customThemes.installing;
-        const canInstall = on && !busy && /^https?:\/\/\S+/i.test(urlDraft.trim());
+        const rawDraft = urlDraft.trim();
+        const canInstall = on && !busy && (/^https?:\/\/\S+/i.test(rawDraft) || rawDraft.startsWith("BCT1:") || rawDraft.startsWith("{"));
         const onInstall = () => {
             if (!canInstall) return;
             customThemesInstallFromUrl(urlDraft, () => setUrlDraft(""));
@@ -268,36 +329,49 @@
             value:urlDraft,
             autoCapitalize:"none",
             autoCorrect:false,
-            keyboardType:"url",
-            placeholder:tr("https://.../theme.json"),
+            keyboardType:"default",
+            placeholder:tr("URL, raw JSON, or BCT1: share code"),
             onSubmitEditing:onInstall,
             returnKeyType:"go",
             editable:on && !busy,
             isDisabled:!on || busy
         };
-        // One field and one button: Paste while the box is empty, Install once it has a link.
-        const empty = !urlDraft.trim();
-        const urlInput = inputWithButton(ui, "input", Object.assign({label:tr("Theme JSON link")}, inputProps), text => setUrlDraft(String(text || "")),
+        // One field and one button: Paste while empty, Install once a URL / JSON / BCT1 code is entered.
+        const empty = !rawDraft;
+        const urlInput = inputWithButton(ui, "input", cloneRecord(inputProps, {label:tr("Theme link or code")}), text => setUrlDraft(String(text || "")),
             busy ? "Installing…" : empty ? "Paste" : "Install", empty ? onPaste : onInstall, empty ? !on || busy : !canInstall);
         const text = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
-        // The gallery: Discord's own colors first, then every installed theme, then a tile to find more.
+        const qNorm = themeQuery.trim().toLowerCase();
+        const matchesFilter = (item, isSaved) => {
+            if (themeCat === "saved" && !isSaved) return false;
+            if ((themeCat === "dark" || themeCat === "oled" || themeCat === "light") && (item.category || "dark") !== themeCat) return false;
+            if (qNorm && String(item.name || "").toLowerCase().indexOf(qNorm) < 0 && String(item.authors || "").toLowerCase().indexOf(qNorm) < 0) return false;
+            return true;
+        };
         const active = customThemesActiveEntry();
-        const tiles = [themeTile(s, {key:"discord", name:tr("Discord's colors"), sub:!active ? tr("In use") : tr("Default"), palette:THEME_DISCORD_COLORS,
-            selected:on && !active, disabled:!on || busy, onPress:() => customThemesUse("")})];
-        BUILTIN_THEMES.forEach(item => {
+        const tiles = [];
+        if (themeCat === "all" && !qNorm) {
+            tiles.push(themeTile(s, {key:"discord", name:tr("Discord's colors"), sub:!active ? tr("In use") : tr("Default"), palette:THEME_DISCORD_COLORS,
+                selected:on && !active, disabled:!on || busy, onPress:() => customThemesUse("")}));
+        }
+        BUILTIN_THEMES.filter(item => matchesFilter(item, false)).forEach(item => {
             const selected = !!active && active.id === item.id;
-            tiles.push(themeTile(s, {key:item.id, name:item.name, sub:selected ? tr("In use") : tr("Built-in"), palette:themePalette(item),
+            const catLbl = item.category === "oled" ? tr("OLED") : item.category === "light" ? tr("Light") : tr("Built-in");
+            tiles.push(themeTile(s, {key:item.id, name:item.name, sub:selected ? tr("In use") : catLbl, palette:themePalette(item),
                 selected, disabled:!on || busy, onPress:() => customThemesUse(item.id),
                 onLongPress:() => openSimpleSheet("BettercordThemeBuiltin", item.name, [
                     {label:tr("Clone & edit in Theme Studio"), IconComponent:bcIcon(10051, "PencilIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordThemeBuiltin");
                         setStudioSeed(cloneRecord(item, {name:item.name + " Copy"}));
                         setStudioOpen(true);
+                    }},
+                    {label:tr("Copy BCT1 share code"), IconComponent:bcIcon(5971, "CopyIcon"), onPress:() => {
+                        hideReviewSheet(ui, "BettercordThemeBuiltin");
+                        saveMediaCopyUrl("Copied BCT1 share code", customThemesEncodeCode(item));
                     }}
                 ])}));
         });
-        customThemes.list.forEach(item => {
-            if (!item) return;
+        customThemes.list.filter(item => item && matchesFilter(item, true)).forEach(item => {
             const selected = !!active && active.id === item.id;
             const sub = selected ? tr("In use") : item.authors ? tr("by {author}", {author:item.authors}) : item.background && item.background.url ? tr("Background image") : "";
             tiles.push(themeTile(s, {key:"theme:" + item.id, name:item.name, sub, palette:themePalette(item), selected, disabled:!on || busy,
@@ -312,6 +386,10 @@
                         hideReviewSheet(ui, "BettercordThemeItem");
                         setStudioSeed(cloneRecord(item, {name:item.name + " Copy"}));
                         setStudioOpen(true);
+                    }},
+                    {label:tr("Copy BCT1 share code"), IconComponent:bcIcon(5971, "CopyIcon"), onPress:() => {
+                        hideReviewSheet(ui, "BettercordThemeItem");
+                        saveMediaCopyUrl("Copied BCT1 share code", customThemesEncodeCode(item));
                     }},
                     {label:tr("Copy theme JSON"), IconComponent:bcIcon(5971, "CopyIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordThemeItem");
@@ -328,24 +406,50 @@
             disabled:!on, onPress:() => { setStudioSeed(null); setStudioOpen(true); }},
             el(RN.View, {style:s.addIcon}, el(StudioIcon, {size:"sm"})),
             Text ? el(Text, {variant:"text-sm/semibold", color:"text-default", style:{textAlign:"center"}}, tr("Create in Studio")) :
-                el(RN.Text, {style:{color:"#dbdee1", fontSize:14, fontWeight:"600", textAlign:"center"}}, tr("Create in Studio"))));
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:14, fontWeight:"600", textAlign:"center"}}, tr("Create in Studio"))));
         tiles.push(el(Press, {key:"browse", style:s.add, accessibilityRole:"link", accessibilityLabel:tr("Browse Revenge themes"),
             onPress:() => openLink("https://plugins-list.pages.dev/Themes/")},
             el(RN.View, {style:s.addIcon}, el(Link, {size:"sm"})),
             Text ? el(Text, {variant:"text-sm/semibold", color:"text-default", style:{textAlign:"center"}}, tr("Browse Revenge themes")) :
-                el(RN.Text, {style:{color:"#dbdee1", fontSize:14, fontWeight:"600", textAlign:"center"}}, tr("Browse Revenge themes"))));
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:14, fontWeight:"600", textAlign:"center"}}, tr("Browse Revenge themes"))));
+        const catItems = [["all", tr("All")], ["dark", tr("Dark")], ["oled", tr("OLED")], ["light", tr("Light")], ["saved", tr("Saved")]];
+        const filterBar = el(RN.View, {key:"theme-filters", style:{gap:8}},
+            el(RN.ScrollView || RN.View, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", gap:6}},
+                catItems.map(([k, lbl]) => el(Press, {key:"tc-" + k, onPress:() => setThemeCat(k),
+                    style:{paddingHorizontal:12, paddingVertical:6, borderRadius:12, backgroundColor:themeCat === k ? t.accent : t.subtleBg, borderWidth:1, borderColor:themeCat === k ? t.accent : t.cardBorder}},
+                    el(RN.Text, {style:{color:themeCat === k ? "#ffffff" : t.textPrimary, fontSize:12, fontWeight:"700"}}, lbl)))),
+            ui.TextInput ? el(ui.TextInput, {value:themeQuery, onChange:tx => setThemeQuery(String(tx || "")), placeholder:tr("Search themes by name or author..."), autoCapitalize:"none", autoCorrect:false}) :
+                el(RN.TextInput, {value:themeQuery, onChangeText:tx => setThemeQuery(String(tx || "")), placeholder:tr("Search themes..."), placeholderTextColor:t.textMuted, autoCapitalize:"none", autoCorrect:false, style:{color:t.textPrimary, fontSize:14, paddingHorizontal:12, paddingVertical:8, borderRadius:10, backgroundColor:t.subtleBg, borderWidth:1, borderColor:t.cardBorder}}));
+        const quickHexApply = mode => {
+            const hx = /^#?[0-9a-fA-F]{6}$/.test(genHex.trim()) ? ("#" + genHex.trim().replace(/^#/, "")).toUpperCase() : null;
+            if (!hx) { reviewToast(ui, tr("Enter a 6-digit hex color like #7AA2F7"), bcIcon(8104, "WarningIcon")); return; }
+            const gen = bcGenerateThemeFromHex(hx, mode);
+            setStudioSeed(gen);
+            setStudioOpen(true);
+            reviewToast(ui, tr("Generated {mode} theme from {hex}", {mode, hex:hx}), bcIcon(17445, "PaintPaletteIcon"));
+        };
         const gallery = el(RN.View, {key:"themes", style:{gap:8}},
             groupTitle("title", "Themes"),
+            filterBar,
             el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"space-between", rowGap:12}, accessibilityRole:"radiogroup"}, tiles));
         // A failed install is said right under the field it came from, in red, instead of at the top of the page.
         const problem = on && customThemes.error ? el(RN.View, {key:"error", style:{paddingHorizontal:12, paddingBottom:12, gap:2}, accessibilityLiveRegion:"polite"},
             text(tr("Couldn't install the theme"), "text-sm/semibold", "text-feedback-critical", {color:"#f23f43", fontSize:14, fontWeight:"600"}),
-            text(customThemes.error, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12})) : null;
+            text(customThemes.error, "text-xs/medium", "text-muted", {color:t.textMuted, fontSize:12})) : null;
         const groups = [
             el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(17540, "EyeDropperIcon"), "customThemes"),
             gallery,
-            el(Group, {key:"install", title:tr("Add from link"), description:tr("Downloads the theme once and keeps it on this phone.")},
+            el(Group, {key:"hct-gen", title:tr("Generate Theme from Any Color (Offline HCT)")},
+                el(RN.View, {key:"gen-body", style:{padding:12, gap:8}},
+                    ui.TextInput ? el(ui.TextInput, {value:genHex, onChange:tx => setGenHex(String(tx || "").toUpperCase()), placeholder:"#5865F2", maxLength:7, autoCapitalize:"characters", autoCorrect:false}) :
+                        el(RN.TextInput, {value:genHex, onChangeText:tx => setGenHex(String(tx || "").toUpperCase()), placeholder:"#5865F2", placeholderTextColor:t.textMuted, maxLength:7, autoCapitalize:"characters", autoCorrect:false, style:{color:t.textPrimary, fontSize:14, paddingHorizontal:10, paddingVertical:6, borderRadius:10, backgroundColor:t.subtleBg, borderWidth:1, borderColor:t.cardBorder}}),
+                    el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
+                        [["dark", tr("Dark")], ["oled", tr("OLED")], ["light", tr("Light")]].map(([m, lbl]) => el(Press, {key:"gm-" + m, disabled:!on,
+                            onPress:() => quickHexApply(m),
+                            style:{flex:1, minWidth:84, alignItems:"center", paddingVertical:8, borderRadius:10, backgroundColor:m === "dark" ? t.accent : t.subtleBg, borderWidth:1, borderColor:m === "dark" ? t.accent : t.cardBorder, opacity:on ? 1 : 0.45}},
+                            el(RN.Text, {style:{color:m === "dark" ? "#ffffff" : t.textPrimary, fontSize:12, fontWeight:"700"}}, lbl)))))),
+            el(Group, {key:"install", title:tr("Import from link, JSON, or BCT1 code"), description:tr("Downloads once and saves on this phone. Accepts URLs, raw JSON, or BCT1: share codes.")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             el(Group, {key:"saf", title:tr("Local Bettercord Folder (SAF)")},
                 actionRow(ui, "saf-pick", safState.linked ? tr("Folder: {name}", {name:safState.name || "Bettercord"}) : tr("Link local folder"),
@@ -355,7 +459,7 @@
                     tr("Imports .json themes and copies .ttf/.otf fonts from your linked folder."), () => customThemesSyncFromSaf(), !on || safState.loading) : null),
             el(Group, {key:"studio-grp", title:tr("Visual Theme Studio")},
                 actionRow(ui, "studio-tog", studioOpen ? tr("Hide Live Theme Studio") : tr("Create / Edit Theme Visually"),
-                    tr("Live preview editor with color slots, starter presets, contrast guard, and JSON export."), () => { if (!studioOpen) setStudioSeed(null); setStudioOpen(v => !v); }, !on),
+                    tr("Live preview editor with color slots, HCT auto-palette, contrast guard, BCT1 share codes, and JSON export."), () => { if (!studioOpen) setStudioSeed(null); setStudioOpen(v => !v); }, !on),
                 studioOpen ? el(LiveThemeStudioModal, {key:"studio-view", initial:studioSeed || active || BUILTIN_THEMES[0], onDone:() => { setStudioSeed(null); setStudioOpen(false); }}) : null),
             el(Group, {key:"display", title:tr("Display")},
                 switchRow(Switch, "customThemesBackground", "Show theme background image", "Shows the wallpaper behind chat, for themes that come with one.", rowIcon(6812, "ImageIcon"))),
@@ -364,7 +468,7 @@
                     pl(customThemes.list.length, "Removes {n} saved theme and restores Discord's default colors.", "Removes {n} saved themes and restores Discord's default colors."),
                     () => confirmAction("Clear installed themes?", "Every installed theme will be removed from this phone and Discord's default colors will be restored.", "Clear", customThemesClearAll),
                     !on, true)) : null,
-            customThemes.list.length ? footnote("note", "Hold a theme to remove it.") : null];
+            customThemes.list.length ? footnote("note", "Hold a theme to edit, duplicate, copy its BCT1 code, or remove it.") : null];
         return settingsBody(ui, groups, {keyboardShouldPersistTaps:"handled"});
     }
     // HCT (hue, chroma, tone): the color space Material You builds its palettes in. A small port of Google's
@@ -1359,23 +1463,13 @@
         iconPacks.installing = true;
         iconPacks.error = "";
         notify("iconPacks");
-        let timer;
-        const timeout = new Promise((_, reject) => {
-            timer = later(() => reject(new Error(tr("Icon pack download timed out."))), ICONPACKS_TIMEOUT_MS, false);
-        });
-        return Promise.race([
-            Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
-                if (!res || !res.ok) throw new Error(tr("Couldn't download icon pack (HTTP {status}).", {status:res && res.status || "error"}));
-                return res.text();
-            }),
-            timeout
-        ]).then(text => {
-            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
-            if (typeof text !== "string" || !text.trim()) throw new Error(tr("The link returned an empty file."));
-            if (text.length > ICONPACKS_MAX_BYTES) throw new Error(tr("That icon pack file is too large."));
-            let json;
-            try { json = JSON.parse(text); } catch (_) { throw new Error(tr("That link didn't return valid JSON.")); }
-            const spec = sanitizeCustomIconPack(Object.assign({url}, json));
+        return bcFetchJson(url, {timeoutMs:ICONPACKS_TIMEOUT_MS, maxBytes:ICONPACKS_MAX_BYTES,
+            timeoutMessage:tr("Icon pack download timed out."), tooLargeMessage:tr("That icon pack file is too large.")}).then(res => {
+            if (!res.ok) throw new Error(tr("Couldn't download icon pack (HTTP {status}).", {status:res.status || "error"}));
+            if (!res.text || !res.text.trim()) throw new Error(tr("The link returned an empty file."));
+            if (!res.json) throw new Error(tr("That link didn't return valid JSON."));
+            const json = res.json;
+            const spec = sanitizeCustomIconPack(cloneRecord(json, {url}));
             if (!spec) throw new Error(tr("That JSON file has no icon pack load URL."));
             iconPacks.loaded = true;
             const idx = iconPacks.custom.findIndex(p => p.id === spec.id || p.load === spec.load);
@@ -1394,7 +1488,6 @@
             if (typeof onDone === "function") onDone();
             return true;
         }).catch(err => {
-            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
             iconPacks.installing = false;
             iconPacks.error = String(err && err.message || err);
             notify("iconPacks");
@@ -1639,7 +1732,7 @@
     const HIGHLIGHT_DARK = {chat:{borderRadius:16, overflow:"hidden", backgroundColor:"#1a1a1e", borderWidth:1, borderColor:"#ffffff14", paddingVertical:8},
         name:{color:"#f2f3f5", fontSize:15, fontWeight:"600"}, text:{color:"#dbdee1", fontSize:15, lineHeight:20}, muted:{color:"#949ba4", fontSize:12},
         spine:{borderColor:"#4e5058"}, mention:{backgroundColor:"#5865f24d", color:"#c9cdfb", fontWeight:"600"},
-        card:{backgroundColor:"#2b2d31", borderRadius:16, paddingHorizontal:16, paddingVertical:16, gap:16}, divider:{height:1, backgroundColor:"#ffffff14"},
+        card:{backgroundColor:"#232428", borderRadius:16, paddingHorizontal:16, paddingVertical:16, gap:16}, divider:{height:1, backgroundColor:"#ffffff14"},
         ring:{borderColor:"#f2f3f5"}, dashed:{borderColor:"#949ba4"}};
     // The rounded card the color pickers sit on, in the theme's card color.
     function highlightCardStyle() {
@@ -1875,24 +1968,26 @@
     const hideBlocked = {relationships:null, references:null, version:0, dispatcher:null, lastErrAt:0, checked:0, blockedHits:0, ignoredHits:0};
     function hideBlockedAuthorBlocked(msg) {
         if (!msg || typeof msg !== "object") return false;
-        if (msg.blocked === true) return true;
+        const m = msg.message && typeof msg.message === "object" ? msg.message : msg;
+        if (m.blocked === true || msg.blocked === true) return true;
         const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(5186, "default"));
         if (!rel) return false;
         try {
-            if (typeof rel.isBlockedForMessage === "function" && rel.isBlockedForMessage(msg)) return true;
-            const authorId = (msg.author && msg.author.id) || msg.authorId || msg.author_id;
+            if (typeof rel.isBlockedForMessage === "function" && rel.isBlockedForMessage(m)) return true;
+            const authorId = (m.author && m.author.id) || m.authorId || m.author_id;
             if (authorId && typeof rel.isBlocked === "function" && rel.isBlocked(authorId)) return true;
         } catch (err) { bcWarnOnce("hideBlocked.blocked", err); }
         return false;
     }
     function hideBlockedAuthorIgnored(msg) {
         if (!msg || typeof msg !== "object") return false;
-        if (msg.ignored === true) return true;
+        const m = msg.message && typeof msg.message === "object" ? msg.message : msg;
+        if (m.ignored === true || msg.ignored === true) return true;
         const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(5186, "default"));
         if (!rel) return false;
         try {
-            if (typeof rel.isIgnoredForMessage === "function" && rel.isIgnoredForMessage(msg)) return true;
-            const authorId = (msg.author && msg.author.id) || msg.authorId || msg.author_id;
+            if (typeof rel.isIgnoredForMessage === "function" && rel.isIgnoredForMessage(m)) return true;
+            const authorId = (m.author && m.author.id) || m.authorId || m.author_id;
             if (authorId && typeof rel.isIgnored === "function" && rel.isIgnored(authorId)) return true;
             if (authorId && typeof rel.isUserIgnored === "function" && rel.isUserIgnored(authorId)) return true;
             if (authorId && typeof rel.getRelationshipType === "function" && rel.getRelationshipType(authorId) === 6) return true;
@@ -1907,12 +2002,13 @@
     }
     function hideBlockedReferencedMessage(msg) {
         if (!msg || typeof msg !== "object") return null;
-        const direct = msg.referencedMessage || msg.referenced_message;
+        const m = msg.message && typeof msg.message === "object" ? msg.message : msg;
+        const direct = m.referencedMessage || m.referenced_message;
         if (direct && typeof direct === "object") return direct.message && typeof direct.message === "object" ? direct.message : direct;
-        const ref = msg.messageReference || msg.message_reference;
+        const ref = m.messageReference || m.message_reference;
         if (!ref || typeof ref !== "object") return null;
         const refId = ref.messageId || ref.message_id;
-        const refChannelId = ref.channelId || ref.channel_id || msg.channel_id || msg.channelId;
+        const refChannelId = ref.channelId || ref.channel_id || m.channel_id || m.channelId;
         if (!refId) return null;
         const store = hideBlocked.references || (hideBlocked.references = inspectedExport(8439, "default"));
         if (store) {
@@ -1938,8 +2034,8 @@
         if (settings.hideBlockedReplies) {
             const replied = hideBlockedReferencedMessage(msg);
             if (replied) {
-                if (hideBlockedAuthorBlocked(replied)) { hideBlocked.blockedHits++; return true; }
-                if (hideBlockedAuthorIgnored(replied)) { hideBlocked.ignoredHits++; return true; }
+                if (settings.hideBlockedBlocked && hideBlockedAuthorBlocked(replied)) { hideBlocked.blockedHits++; return true; }
+                if (settings.hideBlockedIgnored && hideBlockedAuthorIgnored(replied)) { hideBlocked.ignoredHits++; return true; }
             }
         }
         return false;
@@ -2048,13 +2144,16 @@
     function hideBlockedInit(d) {
         if (hideBlocked.dispatcher || !d || typeof d.subscribe !== "function") return;
         hideBlocked.dispatcher = d;
-        const onBlock = event => {
+        const onRelChange = event => {
+            if (!enabled("hideBlocked")) return;
+            hideBlockedChanged();
             const rel = event && event.relationship;
-            if (!rel || rel.type !== 2 || typeof rel.id !== "string" || !enabled("hideBlocked") || !settings.hideBlockedCloseDms) return;
+            if (!rel || rel.type !== 2 || typeof rel.id !== "string" || !settings.hideBlockedCloseDms) return;
             later(() => hideBlockedCloseDm(rel.id), 0);
         };
-        d.subscribe("RELATIONSHIP_ADD", onBlock);
-        d.subscribe("RELATIONSHIP_UPDATE", onBlock);
+        d.subscribe("RELATIONSHIP_ADD", onRelChange);
+        d.subscribe("RELATIONSHIP_UPDATE", onRelChange);
+        d.subscribe("RELATIONSHIP_REMOVE", onRelChange);
     }
     function hideBlockedCloseDm(userId) {
         try {
@@ -2074,7 +2173,7 @@
         try { if (msgStore && typeof msgStore.emitChange === "function") msgStore.emitChange(); } catch (_) { void _; }
     }
     const HIDE_BLOCKED_DARK = {row:{flexDirection:"row", alignItems:"center", gap:12, marginHorizontal:12, marginVertical:4, paddingHorizontal:12, paddingVertical:10,
-        borderRadius:12, backgroundColor:"#2b2d31", borderWidth:1, borderColor:"#ffffff14"},
+        borderRadius:12, backgroundColor:"#232428", borderWidth:1, borderColor:"#ffffff14"},
         badge:{width:28, height:28, borderRadius:14, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"},
         pill:{paddingHorizontal:10, paddingVertical:5, borderRadius:12, backgroundColor:"#4e505866"},
         spine:{width:28, height:10, marginLeft:19, marginRight:4, marginTop:8, borderLeftWidth:2, borderTopWidth:2, borderTopLeftRadius:6, borderColor:"#4e5058"}};
@@ -2683,10 +2782,19 @@
     // warns it may be dangerous. Domains Discord blocks outright are a separate check and stay blocked.
     // isTrustedDomain(url) runs once per link Discord draws: the one-argument call skips the arguments object and apply
     // (Hermes HBC98: 34.7 -> 15.4 us per 100 calls, 2.10x).
+    let lastLeaveWarnUrl = "";
     function alwaysTrustDomain(orig, self, args) {
-        return enabled("alwaysTrust") && settings.alwaysTrustLinks ? (patchHit("alwaysTrust"), true) : orig.apply(self, args);
+        if (enabled("alwaysTrust") && settings.alwaysTrustLinks) { patchHit("alwaysTrust"); return true; }
+        const res = orig.apply(self, args);
+        if (!res && settings.copyLinkInLeaveWarn && typeof args[0] === "string" && /^https?:\/\//i.test(args[0])) lastLeaveWarnUrl = args[0];
+        return res;
     }
-    alwaysTrustDomain.call1 = (orig, self, url) => enabled("alwaysTrust") && settings.alwaysTrustLinks ? true : orig.call(self, url);
+    alwaysTrustDomain.call1 = (orig, self, url) => {
+        if (enabled("alwaysTrust") && settings.alwaysTrustLinks) return true;
+        const res = orig.call(self, url);
+        if (!res && settings.copyLinkInLeaveWarn && typeof url === "string" && /^https?:\/\//i.test(url)) lastLeaveWarnUrl = url;
+        return res;
+    };
     // isSuspiciousDownload(name) runs once per attachment: the one-argument call skips the arguments object and apply
     // (Hermes HBC98: 36.1 -> 16.4 us per 100 calls, 2.21x).
     function alwaysTrustFile(orig, self, args) {
@@ -3445,12 +3553,20 @@
         useLanguage();
         useSettings("cloneExpressions");
         useSettings("saveExpressions");
+        useSettings("copyEmojiName");
         const Button = inspectedExport(5776, "Button");
         const showClone = features.cloneExpressions && enabled("cloneExpressions") && item.canClone !== false;
         const showSave = features.saveExpressions && enabled("saveExpressions") && !!item.url;
-        if (!Button || (!showClone && !showSave)) return null;
+        const showCopyName = settings.copyEmojiName !== false && item.kind === "emoji" && !!item.name;
+        if (!Button || (!showClone && !showSave && !showCopyName)) return null;
         return el(RN.View, {style:{paddingHorizontal:16, paddingTop:12, paddingBottom:8, gap:8}},
             showClone ? el(Button, {key:"clone", text:tr("Add to a server"), variant:"secondary", size:"md", grow:true, onPress:() => cloneOpen(item)}) : null,
+            showCopyName ? el(Button, {key:"copy-name", text:tr("Copy :{n}:", {n:item.name}), variant:"secondary", size:"md", grow:true, onPress:() => {
+                haptic("SELECTION");
+                const tag = ":" + item.name + ":";
+                try { if (RN && RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(tag); } catch (_) { void _; }
+                reviewToast(reviewUI(), tr("Copied {t}", {t:tag}), bcIcon(5971, "CopyIcon"));
+            }}) : null,
             showSave ? el(RN.View, {key:"save-row", style:{flexDirection:"row", gap:8}},
                 el(Button, {key:"dl", text:tr("Save to phone"), variant:"primary", size:"md", grow:true, onPress:() => saveMediaDownload(item.kind === "sticker" ? "Sticker saved" : "Emoji saved", item.url, "saveExpressions")}),
                 el(Button, {key:"copy", text:tr("Copy link"), variant:"secondary", size:"md", grow:true, onPress:() => { patchHit("saveExpressions"); saveMediaCopyUrl("Expression link copied", item.url); }})) : null);
@@ -3479,7 +3595,7 @@
         let wrapped = cloneInnerTypes.get(render);
         if (!wrapped) {
             wrapped = function BettercordCloneSheet(props) {
-                const inner = Object.assign({}, props), next = inner.bettercordCloneItem;
+                const inner = cloneRecord(props), next = inner.bettercordCloneItem;
                 delete inner.bettercordCloneItem;
                 const out = render(inner);
                 // Discord's BottomSheet is itself a function component, so what the inner sheet drew is always searched (the
@@ -3496,7 +3612,8 @@
         const tree = orig.apply(self, args), props = args[0], node = props && props.emojiNode;
         const cloneOn = features.cloneExpressions && enabled("cloneExpressions");
         const saveOn = features.saveExpressions && enabled("saveExpressions");
-        if ((!cloneOn && !saveOn) || !node || !node.id || !/^\d{17,20}$/.test(String(node.id))) return tree;
+        const copyNameOn = settings.copyEmojiName !== false;
+        if ((!cloneOn && !saveOn && !copyNameOn) || !node || !node.id || !/^\d{17,20}$/.test(String(node.id))) return tree;
         const store = inspectedExport(6118, "default");
         let custom = null;
         try { custom = store && typeof store.getCustomEmojiById === "function" ? store.getCustomEmojiById(String(node.id)) : null; } catch (_) { void _; }
@@ -3534,6 +3651,9 @@
             !on ? offCard("status", Icon, "alwaysTrust") : !any ? statusCard("status", "Turn on at least one option below.", {IconComponent:Icon}) : null,
             el(Group, {key:"what", title:tr("Skip the warning for")},
                 switchRow(Switch, "alwaysTrustLinks", "Links", "No \"Leaving Discord\" before opening links to other sites.", rowIcon(12505, "LinkExternalSmallIcon")),
+                settings.copyLinkInLeaveWarn && lastLeaveWarnUrl && ui.TableRow ? el(ui.TableRow, {key:"copy-last-leave", label:tr("Copy last warned link"),
+                    subLabel:lastLeaveWarnUrl.slice(0, 72), icon:rowIcon(5971, "CopyIcon"),
+                    onPress:() => { try { (ui.clipboard || RN.Clipboard).setString(lastLeaveWarnUrl); } catch (_) { void _; } reviewToast(ui, tr("Link copied"), bcIcon(5971, "CopyIcon")); }}) : null,
                 switchRow(Switch, "alwaysTrustFiles", "Downloads", "No \"potentially dangerous download\" before opening files.", rowIcon(5973, "DownloadIcon"))),
             footnote("note", "Links Discord knows are harmful stay blocked.")];
         return settingsBody(ui, groups);
@@ -4026,7 +4146,7 @@
         const header = ui.Header ? el(ui.Header, {title:tr("Edit locally"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         const input = ui.TextInput ? el(ui.TextInput, {value:text, onChange:value => setText(String(value == null ? "" : value)), multiline:true, numberOfLines:6, autoFocus:true,
                 maxLength:LOCAL_EDIT_TEXT, accessibilityLabel:tr("Message")}) :
-            el(RN.TextInput, {value:text, onChangeText:setText, multiline:true, maxLength:LOCAL_EDIT_TEXT, style:{fontSize:16, padding:12, minHeight:120, color:"#f2f3f5"}});
+            el(RN.TextInput, {value:text, onChangeText:setText, multiline:true, maxLength:LOCAL_EDIT_TEXT, style:{fontSize:16, padding:12, minHeight:120, color:bcUiTokens(ui && ui.colors).textPrimary, textAlignVertical:"top"}});
         const body = [props.name ? groupTitle("who", tr("Message from {name}", {name:props.name})) : null, el(RN.View, {key:"input"}, input),
             footnote("note", "Only you see this, on this phone. Nobody else sees the change, and the message stays as it was on Discord."),
             el(RN.View, {key:"buttons", style:{gap:10, paddingTop:4}}, button("save", tr("Save"), save, "primary", !changed),
@@ -4765,7 +4885,7 @@
         };
         const header = ui.Header ? el(ui.Header, {title:tr("Copy part / Quote"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         const input = ui.TextInput ? el(ui.TextInput, {value:draft, onChange:v => setDraft(String(v == null ? "" : v)), multiline:true, numberOfLines:6, accessibilityLabel:tr("Message")}) :
-            el(RN.TextInput, {value:draft, onChangeText:setDraft, multiline:true, style:{fontSize:16, padding:12, minHeight:120, color:"#f2f3f5"}});
+            el(RN.TextInput, {value:draft, onChangeText:setDraft, multiline:true, style:{fontSize:16, padding:12, minHeight:120, color:bcUiTokens(ui && ui.colors).textPrimary, textAlignVertical:"top"}});
         const btn = (id, label, onPress, variant) => Button ? el(Button, {key:id, text:label, variant, size:"md", grow:true, onPress}) : null;
         const body = [
             props.author ? groupTitle("who", tr("Message from {name}", {name:props.author})) : null,

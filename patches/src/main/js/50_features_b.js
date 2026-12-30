@@ -161,7 +161,7 @@
         }).filter(Boolean);
         const searchField = ui.TextInput
             ? el(ui.TextInput, {value:query, onChange:v => setQuery(String(v || "")), placeholder:tr("Search emojis & stickers"), autoCorrect:false, autoCapitalize:"none"})
-            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search emojis & stickers"), autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:"#f2f3f5"}});
+            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search emojis & stickers"), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}});
         const header = ui.Header ? el(ui.Header, {title:(guild.name || tr("Server")) + " (" + emojis.length + " / " + stickers.length + ")", trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
             el(Group, {key:"search"}, el(RN.View, {key:"inp", style:{paddingHorizontal:12, paddingVertical:8}}, searchField)),
@@ -533,8 +533,8 @@
         useSettings("achievements");
         useLanguage();
         const ui = reviewUI();
-        const barStyle = useThemed("achBar", c => ({wrap:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#2b2d31", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}}),
-            {wrap:{height:8, borderRadius:999, backgroundColor:"#2b2d31", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:"#5865f2"}});
+        const barStyle = useThemed("achBar", c => ({wrap:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#232428", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}}),
+            {wrap:{height:8, borderRadius:999, backgroundColor:"#232428", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:"#5865f2"}});
         const on = enabled("achievements");
         React.useEffect(() => { if (on) achievementsEvaluate(); }, [on]);
         const [, rerender] = React.useState(0);
@@ -734,7 +734,7 @@
         const shown = list.filter(it => (!mentionsOnly || it.mentions > 0) && (!q || it.name.toLowerCase().includes(q) || it.guildName.toLowerCase().includes(q)));
         const searchField = ui.TextInput
             ? el(ui.TextInput, {value:query, onChange:v => setQuery(String(v || "")), placeholder:tr("Filter unread channels or servers"), autoCorrect:false, autoCapitalize:"none"})
-            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Filter unread channels or servers"), autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:"#f2f3f5"}});
+            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Filter unread channels or servers"), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}});
         return settingsBody(ui, [
             statusCard("uj-stat", pl(list.length, "{n} unread channel", "{n} unread channels") + (totalMentions > 0 ? " \u00b7 " + pl(totalMentions, "{n} mention", "{n} mentions") : ""),
                 {title:tr("Unread & Mentions"), IconComponent:bcIcon(9269, "BellIcon"), accent:on && list.length > 0}),
@@ -1493,7 +1493,7 @@
                 const body = chatExportEscapeHtml(m && m.content || "");
                 return `<div class="msg"><span class="who">${who}</span> <span class="ts">${ts}</span><div>${body}</div></div>`;
             }).join("\n");
-            out = `<!doctype html><html><head><meta charset="utf-8"><title>${chatExportEscapeHtml(safeName)}</title><style>body{background:#1e1f22;color:#f2f3f5;font-family:sans-serif;padding:16px}.msg{margin:8px 0;padding:8px 12px;background:#2b2d31;border-radius:8px}.who{font-weight:700;color:#fff}.ts{font-size:12px;color:#949ba4}</style></head><body><h2>#${chatExportEscapeHtml(safeName)}</h2>${rows}</body></html>`;
+            out = `<!doctype html><html><head><meta charset="utf-8"><title>${chatExportEscapeHtml(safeName)}</title><style>body{background:#1e1f22;color:#f2f3f5;font-family:sans-serif;padding:16px}.msg{margin:8px 0;padding:8px 12px;background:#232428;border-radius:8px}.who{font-weight:700;color:#fff}.ts{font-size:12px;color:#949ba4}</style></head><body><h2>#${chatExportEscapeHtml(safeName)}</h2>${rows}</body></html>`;
         } else {
             out = arr.map(m => {
                 const who = (m && m.author && (m.author.globalName || m.author.username)) || "User";
@@ -1642,7 +1642,7 @@
         if (typeof orig !== "function") return null;
         const tree = orig.apply(self, args);
         const stripTags = enabled("cleanUsernames") && !!settings.cleanUsernamesTags;
-        const stripFonts = enabled("hideCosmetics") && !!settings.hideCosmeticsDisplayNameFonts;
+        const stripFonts = enabled("hideCosmetics") && !!settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles;
         if ((!stripTags && !stripFonts) || !React || typeof React.cloneElement !== "function" || !tree) return tree;
         patchHit(stripTags ? "cleanUsernames" : "hideCosmetics");
         const isEl = typeof React.isValidElement === "function" ? React.isValidElement : null;
@@ -1948,7 +1948,7 @@
         }, el(RN.View, {style:{paddingHorizontal:14, paddingBottom:20, gap:10}},
             ui.Header ? null : el(RN.Text, {style:{color:"#ffffff", fontSize:17, fontWeight:"700"}}, tr("Timezone for {name}", {name:props.label || props.userId})),
             ui.TextInput ? el(ui.TextInput, {value:query, onChange:t => setQuery(String(t || "")), placeholder:tr("Search city, region, or UTC offset (e.g. Tokyo, UTC-5)..."), autoCorrect:false, autoCapitalize:"none"}) :
-                el(RN.TextInput, {value:query, onChangeText:t => setQuery(String(t || "")), placeholder:tr("Search timezone..."), placeholderTextColor:"#949ba4", style:{backgroundColor:"#1e1f22", color:"#f2f3f5", paddingHorizontal:12, paddingVertical:10, borderRadius:10, fontSize:14}}),
+                el(RN.TextInput, {value:query, onChangeText:t => setQuery(String(t || "")), placeholder:tr("Search timezone..."), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{backgroundColor:bcUiTokens(ui && ui.colors).cardElevated, color:bcUiTokens(ui && ui.colors).textPrimary, borderWidth:1, borderColor:bcUiTokens(ui && ui.colors).cardBorder, paddingHorizontal:12, paddingVertical:10, borderRadius:10, fontSize:14}}),
             el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", gap:6}},
                 regions.map(([rk, rl]) => el(Press, {
                     key:"tzr-" + rk, onPress:() => setRegion(rk),
@@ -2011,7 +2011,7 @@
             const badgeText = nowStr ? (diffStr ? tr("Local: {time} ({diff})", {time:nowStr, diff:diffStr}) : tr("Local time: {time} ({tz})", {time:nowStr, tz:tzRaw})) : tr("Set local timezone");
             const badge = el(RN.View, {key:"bc-prof-tz", style:{paddingHorizontal:14, paddingVertical:4}},
                 el(Press, {accessibilityRole:"button", onPress:() => promptTimezoneSheet(uid, label),
-                    style:{alignSelf:"flex-start", flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:5, borderRadius:10, backgroundColor:"#2b2d31", borderWidth:1, borderColor:"rgba(255,255,255,0.08)"}},
+                    style:{alignSelf:"flex-start", flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:5, borderRadius:10, backgroundColor:"#232428", borderWidth:1, borderColor:"rgba(255,255,255,0.08)"}},
                     el(bcIcon(5980, "ClockIcon"), {size:"xs", color:"#c9cdfb"}),
                     el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"600"}}, badgeText)));
             return el(RN.View, {key:"bc-prof-tz-wrap"}, tree, badge);
@@ -2041,7 +2041,7 @@
             scrollable:true
         }, el(RN.View, {style:{paddingHorizontal:16, paddingBottom:20, gap:10}},
             ui.TextInput ? el(ui.TextInput, {value:draft, onChange:t => setDraft(String(t || "")), label:tr("Custom nickname"), placeholder:tr("Type any custom nickname..."), maxLength:48}) :
-                el(RN.TextInput, {value:draft, onChangeText:t => setDraft(String(t || "")), placeholder:tr("Type any custom nickname..."), placeholderTextColor:"#949ba4", maxLength:48, style:{backgroundColor:"#1e1f22", color:"#f2f3f5", paddingHorizontal:12, paddingVertical:10, borderRadius:10, fontSize:14}}),
+                el(RN.TextInput, {value:draft, onChangeText:t => setDraft(String(t || "")), placeholder:tr("Type any custom nickname..."), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, maxLength:48, style:{backgroundColor:bcUiTokens(ui && ui.colors).cardElevated, color:bcUiTokens(ui && ui.colors).textPrimary, borderWidth:1, borderColor:bcUiTokens(ui && ui.colors).cardBorder, paddingHorizontal:12, paddingVertical:10, borderRadius:10, fontSize:14}}),
             el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
                 presets.map(p => el(Press, {
                     key:"np-" + p, onPress:() => setDraft(p),
@@ -3972,14 +3972,15 @@
         if (typeof Btn === "function") {
             return el(Btn, {key, accessibilityLabel:label, icon:el(Icon, {size:"sm", color:"#ffffff"}), onPress});
         }
+        const t = bcUiTokens(reviewUI().colors);
         return el(RN.Pressable, {
             key,
             hitSlop:{top:6, bottom:6, left:6, right:6},
             accessibilityRole:"button",
             accessibilityLabel:label,
             onPress,
-            style:{width:36, height:36, borderRadius:18, backgroundColor:"rgba(0,0,0,0.62)", borderWidth:1, borderColor:"rgba(255,255,255,0.14)", alignItems:"center", justifyContent:"center", marginRight:8}
-        }, el(Icon, {size:"sm", color:"#ffffff"}));
+            style:{width:38, height:38, borderRadius:19, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder, alignItems:"center", justifyContent:"center", marginRight:8}
+        }, el(Icon, {size:"sm", color:t.textPrimary}));
     }
     function betterMediaViewerCleanUrl(raw) {
         const url = String(raw || "");
@@ -4159,16 +4160,17 @@
         const chNow = betterComposerCurrentChannel();
         const draftNow = chNow ? betterComposerReadDraft(chNow) : "";
         const silentActive = draftNow.startsWith("@silent ") || draftNow === "@silent";
+        const t = bcUiTokens(ui.colors);
         const chip = (key, iconId, iconName, label, onPress, active) => el(RN.Pressable, {
             key,
             hitSlop:{top:4, bottom:4, left:2, right:2},
             accessibilityRole:"button",
             onPress,
-            style:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:10, paddingVertical:4, borderRadius:12,
-                backgroundColor:active ? "rgba(88,101,242,0.28)" : "#2b2d31",
-                borderWidth:1, borderColor:active ? "#5865f2" : "rgba(255,255,255,0.08)", marginRight:6}
-        }, el(bcIcon(iconId, iconName), {size:"xs", color:active ? "#c9cdfb" : "#dbdee1"}),
-            el(RN.Text, {numberOfLines:1, style:{color:active ? "#ffffff" : "#dbdee1", fontSize:12, fontWeight:"600"}}, label));
+            style:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:10, paddingVertical:5, borderRadius:Math.min(14, t.radius),
+                backgroundColor:active ? t.accentBgSolid : t.cardBgSolid,
+                borderWidth:1, borderColor:active ? t.accentBorder : t.cardBorder, marginRight:6}
+        }, el(bcIcon(iconId, iconName), {size:"xs", color:active ? t.accentTextSoft : t.textPrimary}),
+            el(RN.Text, {numberOfLines:1, style:{color:active ? t.accentTextSoft : t.textPrimary, fontSize:12, fontWeight:"600"}}, label));
         if (collapsed) {
             return el(RN.View, {key:"bettercord-composer-collapsed", style:{flexDirection:"row", paddingHorizontal:10, paddingTop:4, paddingBottom:2}},
                 chip("expand", 18032, "SparklesIcon", tr("Quick Bar"), () => setCollapsed(false), false));
@@ -4364,11 +4366,28 @@
         }
     }
     function BetterComposerSettings() {
-        useSettings("betterComposer");
+        useSettings("betterComposer", "betterComposerStartCollapsed", "betterComposerTimestamps", "betterComposerSilent", "betterComposerShorten", "betterComposerSpoiler", "betterComposerCode", "betterComposerQuote", "betterComposerClear", "betterComposerEditor", "betterComposerAi", "bcUiAccent", "bcUiAccentHex", "bcUiSurface", "bcUiCornerStyle");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("betterComposer"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const t = bcUiTokens(ui.colors);
+        const pvChips = settings.betterComposerStartCollapsed
+            ? [[tr("Quick Bar"), true]]
+            : [
+                settings.betterComposerTimestamps !== false ? [tr("Time"), false] : null,
+                settings.betterComposerSilent !== false ? ["@silent", true] : null,
+                settings.betterComposerSpoiler !== false ? [tr("Spoiler"), false] : null,
+                settings.betterComposerCode !== false ? [tr("Code"), false] : null,
+                settings.betterComposerQuote !== false ? [tr("Quote"), false] : null,
+                features.aiReply && settings.betterComposerAi !== false ? [tr("AI Reply"), true] : null
+            ].filter(Boolean);
+        const composerPreview = el(RN.View, {key:"bc-comp-prev", style:{borderRadius:t.radius, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder, padding:12, gap:8}},
+            el(RN.Text, {style:{color:t.textMuted, fontSize:11, fontWeight:"800", letterSpacing:0.5}}, tr("LIVE QUICK BAR PREVIEW")),
+            el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}},
+                pvChips.map(([lbl, act], idx) => el(RN.View, {key:"cpv-" + idx,
+                    style:{paddingHorizontal:10, paddingVertical:5, borderRadius:Math.min(14, t.radius), backgroundColor:act ? t.accentBgSolid : t.cardElevated, borderWidth:1, borderColor:act ? t.accentBorder : t.cardBorder}},
+                    el(RN.Text, {style:{color:act ? t.accentTextSoft : t.textPrimary, fontSize:12, fontWeight:"600"}}, lbl)))));
         const composerRows = [
             switchRow(Switch, "betterComposerStartCollapsed", "Start Quick Bar collapsed", "Shows only a compact Sparkles pill above the composer until tapped.", rowIcon(18032, "SparklesIcon")),
             switchRow(Switch, "betterComposerTimestamps", "Timestamp inserter button", "1-tap <t:unix:style> countdown and time insertion into your draft.", rowIcon(5980, "ClockIcon")),
@@ -4383,6 +4402,7 @@
         ].filter(Boolean);
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11534, "KeyboardIcon"), "betterComposer"),
+            composerPreview,
             el(Group, {key:"btns", title:tr("Quick Bar Buttons")}, composerRows),
             footnote("note", "Quick Replies snippets automatically appear in the bar when both Quick Replies and saved snippets exist.")
         ].filter(Boolean));
@@ -4414,12 +4434,95 @@
         } catch (_) { next = props; }
         return orig.call(self, next);
     }
-    function betterProfileCard(orig, self, args) {
-        const tree = orig.apply(self, args), props = args[0];
-        if (!enabled("betterProfile") || !React || !RN || !props) return tree;
+    const BP_DEFAULT_SECTIONS = ["status", "age", "friends", "timezone", "nick", "pronouns", "note", "actions"];
+    const BP_SECTION_LABELS = {status:"Status & Platform", age:"Account Age", friends:"Friends Since", timezone:"Local Timezone", nick:"Local Nickname", pronouns:"Pronouns", note:"Local Note", actions:"Quick Action Buttons"};
+    const BP_DEFAULT_ACTIONS = ["id", "mention", "handle", "avatar", "banner", "mutuals", "tools"];
+    const BP_ACTION_LABELS = {id:"Copy ID", mention:"Copy Mention", handle:"Copy Handle", avatar:"Copy Avatar", banner:"Copy Banner", mutuals:"Mutual Groups", tools:"Nick / Timezone"};
+    function bpParseOrder(raw, fallback) {
+        const parts = String(raw || "").split(",").map(s => s.trim()).filter(Boolean);
+        const out = parts.filter((id, i) => fallback.indexOf(id) >= 0 && parts.indexOf(id) === i);
+        fallback.forEach(id => { if (out.indexOf(id) < 0) out.push(id); });
+        return out;
+    }
+    const BP_EDIT_SHEET_KEY = "BettercordProfileEdit";
+    function BetterProfileActionsAccordion(props) {
+        const [open, setOpen] = React.useState(false);
+        const Press = RN.Pressable || RN.View;
+        const t = props.tokens;
+        const actions = props.actions || [];
+        if (!actions.length) return null;
+        return el(RN.View, {key:"bp-acc", style:{gap:6}},
+            el(Press, {key:"bp-acc-toggle", accessibilityRole:"button", accessibilityState:{expanded:open},
+                onPress:() => { haptic("SELECTION"); animateLayout(); setOpen(!open); },
+                style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", minHeight:40, paddingHorizontal:12, paddingVertical:8,
+                    borderRadius:Math.min(12, t.radius), backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, tr("Quick Actions ({n})", {n:actions.length})),
+                el(RN.Text, {style:{color:t.accentTextSoft, fontSize:12, fontWeight:"800"}}, open ? "\u2303" : "\u2304")),
+            open ? el(RN.View, {key:"bp-acc-body", style:{flexDirection:props.btnStyleMode === "row" ? "column" : "row", flexWrap:props.btnStyleMode === "row" ? "nowrap" : "wrap", gap:6}}, actions) : null);
+    }
+    function BettercordProfileEditSheet() {
+        useSettings("betterProfileLayout"); useSettings("betterProfileSectionOrder"); useSettings("betterProfileShowAge"); useSettings("betterProfileShowFriends");
+        useSettings("betterProfileTileTheme"); useSettings("betterProfileCollapsibleActions");
+        useSettings("bcUiAccent"); useSettings("bcUiAccentHex"); useSettings("bcUiSurface"); useSettings("bcUiGlow"); useSettings("bcUiAccessibleReorder");
+        useLanguage();
+        const [editDragging, setEditDragging] = React.useState(false);
+        const ui = reviewUI();
+        const t = bcUiTokens(ui.colors);
+        const close = () => { haptic("SELECTION"); hideReviewSheet(ui, BP_EDIT_SHEET_KEY); };
+        const curLayout = settings.betterProfileLayout === "minimal" || settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" || settings.betterProfileLayout === "bento" ? settings.betterProfileLayout : "classic";
+        const curOrder = bpParseOrder(settings.betterProfileSectionOrder, BP_DEFAULT_SECTIONS);
+        const curTileTheme = settings.betterProfileTileTheme === "glass" || settings.betterProfileTileTheme === "cosmic" ? settings.betterProfileTileTheme : "jewel";
+        const items = curOrder.map(id => ({id, label:tr(BP_SECTION_LABELS[id] || id)}));
+        const Press = RN.Pressable || RN.View;
+        const Group = ui.TableRowGroup || RN.View;
+        const Switch = ui.TableSwitchRow;
+        const header = ui.Header ? el(ui.Header, {title:tr("Edit Better Profile"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:14, paddingBottom:28, gap:12, backgroundColor:t.cardBgSolid}},
+            el(Group, {key:"bp-edit-lay", title:tr("Layout Style")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingVertical:8}},
+                    [["classic", "Classic"], ["bento", "Bento"], ["showcase", "Showcase"], ["compact", "Compact"], ["minimal", "Minimal"]].map(([v, lbl]) => {
+                        const act = curLayout === v;
+                        return el(Press, {key:"el-" + v, accessibilityRole:"button", accessibilityState:{selected:act},
+                            onPress:() => { haptic("SELECTION"); setSetting("betterProfileLayout", v); },
+                            style:{paddingHorizontal:12, paddingVertical:7, minHeight:36, borderRadius:12, justifyContent:"center",
+                                backgroundColor:act ? t.accent : t.cardElevated, borderWidth:1, borderColor:act ? t.accent : t.cardBorder}},
+                            el(RN.Text, {style:{color:act ? t.accentText : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(lbl)));
+                    }))),
+            el(RN.Text, {style:{color:t.textMuted, fontSize:12}}, tr("Tap \u2191/\u2193 or drag \u2261 to reorder sections. Saves instantly.")),
+            el(RN.View, {style:{borderRadius:t.radius, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.cardBorder, overflow:"hidden"}},
+                el(BcReorderableList, {items, tokens:t, onDragStateChange:setEditDragging, onReorder:next => setSetting("betterProfileSectionOrder", next.map(x => x.id).join(","))})),
+            el(Group, {key:"bp-edit-tt", title:tr("Bento Tile Theme")},
+                el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
+                    el(BettercordSegmented, {value:curTileTheme, items:[
+                        {label:tr("Jewel"), value:"jewel"},
+                        {label:tr("Glass"), value:"glass"},
+                        {label:tr("Cosmic"), value:"cosmic"}
+                    ], onChange:v => { haptic("SELECTION"); setSetting("betterProfileTileTheme", v); }}))),
+            Switch ? el(Group, {key:"bp-edit-vis", title:tr("Display Options")},
+                switchRow(Switch, "betterProfileShowAge", "Show account age", "Discord already shows Account created above on profiles."),
+                switchRow(Switch, "betterProfileShowFriends", "Show Friends Since", "Discord already shows Friends since above on profiles."),
+                switchRow(Switch, "betterProfileCollapsibleActions", "Collapse action buttons", "Fold Quick Actions into a sleek accordion row.")) : null,
+            el(Press, {key:"bp-edit-done", accessibilityRole:"button", onPress:close,
+                style:{minHeight:46, borderRadius:Math.min(16, t.radius), alignItems:"center", justifyContent:"center", backgroundColor:t.accent, borderWidth:1, borderColor:t.accent, elevation:0}},
+                el(RN.Text, {style:{color:t.accentText, fontSize:15, fontWeight:"800"}}, tr("Done")))), editDragging ? {scrollEnabled:false} : undefined);
+    }
+    function bpOpenEditSheet(ui) {
+        if (typeof ui.showSheet === "function") {
+            try {
+                ui.showSheet({key:BP_EDIT_SHEET_KEY, content:el(BettercordProfileEditSheet, null), stackingBehavior:"stack"});
+                return;
+            } catch (e) { dlog("W", "betterProfile.editSheet", e); }
+        }
+        openSettings("BETTERCORD_BETTERPROFILE");
+    }
+    function BetterProfileCardView(cardProps) {
+        useSettings("betterProfile", "betterProfileLayout", "betterProfileTileTheme", "betterProfileCollapsibleActions", "betterProfileAccentMode", "betterProfileButtonStyle", "betterProfileShowHeader", "betterProfileActions", "betterProfileSectionOrder", "betterProfileShowAge", "betterProfileShowFriends", "betterProfileShowStatus", "betterProfileShowPronouns", "betterProfileShowNote", "betterProfileShowBadges", "betterProfileShowMutuals", "betterProfileShowActions", "bcUiAccent", "bcUiAccentHex", "bcUiSurface", "bcUiGlow", "bcUiCornerStyle", "bcUiDensity", "bcUiCardStyle");
+        useLanguage();
+        const props = cardProps.profileProps;
+        if (!enabled("betterProfile") || !React || !RN || !props) return null;
         try {
             const userId = String(props.userId || (props.user && props.user.id) || "");
-            if (!userId) return tree;
+            if (!userId) return null;
             const uStore = userStore || inspectedExport(1389, "default");
             const user = props.user || (uStore && typeof uStore.getUser === "function" ? uStore.getUser(userId) : null);
             const created = formatCreationAge(userId);
@@ -4428,47 +4531,80 @@
             const tzRaw = features.userTimezones ? (parseUserMapSetting(settings.userTimezonesMap)[userId] || "") : "";
             const tzStr = tzRaw ? formatUserTimezone(tzRaw) : "";
             const tzDiff = tzStr && settings.userTimezonesShowDiff !== false ? formatTimezoneDiff(tzRaw, true) : "";
-            patchHit("betterProfile");
-            const ui = reviewUI();
-            const Text = inspectedExport(5762, "Text");
-            const displayName = (user && (user.globalName || user.username)) || userId;
-            const metaLine = (k, lbl) => el(RN.View, {key:k, style:{paddingHorizontal:8, paddingVertical:3, borderRadius:8, backgroundColor:"#2b2d31"}},
-                Text ? el(Text, {variant:"text-xs/medium", color:"text-normal"}, lbl) :
-                    el(RN.Text, {style:{color:"#dbdee1", fontSize:12, fontWeight:"600"}}, lbl));
-            const badges = [];
-            if (created && settings.betterProfileShowAge !== false) badges.push(metaLine("created", tr("Created: {date}", {date:created})));
-            if (friendSince && settings.betterProfileShowFriends !== false) badges.push(metaLine("friend", tr("Friends: {date}", {date:friendSince})));
-            if (nick && settings.betterProfileShowBadges !== false) badges.push(metaLine("nick", tr("Nick: {name}", {name:nick})));
-            if (tzStr && settings.betterProfileShowBadges !== false) {
-                const tzBadgeLbl = tzDiff ? tr("Local: {tz}", {tz:tzStr + " (" + tzDiff + ")"}) : tr("Local: {tz}", {tz:tzStr});
-                badges.push(el(RN.Pressable || RN.View, {key:"tz", accessibilityRole:"button", onPress:() => promptTimezoneSheet(userId, displayName),
-                    style:{paddingHorizontal:8, paddingVertical:3, borderRadius:8, backgroundColor:"#2b2d31"}},
-                    Text ? el(Text, {variant:"text-xs/medium", color:"text-normal"}, tzBadgeLbl) :
-                        el(RN.Text, {style:{color:"#dbdee1", fontSize:12, fontWeight:"600"}}, tzBadgeLbl)));
+            let statusName = "", platformTxt = "";
+            if (settings.betterProfileShowStatus !== false) {
+                try {
+                    const pStore = presenceStore || inspectedExport(5623, "default");
+                    if (pStore && typeof pStore.getStatus === "function") statusName = String(pStore.getStatus(userId) || "");
+                    if (pStore && typeof pStore.getClientStatus === "function") {
+                        const cs = pStore.getClientStatus(userId);
+                        if (cs && typeof cs === "object") {
+                            const plats = [];
+                            if (cs.desktop) plats.push("Desktop");
+                            if (cs.mobile) plats.push("Mobile");
+                            if (cs.web) plats.push("Web");
+                            platformTxt = plats.join(" \u00b7 ");
+                        }
+                    }
+                } catch (_) { void _; }
             }
-            const actBtn = (k, lbl, onPress) => el(RN.Pressable, {
-                key:k,
-                accessibilityRole:"button",
-                onPress,
-                style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#5865f229"}
-            }, el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"700"}}, lbl));
-            const actions = settings.betterProfileShowActions === false ? [] : [
-                actBtn("copy-id", tr("Copy ID"), () => saveMediaCopyUrl(tr("Copied user ID"), userId)),
-                actBtn("copy-mention", tr("Copy Mention"), () => saveMediaCopyUrl(tr("Copied mention"), "<@" + userId + ">")),
-                user && user.username ? actBtn("copy-user", tr("Copy Handle"), () => saveMediaCopyUrl(tr("Copied username"), "@" + user.username)) : null,
-                user ? actBtn("copy-av", tr("Copy Avatar"), () => {
+            const pronounsTxt = (settings.betterProfileShowPronouns !== false && props.pronouns) ? String(props.pronouns) : "";
+            const noteTxt = (settings.betterProfileShowNote !== false && props.note) ? String(props.note).slice(0, 64) : "";
+            const ui = reviewUI();
+            const Press = RN.Pressable || RN.View;
+            const displayName = (user && (user.globalName || user.username)) || userId;
+            const accentMode = String(settings.betterProfileAccentMode || "global");
+            const rawUserColor = user && typeof user.accentColor === "number" ? ("#" + user.accentColor.toString(16).padStart(6, "0")) : "";
+            const overrideHex = accentMode === "user" && rawUserColor ? rawUserColor : accentMode === "neutral" ? "#6b7280" : "";
+            const t = bcUiTokens(ui.colors, overrideHex || undefined);
+            const layout = settings.betterProfileLayout === "minimal" || settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" || settings.betterProfileLayout === "bento" ? settings.betterProfileLayout : "classic";
+            const tileTheme = settings.betterProfileTileTheme === "glass" || settings.betterProfileTileTheme === "cosmic" ? settings.betterProfileTileTheme : "jewel";
+            const collapsible = !!settings.betterProfileCollapsibleActions;
+            const btnStyleMode = String(settings.betterProfileButtonStyle || "pills");
+            const statusColor = statusName === "online" ? "#23a55a" : statusName === "idle" ? "#f0b232" : statusName === "dnd" ? "#f23f43" : "#80848e";
+            // Use explicit RN.Text + t.textPrimary (Discord Text semantic normal renders pitch-black on AMOLED/dark).
+            const metaChip = (k, lbl, onPress) => el(onPress ? Press : RN.View, {key:k, accessibilityRole:onPress ? "button" : undefined, onPress,
+                style:{paddingHorizontal:layout === "compact" ? 7 : 9, paddingVertical:layout === "compact" ? 3 : 5, borderRadius:Math.min(10, t.radius), backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:layout === "compact" ? 11 : 12, fontWeight:"600"}}, lbl));
+            const bentoTile = (k, label, value, onPress, jewelKey, iconSpec) => {
+                const jp = (typeof BC_UI_JEWEL_PALETTE !== "undefined" && BC_UI_JEWEL_PALETTE[jewelKey]) || {bg:"#1a1430", border:"rgba(139,92,246,0.48)", label:"#c4b5fd", glow:"#8b5cf6"};
+                const tileBg = tileTheme === "cosmic" ? bcUiBlendHex("#100b1e", t.accent, 0.16) : tileTheme === "glass" ? t.cardElevated : jp.bg;
+                const tileBd = tileTheme === "cosmic" ? t.accentBorder : tileTheme === "glass" ? t.cardBorder : jp.border;
+                const lblColor = tileTheme === "cosmic" ? t.accentTextSoft : tileTheme === "glass" ? t.textMuted : jp.label;
+                const TileIc = iconSpec ? bcIcon(iconSpec[0], iconSpec[1]) : null;
+                return el(onPress ? Press : RN.View, {key:k, accessibilityRole:onPress ? "button" : undefined, onPress,
+                    style:{flex:1, minWidth:0, padding:12, borderRadius:Math.min(16, t.radius), backgroundColor:tileBg, borderWidth:1, borderColor:tileBd, gap:5, elevation:0}},
+                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:5}},
+                        TileIc ? el(TileIc, {size:"xs", color:lblColor}) : el(RN.View, {style:{width:7, height:7, borderRadius:4, backgroundColor:k === "status" ? statusColor : lblColor}}),
+                        el(RN.Text, {numberOfLines:1, style:{color:lblColor, fontSize:10, fontWeight:"800", letterSpacing:0.5}}, tr(label).toUpperCase())),
+                    el(RN.Text, {numberOfLines:1, style:{color:"#f5f6f8", fontSize:15, fontWeight:"800"}}, value));
+            };
+            const isCompactBtn = btnStyleMode === "compact" || layout === "compact";
+            const actBtn = (k, lbl, onPress) => el(Press, {
+                key:k, accessibilityRole:"button", onPress:() => { haptic("SELECTION"); onPress(); },
+                style:btnStyleMode === "row"
+                    ? {flexDirection:"row", alignItems:"center", paddingHorizontal:12, paddingVertical:9, minHeight:38, borderRadius:Math.min(12, t.radius), backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}
+                    : isCompactBtn
+                        ? {paddingHorizontal:8, paddingVertical:4, minHeight:28, borderRadius:Math.min(10, t.radius), backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder}
+                        : {paddingHorizontal:11, paddingVertical:6, minHeight:34, borderRadius:Math.min(14, t.radius), backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder}
+            }, el(RN.Text, {style:{color:btnStyleMode === "row" ? t.textPrimary : t.accentTextSoft, fontSize:isCompactBtn ? 11 : 12, fontWeight:"700"}}, lbl));
+            const actionMap = {
+                id: () => actBtn("copy-id", tr("Copy ID"), () => saveMediaCopyUrl(tr("Copied user ID"), userId)),
+                mention: () => actBtn("copy-mention", tr("Copy Mention"), () => saveMediaCopyUrl(tr("Copied mention"), "<@" + userId + ">")),
+                handle: () => user && user.username ? actBtn("copy-user", tr("Copy Handle"), () => saveMediaCopyUrl(tr("Copied username"), "@" + user.username)) : null,
+                avatar: () => user ? actBtn("copy-av", tr("Copy Avatar"), () => {
                     const url = resolveMediaUrl("avatar", user);
                     if (url) saveMediaCopyUrl(tr("Copied avatar URL"), url);
                     else reviewToast(ui, tr("No custom avatar"), bcIcon(8104, "WarningIcon"));
                 }) : null,
-                user && user.banner ? actBtn("copy-ban", tr("Copy Banner"), () => {
+                banner: () => user && user.banner ? actBtn("copy-ban", tr("Copy Banner"), () => {
                     const url = resolveMediaUrl("banner", user);
                     if (url) saveMediaCopyUrl(tr("Copied banner URL"), url);
                     else reviewToast(ui, tr("No custom banner"), bcIcon(8104, "WarningIcon"));
                 }) : null,
-                (features.mutualGroupDMs && settings.betterProfileShowMutuals !== false && typeof mutualGroupsOpen === "function")
+                mutuals: () => (features.mutualGroupDMs && settings.betterProfileShowMutuals !== false && typeof mutualGroupsOpen === "function")
                     ? actBtn("mutuals", tr("Mutual Groups"), () => mutualGroupsOpen(userId)) : null,
-                (features.localNicknames || features.userTimezones) ? actBtn("tools", tr("Nick / Timezone"), () => {
+                tools: () => (features.localNicknames || features.userTimezones) ? actBtn("tools", tr("Nick / Timezone"), () => {
                     const sheetOpts = [
                         features.localNicknames ? {label:tr("Set local nickname"), IconComponent:bcIcon(10051, "PencilIcon"), onPress:() => {
                             hideReviewSheet(ui, "BettercordProfileTools");
@@ -4481,58 +4617,240 @@
                     ].filter(Boolean);
                     if (sheetOpts.length) openSimpleSheet("BettercordProfileTools", tr("Better Profile ({name})", {name:displayName}), sheetOpts);
                 }) : null
-            ].filter(Boolean);
-            const layout = settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" ? settings.betterProfileLayout : "classic";
-            const cardStyle = layout === "compact"
-                ? {marginHorizontal:14, marginVertical:4, paddingHorizontal:10, paddingVertical:8, borderRadius:10, backgroundColor:"#1e1f22", borderWidth:1, borderColor:"rgba(255,255,255,0.06)", gap:6}
-                : layout === "showcase"
-                    ? {marginHorizontal:14, marginVertical:10, padding:14, borderRadius:16, backgroundColor:"#1e1f22", borderWidth:1.5, borderColor:"rgba(88,101,242,0.55)", gap:10}
-                    : {marginHorizontal:14, marginVertical:8, padding:12, borderRadius:12, backgroundColor:"#1e1f22", borderWidth:1, borderColor:"rgba(255,255,255,0.08)", gap:8};
-            const card = el(RN.View, {
-                key:"bettercord-better-profile",
-                style:cardStyle
-            },
-                layout === "compact" ? null : el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
-                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
-                        el(bcIcon(10686, "UserCircleIcon"), {size:"xs", color:layout === "showcase" ? "#8ea1e1" : "#949ba4"}),
-                        el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"700"}}, tr("Better Profile")))),
-                badges.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, badges) : null,
-                actions.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, actions) : null);
-            return tree ? el(React.Fragment, null, tree, card) : card;
+            };
+            const enabledActionOrder = String(settings.betterProfileActions || BP_DEFAULT_ACTIONS.join(",")).split(",").map(x => x.trim()).filter(x => actionMap[x]);
+            const actions = settings.betterProfileShowActions === false ? [] : enabledActionOrder.map(id => actionMap[id]()).filter(Boolean);
+            const sectionNodes = {
+                status: (statusName && settings.betterProfileShowStatus !== false) ? (layout === "bento"
+                    ? bentoTile("status", "Status", (statusName.toUpperCase() + (platformTxt ? " \u00b7 " + platformTxt : "")), null, "rose", null)
+                    : el(RN.View, {key:"status", style:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:layout === "compact" ? 7 : 9, paddingVertical:layout === "compact" ? 3 : 5, borderRadius:Math.min(10, t.radius), backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                        el(RN.View, {style:{width:7, height:7, borderRadius:4, backgroundColor:statusColor}}),
+                        el(RN.Text, {style:{color:t.textPrimary, fontSize:layout === "compact" ? 11 : 12, fontWeight:"600"}}, statusName + (platformTxt ? " \u00b7 " + platformTxt : "")))) : null,
+                age: (created && settings.betterProfileShowAge !== false) ? (layout === "bento" ? bentoTile("created", "Account Age", created, null, "violet", [5980, "ClockIcon"]) : metaChip("created", tr("Created: {date}", {date:created}))) : null,
+                friends: (friendSince && settings.betterProfileShowFriends !== false) ? (layout === "bento" ? bentoTile("friend", "Friends Since", friendSince, null, "teal", [10686, "UserCircleIcon"]) : metaChip("friend", tr("Friends: {date}", {date:friendSince}))) : null,
+                timezone: (tzStr && settings.betterProfileShowBadges !== false) ? (layout === "bento"
+                    ? bentoTile("tz", "Local Time", tzDiff ? tzStr + " (" + tzDiff + ")" : tzStr, () => promptTimezoneSheet(userId, displayName), "amber", [5980, "ClockIcon"])
+                    : metaChip("tz", tzDiff ? tr("Local: {tz}", {tz:tzStr + " (" + tzDiff + ")"}) : tr("Local: {tz}", {tz:tzStr}), () => promptTimezoneSheet(userId, displayName))) : null,
+                nick: (nick && settings.betterProfileShowBadges !== false) ? (layout === "bento" ? bentoTile("nick", "Nickname", nick, null, "indigo", [10051, "PencilIcon"]) : metaChip("nick", tr("Nick: {name}", {name:nick}))) : null,
+                pronouns: pronounsTxt ? (layout === "bento" ? bentoTile("pron", "Pronouns", pronounsTxt, null, "sky", [10686, "UserCircleIcon"]) : metaChip("pron", pronounsTxt)) : null,
+                note: noteTxt ? metaChip("note", tr("Note: {n}", {n:noteTxt})) : null
+            };
+            const secOrder = bpParseOrder(settings.betterProfileSectionOrder, BP_DEFAULT_SECTIONS);
+            const infoItems = secOrder.filter(id => id !== "actions").map(id => sectionNodes[id]).filter(Boolean);
+            const editChip = el(Press, {key:"bp-edit-btn", accessibilityRole:"button", accessibilityLabel:tr("Edit Better Profile layout"), hitSlop:{top:8, bottom:8, left:8, right:8}, onPress:() => { haptic("SELECTION"); bpOpenEditSheet(ui); },
+                style:{paddingHorizontal:layout === "compact" || layout === "minimal" ? 7 : 10, paddingVertical:layout === "compact" || layout === "minimal" ? 3 : 5, borderRadius:10, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:layout === "compact" || layout === "minimal" ? 11 : 12, fontWeight:"700"}}, layout === "compact" || layout === "minimal" ? "\u270e" : "\u270e " + tr("Edit")));
+            const cardStyle = layout === "minimal"
+                ? {marginHorizontal:14, marginVertical:4, paddingHorizontal:10, paddingVertical:6, borderRadius:Math.min(12, t.radius), backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.cardBorder, flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6, elevation:0}
+                : layout === "compact"
+                    ? {marginHorizontal:14, marginVertical:5, paddingHorizontal:10, paddingVertical:8, borderRadius:Math.min(14, t.radius), backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder, gap:6, elevation:0}
+                    : layout === "showcase"
+                        ? {marginHorizontal:14, marginVertical:10, borderRadius:t.radius, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder, overflow:"hidden", elevation:0}
+                        : layout === "bento"
+                            ? {marginHorizontal:14, marginVertical:8, padding:12, borderRadius:Math.max(18, t.radius), backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder, gap:10, elevation:0}
+                            : {marginHorizontal:14, marginVertical:8, padding:t.pad, borderRadius:t.radius, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.cardBorder, gap:8, elevation:0};
+            const headerEl = (layout === "minimal" || settings.betterProfileShowHeader === false) ? null
+                : layout === "compact"
+                    ? el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:6}},
+                        el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:5, flex:1}}, infoItems),
+                        editChip)
+                    : el(RN.View, {style:layout === "showcase"
+                        ? {flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:t.pad, paddingVertical:10, backgroundColor:t.accentBgSolid, borderBottomWidth:1, borderBottomColor:t.accentBorder}
+                        : {flexDirection:"row", alignItems:"center", justifyContent:"space-between"}},
+                        el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                            el(RN.View, {style:{width:8, height:8, borderRadius:4, backgroundColor:t.accent}}),
+                            el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"800", letterSpacing:0.3}}, tr("Better Profile")),
+                            layout === "bento" ? el(RN.View, {style:{paddingHorizontal:6, paddingVertical:1, borderRadius:6, backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder}},
+                                el(RN.Text, {style:{color:t.accentTextSoft, fontSize:10, fontWeight:"800"}}, tr(tileTheme.toUpperCase()))) : null),
+                        editChip);
+            const bodyWrap = layout === "showcase" ? {padding:t.pad, gap:8} : {gap:layout === "compact" ? 5 : 8};
+            let infoNode = null;
+            if (infoItems.length && layout !== "compact") {
+                if (layout === "bento") {
+                    const rows = [];
+                    for (let i = 0; i < infoItems.length; i += 2) {
+                        rows.push(el(RN.View, {key:"bpair-" + i, style:{flexDirection:"row", gap:8}},
+                            infoItems[i],
+                            infoItems[i + 1] ? infoItems[i + 1] : null));
+                    }
+                    infoNode = el(RN.View, {key:"bp-bento-grid", style:{gap:8}}, rows);
+                } else {
+                    infoNode = el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, infoItems);
+                }
+            }
+            const actionsNode = actions.length
+                ? (collapsible
+                    ? el(BetterProfileActionsAccordion, {key:"bp-acc-wrap", actions, tokens:t, btnStyleMode})
+                    : el(RN.View, {style:{flexDirection:btnStyleMode === "row" ? "column" : "row", flexWrap:btnStyleMode === "row" ? "nowrap" : "wrap", gap:layout === "compact" ? 5 : 6}}, actions))
+                : null;
+            if (layout === "minimal") {
+                return el(RN.View, {key:"bettercord-better-profile", style:cardStyle}, infoItems, actions.slice(0, 2), editChip);
+            }
+            return el(RN.View, {key:"bettercord-better-profile", style:cardStyle},
+                headerEl,
+                el(RN.View, {style:bodyWrap},
+                    layout === "compact" && settings.betterProfileShowHeader === false ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:5}}, infoItems) : infoNode,
+                    actionsNode));
         } catch (e) {
             dlog("W", "betterProfile", e);
-            return tree;
+            return null;
         }
     }
+    function betterProfileCard(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0];
+        if (!enabled("betterProfile") || !React || !RN || !props) return tree;
+        patchHit("betterProfile");
+        const card = el(BetterProfileCardView, {key:"bettercord-better-profile-view", profileProps:props});
+        return tree ? el(React.Fragment, null, tree, card) : card;
+    }
     function BetterProfileSettings() {
-        useSettings("betterProfile");
+        useSettings("betterProfile", "betterProfileLayout", "betterProfileTileTheme", "betterProfileCollapsibleActions", "betterProfileAccentMode", "betterProfileButtonStyle", "betterProfileShowHeader", "betterProfileActions", "betterProfileSectionOrder", "preserveDisplayNameStyles", "bcUiAccent", "bcUiAccentHex", "bcUiSurface", "bcUiGlow", "bcUiCornerStyle", "bcUiDensity", "bcUiCardStyle");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("betterProfile"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const curLayout = settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" ? settings.betterProfileLayout : "classic";
-        const layoutBtn = (id, label) => el(RN.Pressable, {
-            key:"bp-layout-" + id,
-            accessibilityRole:"button",
-            onPress:() => { haptic("SELECTION"); setSetting("betterProfileLayout", id); },
-            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
-                backgroundColor:curLayout === id ? "#5865f2" : "rgba(255,255,255,0.06)",
-                borderWidth:1, borderColor:curLayout === id ? "#7983f5" : "rgba(255,255,255,0.08)"}
-        }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, tr(label)));
+        const on = enabled("betterProfile"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Press = RN.Pressable || RN.View;
+        const accentMode = String(settings.betterProfileAccentMode || "global");
+        // Preview User Color with a vivid sample profile color so the toggle visibly reacts!
+        const t = bcUiTokens(ui.colors, accentMode === "neutral" ? "#6b7280" : accentMode === "user" ? "#e11d48" : undefined);
+        const accentHex = t.accent;
+        const curLayout = settings.betterProfileLayout === "minimal" || settings.betterProfileLayout === "compact" || settings.betterProfileLayout === "showcase" || settings.betterProfileLayout === "bento" ? settings.betterProfileLayout : "classic";
+        const curTileTheme = settings.betterProfileTileTheme === "glass" || settings.betterProfileTileTheme === "cosmic" ? settings.betterProfileTileTheme : "jewel";
+        const curBtnStyle = String(settings.betterProfileButtonStyle || "pills");
+        const curCollapsible = !!settings.betterProfileCollapsibleActions;
+        const curShowHeader = settings.betterProfileShowHeader !== false;
+        const pillBtn = (key, label, active, onPress) => el(Press, {
+            key, accessibilityRole:"button", accessibilityState:{selected:!!active}, onPress:() => { haptic("SELECTION"); onPress(); },
+            style:{paddingHorizontal:12, paddingVertical:8, minHeight:38, borderRadius:Math.min(16, t.radius), justifyContent:"center",
+                backgroundColor:active ? accentHex : t.subtleBg,
+                borderWidth:1, borderColor:active ? accentHex : t.cardBorder}
+        }, el(RN.Text, {style:{color:active ? t.accentText : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(label)));
+        const secOrder = bpParseOrder(settings.betterProfileSectionOrder, BP_DEFAULT_SECTIONS);
+        const actEnabled = new Set(String(settings.betterProfileActions || BP_DEFAULT_ACTIONS.join(",")).split(",").map(s => s.trim()).filter(Boolean));
+        const actOrder = bpParseOrder(settings.betterProfileActions, BP_DEFAULT_ACTIONS);
+        const pvTile = (k, lbl, val, jKey) => {
+            const jp = BC_UI_JEWEL_PALETTE[jKey] || BC_UI_JEWEL_PALETTE.violet;
+            const bg = curTileTheme === "cosmic" ? bcUiBlendHex("#100b1e", t.accent, 0.16) : curTileTheme === "glass" ? t.cardElevated : jp.bg;
+            const bd = curTileTheme === "cosmic" ? t.accentBorder : curTileTheme === "glass" ? t.cardBorder : jp.border;
+            const lc = curTileTheme === "cosmic" ? t.accentTextSoft : curTileTheme === "glass" ? t.textMuted : jp.label;
+            return el(RN.View, {key:k, style:{flex:1, minWidth:0, padding:10, borderRadius:14, backgroundColor:bg, borderWidth:1, borderColor:bd, gap:2}},
+                el(RN.Text, {numberOfLines:1, style:{color:lc, fontSize:10, fontWeight:"800", letterSpacing:0.4}}, tr(lbl).toUpperCase()),
+                el(RN.Text, {numberOfLines:1, style:{color:"#f5f6f8", fontSize:14, fontWeight:"800"}}, val));
+        };
+        const pvChip = (k, lbl) => el(RN.View, {key:k, style:{paddingHorizontal:8, paddingVertical:4, borderRadius:9, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+            el(RN.Text, {style:{color:t.textPrimary, fontSize:11, fontWeight:"600"}}, lbl));
+        const pvActBtn = (k, lbl) => el(RN.View, {key:k, style:curBtnStyle === "row"
+            ? {paddingHorizontal:10, paddingVertical:7, borderRadius:10, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}
+            : {paddingHorizontal:curBtnStyle === "compact" ? 7 : 10, paddingVertical:curBtnStyle === "compact" ? 3 : 5, borderRadius:10, backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder}},
+            el(RN.Text, {style:{color:curBtnStyle === "row" ? t.textPrimary : t.accentTextSoft, fontSize:curBtnStyle === "compact" ? 11 : 12, fontWeight:"700"}}, lbl));
+        const pvActions = curCollapsible
+            ? el(RN.View, {key:"pv-acc", style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:10, paddingVertical:7, borderRadius:10, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                el(RN.Text, {style:{color:t.textPrimary, fontSize:11, fontWeight:"700"}}, tr("Quick Actions (3)")),
+                el(RN.Text, {style:{color:t.accentTextSoft, fontSize:11, fontWeight:"800"}}, "\u2304"))
+            : el(RN.View, {key:"pv-acts", style:{flexDirection:curBtnStyle === "row" ? "column" : "row", flexWrap:curBtnStyle === "row" ? "nowrap" : "wrap", gap:5}},
+                pvActBtn("pa1", tr("Copy ID")), pvActBtn("pa2", tr("Mention")), pvActBtn("pa3", tr("Handle")));
+        const pvBody = curLayout === "minimal"
+            ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", alignItems:"center", gap:6}},
+                pvChip("mc1", tr("4y ago")), pvChip("mc2", tr("online")), pvActBtn("ma1", tr("Copy ID")),
+                el(RN.View, {style:{paddingHorizontal:7, paddingVertical:3, borderRadius:8, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}},
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:11, fontWeight:"700"}}, "\u270e")))
+            : curLayout === "bento"
+                ? el(RN.View, {style:{gap:8}},
+                    el(RN.View, {style:{flexDirection:"row", gap:8}}, pvTile("pv-age", "Account Age", "4y 2m", "violet"), pvTile("pv-fr", "Friends Since", "2y 8m", "teal")),
+                    el(RN.View, {style:{flexDirection:"row", gap:8}}, pvTile("pv-tz", "Local Time", "15:45", "amber"), pvTile("pv-st", "Status", "ONLINE", "rose")),
+                    pvActions)
+                : el(RN.View, {style:{gap:7}},
+                    el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:5}},
+                        pvChip("pc1", "Alex \u00b7 online"), pvChip("pc2", tr("Created 4y ago"))),
+                    pvActions);
+        const copyProfileCode = () => {
+            const payload = JSON.stringify({l:curLayout, tt:curTileTheme, ca:curCollapsible, a:accentMode, b:curBtnStyle, h:curShowHeader, so:settings.betterProfileSectionOrder, ac:settings.betterProfileActions});
+            const code = "BCP1:" + payload;
+            try { if (RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(code); } catch (_) { void _; }
+            reviewToast(ui, tr("Copied Profile Look code"), bcIcon(5971, "CopyIcon"));
+        };
+        const importProfileCode = () => {
+            if (!RN.Clipboard || typeof RN.Clipboard.getString !== "function") return;
+            Promise.resolve(RN.Clipboard.getString()).then(raw => {
+                const s = String(raw || "").trim();
+                if (!s.startsWith("BCP1:")) { reviewToast(ui, tr("Clipboard has no BCP1 code"), bcIcon(8104, "WarningIcon")); return; }
+                const p = safeJsonParse(s.slice(5), null);
+                if (!p || typeof p !== "object") { reviewToast(ui, tr("Invalid BCP1 code"), bcIcon(8104, "WarningIcon")); return; }
+                if (p.l) setSetting("betterProfileLayout", p.l);
+                if (p.tt) setSetting("betterProfileTileTheme", p.tt);
+                if (typeof p.ca === "boolean") setSetting("betterProfileCollapsibleActions", p.ca);
+                if (p.a) setSetting("betterProfileAccentMode", p.a);
+                if (p.b) setSetting("betterProfileButtonStyle", p.b);
+                if (typeof p.h === "boolean") setSetting("betterProfileShowHeader", p.h);
+                if (typeof p.so === "string") setSetting("betterProfileSectionOrder", p.so);
+                if (typeof p.ac === "string") setSetting("betterProfileActions", p.ac);
+                reviewToast(ui, tr("Imported Profile Look"), bcIcon(7636, "CheckmarkSmallIcon"));
+            }).catch(() => reviewToast(ui, tr("Invalid BCP1 code"), bcIcon(8104, "WarningIcon")));
+        };
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(10686, "UserCircleIcon"), "betterProfile"),
-            el(Group, {key:"layout", title:tr("Card Layout Preset")},
-                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
-                    layoutBtn("classic", "Classic"),
-                    layoutBtn("compact", "Compact"),
-                    layoutBtn("showcase", "Showcase"))),
-            el(Group, {key:"opts", title:tr("Card Sections & Quick Actions")},
+            el(RN.View, {key:"bp-prev", style:{borderRadius:t.radius, backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:curLayout === "classic" ? t.cardBorder : t.accentBorder, overflow:"hidden"}},
+                curShowHeader && curLayout !== "minimal"
+                    ? el(RN.View, {style:{height:curLayout === "showcase" ? 42 : 34, backgroundColor:curLayout === "showcase" ? t.accentBgSolid : t.cardElevated, borderBottomWidth:1, borderBottomColor:curLayout === "showcase" ? t.accentBorder : t.cardBorder, flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:12}},
+                        el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                            el(RN.View, {style:{width:7, height:7, borderRadius:4, backgroundColor:t.accent}}),
+                            el(RN.Text, {style:{color:t.textPrimary, fontSize:11, fontWeight:"800"}}, tr("LIVE PREVIEW") + " \u00b7 " + tr(curLayout.toUpperCase()))),
+                        el(RN.Text, {style:{color:t.accentTextSoft, fontSize:11, fontWeight:"700"}}, curLayout === "compact" ? "\u270e" : "\u270e " + tr("Edit")))
+                    : null,
+                el(RN.View, {style:{padding:curLayout === "compact" ? 10 : 12}}, pvBody)),
+            el(Group, {key:"layout", title:tr("Card Style & Accent")},
+                bcUiSectionLabel("Layout Preset", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    pillBtn("bp-layout-minimal", "Minimal", curLayout === "minimal", () => setSetting("betterProfileLayout", "minimal")),
+                    pillBtn("bp-layout-classic", "Classic", curLayout === "classic", () => setSetting("betterProfileLayout", "classic")),
+                    pillBtn("bp-layout-compact", "Compact", curLayout === "compact", () => setSetting("betterProfileLayout", "compact")),
+                    pillBtn("bp-layout-showcase", "Showcase", curLayout === "showcase", () => setSetting("betterProfileLayout", "showcase")),
+                    pillBtn("bp-layout-bento", "Bento", curLayout === "bento", () => setSetting("betterProfileLayout", "bento"))),
+                bcUiSectionLabel("Bento Tile Theme", t),
+                el(RN.View, {style:{paddingHorizontal:12, paddingBottom:8}},
+                    el(BettercordSegmented, {value:curTileTheme, items:[
+                        {label:tr("Jewel"), value:"jewel"},
+                        {label:tr("Glass"), value:"glass"},
+                        {label:tr("Cosmic"), value:"cosmic"}
+                    ], onChange:v => { haptic("SELECTION"); setSetting("betterProfileTileTheme", v); }})),
+                bcUiSectionLabel("Accent Source", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    pillBtn("am-glob", "Global Accent", accentMode === "global", () => setSetting("betterProfileAccentMode", "global")),
+                    pillBtn("am-user", "User Color", accentMode === "user", () => setSetting("betterProfileAccentMode", "user")),
+                    pillBtn("am-neut", "Neutral", accentMode === "neutral", () => setSetting("betterProfileAccentMode", "neutral"))),
+                bcUiSectionLabel("Action Button Style", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    pillBtn("bs-pil", "Pills", curBtnStyle === "pills", () => setSetting("betterProfileButtonStyle", "pills")),
+                    pillBtn("bs-cmp", "Compact", curBtnStyle === "compact", () => setSetting("betterProfileButtonStyle", "compact")),
+                    pillBtn("bs-row", "Rows", curBtnStyle === "row", () => setSetting("betterProfileButtonStyle", "row"))),
+                Switch ? el(Switch, {key:"bp-hdr", label:tr("Show card header bar"), subLabel:tr("Displays Better Profile title and inline Edit pen"), value:settings.betterProfileShowHeader !== false, onValueChange:v => setSetting("betterProfileShowHeader", v)}) : null,
+                Switch ? el(Switch, {key:"bp-col", label:tr("Collapsible action bar"), subLabel:tr("Fold Quick Actions into a sleek accordion row"), value:!!settings.betterProfileCollapsibleActions, onValueChange:v => setSetting("betterProfileCollapsibleActions", v)}) : null),
+            el(Group, {key:"sec-order", title:tr("Profile Sections (Drag \u2261 to Reorder)")},
+                el(BcReorderableList, {items:secOrder.map(id => ({id, label:tr(BP_SECTION_LABELS[id] || id)})), tokens:t,
+                    onReorder:next => setSetting("betterProfileSectionOrder", next.map(x => x.id).join(","))})),
+            el(Group, {key:"act-order", title:tr("Quick Actions (Toggle & Drag \u2261)")},
+                el(BcReorderableList, {items:actOrder.map(id => ({id, label:tr(BP_ACTION_LABELS[id] || id)})), hiddenSet:new Set(actOrder.filter(id => !actEnabled.has(id))), tokens:t,
+                    onToggle:id => {
+                        const next = new Set(actEnabled);
+                        if (next.has(id)) next.delete(id); else next.add(id);
+                        setSetting("betterProfileActions", actOrder.filter(x => next.has(x)).join(","));
+                    },
+                    onReorder:next => setSetting("betterProfileActions", next.map(x => x.id).filter(id => actEnabled.has(id)).join(","))})),
+            el(Group, {key:"opts", title:tr("Visibility & Community Extras")},
                 switchRow(Switch, "betterProfileShowAge", "Show account creation age", "Decodes the user's Discord Snowflake creation date directly on the profile card.", rowIcon(5980, "ClockIcon")),
                 switchRow(Switch, "betterProfileShowFriends", "Show Friends Since date", "Displays how long you have been friends when connected.", rowIcon(10686, "UserCircleIcon")),
+                switchRow(Switch, "betterProfileShowStatus", "Show online status & platform", "Displays live status dot and Desktop/Mobile/Web label.", rowIcon(10686, "UserCircleIcon")),
                 switchRow(Switch, "betterProfileShowBadges", "Show local nickname & timezone", "Displays your saved nickname and current local time badge.", rowIcon(10051, "PencilIcon")),
-                switchRow(Switch, "betterProfileShowActions", "Show quick copy buttons", "Displays Copy ID, Copy Handle, Copy Avatar/Banner, and Nick / Timezone buttons.", rowIcon(5971, "CopyIcon")),
-                features.mutualGroupDMs ? switchRow(Switch, "betterProfileShowMutuals", "Show Mutual Groups shortcut", "Adds a quick button to view shared Group DMs when Mutual Group DMs is enabled.", rowIcon(6796, "ChatIcon")) : null),
-            footnote("note", "All Better Profile dates, nicknames, and timezones are computed offline from local Discord stores.")
+                switchRow(Switch, "betterProfileShowPronouns", "Show pronouns chip", "Displays pronouns when provided on the profile.", rowIcon(10686, "UserCircleIcon")),
+                switchRow(Switch, "betterProfileShowNote", "Show local note preview", "Displays a snippet of your personal note on the profile.", rowIcon(10051, "PencilIcon")),
+                switchRow(Switch, "betterProfileShowActions", "Show quick copy buttons", "Displays Copy ID, Handle, Avatar/Banner, and Nick / Timezone buttons.", rowIcon(5971, "CopyIcon")),
+                features.mutualGroupDMs ? switchRow(Switch, "betterProfileShowMutuals", "Show Mutual Groups shortcut", "Adds a quick button to view shared Group DMs.", rowIcon(6796, "ChatIcon")) : null,
+                Switch ? el(Switch, {key:"dns-fix", label:tr("Preserve Display Name Style fonts"), subLabel:tr("Keeps custom Display Name Style fonts & Nitro nameplates visible (#50)"), value:!!settings.preserveDisplayNameStyles, onValueChange:v => setSetting("preserveDisplayNameStyles", v)}) : null,
+                footnote("dns-assetpack-note", "Note: On sideloaded/re-signed APKs, Google Play Asset Delivery blocks Discord's downloadable Display Name Style font packs (#114) and VC SFX (#88). If all 12 Font picker tiles look the same, that's a Play Store signature limitation — not a Bettercord font bug.")),
+            el(Group, {key:"share-bp", title:tr("Share Profile Look Code (#72)")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
+                    pillBtn("bp-copy-code", "Copy BCP1 Code", true, copyProfileCode),
+                    pillBtn("bp-imp-code", "Import BCP1 Code", false, importProfileCode))),
+            footnote("note", "All Better Profile dates, nicknames, status indicators, and timezones are computed offline from local Discord stores.")
         ].filter(Boolean));
     }
 
@@ -4601,6 +4919,10 @@
                         setSetting("voiceVolumeBoostMax", nextCap);
                         reviewToast(ui, tr("Voice Volume Cap: {n}%", {n:nextCap}), bcIcon(7683, "CircleCheckIcon"));
                     }} : null,
+                    features.voiceChanger ? {label:tr("Voice Changer Studio"), IconComponent:bcIcon(6826, "VoiceNormalIcon"), onPress:() => {
+                        hideReviewSheet(ui, "BettercordVoicePanel");
+                        openSettings("BETTERCORD_VOICECHANGER");
+                    }} : null,
                     hasAnyFeature && settings.betterVoicePanelShowJump !== false ? {label:tr("Open Quick Jump"), IconComponent:bcIcon(7422, "MagnifyingGlassIcon"), onPress:() => {
                         hideReviewSheet(ui, "BettercordVoicePanel");
                         openBettercordQuickJump(null);
@@ -4635,20 +4957,36 @@
         }
     }
     function BetterVoicePanelSettings() {
-        useSettings("betterVoicePanel");
         useLanguage();
+        useSettings("betterVoicePanel"); useSettings("voiceSleepTimerMinutes"); useSettings("voiceAutoLeaveDeafMins"); useSettings("voiceAloneAlert"); useSettings("quietNotifsInCalls"); useSettings("quietNotifsAllowMentions"); useSettings("mutedJoinReminder"); useSettings("voiceSfxPack"); useSettings("voiceSfxSelfJoin"); useSettings("voiceSfxSelfLeave"); useSettings("voiceSfxOtherJoin"); useSettings("voiceSfxOtherLeave"); useSettings("notifHapticPattern"); useSettings("bcUiAccent"); useSettings("bcUiAccentHex"); useSettings("bcUiSurface"); useSettings("bcUiCornerStyle"); useSettings("bcUiDensity"); useSettings("bcUiCardStyle");
+        const [sfxFiles, setSfxFiles] = React.useState([]);
+        React.useEffect(() => {
+            diagCall("sfx:list", "").then(raw => {
+                const arr = safeJsonParse(String(raw || "[]"), []);
+                if (Array.isArray(arr)) setSfxFiles(arr);
+            }).catch(() => {});
+        }, []);
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("betterVoicePanel"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const t = bcUiTokens(ui.colors);
+        const accentHex = t.accent;
         const curSleep = String(settings.voiceSleepTimerMinutes || "30");
-        const sleepChip = mins => el(RN.Pressable, {
-            key:"vp-sleep-" + mins,
-            accessibilityRole:"button",
-            onPress:() => { haptic("SELECTION"); setSetting("voiceSleepTimerMinutes", String(mins)); },
-            style:{paddingHorizontal:12, paddingVertical:8, minHeight:40, borderRadius:10, justifyContent:"center",
-                backgroundColor:curSleep === String(mins) ? "#5865f2" : "rgba(255,255,255,0.06)",
-                borderWidth:1, borderColor:curSleep === String(mins) ? "#7983f5" : "rgba(255,255,255,0.08)"}
-        }, el(RN.Text, {style:{color:"#f2f3f5", fontSize:13, fontWeight:"700"}}, mins + "m"));
+        const curAutoDeaf = Number(settings.voiceAutoLeaveDeafMins) || 0;
+        const curSfx = settings.voiceSfxPack === "custom" ? "custom" : "off";
+        const curHaptic = String(settings.notifHapticPattern || "default");
+        const pillBtn = (key, label, active, onPress) => el(RN.Pressable, {
+            key, accessibilityRole:"button", accessibilityState:{selected:!!active}, onPress:() => { haptic("SELECTION"); onPress(); },
+            style:{paddingHorizontal:12, paddingVertical:8, minHeight:38, borderRadius:Math.min(16, t.radius), justifyContent:"center",
+                backgroundColor:active ? accentHex : t.subtleBg,
+                borderWidth:1, borderColor:active ? accentHex : t.cardBorder}
+        }, el(RN.Text, {style:{color:active ? t.accentText : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(label)));
+        const testSfx = evt => {
+            diagCall("sfx:play", evt).then(res => {
+                if (String(res || "") === "ok") reviewToast(ui, tr("Playing SFX: {e}", {e:evt}), bcIcon(6826, "VoiceNormalIcon"));
+                else reviewToast(ui, tr("Add {e}.ogg/.mp3/.wav to files/sfx/", {e:evt}), bcIcon(8104, "WarningIcon"));
+            }).catch(() => reviewToast(ui, tr("No custom SFX file loaded"), bcIcon(8104, "WarningIcon")));
+        };
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(6826, "VoiceNormalIcon"), "betterVoicePanel"),
             el(Group, {key:"opts", title:tr("Visible Call Sheet Controls")},
@@ -4656,10 +4994,34 @@
                 features.voiceSleepTimer ? switchRow(Switch, "betterVoicePanelShowSleep", "Show Sleep Timer controls", "Lets you start or cancel a call Sleep Timer right inside the call panel.", rowIcon(5980, "ClockIcon")) : null,
                 features.voiceVolumeBoost ? switchRow(Switch, "betterVoicePanelShowVolume", "Show Voice Volume Cap cycle", "Cycles your max speaker volume cap (300% / 400% / 500%) from the call panel.", rowIcon(18032, "SparklesIcon")) : null,
                 switchRow(Switch, "betterVoicePanelShowJump", "Show Open Quick Jump button", "Adds a shortcut to jump to any Bettercord tool while in voice.", rowIcon(7422, "MagnifyingGlassIcon"))),
-            features.voiceSleepTimer ? el(Group, {key:"sleep-presets", title:tr("Default Sleep Timer Duration")},
-                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
-                    sleepChip(15), sleepChip(30), sleepChip(60))) : null,
-            footnote("note", "Adds a Better Voice Controls row inside Discord's voice call controls sheet.")
+            el(Group, {key:"call-auto", title:tr("Call Automation & Quiet Alerts")},
+                Switch ? el(Switch, {key:"vc-alone", label:tr("Alone-in-call alert"), subLabel:tr("Alerts you when everyone else leaves the voice channel"), value:!!settings.voiceAloneAlert, onValueChange:v => setSetting("voiceAloneAlert", v)}) : null,
+                Switch ? el(Switch, {key:"vc-muted-rem", label:tr("Muted join reminder"), subLabel:tr("Gentle reminder pulse when joining a call muted"), value:settings.mutedJoinReminder !== false, onValueChange:v => setSetting("mutedJoinReminder", v)}) : null,
+                Switch ? el(Switch, {key:"vc-quiet", label:tr("Quiet notifications in calls"), subLabel:tr("Suppresses non-urgent alerts while connected to voice"), value:settings.quietNotifsInCalls !== false, onValueChange:v => setSetting("quietNotifsInCalls", v)}) : null,
+                Switch && settings.quietNotifsInCalls !== false ? el(Switch, {key:"vc-quiet-m", label:tr("Allow @mentions during calls"), subLabel:tr("Still notify when someone pings you directly"), value:settings.quietNotifsAllowMentions !== false, onValueChange:v => setSetting("quietNotifsAllowMentions", v)}) : null),
+            el(Group, {key:"sleep-presets", title:tr("Sleep Timer & Auto-Leave Deafened")},
+                bcUiSectionLabel("Default Sleep Timer", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    [15, 30, 45, 60].map(m => pillBtn("vp-sleep-" + m, m + "m", curSleep === String(m), () => setSetting("voiceSleepTimerMinutes", String(m))))),
+                bcUiSectionLabel("Auto-Leave When Deafened", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:10}},
+                    [0, 15, 30, 60].map(m => pillBtn("vp-deaf-" + m, m === 0 ? "Off" : m + "m", curAutoDeaf === m, () => setSetting("voiceAutoLeaveDeafMins", m))))),
+            el(Group, {key:"sfx-haptic", title:tr("VC Join/Leave SFX (#88) & Haptics")},
+                bcUiSectionLabel(sfxFiles.length ? tr("Custom SFX ({n} file(s) in files/sfx/)", {n:sfxFiles.length}) : "Custom SFX (no files in files/sfx/ yet)", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    [["off", "Off"], ["custom", "Custom (.ogg/.mp3/.wav)"]].map(([v, lbl]) => pillBtn("sfx-" + v, lbl, curSfx === v, () => setSetting("voiceSfxPack", v)))),
+                bcUiSectionLabel("Per-Event SFX Toggle & Test", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:8}},
+                    pillBtn("sfx-sj", "Self Join", !!settings.voiceSfxSelfJoin, () => { setSetting("voiceSfxSelfJoin", settings.voiceSfxSelfJoin ? "" : "default"); testSfx("self_join"); }),
+                    pillBtn("sfx-sl", "Self Leave", !!settings.voiceSfxSelfLeave, () => { setSetting("voiceSfxSelfLeave", settings.voiceSfxSelfLeave ? "" : "default"); testSfx("self_leave"); }),
+                    pillBtn("sfx-oj", "Others Join", !!settings.voiceSfxOtherJoin, () => { setSetting("voiceSfxOtherJoin", settings.voiceSfxOtherJoin ? "" : "default"); testSfx("other_join"); }),
+                    pillBtn("sfx-ol", "Others Leave", !!settings.voiceSfxOtherLeave, () => { setSetting("voiceSfxOtherLeave", settings.voiceSfxOtherLeave ? "" : "default"); testSfx("other_leave"); }),
+                    pillBtn("sfx-stop", "Stop", false, () => { diagCall("sfx:stop", "").catch(() => {}); reviewToast(ui, tr("SFX stopped"), bcIcon(7636, "CheckmarkSmallIcon")); })),
+                bcUiSectionLabel("Haptic Pattern", t),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingBottom:10}},
+                    [["default", "Default"], ["gentle", "Gentle"], ["crisp", "Crisp"], ["double", "Double"], ["silent_call", "Silent in Call"]].map(([v, lbl]) => pillBtn("hp-" + v, lbl, curHaptic === v, () => { setSetting("notifHapticPattern", v); haptic(v === "crisp" ? "IMPACT_MEDIUM" : "IMPACT_LIGHT"); })),
+                    pillBtn("hp-test", "Test", true, () => { haptic("IMPACT_MEDIUM"); reviewToast(ui, tr("Haptic: {h}", {h:curHaptic}), bcIcon(9269, "BellIcon")); }))),
+            footnote("note", "Place self_join, self_leave, other_join, or other_leave (.ogg/.mp3/.wav) in app files/sfx/ to restore voice cues on sideloaded builds (#88).")
         ].filter(Boolean));
     }
 
@@ -4707,13 +5069,21 @@
         }
     });
     function BetterChannelMenuSettings() {
-        useSettings("betterChannelMenu");
+        useSettings("betterChannelMenu", "betterChannelMenuPinCount", "bcUiAccent", "bcUiAccentHex", "bcUiSurface");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("betterChannelMenu");
+        const on = enabled("betterChannelMenu"), curPin = String(betterMenuClampPin(settings.betterChannelMenuPinCount));
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(20588, "ChannelListIcon"), "betterChannelMenu"),
+            on ? BettercordStatusCard({key:"bcm-st", title:curPin === "0" ? tr("All grouped in Channel Tools") : tr("Top {n} channel actions pinned", {n:curPin}),
+                body:tr("Extra Bettercord channel actions fold neatly into one sheet."),
+                IconComponent:bcIcon(20588, "ChannelListIcon"), accent:on}) : offCard("status", bcIcon(20588, "ChannelListIcon"), "betterChannelMenu"),
+            el(RN.View, {key:"bcm-seg", style:{paddingHorizontal:4, paddingVertical:4}},
+                el(BettercordSegmented, {value:curPin, items:[
+                    {label:tr("All Tools"), value:"0"},
+                    {label:tr("Top 2"), value:"2"},
+                    {label:tr("Top 3"), value:"3"}
+                ], onChange:v => { haptic("SELECTION"); setSetting("betterChannelMenuPinCount", Number(v)); }})),
             radioGroup(ui, "pin", "Pinned inline channel actions", "betterChannelMenuPinCount", on, [
                 [0, "Collapse all into Channel Tools", "Keeps channel hold menus clean except 1 Bettercord Channel Tools row."],
                 [2, "Pin top 2 inline (Recommended)", "Keeps Delete/Favorite/Pin actions inline and groups overflow actions."],
@@ -4774,13 +5144,21 @@
         }
     }
     function BetterServerMenuSettings() {
-        useSettings("betterServerMenu");
+        useSettings("betterServerMenu", "betterServerMenuPinCount", "bcUiAccent", "bcUiAccentHex", "bcUiSurface");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("betterServerMenu");
+        const on = enabled("betterServerMenu"), curPin = String(betterMenuClampPin(settings.betterServerMenuPinCount));
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(14746, "HomeIcon"), "betterServerMenu"),
+            on ? BettercordStatusCard({key:"bsm-st", title:curPin === "0" ? tr("All grouped in Server Tools") : tr("Top {n} server actions pinned", {n:curPin}),
+                body:tr("Extra Bettercord server actions fold neatly into one sheet."),
+                IconComponent:bcIcon(14746, "HomeIcon"), accent:on}) : offCard("status", bcIcon(14746, "HomeIcon"), "betterServerMenu"),
+            el(RN.View, {key:"bsm-seg", style:{paddingHorizontal:4, paddingVertical:4}},
+                el(BettercordSegmented, {value:curPin, items:[
+                    {label:tr("All Tools"), value:"0"},
+                    {label:tr("Top 2"), value:"2"},
+                    {label:tr("Top 3"), value:"3"}
+                ], onChange:v => { haptic("SELECTION"); setSetting("betterServerMenuPinCount", Number(v)); }})),
             radioGroup(ui, "pin", "Pinned inline server actions", "betterServerMenuPinCount", on, [
                 [0, "Collapse all into Server Tools", "Keeps server hold menus compact with 1 Bettercord Server Tools entry."],
                 [2, "Pin top 2 inline (Recommended)", "Keeps top 2 server actions inline and groups overflow tools into a sheet."],

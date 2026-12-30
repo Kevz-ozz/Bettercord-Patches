@@ -1,3 +1,34 @@
+## [0.0.15-beta.1](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.14...v0.0.15-beta.1) (2026-12-30)
+
+### 🚀 Updated App Support
+
+* **Discord - 359.24 Stable Beta Pre-Release:** Beta pre-release based on Discord `359.24 - Stable` (changes since `v0.0.14`), not yet fully verified on a physical device
+
+### ✨ New Features
+
+* **Discord - 8 New Chat Row Patches:** Added `ownMessageHighlight`, `roleColorGutter`, `replyContextHighlight`, `zebraChatRows`, `botMessageDim`, `cleanEmbeds`, `hideChatReactions`, and `attachmentInfo` (enabled in Morphe Patcher, off in-app by default)
+* **Discord - UI & Hub Overhaul:** Added global `bcUiTokens` design system with custom hex accents, corner/density/card styles, glow, Simple/More toggle, drag-and-drop reordering, Hub Builder v2, and rebuilt Features page
+* **Discord - Better Profile & Themes Redesign:** Added reactive profile card with 5 layouts, collapsible quick actions, inline Edit sheet, `BCP1:`/`BCT1:` share codes, 15 OLED/Dark/Light presets, offline hex theme generator, Chat Row Preview, Theme Surface Override, and Smart OLED on Battery Saver
+* **Discord - AI Reply & Voice/Privacy Upgrades:** Added first-class OpenRouter support (`#116`), smaller context prompts, Smart Search cache, request cancellation, live token usage, Quick Personas manager, EQ preset manager, custom VC SFX (`#88`), `voiceAloneAlert`, `voiceAutoLeaveDeafMins`, `mutedJoinReminder`, `quietNotifsInCalls`, `silent_call` haptics, `copyEmojiName`, `copyLinkInLeaveWarn`, `safeScreenshotMode`, opt-in `ghostRead`, and `BC1` setup codes
+
+### 🐛 Bug Fixes
+
+* **Discord - Screenshare (`#118`):** Fixed Error 2012 / 0 FPS on MediaTek Android 17 with fail-soft `c2.mtk.hevc.encoder.secure` handling
+* **Discord - App Freezes (`#103`):** Fixed GC churn in `hideWhole`/`hideTree`, added Quest stall guard, floored `questBeat` sleep at 3000ms+, and added `questVideo` retry/backoff guards
+* **Discord - Display Name Styles (`#50`, `#114`):** Fixed custom fonts overwriting Display Name Styles via `preserveDisplayNameStyles` and font guards, plus Play Asset Delivery diagnostics
+* **Discord - Session Health & Auth (`#65`, `#67`, `#68`):** Fixed auth retry storms with HTTP `401`/`403`/`429` circuit breaker (`Retry-After`), defaulted `badgesTransport` to `science_only`, and added Session Health row in Troubleshooting
+* **Discord - Custom VC SFX (`#88`):** Fixed bare filename extension lookup and wired real `RTC_CONNECTION_STATE` / `VOICE_STATE_UPDATES` playback
+* **Discord - UI & Crash Fixes:** Fixed multiline/keyboard macros (`#113`), `hideBlocked` live refresh (`#63`), box/chip contrast (`#92`), stuck profile edit sheet, Light-theme input contrast, UTF-8 base64, member count fallback (`#120`), `chat.emoji` invalid hook call, `platformSpoof`/`questLocale` recursion, `noDelete` null-deref, sticker+text `cloneRecord`, `AbortController`, `autoRetrySend` backoff, and `exifStrip` toast handling
+
+### 🔧 Improvements
+
+* **Discord - Defaults & Thank You:** Huge thank you to everyone for suggestions, bug reports, logs, and patience; `badgesTransport` now defaults to `science_only`, `authCircuitBreaker` is ON by default, `timestampTemplate` moved to Message Timestamps, and dead placeholder settings were removed while keeping backup imports compatible
+* **Discord - Known Limitations & Pending Checks:** Background playback/PiP (`#32`), server-side Always Super Reactions (`#49`), sideloaded Display Name Style font packs (`#114`), paid Nothing Nitro items (`#115`), and hidden channels (`#119`) remain limited; physical device testing and PRs `#102`, `#117`, `#61`/`#73` are still pending before stable
+
+### ⚡ Performance Improvements
+
+* **Discord - Scrolling, CDN & Logging:** Added faster `ScrollPerf` scrolling, CDN fetch fast-path, `parseJsonCached`, revamped logging engine (`debugLogLevel`), and compact hook summary
+
 ## [0.0.14](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.13...v0.0.14) (2026-12-26)
 
 ### 🚀 Updated App Support

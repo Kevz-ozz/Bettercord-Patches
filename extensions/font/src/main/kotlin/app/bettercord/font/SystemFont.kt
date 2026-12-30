@@ -20,9 +20,9 @@ import java.util.regex.Pattern
 object SystemFont {
     private const val PREFS = "bettercord-settings.json"
     private const val MAX_PREFS = 4 * 1024 * 1024
-    // First name in a family list such as "ggsans-Bold, NotoSans-Bold". Names a user picks for a
-    // display-name style (8Bit, Sakura, ...) never match, so those keep their own font.
-    private val discordFamily = Pattern.compile("^\\s*(ggsans|gg sans|NotoSans|ABCGinto[A-Za-z]*|ggmono|SourceCodePro)([^,]*)")
+    // Core Discord UI/chat/code font families only. Custom Display Name Style fonts (8Bit, Sakura,
+    // ABCGintoNord, etc.) never match, so they always keep their own typeface.
+    private val discordFamily = Pattern.compile("^(ggsans|gg sans|NotoSans|ABCGintoNormal|ABCGintoDiscord|ggmono|SourceCodePro)([^,]*)$")
     private val monospace = Pattern.compile("^(ggmono|SourceCodePro)$")
     private val extraBold = Pattern.compile("ExtraBold")
     private val black = Pattern.compile("Black")
@@ -37,6 +37,8 @@ object SystemFont {
     @JvmField
     @Volatile
     var enabled = false
+    @Volatile
+    private var preserveDisplayNames = false
     @Volatile
     private var appContext: Context? = null
     /** The imported font this session draws with instead of the phone's sans-serif, or null. */
@@ -218,9 +220,32 @@ object SystemFont {
         return made
     }
 
+    /** Returns true only when every comma-separated font name is a core Discord UI or code family. */
+    private fun isPureDiscordUiFamily(family: String): Boolean {
+        @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
+        val parts = (family as java.lang.String).split(",")
+        var seen = 0
+        for (part in parts) {
+            @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
+            val trimmed = (part as java.lang.String).trim()
+            if (trimmed.isEmpty()) continue
+            if (!discordFamily.matcher(trimmed).matches()) return false
+            seen++
+        }
+        return seen > 0
+    }
+
     private fun make(family: String, nearestStyle: Int): Typeface? {
-        val match = discordFamily.matcher(family)
-        if (!match.lookingAt()) {
+        if (!isPureDiscordUiFamily(family)) {
+            if (cache.size < 48) logFont(android.util.Log.DEBUG, "skip custom family=" + family + " preserve=" + preserveDisplayNames)
+            return null
+        }
+        @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
+        val first = (family as java.lang.String).split(",")[0]
+        @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
+        val firstTrim = (first as java.lang.String).trim()
+        val match = discordFamily.matcher(firstTrim)
+        if (!match.matches()) {
             if (cache.size < 48) logFont(android.util.Log.DEBUG, "skip custom family=" + family)
             return null
         }
@@ -243,9 +268,10 @@ object SystemFont {
         if (Build.VERSION.SDK_INT < 28) return null
         var made: Typeface = Typeface.create(base, weight, italic)
         // Discord's chat font loader throws "Cannot find typeface" for anything equal to Typeface.DEFAULT,
-        // and on many phones plain sans-serif is exactly that. One weight unit more is the same font
-        // when drawn, but its own typeface, so the loader accepts it.
-        if (made == Typeface.DEFAULT) made = Typeface.create(base, weight + 1, italic)
+        // and on many phones plain sans-serif is exactly that. One weight unit away stays within 1..900
+        // while producing a distinct typeface instance the loader accepts.
+        val altWeight = if (weight >= 900) 899 else weight + 1
+        if (made == Typeface.DEFAULT) made = Typeface.create(base, altWeight, italic)
         return if (made == Typeface.DEFAULT) null else made
     }
 
@@ -263,6 +289,7 @@ object SystemFont {
         val saved = JSONObject(text)
         val on = saved.optBoolean("systemFont", false)
         useFile = on && saved.optString("systemFontSource", "phone") == "file"
+        preserveDisplayNames = saved.optBoolean("preserveDisplayNameStyles", false)
         return on
     }
 }
