@@ -54,6 +54,15 @@ jobs:
       - name: Run QuickJS-NG plugin smoke tests (Node 24)
         run: node phoenix/plugins/tests/smoke.cjs
 
+      - name: Check theme compatibility harness (runs full suite when APK color tables are present)
+        run: |
+          node -c tests/theme_compat.cjs
+          if [ -f work/discord_colors.json ] && [ -f work/themes/index.json ]; then
+            node tests/theme_compat.cjs
+          else
+            echo "Skipping full theme_compat.cjs run (requires local APK-extracted work/discord_colors.json and work/themes/index.json)."
+          fi
+
       - name: Compile & run Linux host QuickJS-NG tests
         run: |
           cmake -S phoenix/native -B build-host -G Ninja -DBUILD_HOST_TESTS=ON

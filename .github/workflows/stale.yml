@@ -2,7 +2,8 @@ name: Stale Needs-Logs Triage
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    # Weekly on Mondays at 06:00 UTC (reduced from daily)
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -14,8 +15,9 @@ jobs:
     steps:
       - uses: actions/stale@v9
         with:
+          # Only targets issues explicitly awaiting logs; #101 (appreciation) and #114 are not labeled needs-logs.
           only-labels: 'needs-logs'
-          exempt-issue-labels: 'enhancement,pinned,security'
+          exempt-issue-labels: 'enhancement,pinned,security,confirmed,in progress,beta-testing'
           days-before-issue-stale: 14
           days-before-issue-close: 16
           days-before-pr-stale: -1

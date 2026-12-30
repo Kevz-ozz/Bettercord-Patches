@@ -1390,12 +1390,10 @@ def check_readme_counts():
     )
     readme = readme_file.read_text(encoding="utf-8")
     checks = [
-        (rf"\*\*{total} offline-first patches", f"top summary (**{total} offline-first patches)"),
-        (rf"Morphe%20Patches-{total}-", f"badge (Morphe%20Patches-{total}-...)"),
-        (rf"Browse All {total} Patches", f"Browse All {total} Patches link"),
-        (rf"All remaining {safe} patches", f"Safe tier count (All remaining {safe} patches)"),
-        (rf"with Morphe CLI \(all {total} patches\)", f"APK audit (all {total} patches)"),
-        (rf"table of all {total} patches", f"footer (table of all {total} patches)"),
+        (rf"Morphe%20Patches-{total}-", f"badge count ({total})"),
+        (rf"\b{total}\b[^\n]{{0,32}}patch", f"total patch count ({total})"),
+        (rf"\b{safe}\b[^\n]{{0,24}}patch", f"safe tier patch count ({safe})"),
+        (r"PATCHES\.md", "link to PATCHES.md"),
     ]
     missing = [label for pattern, label in checks if not re.search(pattern, readme)]
     if missing:

@@ -1,0 +1,54 @@
+name: Beta feedback
+description: Report results from testing a Bettercord pre-release build (e.g. v0.0.15-beta.1).
+title: "[Beta]: "
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing a **Bettercord pre-release**! Share what passed or broke below. **Never paste tokens or private messages.**
+  - type: input
+    id: bettercord_version
+    attributes:
+      label: Bettercord beta tag
+      placeholder: "e.g. v0.0.15-beta.1"
+    validations:
+      required: true
+  - type: input
+    id: discord_device
+    attributes:
+      label: Discord version, Android version & device
+      placeholder: "e.g. Discord 359.24 - Stable · Android 15 · Pixel 8"
+    validations:
+      required: true
+  - type: input
+    id: feature_tested
+    attributes:
+      label: Feature / patch tested
+      placeholder: "e.g. Phoenix Hub, Hide blocked messages, Display name font"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Pass (works as expected)
+        - Partial / minor visual glitch
+        - Fail / regression from previous stable
+        - Crash / boot loop
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened
+      description: Briefly describe steps, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Troubleshooting / Phoenix report (optional)
+      description: From **Discord Settings → Bettercord → Troubleshooting**. Remove any private details before pasting.
+      render: text
