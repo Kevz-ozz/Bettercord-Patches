@@ -16,7 +16,6 @@
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases"><img src="https://img.shields.io/github/downloads/Kevz-ozz/Bettercord-Patches/total?style=flat-square&color=1b5e20&label=Downloads" alt="Total Downloads" /></a>
   <a href="https://github.com/Kevz-ozz/Bettercord-Patches/stargazers"><img src="https://img.shields.io/github/stars/Kevz-ozz/Bettercord-Patches?style=flat-square&color=d4af37&label=Stars&logo=github&logoColor=white" alt="GitHub Stars" /></a>
   <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-226-1e293b?style=flat-square" alt="226 Morphe Patches" /></a>
-  <a href="https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest"><img src="https://img.shields.io/badge/Discord-359.24%20Stable-0f172a?style=flat-square&logo=discord&logoColor=f5d061" alt="Discord 359.24 Stable" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0f172a?style=flat-square&labelColor=1e293b" alt="License GPL-3.0" /></a>
 </p>
 
