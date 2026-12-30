@@ -1,0 +1,7 @@
+# Default owner for Bettercord-Patches
+* @Kevz-ozz
+
+# High-sensitivity build, signing, and native runtime paths
+/.github/workflows/ @Kevz-ozz
+/phoenix/native/ @Kevz-ozz
+/scripts/ @Kevz-ozz
