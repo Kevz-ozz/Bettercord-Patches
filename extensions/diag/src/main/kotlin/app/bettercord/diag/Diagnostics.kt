@@ -97,7 +97,7 @@ object Diagnostics {
     private const val LAST = "crash-last.txt"
     private const val SEEN = "crash-exit-seen.txt"
     private const val STRINGS = "bettercord-crash-strings.json"
-    private const val LAB_BUILD = "lab85"
+    private const val LAB_BUILD = "lab105"
     private const val JS_LOG = "bettercord-log.txt"
     private const val BREADCRUMBS_FILE = "bettercord-breadcrumbs.json"
     private const val PHOENIX_DIAG = "phoenix_diag.txt"
@@ -359,6 +359,7 @@ object Diagnostics {
         line(out, "Runs as", (if (Build.VERSION.SDK_INT >= 23 && !Process.is64Bit()) "32-bit" else "64-bit") + " (native libraries in " + c.applicationInfo.nativeLibraryDir + ")")
         line(out, "Crash screen", if (screenOn) "on" else "off")
         line(out, "Safe mode", if (safeMode) "on" else "off")
+        line(out, "Asset packs", try { assetPacksSummary(c) } catch (_: Throwable) { null })
         if (optBool(opts, "device", true)) {
         section(out, "Device")
         line(out, "Model", Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ", " + Build.PRODUCT + ")")
@@ -964,6 +965,31 @@ object Diagnostics {
         if (Build.VERSION.SDK_INT >= 30) c.packageManager.getInstallSourceInfo(c.packageName).installingPackageName
         else c.packageManager.getInstallerPackageName(c.packageName)
 
+    private fun assetPacksSummary(c: Context): String {
+        val sb = java.lang.StringBuilder()
+        var count = 0
+        val dirs = arrayOf(File(c.filesDir, "assetpacks"), File(c.noBackupFilesDir, "assetpacks"))
+        var dIdx = 0
+        while (dIdx < dirs.size) {
+            val d = dirs[dIdx]
+            dIdx++
+            if (!d.isDirectory) continue
+            val children = d.listFiles() ?: continue
+            var i = 0
+            while (i < children.size) {
+                val child = children[i]
+                i++
+                if (child.isDirectory) {
+                    if (count > 0) sb.append(", ")
+                    if (count < 8) sb.append(child.name)
+                    count++
+                }
+            }
+        }
+        if (count == 0) return "0 installed (sideloaded — Play Asset Delivery unavailable)"
+        return if (count > 8) count.toString() + " installed (" + sb.toString() + ", ...)" else count.toString() + " installed (" + sb.toString() + ")"
+    }
+
     private fun processName(): String = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName() else Process.myPid().toString()
 
     /** The whole troubleshooting report Bettercord settings exports: the phone, Discord, Bettercord's log and Discord's logcat. */
@@ -1378,8 +1404,34 @@ object Diagnostics {
                     }
                 })
             } })
-            "dsp:set" -> { BettercordVoiceDsp.setConfig(c, true, argument ?: "off", 1.0); promise.resolve("ok") }
+            "dsp:set" -> { BettercordVoiceDsp.setConfigJson(c, argument ?: "off"); promise.resolve("ok") }
             "dsp:clear" -> { BettercordVoiceDsp.setConfig(c, false, "off", 1.0); promise.resolve("ok") }
+            "dsp:list" -> { promise.resolve(BettercordVoiceDsp.listCustomPresetsJson(c)) }
+            "dsp:save" -> {
+                val raw = argument ?: "{}"
+                val ok = try {
+                    val obj = org.json.JSONObject(raw)
+                    BettercordVoiceDsp.saveCustomPreset(c, obj.optString("name", ""), obj.optString("bands", "0,0,0,0,0"), obj.optDouble("pitch", 1.0))
+                } catch (_: Throwable) { false }
+                promise.resolve(if (ok) "ok" else "err")
+            }
+            "dsp:delete" -> { promise.resolve(if (BettercordVoiceDsp.deleteCustomPreset(c, argument ?: "")) "ok" else "err") }
+            "dsp:import" -> { promise.resolve(if (BettercordVoiceDsp.importCustomPresetsJson(c, argument ?: "{}")) "ok" else "err") }
+            "dsp:test" -> { promise.resolve(if (BettercordVoiceDsp.playTestTone(c)) "ok" else "err") }
+            "window:secure:on" -> {
+                val act = current?.get()
+                if (act != null) act.runOnUiThread { try { act.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } catch (_: Throwable) {} }
+                promise.resolve("ok")
+            }
+            "window:secure:off" -> {
+                val act = current?.get()
+                if (act != null) act.runOnUiThread { try { act.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } catch (_: Throwable) {} }
+                promise.resolve("ok")
+            }
+            "sfx:list" -> { promise.resolve(DiagVoiceSfx.listPacksJson(c)) }
+            "sfx:play" -> { promise.resolve(if (DiagVoiceSfx.play(c, argument ?: "")) "ok" else "err") }
+            "sfx:stop" -> { DiagVoiceSfx.stop(); promise.resolve("ok") }
+            "power:saver" -> { promise.resolve(if (DiagVoiceSfx.isPowerSaveMode(c)) "1" else "0") }
             "strings" -> {
                 try { if (argument != null && argument.length < 64 * 1024) write(File(folder(c), STRINGS), JSONObject(argument).toString()) } catch (_: Throwable) { }
                 promise.resolve("ok")

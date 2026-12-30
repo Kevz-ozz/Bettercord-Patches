@@ -43,10 +43,10 @@ object ScrollPerf {
 
     private fun isEnabled(): Boolean {
         val now = SystemClock.uptimeMillis()
-        if (now - lastCheckMs < 1500L) return cachedEnabled
+        if (now - lastCheckMs < 5000L) return cachedEnabled
         synchronized(configLock) {
             val now2 = SystemClock.uptimeMillis()
-            if (now2 - lastCheckMs < 1500L) return cachedEnabled
+            if (now2 - lastCheckMs < 5000L) return cachedEnabled
             lastCheckMs = now2
             return try {
                 val c = app ?: return false
@@ -94,6 +94,10 @@ object ScrollPerf {
             return
         }
         val shouldPause = state == 1 || state == 2 // SCROLL_STATE_DRAGGING or SCROLL_STATE_SETTLING
+        if (!shouldPause && pausedDrawables.isEmpty()) {
+            flingingViews.remove(recyclerView)
+            return
+        }
         if (recyclerView is View && attachedViews.put(recyclerView, java.lang.Boolean.TRUE) == null) {
             recyclerView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {}
@@ -115,7 +119,7 @@ object ScrollPerf {
     }
 
     private fun toggleAnimations(group: ViewGroup, play: Boolean, depth: Int) {
-        if (depth > 12) return
+        if (depth > 8) return
         val count = group.childCount
         var i = 0
         while (i < count) {

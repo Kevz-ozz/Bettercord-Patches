@@ -9,7 +9,7 @@
     // IDs past the end read as undefined, so a module added in a later bundle is simply left alone.
     const targetModules = new Uint8Array(32768);
     function selectModules(ids) { for (let i = 0; i < ids.length; i++) targetModules[ids[i]] = 1; }
-    selectModules([17, 19, 120, 1149, 2196, 8027, 11077, 11884, 12316, 16567, 16752, 17957, 17958, 17959, 17960, 17961, 17962]);
+    selectModules([17, 19, 120, 1149, 2196, 8027, 11077, 11884, 16567, 16752, 17957, 17958, 17959, 17960, 17961, 17962]);
     if (features.picker) targetModules[414] = 1;
     if (features.voice) selectModules([1287, 6568, 6571]);
     if (features.anonFiles) selectModules([6571, 6617]);
@@ -197,6 +197,8 @@
     if (features.quickEditLast) selectModules([8416]);
     if (features.readMoreCollapse) selectModules([8416]);
     if (features.betterPolls) selectModules([8416]);
+    if (features.ownMessageHighlight || features.replyContextHighlight) selectModules([1389, 8416]);
+    if (features.roleColorGutter || features.zebraChatRows || features.botMessageDim || features.cleanEmbeds || features.hideChatReactions || features.attachmentInfo) selectModules([8416]);
     if (features.showPronouns) selectModules([14837]);
     if (features.autoReact) selectModules([8457]);
     if (features.typingSpoofer) selectModules([13014]);
@@ -206,9 +208,9 @@
     if (features.scamLinkWarnings) selectModules([6063]);
     if (features.sendGuards) selectModules([6063]);
     if (features.stripHiddenChars) selectModules([6063]);
-    // Core Shop & Nitro stability & billing resilience (#40) for re-signed / community builds.
-    selectModules([10254, 18084, 18115, 8351, 8394, 10132, 6040, 9552, 17181, 8364, 6030]);
-    const revision = "0.0.14";
+    // Core Shop & Nitro stability & billing resilience (#40) — only when Nitro/Shop/Upsell patches are selected.
+    if (features.freeNitro || features.nitroThemes || features.hideUpsells) selectModules([10254, 18084, 18115, 8351, 8394, 10132, 6040, 9552, 17181, 8364, 6030]);
+    const revision = "0.0.15-beta.1";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "359.24";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -217,11 +219,11 @@
     const deferred = new Map();
     // Every feature starts off: nothing changes in Discord until you turn it on. Options inside a feature keep
     // their own defaults, so turning a feature on does what it says straight away.
-    const settings = { debugLog: false, reportDevice: true, reportMemory: true, reportSettings: true, reportDebugLog: true, reportThreads: true, reportLogcat: true, reportLogcatBettercordOnly: false, reportLogcatFilterNoise: true, crashScreen: true, masterPause: false, privacyShield: false, voiceSpeed: false, voiceSpeedDefault: "1.0", voiceChanger: false, voiceChangerPreset: "off", undoSend: false, undoSendDelaySec: 5, exifStrip: false, exifStripGps: true, exifStripCamera: true, exifStripMeta: true, exifStripToast: true, bettercordLock: false, bettercordLockTimeoutSec: 60, netInspector: false, storageManager: false, dynamicPill: false, dynamicPillVoice: true, dynamicPillTyping: true, dynamicPillOnline: true, dynamicPillStyle: "compact", dynamicPillTap: "hub", autoRetrySend: false, autoRetryMax: 3, autoRetryDelaySec: 5, autoRetryNotify: true, quickEditLast: false, channelSummaries: false, losslessUploadV2: false, soundmojiUnlock: false, superReactionsUx: false, mediaVoiceExperiments: false, scamLinkWarnings: false, scamLinkLookalikes: true, scamLinkPunycode: true, scamLinkGift: true, sendGuards: false, sendGuardsTokens: true, sendGuardsApiKeys: true, sendGuardsPrivateKeys: true, sendGuardsMode: "warn", stripHiddenChars: false, stripHiddenZeroWidth: true, stripHiddenBidi: true, stripHiddenEdits: true, stripHiddenToast: false, chatMicroTools: false, toneIndicators: false, readMoreCollapse: false, readMoreCollapseLimit: 650, readMoreCollapseLines: 14, readMoreCollapseStyle: "snippet", betterForwards: false, betterSessions: false, betterSessionsLabels: "", showPronouns: false, betterPolls: false, betterPollsFormat: "full", betterPollsMinVotes: 1, typingSpoofer: false, typingSpooferMinutes: 5, alwaysOnline: false, autoReact: false, autoReactEmoji: "\u2764\ufe0f", autoReactChannels: "", autoReactCooldownSec: 4, autoReactSkipBots: true, betaFeatures: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
+    const settings = { debugLog: false, debugLogLevel: "normal", reportDevice: true, reportMemory: true, reportSettings: true, reportDebugLog: true, reportThreads: true, reportLogcat: true, reportLogcatBettercordOnly: false, reportLogcatFilterNoise: true, crashScreen: true, masterPause: false, privacyShield: false, voiceSpeed: false, voiceSpeedDefault: "1.0", voiceChanger: false, voiceChangerPreset: "off", undoSend: false, undoSendDelaySec: 5, exifStrip: false, exifStripGps: true, exifStripMeta: true, exifStripToast: true, bettercordLock: false, bettercordLockTimeoutSec: 60, netInspector: false, storageManager: false, dynamicPill: false, dynamicPillVoice: true, dynamicPillTyping: true, dynamicPillOnline: true, dynamicPillStyle: "compact", dynamicPillTap: "hub", autoRetrySend: false, autoRetryMax: 3, autoRetryDelaySec: 5, autoRetryNotify: true, quickEditLast: false, channelSummaries: false, losslessUploadV2: false, soundmojiUnlock: false, superReactionsUx: false, mediaVoiceExperiments: false, scamLinkWarnings: false, scamLinkLookalikes: true, scamLinkPunycode: true, scamLinkGift: true, sendGuards: false, sendGuardsTokens: true, sendGuardsApiKeys: true, sendGuardsPrivateKeys: true, sendGuardsMode: "warn", stripHiddenChars: false, stripHiddenZeroWidth: true, stripHiddenBidi: true, stripHiddenEdits: true, stripHiddenToast: false, chatMicroTools: false, toneIndicators: false, readMoreCollapse: false, readMoreCollapseLimit: 650, readMoreCollapseLines: 14, readMoreCollapseStyle: "snippet", betterForwards: false, betterSessions: false, betterSessionsLabels: "", showPronouns: false, betterPolls: false, betterPollsFormat: "full", betterPollsMinVotes: 1, typingSpoofer: false, typingSpooferMinutes: 5, alwaysOnline: false, autoReact: false, autoReactEmoji: "\u2764\ufe0f", autoReactChannels: "", autoReactCooldownSec: 4, autoReactSkipBots: true, betaFeatures: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
         noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: true, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: true, noDeleteLogEdits: true, noDeleteLogOwn: false, noDeleteLogBots: false,
         jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: true, pastelize:false, pastelAll:false, pastelContent:false, platformIndicators:false, piDmHeader:true, piUserList:true, piProfile:true, piHideMobile:true, reviewDB:false, reviewWarning:true, readAll:false, readAllMode:"guilds",
         quests:false, questsSafeMode:true, questsVideo:true, questsPlay:false, questsActivity:false, questsEnroll:true, questsEnrollScope:"eligible", questsAutoClaim:false, questsPriority:"expiring", questsNotifyDone:true, questsSkippedIds:"", questsWebSimultaneous:true, questsWebAutoEnroll:false, questsHumanMode:true, questsHumanBreakPreset:"short", questsHumanBreakMinSec:20, questsHumanBreakMaxSec:60, questsHumanBreakEvery:"normal", questsHumanPacing:"balanced",
-        badges:false, badgesGameTime:true, badgesUniqueGames:true, badgesCycleMinutes:15, badgesGamesAtOnce:2, badgesHideNsfw:true, badgesPinnedGame:"", badgesExcludedGames:"", systemFont:false, systemFontSource:"phone",
+        badges:false, badgesGameTime:true, badgesUniqueGames:true, badgesCycleMinutes:15, badgesGamesAtOnce:2, badgesHideNsfw:true, badgesPinnedGame:"", badgesExcludedGames:"", badgesTransport:"science_only", systemFont:false, systemFontSource:"phone",
         systemEmoji:false, systemEmojiSource:"phone", gestures:false, gestureOwn:"edit", gestureOther:"reply", gestureTripleDelete:true, gestureHaptic:true,
         validUser:false, youBarSettings:false, splitMessages:false,
         translate:false, translateTarget:"discord", translateLanguage:"en", translateMode:"auto", translateAsk:"both", translateNote:true, translateOriginal:false, translateSkip:"",
@@ -310,17 +312,35 @@
         betterSettingsNav:false,
         backgroundMediaVideoMode:"pip",
         forceMobileNotifications:false, forceNotifyMessages:true, forceNotifyCalls:true, forceNotifyForeground:false, forceNotifyShortIdle:false, forceNotifyScope:"dms_mentions", forceNotifyDisabledDevices:"", forceNotifyThisDevice:true,
-        aiReply:false, aiReplyProvider:"nano", aiReplyModel:"", aiReplyApiKey:"", aiReplyApiKeyMap:"", aiReplyModelMap:"", aiReplyEndpoint:"", aiReplyLocalUrl:"http://127.0.0.1:11434", aiReplyContextCount:8, aiReplySystemPrompt:"Reply concisely in a natural casual tone matching the conversation.", aiReplyTone:"natural", aiReplyScope:"dms", aiReplyPrefix:true, aiReplySmartSearch:true, aiReplyAutoFallback:true, aiReplyTemp:"balanced", aiReplyMaxTokens:240, aiReplyLearnStyle:false, aiReplyStyleIncludeSamples:false, aiReplyStyleProfile:"", aiReplyLang:"match", aiReplyMuteChannels:"", aiReplyBetaIdentity:true, aiReplyIncludeDraft:true,
+        aiReply:false, aiReplyProvider:"nano", aiReplyModel:"", aiReplyApiKey:"", aiReplyApiKeyMap:"", aiReplyModelMap:"", aiReplyEndpoint:"", aiReplyLocalUrl:"http://127.0.0.1:11434", aiReplyContextCount:8, aiReplyMaxContextChars:2400, aiReplyReasoningMode:"exclude", aiReplySystemPrompt:"Reply concisely in a natural casual tone matching the conversation.", aiReplyTone:"natural", aiReplyScope:"dms", aiReplyPrefix:true, aiReplySmartSearch:true, aiReplyAutoFallback:true, aiReplyTemp:"balanced", aiReplyMaxTokens:240, aiReplyLearnStyle:false, aiReplyStyleIncludeSamples:false, aiReplyStyleProfile:"", aiReplyLang:"match", aiReplyMuteChannels:"", aiReplyBetaIdentity:true, aiReplyIncludeDraft:true,
+        hubHeroDensity: "full", hubStudioStyle: "grid", hubShowBadges: true, hubShowSubtitles: true, hubHiddenStudios: "", hubStudioOrder: "", hubHiddenSections: "", hubSectionOrder: "", hubHiddenChips: "",
+        featureSort: "recommended",
+        authCircuitBreaker: true, preserveDisplayNameStyles: false, copyLinkInLeaveWarn: true, copyEmojiName: true, quietNotifsInCalls: true, quietNotifsAllowMentions: true, mutedJoinReminder: true,
+        voiceSfxPack: "stock", voiceAutoLeaveDeafMins: 0, voiceAloneAlert: false, voiceEqPresets: "", notifHapticPattern: "default",
+        themeOverrides: "", oledAutoBatterySaver: false, timestampTemplate: "rel",
+        ownMessageHighlight: false, ownMsgColor: "accent", ownMsgAlpha: 20, ownMsgBar: "normal",
+        roleColorGutter: false, roleGutterStyle: "soft", roleGutterWidth: 2, roleGutterSkipBots: true,
+        replyContextHighlight: false, replyCtxColor: "cyan", replyCtxAlpha: 18,
+        zebraChatRows: false, zebraShade: "subtle",
+        botMessageDim: false, botDimStyle: "soft",
+        cleanEmbeds: false, cleanEmbedsMode: "links", cleanEmbedsKeepMedia: true,
+        hideChatReactions: false, hideReactionsMode: "cap5",
+        attachmentInfo: false, attachInfoSize: true, attachInfoDims: true,
+        swipeLeftAction: "reply", swipeRightAction: "none", safeScreenshotMode: false, ghostRead: false,
+        bcUiAccent: "brand", bcUiAccentHex: "", bcUiSurface: "theme", bcUiBorderAlpha: 16, bcUiStatusStyle: "subtle", bcUiButtonStyle: "tinted", bcUiToastPosition: "quiet_settings", bcUiAccessibleReorder: false, bcUiGlow: "subtle", bcUiSimpleMode: true, bcUiCornerStyle: "balanced", bcUiDensity: "balanced", bcUiCardStyle: "outlined", bcUiShowIcons: true, bcUiHubTitle: "", bcUiHubSub: "", bcUiHubGlow: true,
+        betterProfileAccentMode: "global", betterProfileButtonStyle: "pills", betterProfileTileTheme: "jewel", betterProfileCollapsibleActions: false, betterProfileShowStatus: true, betterProfileShowPronouns: true, betterProfileShowNote: true, betterProfileShowHeader: true, betterProfileActions: "id,mention,handle,avatar,banner,mutuals,tools", betterProfileSectionOrder: "status,age,friends,timezone,nick,pronouns,note,actions",
+        voiceSfxSelfJoin: "", voiceSfxSelfLeave: "", voiceSfxOtherJoin: "", voiceSfxOtherLeave: "",
+        voiceChangerBass: 0, voiceChangerPitch: 100, voiceChangerBands: "0,0,0,0,0", aiReplyPersonas: "",
         customPresets:"" };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
         return DEFAULT_SETTINGS || (DEFAULT_SETTINGS = Object.freeze({
-            debugLog: false, reportDevice: true, reportMemory: true, reportSettings: true, reportDebugLog: true, reportThreads: true, reportLogcat: true, reportLogcatBettercordOnly: false, reportLogcatFilterNoise: true, crashScreen: true, masterPause: false, privacyShield: false, voiceSpeed: false, voiceSpeedDefault: "1.0", voiceChanger: false, voiceChangerPreset: "off", undoSend: false, undoSendDelaySec: 5, exifStrip: false, exifStripGps: true, exifStripCamera: true, exifStripMeta: true, exifStripToast: true, bettercordLock: false, bettercordLockTimeoutSec: 60, netInspector: false, storageManager: false, dynamicPill: false, dynamicPillVoice: true, dynamicPillTyping: true, dynamicPillOnline: true, dynamicPillStyle: "compact", dynamicPillTap: "hub", autoRetrySend: false, autoRetryMax: 3, autoRetryDelaySec: 5, autoRetryNotify: true, quickEditLast: false, channelSummaries: false, losslessUploadV2: false, soundmojiUnlock: false, superReactionsUx: false, mediaVoiceExperiments: false, scamLinkWarnings: false, scamLinkLookalikes: true, scamLinkPunycode: true, scamLinkGift: true, sendGuards: false, sendGuardsTokens: true, sendGuardsApiKeys: true, sendGuardsPrivateKeys: true, sendGuardsMode: "warn", stripHiddenChars: false, stripHiddenZeroWidth: true, stripHiddenBidi: true, stripHiddenEdits: true, stripHiddenToast: false, chatMicroTools: false, toneIndicators: false, readMoreCollapse: false, readMoreCollapseLimit: 650, readMoreCollapseLines: 14, readMoreCollapseStyle: "snippet", betterForwards: false, betterSessions: false, betterSessionsLabels: "", showPronouns: false, betterPolls: false, betterPollsFormat: "full", betterPollsMinVotes: 1, typingSpoofer: false, typingSpooferMinutes: 5, alwaysOnline: false, autoReact: false, autoReactEmoji: "\u2764\ufe0f", autoReactChannels: "", autoReactCooldownSec: 4, autoReactSkipBots: true, betaFeatures: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
+            debugLog: false, debugLogLevel: "normal", reportDevice: true, reportMemory: true, reportSettings: true, reportDebugLog: true, reportThreads: true, reportLogcat: true, reportLogcatBettercordOnly: false, reportLogcatFilterNoise: true, crashScreen: true, masterPause: false, privacyShield: false, voiceSpeed: false, voiceSpeedDefault: "1.0", voiceChanger: false, voiceChangerPreset: "off", undoSend: false, undoSendDelaySec: 5, exifStrip: false, exifStripGps: true, exifStripMeta: true, exifStripToast: true, bettercordLock: false, bettercordLockTimeoutSec: 60, netInspector: false, storageManager: false, dynamicPill: false, dynamicPillVoice: true, dynamicPillTyping: true, dynamicPillOnline: true, dynamicPillStyle: "compact", dynamicPillTap: "hub", autoRetrySend: false, autoRetryMax: 3, autoRetryDelaySec: 5, autoRetryNotify: true, quickEditLast: false, channelSummaries: false, losslessUploadV2: false, soundmojiUnlock: false, superReactionsUx: false, mediaVoiceExperiments: false, scamLinkWarnings: false, scamLinkLookalikes: true, scamLinkPunycode: true, scamLinkGift: true, sendGuards: false, sendGuardsTokens: true, sendGuardsApiKeys: true, sendGuardsPrivateKeys: true, sendGuardsMode: "warn", stripHiddenChars: false, stripHiddenZeroWidth: true, stripHiddenBidi: true, stripHiddenEdits: true, stripHiddenToast: false, chatMicroTools: false, toneIndicators: false, readMoreCollapse: false, readMoreCollapseLimit: 650, readMoreCollapseLines: 14, readMoreCollapseStyle: "snippet", betterForwards: false, betterSessions: false, betterSessionsLabels: "", showPronouns: false, betterPolls: false, betterPollsFormat: "full", betterPollsMinVotes: 1, typingSpoofer: false, typingSpooferMinutes: 5, alwaysOnline: false, autoReact: false, autoReactEmoji: "\u2764\ufe0f", autoReactChannels: "", autoReactCooldownSec: 4, autoReactSkipBots: true, betaFeatures: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
             noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: true, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: true, noDeleteLogEdits: true, noDeleteLogOwn: false, noDeleteLogBots: false,
             jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: true, pastelize: false, pastelAll: false, pastelContent: false, platformIndicators: false, piDmHeader: true, piUserList: true, piProfile: true, piHideMobile: true, reviewDB: false, reviewWarning: true, readAll: false, readAllMode: "guilds",
             quests: false, questsSafeMode: true, questsVideo: true, questsPlay:false, questsActivity: false, questsEnroll: true, questsEnrollScope: "eligible", questsAutoClaim: false, questsPriority: "expiring", questsNotifyDone: true, questsSkippedIds: "", questsWebSimultaneous: true, questsWebAutoEnroll: false, questsHumanMode: true, questsHumanBreakPreset: "short", questsHumanBreakMinSec: 20, questsHumanBreakMaxSec: 60, questsHumanBreakEvery: "normal", questsHumanPacing: "balanced",
-            badges: false, badgesGameTime: true, badgesUniqueGames: true, badgesCycleMinutes: 15, badgesGamesAtOnce: 2, badgesHideNsfw: true, badgesPinnedGame: "", badgesExcludedGames: "", systemFont: false, systemFontSource: "phone",
+            badges: false, badgesGameTime: true, badgesUniqueGames: true, badgesCycleMinutes: 15, badgesGamesAtOnce: 2, badgesHideNsfw: true, badgesPinnedGame: "", badgesExcludedGames: "", badgesTransport: "science_only", systemFont: false, systemFontSource: "phone",
             systemEmoji: false, systemEmojiSource: "phone", gestures: false, gestureOwn: "edit", gestureOther: "reply", gestureTripleDelete: true, gestureHaptic: true,
             validUser: false, youBarSettings: false, splitMessages: false,
             translate: false, translateTarget: "discord", translateLanguage: "en", translateMode: "auto", translateAsk: "both", translateNote: true, translateOriginal: false, translateSkip: "",
@@ -409,7 +429,25 @@
             betterSettingsNav: false,
             backgroundMediaVideoMode: "pip",
             forceMobileNotifications: false, forceNotifyMessages: true, forceNotifyCalls: true, forceNotifyForeground: false, forceNotifyShortIdle: false, forceNotifyScope: "dms_mentions", forceNotifyDisabledDevices: "", forceNotifyThisDevice: true,
-            aiReply: false, aiReplyProvider: "nano", aiReplyModel: "", aiReplyApiKey: "", aiReplyApiKeyMap: "", aiReplyModelMap: "", aiReplyEndpoint: "", aiReplyLocalUrl: "http://127.0.0.1:11434", aiReplyContextCount: 8, aiReplySystemPrompt: "Reply concisely in a natural casual tone matching the conversation.", aiReplyTone: "natural", aiReplyScope: "dms", aiReplyPrefix: true, aiReplySmartSearch: true, aiReplyAutoFallback: true, aiReplyTemp: "balanced", aiReplyMaxTokens: 240, aiReplyLearnStyle: false, aiReplyStyleIncludeSamples: false, aiReplyStyleProfile: "", aiReplyLang: "match", aiReplyMuteChannels: "", aiReplyBetaIdentity: true, aiReplyIncludeDraft: true,
+            aiReply: false, aiReplyProvider: "nano", aiReplyModel: "", aiReplyApiKey: "", aiReplyApiKeyMap: "", aiReplyModelMap: "", aiReplyEndpoint: "", aiReplyLocalUrl: "http://127.0.0.1:11434", aiReplyContextCount: 8, aiReplyMaxContextChars: 2400, aiReplyReasoningMode: "exclude", aiReplySystemPrompt: "Reply concisely in a natural casual tone matching the conversation.", aiReplyTone: "natural", aiReplyScope: "dms", aiReplyPrefix: true, aiReplySmartSearch: true, aiReplyAutoFallback: true, aiReplyTemp: "balanced", aiReplyMaxTokens: 240, aiReplyLearnStyle: false, aiReplyStyleIncludeSamples: false, aiReplyStyleProfile: "", aiReplyLang: "match", aiReplyMuteChannels: "", aiReplyBetaIdentity: true, aiReplyIncludeDraft: true,
+            hubHeroDensity: "full", hubStudioStyle: "grid", hubShowBadges: true, hubShowSubtitles: true, hubHiddenStudios: "", hubStudioOrder: "", hubHiddenSections: "", hubSectionOrder: "", hubHiddenChips: "",
+            featureSort: "recommended",
+            authCircuitBreaker: true, preserveDisplayNameStyles: false, copyLinkInLeaveWarn: true, copyEmojiName: true, quietNotifsInCalls: true, quietNotifsAllowMentions: true, mutedJoinReminder: true,
+            voiceSfxPack: "stock", voiceAutoLeaveDeafMins: 0, voiceAloneAlert: false, voiceEqPresets: "", notifHapticPattern: "default",
+            themeOverrides: "", oledAutoBatterySaver: false, timestampTemplate: "rel",
+            ownMessageHighlight: false, ownMsgColor: "accent", ownMsgAlpha: 20, ownMsgBar: "normal",
+            roleColorGutter: false, roleGutterStyle: "soft", roleGutterWidth: 2, roleGutterSkipBots: true,
+            replyContextHighlight: false, replyCtxColor: "cyan", replyCtxAlpha: 18,
+            zebraChatRows: false, zebraShade: "subtle",
+            botMessageDim: false, botDimStyle: "soft",
+            cleanEmbeds: false, cleanEmbedsMode: "links", cleanEmbedsKeepMedia: true,
+            hideChatReactions: false, hideReactionsMode: "cap5",
+            attachmentInfo: false, attachInfoSize: true, attachInfoDims: true,
+            swipeLeftAction: "reply", swipeRightAction: "none", safeScreenshotMode: false, ghostRead: false,
+            bcUiAccent: "brand", bcUiAccentHex: "", bcUiSurface: "theme", bcUiBorderAlpha: 16, bcUiStatusStyle: "subtle", bcUiButtonStyle: "tinted", bcUiToastPosition: "quiet_settings", bcUiAccessibleReorder: false, bcUiGlow: "subtle", bcUiSimpleMode: true, bcUiCornerStyle: "balanced", bcUiDensity: "balanced", bcUiCardStyle: "outlined", bcUiShowIcons: true, bcUiHubTitle: "", bcUiHubSub: "", bcUiHubGlow: true,
+            betterProfileAccentMode: "global", betterProfileButtonStyle: "pills", betterProfileTileTheme: "jewel", betterProfileCollapsibleActions: false, betterProfileShowStatus: true, betterProfileShowPronouns: true, betterProfileShowNote: true, betterProfileShowHeader: true, betterProfileActions: "id,mention,handle,avatar,banner,mutuals,tools", betterProfileSectionOrder: "status,age,friends,timezone,nick,pronouns,note,actions",
+            voiceSfxSelfJoin: "", voiceSfxSelfLeave: "", voiceSfxOtherJoin: "", voiceSfxOtherLeave: "",
+            voiceChangerBass: 0, voiceChangerPitch: 100, voiceChangerBands: "0,0,0,0,0", aiReplyPersonas: "",
             customPresets: ""
         }));
     }
@@ -423,9 +461,10 @@
     // Editing the Features list: edit shows every feature with an eye to hide or show it and a star to pin it;
     // open is whether the Hidden features row at the bottom is expanded; status ("all"|"on"|"pinned"|"off") and
     // category ("all"|groupKey) filter the Features list live.
-    const NEW_FEATURES = new Set(["forceMobileNotifications", "aiReply", "customAddons", "customWallpaper", "chatExport", "cleanUsernames", "localNicknames", "userTimezones", "guardLeaveGroup", "noBandwidthKick", "messageReminders", "timestampBuilder", "achievements", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations", "amoledPreset", "linkShortener", "questRewardsBadge", "stickerConfirm", "inviteConfirm", "noSwipeToReply", "noAutoEmoji", "imageEditor", "betterMessageMenu", "betterMediaViewer", "betterComposer", "betterProfile", "betterVoicePanel", "betterChannelMenu", "betterServerMenu", "betterSettingsNav"]);
+    const NEW_FEATURES = new Set(["forceMobileNotifications", "aiReply", "customAddons", "customWallpaper", "chatExport", "cleanUsernames", "localNicknames", "userTimezones", "guardLeaveGroup", "noBandwidthKick", "messageReminders", "timestampBuilder", "achievements", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations", "amoledPreset", "linkShortener", "questRewardsBadge", "stickerConfirm", "inviteConfirm", "noSwipeToReply", "noAutoEmoji", "imageEditor", "betterMessageMenu", "betterMediaViewer", "betterComposer", "betterProfile", "betterVoicePanel", "betterChannelMenu", "betterServerMenu", "betterSettingsNav", "ghostRead", "ownMessageHighlight", "roleColorGutter", "replyContextHighlight", "zebraChatRows", "botMessageDim", "cleanEmbeds", "hideChatReactions", "attachmentInfo"]);
     const BETA_FEATURES = new Set(["aiReply"]);
-    const featureList = {edit:false, open:false, status:"all", category:"all", expanded:new Set()};
+    const featureList = {edit:false, open:false, status:"all", category:"all", expanded:new Set(), sort:"recommended", filtersOpen:false, undoBatch:null};
+    const authGuard = {haltedUntil:0, lastCode:0, lastRoute:"", retryAfterSec:0, total401:0, total403:0, total429:0, bcMenuInjected:false};
     const status = { picker: false, attachment: false, request: false, menu: false, conversion: false, audioError: "", storage: "waiting" };
     // Live hook invocation counters & pending reload tracker inside $core scope (zero hardcoded status).
     const patchHits = Object.create(null);
@@ -657,6 +696,131 @@
         if (typeof text !== "string" || !text) return fallback;
         try { return JSON.parse(text); } catch (_) { return fallback; }
     };
+    // Shared abortable fetch helper (timeout + optional external AbortController + maxBytes + safeJsonParse).
+    function bcFetchJson(url, opts) {
+        const o = opts || {};
+        const timeoutMs = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 15000;
+        const maxBytes = Number(o.maxBytes) > 0 ? Number(o.maxBytes) : 2 * 1024 * 1024;
+        const canAbort = typeof global.AbortController === "function";
+        const controller = o.controller || (canAbort ? new global.AbortController() : null);
+        let timer;
+        let done = false;
+        const clear = () => { if (!done) { done = true; if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer); } };
+        const timeoutPromise = new Promise((_, reject) => {
+            timer = later(() => {
+                if (controller && typeof controller.abort === "function") { try { controller.abort(); } catch (_) { void _; } }
+                reject(new Error(o.timeoutMessage || tr("Request timed out.")));
+            }, timeoutMs, false);
+        });
+        const reqInit = {method:o.method || "GET", headers:o.headers || {Accept:"application/json, text/plain, */*"}};
+        if (o.body !== undefined) reqInit.body = o.body;
+        if (o.credentials) reqInit.credentials = o.credentials;
+        if (controller && controller.signal) reqInit.signal = controller.signal;
+        if (typeof global.fetch !== "function") return Promise.reject(new Error(tr("Network unavailable.")));
+        return Promise.race([
+            Promise.resolve().then(() => global.fetch(url, reqInit)).then(res => {
+                const status = res && typeof res.status === "number" ? res.status : 0;
+                const ok = !!(res && res.ok);
+                const readText = res && typeof res.text === "function" ? res.text()
+                    : (res && typeof res.json === "function" ? res.json().then(j => JSON.stringify(j)) : Promise.resolve(""));
+                return readText.then(text => ({ok, status, text:typeof text === "string" ? text : ""}));
+            }),
+            timeoutPromise
+        ]).then(r => {
+            clear();
+            if (r.text.length > maxBytes) throw new Error(o.tooLargeMessage || tr("Response is too large."));
+            return {ok:r.ok, status:r.status, text:r.text, json:safeJsonParse(r.text, null)};
+        }, err => { clear(); throw err; });
+    }
+    // Shared online member count resolver (#120): falls back across stores/fields before returning null ("—").
+    function resolveGuildOnlineCount(guildId, guild, countsStore) {
+        if (!guildId) return null;
+        try {
+            const c = countsStore || safeRequire(5622)?.default || null;
+            if (c && typeof c.getOnlineCount === "function") {
+                const n = Number(c.getOnlineCount(guildId));
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+            if (c && typeof c.getMemberCount === "function") {
+                const n = Number(c.getMemberCount(guildId, "online"));
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+        } catch (_) { void _; }
+        const pick = g => {
+            if (!g || typeof g !== "object") return null;
+            for (const k of ["onlineCount", "approximatePresenceCount", "presenceCount"]) {
+                const n = Number(g[k]);
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+            return null;
+        };
+        const fromGuild = pick(guild);
+        if (fromGuild != null) return fromGuild;
+        try {
+            const gs = inspectedExport(5115, "default");
+            const live = gs && typeof gs.getGuild === "function" ? gs.getGuild(guildId) : null;
+            const fromStore = pick(live);
+            if (fromStore != null) return fromStore;
+        } catch (_) { void _; }
+        return null;
+    }
+    const _BC_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    function bcUtf8ToB64(text) {
+        const s = String(text == null ? "" : text), bytes = [];
+        for (let i = 0; i < s.length; i++) {
+            let c = s.charCodeAt(i);
+            if (c < 0x80) bytes.push(c);
+            else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+            else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+                const c2 = s.charCodeAt(++i);
+                const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+                bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+            } else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+        let out = "";
+        for (let i = 0; i < bytes.length; i += 3) {
+            const n = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
+            out += _BC_B64[(n >> 18) & 63] + _BC_B64[(n >> 12) & 63] + (i + 1 < bytes.length ? _BC_B64[(n >> 6) & 63] : "=") + (i + 2 < bytes.length ? _BC_B64[n & 63] : "=");
+        }
+        return out;
+    }
+    function bcB64ToUtf8(b64) {
+        const clean = String(b64 || "").replace(/[^A-Za-z0-9+/=]/g, ""), bytes = [];
+        for (let i = 0; i < clean.length; i += 4) {
+            const a = _BC_B64.indexOf(clean[i]), b = _BC_B64.indexOf(clean[i + 1]);
+            const c = clean[i + 2] === "=" ? -1 : _BC_B64.indexOf(clean[i + 2]);
+            const d = clean[i + 3] === "=" ? -1 : _BC_B64.indexOf(clean[i + 3]);
+            if (a < 0 || b < 0) break;
+            const n = (a << 18) | (b << 12) | ((c > 0 ? c : 0) << 6) | (d > 0 ? d : 0);
+            bytes.push((n >> 16) & 255);
+            if (c >= 0) bytes.push((n >> 8) & 255);
+            if (d >= 0) bytes.push(n & 255);
+        }
+        let out = "";
+        for (let i = 0; i < bytes.length; ) {
+            const b0 = bytes[i++];
+            if (b0 < 0x80) out += String.fromCharCode(b0);
+            else if (b0 >= 0xc0 && b0 < 0xe0 && i < bytes.length) out += String.fromCharCode(((b0 & 0x1f) << 6) | (bytes[i++] & 0x3f));
+            else if (b0 >= 0xe0 && b0 < 0xf0 && i + 1 < bytes.length) out += String.fromCharCode(((b0 & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f));
+            else if (b0 >= 0xf0 && i + 2 < bytes.length) {
+                const cp = ((b0 & 0x07) << 18) | ((bytes[i++] & 0x3f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f);
+                const adj = cp - 0x10000;
+                out += String.fromCharCode(0xd800 + (adj >> 10), 0xdc00 + (adj & 0x3ff));
+            }
+        }
+        return out;
+    }
+    const jsonCacheMap = Object.create(null);
+    function parseJsonCached(key, text, fallback) {
+        if (typeof text !== "string" || !text) return fallback;
+        const hit = jsonCacheMap[key];
+        if (hit && hit.text === text) return hit.value;
+        try {
+            const value = JSON.parse(text);
+            jsonCacheMap[key] = {text, value};
+            return value;
+        } catch (_) { return fallback; }
+    }
     // enabled() runs inside nearly every hook: resolve setting -> feature once, not per call.
     // Off settings (most of them) return before any lookup, and a plain object beats Map.get on Hermes
     // (1.23x on Hermes).
@@ -859,7 +1023,9 @@
         if (key === "customRPCCondStatusMask") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => ["online", "idle", "dnd", "invisible"].includes(s)).slice(0, 4).join(",") : undefined;
         if (key === "forceNotifyScope") return value === "dms_mentions" || value === "all_unmuted" ? value : undefined;
         if (key === "forceNotifyDisabledDevices") return typeof value === "string" ? value.slice(0, 4000) : undefined;
-        if (key === "aiReplyProvider") return ["nano", "local", "gemini", "groq", "openai", "deepseek", "custom"].includes(value) ? value : undefined;
+        if (key === "aiReplyProvider") return ["nano", "local", "openrouter", "gemini", "groq", "openai", "deepseek", "custom"].includes(value) ? value : undefined;
+        if (key === "aiReplyReasoningMode") return ["exclude", "allow"].includes(value) ? value : undefined;
+        if (key === "aiReplyMaxContextChars") { const c = Math.floor(Number(value)); return Number.isFinite(c) && c >= 800 && c <= 6000 ? c : undefined; }
         if (key === "aiReplyModel") return typeof value === "string" ? value.trim().slice(0, 80) : undefined;
         if (key === "aiReplyApiKey") return typeof value === "string" ? value.trim().slice(0, 256) : undefined;
         if (key === "aiReplyApiKeyMap") return typeof value === "string" ? value.slice(0, 2000) : undefined;
@@ -919,7 +1085,7 @@
         if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
         if (key === "smoothAnimationsScale") return value === "0" || value === "0.25" || value === "0.5" || value === "0.75" || value === "1" || value === "1.25" || value === "1.5" ? value : undefined;
         if (key === "smoothAnimationsFeel") return value === "spring" || value === "crisp" ? value : undefined;
-        if (key === "betterProfileLayout") return value === "classic" || value === "compact" || value === "showcase" ? value : undefined;
+        if (key === "betterProfileLayout") return value === "minimal" || value === "classic" || value === "compact" || value === "showcase" || value === "bento" ? value : undefined;
         if (key === "chatExportFormat") return value === "txt" || value === "html" ? value : undefined;
         if (key === "chatExportScope") return value === "cached" || value === "full" || value === "range" ? value : undefined;
         if (key === "chatExportFrom" || key === "chatExportTo") return typeof value === "string" ? value.trim().slice(0, 16) : undefined;
@@ -954,7 +1120,11 @@
             settings[key] = clean; dirty.add(key); save(); notify(key); return true;
         }
         // Troubleshooting (About): Debug logging, crash screen, and master pause belong to Bettercord itself, not to a feature.
-        if (key === "debugLog" || key === "crashScreen" || key === "masterPause" || key === "privacyShield" || key.startsWith("report")) {
+        if (key === "debugLog" || key === "crashScreen" || key === "masterPause" || key === "privacyShield" || key.startsWith("report") ||
+            key === "hubShowBadges" || key === "hubShowSubtitles" || key === "authCircuitBreaker" || key === "preserveDisplayNameStyles" ||
+            key === "copyLinkInLeaveWarn" || key === "copyEmojiName" || key === "quietNotifsInCalls" || key === "quietNotifsAllowMentions" ||
+            key === "mutedJoinReminder" || key === "voiceAloneAlert" || key === "oledAutoBatterySaver" || key === "safeScreenshotMode" || key === "ghostRead" ||
+            key === "bcUiShowIcons" || key === "bcUiHubGlow") {
             if (key === "privacyShield" && typeof debugLog !== "undefined") debugLog.privacyShield = !!value;
             if (typeof value !== "boolean") return false;
             if (settings[key] === value && status.storage !== "loading" && status.storage !== "waiting") return true;
@@ -965,6 +1135,58 @@
                 if (features.customAddons) customAddonsSyncLifecycle();
             } else if (key === "debugLog") { if (value) debugLogStart(); else debugLogStop(); }
             else if (key === "crashScreen") diagCall(value ? "screen:on" : "screen:off").catch(() => {});
+            else if (key === "safeScreenshotMode") diagCall(value ? "window:secure:on" : "window:secure:off").catch(() => {});
+            else if (key === "oledAutoBatterySaver") { if (typeof powerSaverPoll === "function") powerSaverPoll(); customThemesApply(); }
+            return true;
+        }
+        if (key === "debugLogLevel") {
+            const clean = value === "errors" || value === "verbose" ? value : "normal";
+            if (settings.debugLogLevel === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings.debugLogLevel = clean; dirty.add(key); save(); notify(key); return true;
+        }
+        if (key === "badgesTransport") {
+            const clean = value === "full_mobile" || value === "full_desktop" ? value : "science_only";
+            if (settings.badgesTransport === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings.badgesTransport = clean; dirty.add(key); save(); notify(key); return true;
+        }
+        if (key === "bcUiAccessibleReorder" || key === "bcUiSimpleMode" || key === "betterProfileCollapsibleActions" ||
+            key === "roleGutterSkipBots" || key === "cleanEmbedsKeepMedia" || key === "attachInfoSize" || key === "attachInfoDims") {
+            const b = !!value;
+            if (settings[key] === b && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings[key] = b; dirty.add(key); save(); notify(key);
+            if (key === "roleGutterSkipBots" || key === "cleanEmbedsKeepMedia" || key === "attachInfoSize" || key === "attachInfoDims") refreshOpenChats();
+            return true;
+        }
+        if (key === "bcUiAccentHex") {
+            const raw = String(value == null ? "" : value).trim();
+            const clean = raw === "" ? "" : (/^#?[0-9a-fA-F]{6}$/.test(raw) ? ("#" + raw.replace(/^#/, "").toLowerCase()) : settings.bcUiAccentHex);
+            if (settings.bcUiAccentHex === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings.bcUiAccentHex = clean; dirty.add(key); save(); notify(key); return true;
+        }
+        if (key === "hubHeroDensity" || key === "hubStudioStyle" || key === "hubHiddenStudios" || key === "hubStudioOrder" ||
+            key === "hubHiddenSections" || key === "hubSectionOrder" || key === "hubHiddenChips" || key === "featureSort" ||
+            key === "voiceSfxPack" || key === "voiceSfxSelfJoin" || key === "voiceSfxSelfLeave" || key === "voiceSfxOtherJoin" || key === "voiceSfxOtherLeave" ||
+            key === "voiceEqPresets" || key === "notifHapticPattern" || key === "themeOverrides" ||
+            key === "timestampTemplate" || key === "swipeLeftAction" || key === "swipeRightAction" ||
+            key === "ownMsgColor" || key === "ownMsgBar" || key === "roleGutterStyle" || key === "replyCtxColor" ||
+            key === "zebraShade" || key === "botDimStyle" || key === "cleanEmbedsMode" || key === "hideReactionsMode" ||
+            key === "bcUiAccent" || key === "bcUiSurface" || key === "bcUiStatusStyle" || key === "bcUiButtonStyle" || key === "bcUiToastPosition" || key === "bcUiGlow" ||
+            key === "bcUiCornerStyle" || key === "bcUiDensity" || key === "bcUiCardStyle" ||
+            key === "betterProfileAccentMode" || key === "betterProfileButtonStyle" || key === "betterProfileTileTheme" || key === "betterProfileActions" || key === "betterProfileSectionOrder" ||
+            key === "bcUiHubTitle" || key === "bcUiHubSub" || key === "voiceChangerBands" || key === "aiReplyPersonas") {
+            const clean = String(value == null ? "" : value).slice(0, 4096);
+            if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings[key] = clean; dirty.add(key); save(); notify(key);
+            if (key === "themeOverrides") customThemesApply();
+            else if (key === "timestampTemplate" || key === "ownMsgColor" || key === "ownMsgBar" || key === "roleGutterStyle" || key === "replyCtxColor" || key === "zebraShade" || key === "botDimStyle" || key === "cleanEmbedsMode" || key === "hideReactionsMode") refreshOpenChats();
+            return true;
+        }
+        if (key === "voiceAutoLeaveDeafMins" || key === "ownMsgAlpha" || key === "roleGutterWidth" || key === "replyCtxAlpha" ||
+            key === "voiceChangerBass" || key === "voiceChangerPitch" || key === "bcUiBorderAlpha") {
+            const num = Math.max(0, Math.min(200, Math.round(Number(value) || 0)));
+            if (settings[key] === num && status.storage !== "loading" && status.storage !== "waiting") return true;
+            settings[key] = num; dirty.add(key); save(); notify(key);
+            if (key === "ownMsgAlpha" || key === "roleGutterWidth" || key === "replyCtxAlpha") refreshOpenChats();
             return true;
         }
         if (!owns(settings, key) || !features[featureFor(key)]) return false;
@@ -1140,7 +1362,7 @@
             key === "charCounterThreshold" || key === "amoledPresetPalette" || key === "amoledPresetAccent" || key === "amoledPresetCustomHex" || key === "amoledPresetElevation" || key === "amoledPresetStatusStyle" || key === "messageHighlightStyle" || key === "badgesPinnedGame" || key === "badgesExcludedGames" ||
             key === "backgroundMediaVideoMode" ||
             key === "forceNotifyScope" || key === "forceNotifyDisabledDevices" ||
-            key === "aiReplyProvider" || key === "aiReplyModel" || key === "aiReplyApiKey" || key === "aiReplyApiKeyMap" || key === "aiReplyModelMap" || key === "aiReplyEndpoint" || key === "aiReplyLocalUrl" || key === "aiReplyTone" || key === "aiReplyScope" || key === "aiReplyContextCount" || key === "aiReplySystemPrompt" || key === "aiReplyTemp" || key === "aiReplyMaxTokens" || key === "aiReplyStyleProfile" || key === "aiReplyLang" || key === "aiReplyMuteChannels" ||
+            key === "aiReplyProvider" || key === "aiReplyModel" || key === "aiReplyApiKey" || key === "aiReplyApiKeyMap" || key === "aiReplyModelMap" || key === "aiReplyEndpoint" || key === "aiReplyLocalUrl" || key === "aiReplyTone" || key === "aiReplyScope" || key === "aiReplyContextCount" || key === "aiReplyMaxContextChars" || key === "aiReplyReasoningMode" || key === "aiReplySystemPrompt" || key === "aiReplyTemp" || key === "aiReplyMaxTokens" || key === "aiReplyStyleProfile" || key === "aiReplyLang" || key === "aiReplyMuteChannels" ||
             key === "quietHoursStart" || key === "quietHoursEnd" || key === "quietHoursMode" ||
             key === "voiceVolumeBoostMax" || key === "voiceVolumeBoostDefault" || key === "voiceSpeedDefault" || key === "voiceChangerPreset" || key === "undoSendDelaySec" || key === "bettercordLockTimeoutSec" || key === "questsPriority" || key === "questsEnrollScope" || key === "questsHumanPacing" || key === "questsSkippedIds" ||
             key === "questsHumanBreakPreset" || key === "questsHumanBreakMinSec" || key === "questsHumanBreakMaxSec" || key === "questsHumanBreakEvery" || key === "linkShortenerProvider" ||
@@ -1174,7 +1396,7 @@
             if (key === "aiReplyProvider" && status.storage !== "loading" && status.storage !== "waiting") {
                 aiReplyState.pingMs = 0;
                 aiReplyState.lastError = "";
-                const modMap = safeJsonParse(settings.aiReplyModelMap || "{}", {}) || {};
+                const modMap = parseJsonCached("aiReplyModelMap", settings.aiReplyModelMap || "{}", {}) || {};
                 const savedProvModel = typeof modMap[clean] === "string" ? modMap[clean].trim() : "";
                 const nextModel = savedProvModel || "";
                 if (settings.aiReplyModel !== nextModel) {
@@ -1187,7 +1409,7 @@
             if (key === "aiReplyModel" && status.storage !== "loading" && status.storage !== "waiting" && clean && clean !== "Gemini Nano (On-Device)") {
                 const prov = settings.aiReplyProvider || "nano";
                 if (prov !== "nano") {
-                    const modMap = Object.assign({}, safeJsonParse(settings.aiReplyModelMap || "{}", {}) || {}, {[prov]:clean});
+                    const modMap = cloneRecord(parseJsonCached("aiReplyModelMap", settings.aiReplyModelMap || "{}", {}) || {}, {[prov]:clean});
                     settings.aiReplyModelMap = JSON.stringify(modMap).slice(0, 1500);
                     dirty.add("aiReplyModelMap");
                     save();
@@ -1511,7 +1733,13 @@
             if (features.keepScreenAwake && enabled("keepScreenAwake")) tryInit("keepScreenAwake", () => { keepScreenAwakeSync(); patchHit("keepScreenAwake"); });
             try { const defs = defaultSettings(), hKeys = ["dynamicPillStyle","dynamicPillTap","autoRetryMax","autoRetryDelaySec","sendGuardsMode","readMoreCollapseLimit","readMoreCollapseLines","readMoreCollapseStyle","betterSessionsLabels","betterPollsFormat","betterPollsMinVotes","typingSpooferMinutes","autoReactEmoji","autoReactChannels","autoReactCooldownSec"]; for (let i = 0; i < hKeys.length; i++) { const hk = hKeys[i]; if (typeof settings[hk] === "boolean") { settings[hk] = defs[hk]; dirty.add(hk); } } } catch (_) { void _; }
             if (features.bettercordLock && enabled("bettercordLock")) tryInit("bettercordLock", () => { bettercordLockSync(false); patchHit("bettercordLock"); });
-            if (features.voiceChanger && enabled("voiceChanger") && settings.voiceChangerPreset !== "off") tryInit("voiceChanger", () => { diagCall("dsp:set", String(settings.voiceChangerPreset)).catch(() => {}); });
+            if (settings.safeScreenshotMode) tryInit("safeScreenshotMode", () => { diagCall("window:secure:on").catch(() => {}); });
+            if (features.voiceChanger && enabled("voiceChanger") && settings.voiceChangerPreset !== "off") tryInit("voiceChanger", () => {
+                const vcPitch = Math.max(50, Math.min(180, Number(settings.voiceChangerPitch) || 100));
+                const vcBass = Math.max(0, Math.min(100, Number(settings.voiceChangerBass) || 0));
+                const vcBands = String(settings.voiceChangerBands || "0,0,0,0,0");
+                diagCall("dsp:set", JSON.stringify({preset:String(settings.voiceChangerPreset), pitch:vcPitch / 100, bass:vcBass, bands:vcBands})).catch(() => {});
+            });
             if (features.pinDMs && enabled("pinDMs")) tryInit("pinDMs", () => { pinDMsChanged(); patchHit("pinDMs"); });
             if (features.staffTag && enabled("staffTag")) tryInit("staffTag", () => { later(staffTagChanged, 0); patchHit("staffTag"); });
             if (features.messageHighlight && enabled("messageHighlight")) tryInit("messageHighlight", () => { later(messageHighlightRedraw, 0); patchHit("messageHighlight"); });
@@ -1897,7 +2125,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^hideUpsells[A-Z]/.test(key) ? "hideUpsells" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^chatExport[A-Z]/.test(key) ? "chatExport" : /^cleanUsernames[A-Z]/.test(key) ? "cleanUsernames" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : /^linkShortener[A-Z]/.test(key) ? "linkShortener" : /^imageEditor[A-Z]/.test(key) ? "imageEditor" : /^betterMessageMenu[A-Z]/.test(key) ? "betterMessageMenu" : /^betterMediaViewer[A-Z]/.test(key) ? "betterMediaViewer" : /^betterComposer[A-Z]/.test(key) ? "betterComposer" : /^betterProfile[A-Z]/.test(key) ? "betterProfile" : /^betterVoicePanel[A-Z]/.test(key) ? "betterVoicePanel" : /^betterChannelMenu[A-Z]/.test(key) ? "betterChannelMenu" : /^betterServerMenu[A-Z]/.test(key) ? "betterServerMenu" : /^(?:forceMobileNotifications|forceNotify)[A-Z]/.test(key) ? "forceMobileNotifications" : /^aiReply[A-Z]/.test(key) ? "aiReply" : /^voiceSpeed[A-Z]/.test(key) ? "voiceSpeed" : /^voiceChanger[A-Z]/.test(key) ? "voiceChanger" : /^undoSend[A-Z]/.test(key) ? "undoSend" : /^bettercordLock[A-Z]/.test(key) ? "bettercordLock" : /^typingSpoofer[A-Z]/.test(key) ? "typingSpoofer" : /^autoReact[A-Z]/.test(key) ? "autoReact" : /^exifStrip[A-Z]/.test(key) ? "exifStrip" : /^dynamicPill[A-Z]/.test(key) ? "dynamicPill" : /^autoRetry[A-Z]/.test(key) ? "autoRetrySend" : /^scamLink[A-Z]/.test(key) ? "scamLinkWarnings" : /^sendGuards[A-Z]/.test(key) ? "sendGuards" : /^stripHidden[A-Z]/.test(key) ? "stripHiddenChars" : /^readMoreCollapse[A-Z]/.test(key) ? "readMoreCollapse" : /^betterSessions[A-Z]/.test(key) ? "betterSessions" : /^betterPolls[A-Z]/.test(key) ? "betterPolls" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^hideUpsells[A-Z]/.test(key) ? "hideUpsells" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^chatExport[A-Z]/.test(key) ? "chatExport" : /^cleanUsernames[A-Z]/.test(key) ? "cleanUsernames" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : /^linkShortener[A-Z]/.test(key) ? "linkShortener" : /^imageEditor[A-Z]/.test(key) ? "imageEditor" : /^betterMessageMenu[A-Z]/.test(key) ? "betterMessageMenu" : /^betterMediaViewer[A-Z]/.test(key) ? "betterMediaViewer" : /^betterComposer[A-Z]/.test(key) ? "betterComposer" : /^betterProfile[A-Z]/.test(key) ? "betterProfile" : /^betterVoicePanel[A-Z]/.test(key) ? "betterVoicePanel" : /^betterChannelMenu[A-Z]/.test(key) ? "betterChannelMenu" : /^betterServerMenu[A-Z]/.test(key) ? "betterServerMenu" : /^(?:forceMobileNotifications|forceNotify)[A-Z]/.test(key) ? "forceMobileNotifications" : /^aiReply[A-Z]/.test(key) ? "aiReply" : /^voiceSpeed[A-Z]/.test(key) ? "voiceSpeed" : /^voiceChanger[A-Z]/.test(key) ? "voiceChanger" : /^undoSend[A-Z]/.test(key) ? "undoSend" : /^bettercordLock[A-Z]/.test(key) ? "bettercordLock" : /^typingSpoofer[A-Z]/.test(key) ? "typingSpoofer" : /^autoReact[A-Z]/.test(key) ? "autoReact" : /^exifStrip[A-Z]/.test(key) ? "exifStrip" : /^dynamicPill[A-Z]/.test(key) ? "dynamicPill" : /^autoRetry[A-Z]/.test(key) ? "autoRetrySend" : /^scamLink[A-Z]/.test(key) ? "scamLinkWarnings" : /^sendGuards[A-Z]/.test(key) ? "sendGuards" : /^stripHidden[A-Z]/.test(key) ? "stripHiddenChars" : /^readMoreCollapse[A-Z]/.test(key) ? "readMoreCollapse" : /^betterSessions[A-Z]/.test(key) ? "betterSessions" : /^betterPolls[A-Z]/.test(key) ? "betterPolls" : /^ownMsg[A-Z]/.test(key) ? "ownMessageHighlight" : /^roleGutter[A-Z]/.test(key) ? "roleColorGutter" : /^replyCtx[A-Z]/.test(key) ? "replyContextHighlight" : key === "zebraShade" ? "zebraChatRows" : key === "botDimStyle" ? "botMessageDim" : /^cleanEmbeds[A-Z]/.test(key) ? "cleanEmbeds" : key === "hideReactionsMode" ? "hideChatReactions" : /^attachInfo[A-Z]/.test(key) ? "attachmentInfo" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1982,7 +2210,11 @@
         readMoreCollapse:[5975, "CircleInformationIcon"], betterForwards:[13157, "ArrowsUpDownIcon"],
         betterSessions:[17045, "LaptopPhoneIcon"], showPronouns:[12436, "UserIcon"],
         betterPolls:[19818, "PuzzlePieceIcon"], typingSpoofer:[8104, "WarningIcon"],
-        alwaysOnline:[8104, "WarningIcon"], autoReact:[8104, "WarningIcon"]};
+        alwaysOnline:[8104, "WarningIcon"], autoReact:[8104, "WarningIcon"],
+        ownMessageHighlight:[18032, "SparklesIcon"], roleColorGutter:[17445, "PaintPaletteIcon"],
+        replyContextHighlight:[6796, "ChatIcon"], zebraChatRows:[12323, "SpeedometerIcon"],
+        botMessageDim:[10686, "UserCircleIcon"], cleanEmbeds:[6984, "EyeSlashIcon"],
+        hideChatReactions:[15177, "ChatSmileIcon"], attachmentInfo:[10984, "FileIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -2401,6 +2633,14 @@
         typingSpoofer:["Typing", "Spoof", "Fake typing", "Risk", "Test"],
         alwaysOnline:["Online", "Anti idle", "Presence", "Risk", "Test"],
         autoReact:["Auto react", "Emoji", "Rule", "Cooldown", "Risk", "Test"],
+        ownMessageHighlight:["Own message", "My messages", "Highlight", "Tint", "Bubble", "Card", "Self"],
+        roleColorGutter:["Role color", "Accent bar", "Gutter", "Stripe", "Left bar", "Card", "Bubble"],
+        replyContextHighlight:["Reply", "Silent reply", "Replied to you", "Highlight", "Mention"],
+        zebraChatRows:["Zebra", "Alternating", "Stripes", "Shade", "Scan", "Readability"],
+        botMessageDim:["Bot", "Webhook", "Dim", "Mute", "Card", "Clutter"],
+        cleanEmbeds:["Embed", "Link preview", "Hide embed", "Compact", "Clean"],
+        hideChatReactions:["Reaction", "Hide reactions", "Cap reactions", "Declutter", "Emoji bar"],
+        attachmentInfo:["Attachment", "File size", "Resolution", "Dimensions", "MB", "Specs"],
         appIcons:["App icon", "Logo", "Launcher", "Nitro"],
         cleanComposer:["Composer", "Clean", "Gift button", "Apps button", "Toolbar"],
         confirmReactions:["Reaction", "Confirm", "Accidental", "Emoji"],
@@ -2468,14 +2708,26 @@
             picked.push(ln);
             budget -= ln.length + 1;
         }
+        const aiCacheKey = searchFold(q) + "|" + (settings.aiReplyProvider || "nano") + "|" + (settings.aiReplyModel || "");
+        const aiCache = aiSearchState._cache || (aiSearchState._cache = new Map());
+        const hit = aiCache.get(aiCacheKey);
+        if (hit && Date.now() - hit.at < 600000) {
+            aiCache.delete(aiCacheKey); aiCache.set(aiCacheKey, hit);
+            aiSearchState.query = q;
+            aiSearchState.keys = new Set(hit.keys);
+            aiSearchState.reasons = cloneRecord(hit.reasons);
+            aiSearchState.running = false;
+            aiSearchState.error = hit.keys.length ? "" : tr("No matching features found by AI.");
+            featureSearch.cache = null;
+            featureListChanged();
+            return Promise.resolve(hit.keys.length > 0);
+        }
         aiSearchState.query = q;
         aiSearchState.running = true;
         aiSearchState.error = "";
         featureSearch.cache = null;
         featureListChanged();
-        const sysPrompt = "You find Bettercord Android Discord mod settings from queries.\n" +
-            "Return up to 5 best matching keys from the list ONLY, one per line as: key | 2-5 word reason\n" +
-            "No markdown or keys outside the list.";
+        const sysPrompt = "Bettercord settings finder. Return up to 5 keys ONLY as: key | 2-5 word reason. No markdown.";
         const userPrompt = "Query: " + q + "\n\nFeatures:\n" + picked.join("\n");
         return aiReplyInvokeEngine(sysPrompt, userPrompt, {temperature:0.2, maxTokens:160}).then(res => {
             const keys = new Set(), reasons = {}, byLower = new Map();
@@ -2493,6 +2745,8 @@
                     if (reason) reasons[matchedKey] = reason;
                 }
             });
+            if (aiCache.size >= 12) aiCache.delete(aiCache.keys().next().value);
+            aiCache.set(aiCacheKey, {at:Date.now(), keys:Array.from(keys), reasons:cloneRecord(reasons)});
             aiSearchState.query = q;
             aiSearchState.keys = keys;
             aiSearchState.reasons = reasons;
@@ -2589,9 +2843,10 @@
     // Discord's own search field (SearchField 7016, the one its settings and friends lists use) above the Features list.
     // It is one stable element in the list's header, so the keyboard stays up while the rows below it filter.
     function FeatureSearchBar() {
-        useFeatureSearch(); useSettings();
+        useFeatureSearch(); useSettings("aiReply", "aiReplySmartSearch", "aiReplyProvider", "bcUiAccent", "bcUiAccentHex", "bcUiSurface", "bcUiCornerStyle");
         const ui = reviewUI(), SearchField = inspectedExport(7421, "SearchBar"), Text = inspectedExport(5762, "Text");
-        const s = useThemed("featureSearch", c => ({badge:cloneRecord(SEARCH_EMPTY_DARK.badge, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), SEARCH_EMPTY_DARK);
+        const t = bcUiTokens(ui.colors);
+        const s = useThemed("featureSearch", c => { const bt = bcUiTokens(c); return {badge:cloneRecord(SEARCH_EMPTY_DARK.badge, {backgroundColor:bt.cardElevated, borderWidth:1, borderColor:bt.cardBorder})}; }, SEARCH_EMPTY_DARK);
         const setup = starterCard();
         if (!React || !RN) return null;
         const query = featureSearch.query, label = tr("Search features");
@@ -2602,7 +2857,7 @@
             onSubmitEditing:() => { if (canAiSearch && (none || !aiSearchState.running)) runAiFeatureSearch(query); },
             autoCorrect:false, autoCapitalize:"none", returnKeyType:"search"};
         const field = SearchField ? el(SearchField, props) : ui.TextInput ? el(ui.TextInput, props) :
-            el(RN.TextInput, cloneRecord(props, {onChangeText:setFeatureSearch, style:{fontSize:16, padding:12}}));
+            el(RN.TextInput, cloneRecord(props, {onChangeText:setFeatureSearch, style:{fontSize:16, padding:12, color:t.textPrimary}}));
         const aiMatchedForQ = !!(aiSearchState.query && searchFold(aiSearchState.query) === searchFold(query) && aiSearchState.keys && aiSearchState.keys.size);
         const text = (value, variant, color, fallback) => Text ? el(Text, {variant, color, style:{textAlign:"center"}}, value) : el(RN.Text, {style:[fallback, {textAlign:"center"}]}, value);
         // Called directly (not as its own component), so the header keeps the same hooks whether the card shows or not.
@@ -2619,10 +2874,10 @@
                     if (WRAPPED_FEATURE_PAGES.has(k)) { openSettings("BETTERCORD_" + k.toUpperCase()); return; }
                     setFeatureSearch(dispTitle);
                 },
-                style:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:9, paddingVertical:4, borderRadius:12, backgroundColor:"rgba(88,101,242,0.16)", borderWidth:1, borderColor:"rgba(88,101,242,0.4)"}
+                style:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:9, paddingVertical:4, borderRadius:12, backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder}
             },
-                el(bcIcon(18032, "SparklesIcon"), {size:"xs", color:"#949cf7"}),
-                el(RN.Text, {numberOfLines:1, style:{color:"#dbdee1", fontSize:12, fontWeight:"600"}}, dispTitle + ": " + aiSearchState.reasons[k]));
+                el(bcIcon(18032, "SparklesIcon"), {size:"xs", color:t.accentTextSoft}),
+                el(RN.Text, {numberOfLines:1, style:{color:t.textPrimary, fontSize:12, fontWeight:"600"}}, dispTitle + ": " + aiSearchState.reasons[k]));
         }) : null;
         const askAiButton = canAiSearch ? el(Press, {
             key:"ask-ai",
@@ -2630,32 +2885,36 @@
             disabled:aiSearchState.running,
             onPress:() => runAiFeatureSearch(query),
             style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:12, paddingVertical:6, borderRadius:14,
-                backgroundColor:aiSearchState.running ? "rgba(88,101,242,0.35)" : "#5865f2"}
+                backgroundColor:aiSearchState.running ? t.accentBgSolid : t.accent, borderWidth:1, borderColor:t.accentBorder}
         },
-            el(bcIcon(18032, "SparklesIcon"), {size:"xs", color:"#ffffff"}),
-            el(RN.Text, {style:{color:"#ffffff", fontSize:12, fontWeight:"700"}},
+            el(bcIcon(18032, "SparklesIcon"), {size:"xs", color:aiSearchState.running ? t.accentTextSoft : t.accentText}),
+            el(RN.Text, {style:{color:aiSearchState.running ? t.accentTextSoft : t.accentText, fontSize:12, fontWeight:"700"}},
                 aiSearchState.running ? tr("Searching with AI\u2026") : (settings.aiReplyProvider === "nano" ? tr("Ask Gemini Nano") : tr("Ask AI Search")))) : null;
+        const resetEmptyBtn = el(Press, {
+            key:"reset-empty",
+            accessibilityRole:"button",
+            onPress:() => { haptic("SELECTION"); featureList.category = "all"; featureList.status = "all"; setFeatureSearch(""); featureListChanged(); },
+            style:{paddingHorizontal:14, paddingVertical:8, borderRadius:12, backgroundColor:t.cardElevated, borderWidth:1, borderColor:t.cardBorder}
+        }, el(RN.Text, {style:{color:t.textPrimary, fontSize:12, fontWeight:"700"}}, tr("Reset filters & search")));
         return el(RN.View, {style:{paddingTop:12, paddingBottom:4}},
             query.trim() ? null : setup,
             field,
             matches && matches.size ? el(RN.View, {key:"matchbar", style:{paddingHorizontal:6, paddingTop:8, gap:6}},
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8}},
-                    Text ? el(Text, {variant:"text-xs/semibold", color:"text-muted"}, pl(matches.size, "{n} match found", "{n} matches found")) :
-                        el(RN.Text, {style:{color:"#949ba4", fontSize:12, fontWeight:"600"}}, pl(matches.size, "{n} match found", "{n} matches found")),
+                    el(RN.Text, {style:{color:t.textMuted, fontSize:12, fontWeight:"600"}}, pl(matches.size, "{n} match found", "{n} matches found")),
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:12}},
                         aiMatchedForQ ? el(Press, {onPress:clearAiFeatureSearch, accessibilityRole:"button"},
-                            el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"600"}}, tr("Clear AI Filter"))) : null,
+                            el(RN.Text, {style:{color:t.accentTextSoft, fontSize:12, fontWeight:"600"}}, tr("Clear AI Filter"))) : null,
                         el(Press, {onPress:() => setFeatureSearch(""), accessibilityRole:"button"},
-                            Text ? el(Text, {variant:"text-xs/semibold", color:"text-brand"}, tr("Clear")) :
-                                el(RN.Text, {style:{color:"#5865f2", fontSize:12, fontWeight:"600"}}, tr("Clear"))))),
+                            el(RN.Text, {style:{color:t.accentTextSoft, fontSize:12, fontWeight:"700"}}, tr("Clear"))))),
                 askAiButton && !aiMatchedForQ ? el(RN.View, {style:{flexDirection:"row"}}, askAiButton) : null) : null,
             aiReasonChips && aiReasonChips.length ? el(RN.View, {key:"ai-reasons", style:{flexDirection:"row", flexWrap:"wrap", gap:6, paddingHorizontal:6, paddingTop:6}}, aiReasonChips) : null,
             aiSearchState.error && query.trim() === aiSearchState.query ? el(RN.Text, {key:"ai-err", style:{color:"#f2a93b", fontSize:12, paddingHorizontal:6, paddingTop:4}}, aiSearchState.error) : null,
-            none ? el(RN.View, {key:"none", style:{alignItems:"center", gap:6, paddingTop:40, paddingBottom:24}, accessibilityLiveRegion:"polite"},
-                popIn("none", el(RN.View, {style:[s.badge, {marginBottom:6}]}, el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"md"}))),
-                text(tr("No features found"), "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
-                text(tr("Try a different word."), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14}),
-                askAiButton ? el(RN.View, {style:{marginTop:8}}, askAiButton) : null) : null);
+            none ? el(RN.View, {key:"none", style:{alignItems:"center", gap:8, paddingTop:36, paddingBottom:24}, accessibilityLiveRegion:"polite"},
+                popIn("none", el(RN.View, {style:[s.badge, {marginBottom:4}]}, el(bcIcon(7422, "MagnifyingGlassIcon"), {size:"md"}))),
+                text(tr("No features found"), "text-md/semibold", "text-strong", {color:t.textPrimary, fontSize:16, fontWeight:"600"}),
+                text(tr("Try a different word or reset active filters."), "text-sm/medium", "text-muted", {color:t.textMuted, fontSize:14}),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", justifyContent:"center", gap:8, marginTop:4}}, askAiButton, resetEmptyBtn)) : null);
     }
     // First-run setup. Every feature starts off, so a fresh install opens on a long list of switches. Until you've turned
     // anything on, the top of the list offers a short, safe set in one tap: nothing to sign in to, no outside service,
@@ -2683,7 +2942,7 @@
         save(); notify("*");
     }
     function starterClose() { animateLayout(); starter.done = true; starter.justOn = null; save(); notify("*"); }
-    const STARTER_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:14, marginBottom:12},
+    const STARTER_DARK = {card:{backgroundColor:"#232428", borderRadius:16, padding:16, gap:14, marginBottom:12},
         badge:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2"},
         done:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#23a55a"},
         chip:{width:34, height:34, borderRadius:17, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"},
@@ -3084,46 +3343,72 @@
         featureListChanged();
     }
     const FEATURE_BAR_DARK = {bar:{flexDirection:"row", alignItems:"center", gap:8, paddingTop:10, paddingHorizontal:4},
-        pill:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingLeft:12, paddingRight:14, paddingVertical:6, borderRadius:18, backgroundColor:"#4e50584d"},
-        done:{flexDirection:"row", alignItems:"center", gap:6, minHeight:36, paddingLeft:12, paddingRight:14, paddingVertical:6, borderRadius:18, backgroundColor:"#5865f2"},
+        pill:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingLeft:12, paddingRight:14, paddingVertical:8, borderRadius:20, backgroundColor:"#4e50584d"},
+        done:{flexDirection:"row", alignItems:"center", gap:6, minHeight:40, paddingLeft:12, paddingRight:14, paddingVertical:8, borderRadius:20, backgroundColor:"#5865f2"},
         actionRow:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:8, paddingTop:8, paddingHorizontal:2, paddingBottom:2},
-        countPill:{flexDirection:"row", alignItems:"center", gap:5, minHeight:30, paddingHorizontal:10, paddingVertical:4, borderRadius:15, backgroundColor:"#23a55a26"},
+        countPill:{flexDirection:"row", alignItems:"center", gap:5, minHeight:32, paddingHorizontal:10, paddingVertical:5, borderRadius:16, backgroundColor:"#23a55a26"},
         countText:{color:"#45d483", fontSize:12, fontWeight:"700"},
         chipRow:{flexDirection:"row", gap:8, paddingTop:6, paddingHorizontal:2, paddingBottom:4, alignItems:"center"},
-        filterChip:{flexDirection:"row", alignItems:"center", gap:5, minHeight:36, paddingHorizontal:12, paddingVertical:6, borderRadius:18, flexShrink:0, backgroundColor:"#4e50584d"},
-        filterActive:{flexDirection:"row", alignItems:"center", gap:5, minHeight:36, paddingHorizontal:12, paddingVertical:6, borderRadius:18, flexShrink:0, backgroundColor:"#5865f2"},
+        filterChip:{flexDirection:"row", alignItems:"center", gap:5, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, flexShrink:0, backgroundColor:"#4e50584d"},
+        filterActive:{flexDirection:"row", alignItems:"center", gap:5, minHeight:40, paddingHorizontal:12, paddingVertical:8, borderRadius:20, flexShrink:0, backgroundColor:"#5865f2"},
         chipText:{color:"#f2f3f5", fontSize:12, fontWeight:"600"},
-        eye:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f229"},
-        eyeOff:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", borderWidth:1.5, borderColor:"#4e5058", backgroundColor:"transparent"},
-        starOn:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#faa61a29"},
+        eye:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f229"},
+        eyeOff:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", borderWidth:1.5, borderColor:"#4e5058", backgroundColor:"transparent"},
+        starOn:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#faa61a29"},
         eyeIcon:{color:"#949cf7"}, eyeOffIcon:{color:"#80848e"}, starIcon:{color:"#faa61a"}};
     function useFeatureBarStyles() {
-        return useThemed("featureBar", c => ({bar:FEATURE_BAR_DARK.bar,
-            pill:cloneRecord(FEATURE_BAR_DARK.pill, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            done:cloneRecord(FEATURE_BAR_DARK.done, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            actionRow:FEATURE_BAR_DARK.actionRow,
-            countPill:cloneRecord(FEATURE_BAR_DARK.countPill, {backgroundColor:c.BACKGROUND_FEEDBACK_POSITIVE || c.BACKGROUND_MOD_SUBTLE || "#23a55a26"}),
-            countText:cloneRecord(FEATURE_BAR_DARK.countText, {color:c.TEXT_POSITIVE || "#23a55a"}),
-            chipRow:FEATURE_BAR_DARK.chipRow,
-            filterChip:cloneRecord(FEATURE_BAR_DARK.filterChip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#4e50584d"}),
-            filterActive:cloneRecord(FEATURE_BAR_DARK.filterActive, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            chipText:cloneRecord(FEATURE_BAR_DARK.chipText, {color:c.TEXT_STRONG || "#f2f3f5"}),
-            eye:cloneRecord(FEATURE_BAR_DARK.eye, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND || "#5865f229"}),
-            eyeOff:cloneRecord(FEATURE_BAR_DARK.eyeOff, {borderColor:c.BORDER_STRONG || c.BACKGROUND_MOD_STRONG || "#4e5058"}),
-            starOn:FEATURE_BAR_DARK.starOn,
-            eyeIcon:{color:c.ICON_BRAND || c.TEXT_BRAND || "#949cf7"}, eyeOffIcon:{color:c.ICON_MUTED || c.TEXT_MUTED || "#80848e"}, starIcon:FEATURE_BAR_DARK.starIcon}), FEATURE_BAR_DARK);
+        return useThemed("featureBar", c => {
+            const bt = bcUiTokens(c);
+            return {bar:FEATURE_BAR_DARK.bar,
+                pill:cloneRecord(FEATURE_BAR_DARK.pill, {backgroundColor:bt.cardElevated, borderRadius:Math.min(18, bt.radius), borderWidth:1, borderColor:bt.cardBorder}),
+                done:cloneRecord(FEATURE_BAR_DARK.done, {backgroundColor:bt.accent, borderRadius:Math.min(18, bt.radius)}),
+                actionRow:FEATURE_BAR_DARK.actionRow,
+                countPill:cloneRecord(FEATURE_BAR_DARK.countPill, {backgroundColor:bt.okBg, borderWidth:1, borderColor:bt.okBorder}),
+                countText:cloneRecord(FEATURE_BAR_DARK.countText, {color:bt.okFg}),
+                chipRow:FEATURE_BAR_DARK.chipRow,
+                filterChip:cloneRecord(FEATURE_BAR_DARK.filterChip, {backgroundColor:bt.cardElevated, borderWidth:1, borderColor:bt.cardBorder}),
+                filterActive:cloneRecord(FEATURE_BAR_DARK.filterActive, {backgroundColor:bt.accentBgSolid, borderWidth:1, borderColor:bt.accentBorder}),
+                chipText:cloneRecord(FEATURE_BAR_DARK.chipText, {color:bt.textPrimary}),
+                eye:cloneRecord(FEATURE_BAR_DARK.eye, {backgroundColor:bt.accentBgSolid, borderWidth:1, borderColor:bt.accentBorder}),
+                eyeOff:cloneRecord(FEATURE_BAR_DARK.eyeOff, {borderColor:bt.cardBorder}),
+                starOn:FEATURE_BAR_DARK.starOn,
+                eyeIcon:{color:bt.accentTextSoft}, eyeOffIcon:{color:bt.textMuted}, starIcon:FEATURE_BAR_DARK.starIcon};
+        }, FEATURE_BAR_DARK);
     }
-    // 2-row toolbar under the search bar: always-visible action row + horizontal filter strip.
+    // One-tap Risk Kill Switch with reversible undo snapshot (shared by Hub & Features page).
+    function disableAllRiskyFeatures(ui) {
+        const active = Object.keys(RISKY_FEATURES).filter(k => features[k] && settings[k]);
+        if (!active.length) return 0;
+        featureList.undoBatch = active.slice();
+        active.forEach(k => setSetting(k, false));
+        featureListChanged();
+        try { haptic("IMPACT_MEDIUM"); if (ui) reviewToast(ui, tr("Disabled {n} risky toggles (tap Undo to restore)", {n:active.length}), bcIcon(10895, "ShieldIcon")); } catch (_) { void _; }
+        return active.length;
+    }
+    function undoLastBatchToggle() {
+        const batch = featureList.undoBatch;
+        if (!Array.isArray(batch) || !batch.length) return;
+        featureList.undoBatch = null;
+        batch.forEach(k => { if (features[k]) setSetting(k, true); });
+        featureListChanged();
+        try { haptic("SELECTION"); } catch (_) { void _; }
+    }
+    // Clean Features page toolbar: balanced 2-row header (count + progress + Expand/Edit, then Sort/Jump/Categories/Filters) + opaque tinted pill strip.
+    let _bcDefSettingsCache = null;
     function FeatureFilterBar() {
         useFeatureSearch(); useSettings();
         const s = useFeatureBarStyles();
+        const ui = reviewUI();
+        const t = bcUiTokens(ui.colors);
         const [catsOpen, setCatsOpen] = React.useState(false);
+        const [moreOpen, setMoreOpen] = React.useState(false);
         if (!RN) return null;
-        const Text = inspectedExport(5762, "Text"), Press = RN.Pressable || RN.TouchableOpacity || RN.View, Scroll = RN.ScrollView || RN.View;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Scroll = RN.ScrollView || RN.View;
         const edit = featureList.edit;
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key]);
         const onCount = keys.filter(key => settings[key]).length;
-        const defMap = defaultSettings();
+        const activePct = keys.length ? Math.round((onCount / keys.length) * 100) : 0;
+        const defMap = _bcDefSettingsCache || (_bcDefSettingsCache = defaultSettings());
         const modCount = keys.filter(key => Boolean(settings[key]) !== Boolean(defMap[key])).length;
         const pinCount = pinnedFeatureKeys().length;
         const recentCount = recentFeatureKeys().length;
@@ -3131,56 +3416,82 @@
         const betaCount = keys.filter(key => BETA_FEATURES.has(key)).length;
         const betterCount = keys.filter(key => /^better[A-Z]/.test(key)).length;
         const riskyCount = keys.filter(key => !!RISKY_FEATURES[key]).length;
+        const riskyOnCount = keys.filter(key => !!RISKY_FEATURES[key] && !!settings[key]).length;
         const cautionCount = keys.filter(key => !RISKY_FEATURES[key] && !!CAUTION_FEATURES[key]).length;
         const localCount = keys.filter(key => !RISKY_FEATURES[key] && !CAUTION_FEATURES[key]).length;
         const allExpanded = FEATURE_GROUPS.every(([g]) => featureList.expanded.has(g));
+        const sortOrder = ["recommended", "on", "modified", "az"];
+        const sortLabels = {recommended:"Default", on:"On first", modified:"Modified", az:"A-Z"};
+        const curSort = featureList.sort || "recommended";
+        const cycleSort = () => {
+            const nextSort = sortOrder[(sortOrder.indexOf(curSort) + 1) % sortOrder.length];
+            featureList.sort = nextSort;
+            setSetting("featureSort", nextSort);
+            haptic("SELECTION");
+            featureListChanged();
+        };
         const chip = (key, label, active, onPress, Icon, tint) => {
             const baseStyle = active
-                ? (tint ? cloneRecord(s.filterActive, {backgroundColor:tint}) : s.filterActive)
-                : (tint ? cloneRecord(s.filterChip, {backgroundColor:tint + "20", borderWidth:1, borderColor:tint + "48"}) : s.filterChip);
-            const fg = active ? "#ffffff" : (tint || (s.chipText && s.chipText.color) || "#f2f3f5");
+                ? (tint ? cloneRecord(s.filterActive, {backgroundColor:tint, borderColor:tint}) : s.filterActive)
+                : (tint ? cloneRecord(s.filterChip, {backgroundColor:bcUiBlendHex(t.cardBgSolid, tint, 0.16), borderWidth:1, borderColor:tint + "66"}) : s.filterChip);
+            const fg = active ? bcUiContrastText(tint || t.accent) : (tint ? bcUiMixWhite(tint, 0.42) : t.textPrimary);
             return el(Press, {key, onPress, hitSlop:{top:6, bottom:6, left:4, right:4}, accessibilityRole:"button", accessibilityLabel:label, accessibilityState:{selected:active}, style:baseStyle},
                 Icon ? el(Icon, {size:"xxs", color:fg}) : null,
-                Text ? el(Text, {variant:"text-xs/semibold", color:active ? "always-white" : "text-strong", style:{color:fg, fontSize:12}}, label) :
-                    el(RN.Text, {style:{color:fg, fontSize:12, fontWeight:"600"}}, label));
+                el(RN.Text, {numberOfLines:1, style:{color:fg, fontSize:12, fontWeight:"700"}}, label));
         };
-        const hasFilter = featureList.status !== "all" || featureList.category !== "all" || !!featureSearch.query.trim();
+        const hasQuery = !!featureSearch.query.trim();
+        const matchCount = hasQuery ? featureMatches(featureSearch.query.trim()).size : 0;
+        const hasFilter = featureList.status !== "all" || featureList.category !== "all" || hasQuery;
+        const secActive = ["better", "beta", "new", "recent", "caution", "local"].indexOf(featureList.status) >= 0;
+        const showMore = moreOpen || secActive;
         const showCats = catsOpen || featureList.category !== "all";
         const activeCatMeta = featureList.category !== "all" ? FEATURE_GROUPS.find(g => g[0] === featureList.category) : null;
         const catBtnLbl = activeCatMeta ? tr(activeCatMeta[1]) : tr("Categories");
-        const pills = [
-            chip("st-all", tr("All ({n})", {n:keys.length}), featureList.status === "all" && featureList.category === "all", () => { featureList.category = "all"; setFeatureFilterStatus("all"); }),
-            chip("st-on", tr("On ({n})", {n:onCount}), featureList.status === "on", () => setFeatureFilterStatus(featureList.status === "on" ? "all" : "on"), bcIcon(7636, "CheckmarkSmallIcon"), "#23a55a"),
-            modCount > 0 ? chip("st-mod", tr("Modified ({n})", {n:modCount}), featureList.status === "modified", () => setFeatureFilterStatus(featureList.status === "modified" ? "all" : "modified"), bcIcon(10750, "SettingsIcon"), "#6366f1") : null,
-            chip("act-cats", catBtnLbl, showCats, () => setCatsOpen(v => !v), bcIcon(12956, "ChevronSmallDownIcon")),
-            betterCount > 0 ? chip("st-better", tr("Better X ({n})", {n:betterCount}), featureList.status === "better", () => setFeatureFilterStatus(featureList.status === "better" ? "all" : "better"), bcIcon(18032, "SparklesIcon"), "#5865f2") : null,
-            betaCount > 0 ? chip("st-beta", tr("Beta ({n})", {n:betaCount}), featureList.status === "beta", () => setFeatureFilterStatus(featureList.status === "beta" ? "all" : "beta"), bcIcon(18032, "SparklesIcon"), "#9b84ff") : null,
-            newCount > 0 ? chip("st-new", tr("New ({n})", {n:newCount}), featureList.status === "new", () => setFeatureFilterStatus(featureList.status === "new" ? "all" : "new"), bcIcon(18032, "SparklesIcon"), "#38bdf8") : null,
-            pinCount > 0 ? chip("st-pin", tr("Starred ({n})", {n:pinCount}), featureList.status === "pinned", () => setFeatureFilterStatus(featureList.status === "pinned" ? "all" : "pinned"), bcIcon(9891, "StarIcon"), "#f0b232") : null,
-            recentCount > 0 ? chip("st-rec", tr("Recent ({n})", {n:recentCount}), featureList.status === "recent", () => setFeatureFilterStatus(featureList.status === "recent" ? "all" : "recent"), bcIcon(5980, "ClockIcon")) : null,
-            riskyCount > 0 ? chip("st-risk", tr("Account Risk ({n})", {n:riskyCount}), featureList.status === "risky", () => setFeatureFilterStatus(featureList.status === "risky" ? "all" : "risky"), bcIcon(8104, "WarningIcon"), "#f23f43") : null,
-            cautionCount > 0 ? chip("st-caution", tr("Caution ({n})", {n:cautionCount}), featureList.status === "caution", () => setFeatureFilterStatus(featureList.status === "caution" ? "all" : "caution"), bcIcon(8104, "WarningIcon"), "#f5a623") : null,
-            localCount > 0 ? chip("st-local", tr("Local ({n})", {n:localCount}), featureList.status === "local", () => setFeatureFilterStatus(featureList.status === "local" ? "all" : "local"), bcIcon(5975, "CircleInformationIcon"), "#22c55e") : null,
+        const primaryPills = [
+            chip("st-all", tr("All \u00b7 {n}", {n:keys.length}), featureList.status === "all" && featureList.category === "all", () => { featureList.category = "all"; setFeatureFilterStatus("all"); }),
+            chip("st-on", tr("On \u00b7 {n}", {n:onCount}), featureList.status === "on", () => setFeatureFilterStatus(featureList.status === "on" ? "all" : "on"), bcIcon(7636, "CheckmarkSmallIcon"), "#22c55e"),
+            modCount > 0 ? chip("st-mod", tr("Changed \u00b7 {n}", {n:modCount}), featureList.status === "modified", () => setFeatureFilterStatus(featureList.status === "modified" ? "all" : "modified"), bcIcon(10750, "SettingsIcon"), "#6366f1") : null,
+            pinCount > 0 ? chip("st-pin", tr("Starred \u00b7 {n}", {n:pinCount}), featureList.status === "pinned", () => setFeatureFilterStatus(featureList.status === "pinned" ? "all" : "pinned"), bcIcon(9891, "StarIcon"), "#f59e0b") : null,
+            riskyCount > 0 ? chip("st-risk", tr("Risk \u00b7 {n}", {n:riskyCount}), featureList.status === "risky", () => setFeatureFilterStatus(featureList.status === "risky" ? "all" : "risky"), bcIcon(8104, "WarningIcon"), "#ef4444") : null,
             hasFilter ? chip("act-reset", tr("Reset"), false, () => { featureList.category = "all"; featureList.status = "all"; featureSearch.query = ""; featureListChanged(); }, bcIcon(17257, "UndoIcon")) : null
         ];
+        const morePills = showMore ? [
+            betterCount > 0 ? chip("st-better", tr("Better X ({n})", {n:betterCount}), featureList.status === "better", () => setFeatureFilterStatus(featureList.status === "better" ? "all" : "better"), bcIcon(18032, "SparklesIcon"), t.accent) : null,
+            betaCount > 0 ? chip("st-beta", tr("Beta ({n})", {n:betaCount}), featureList.status === "beta", () => setFeatureFilterStatus(featureList.status === "beta" ? "all" : "beta"), bcIcon(18032, "SparklesIcon"), "#a855f7") : null,
+            newCount > 0 ? chip("st-new", tr("New ({n})", {n:newCount}), featureList.status === "new", () => setFeatureFilterStatus(featureList.status === "new" ? "all" : "new"), bcIcon(18032, "SparklesIcon"), "#38bdf8") : null,
+            recentCount > 0 ? chip("st-rec", tr("Recent ({n})", {n:recentCount}), featureList.status === "recent", () => setFeatureFilterStatus(featureList.status === "recent" ? "all" : "recent"), bcIcon(5980, "ClockIcon")) : null,
+            cautionCount > 0 ? chip("st-caution", tr("Caution ({n})", {n:cautionCount}), featureList.status === "caution", () => setFeatureFilterStatus(featureList.status === "caution" ? "all" : "caution"), bcIcon(8104, "WarningIcon"), "#f5a623") : null,
+            localCount > 0 ? chip("st-local", tr("Local ({n})", {n:localCount}), featureList.status === "local", () => setFeatureFilterStatus(featureList.status === "local" ? "all" : "local"), bcIcon(5975, "CircleInformationIcon"), "#22c55e") : null
+        ] : null;
         const catPills = showCats ? FEATURE_GROUPS.map(([group, label, iconId, iconName]) => {
             const list = featureGroups && featureGroups[group] || [];
             if (!list.length) return null;
             const cOn = list.filter(k => settings[k]).length;
             const active = featureList.category === group;
-            return chip("cat-" + group, cOn ? tr(label) + " (" + cOn + ")" : tr(label), active, () => setFeatureFilterCategory(active ? "all" : group), bcIcon(iconId, iconName));
+            return chip("cat-" + group, cOn ? tr(label) + " (" + cOn + "/" + list.length + ")" : tr(label), active, () => setFeatureFilterCategory(active ? "all" : group), bcIcon(iconId, iconName));
         }) : null;
-        return el(RN.View, {key:"filters"},
-            el(RN.View, {key:"act-row", style:s.actionRow},
-                el(RN.View, {style:s.countPill},
-                    el(RN.Text, {style:s.countText}, tr("{on}/{total} active", {on:onCount, total:keys.length}))),
-                el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6, flexWrap:"wrap", justifyContent:"flex-end", flex:1}},
-                    chip("act-jump", tr("Quick Jump"), false, () => openBettercordQuickJump(null), bcIcon(18032, "SparklesIcon")),
-                    featureList.status === "all" && featureList.category === "all" && !featureSearch.query.trim() ?
-                        chip("act-exp", tr(allExpanded ? "Collapse all" : "Expand all"), allExpanded, toggleAllFeatureCategories, bcIcon(12956, "ChevronSmallDownIcon")) : null,
+        return el(RN.View, {key:"filters", style:{gap:6, paddingTop:4, paddingBottom:4}},
+            el(RN.View, {key:"act-row-top", style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8, paddingHorizontal:14}},
+                el(RN.View, {style:{gap:4, flexShrink:1}},
+                    el(RN.View, {style:s.countPill},
+                        el(RN.Text, {style:s.countText}, hasQuery ? tr("{n} matches", {n:matchCount}) : tr("{on} / {total} active", {on:onCount, total:keys.length}))),
+                    el(RN.View, {key:"feat-prog", style:{height:3, width:110, borderRadius:2, backgroundColor:t.cardElevated, overflow:"hidden"}},
+                        el(RN.View, {style:{height:3, width:activePct + "%", borderRadius:2, backgroundColor:t.accent}}))),
+                el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                    featureList.status === "all" && featureList.category === "all" && !hasQuery ?
+                        chip("act-exp", tr(allExpanded ? "Collapse" : "Expand"), allExpanded, toggleAllFeatureCategories, bcIcon(12956, "ChevronSmallDownIcon")) : null,
                     chip("act-edit", tr(edit ? "Done" : "Edit"), edit, () => setFeatureEdit(!edit), edit ? bcIcon(7636, "CheckmarkSmallIcon") : bcIcon(10051, "PencilIcon")))),
-            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingBottom:showCats ? 2 : 6}]}, pills.filter(Boolean)),
-            showCats ? el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingTop:4, paddingBottom:6}]}, catPills.filter(Boolean)) : null);
+            el(Scroll, {key:"act-row-util", horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:14, paddingRight:24}}, [
+                featureList.undoBatch && featureList.undoBatch.length ? chip("act-undo", tr("Undo ({n})", {n:featureList.undoBatch.length}), true, undoLastBatchToggle, bcIcon(17257, "UndoIcon"), "#f0b232") : null,
+                featureList.status === "risky" && riskyOnCount > 0 ? chip("act-kill", tr("Disable risky ({n})", {n:riskyOnCount}), true, () => disableAllRiskyFeatures(reviewUI()), bcIcon(10895, "ShieldIcon"), "#ef4444") : null,
+                chip("act-sort", tr("Sort: {s}", {s:sortLabels[curSort] || "Default"}), curSort !== "recommended", cycleSort, bcIcon(13157, "ArrowsUpDownIcon")),
+                chip("act-jump", tr("Jump"), false, () => openBettercordQuickJump(null), bcIcon(18032, "SparklesIcon")),
+                chip("act-cats", catBtnLbl, showCats, () => setCatsOpen(v => !v), bcIcon(12956, "ChevronSmallDownIcon")),
+                chip("act-more", tr(showMore ? "Less" : "Filters"), showMore, () => setMoreOpen(v => !v), bcIcon(10750, "SettingsIcon"))
+            ].filter(Boolean)),
+            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingHorizontal:14, paddingRight:24, paddingBottom:(showCats || showMore) ? 2 : 6}]}, primaryPills.filter(Boolean)),
+            showMore ? el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingHorizontal:14, paddingRight:24, paddingTop:2, paddingBottom:showCats ? 2 : 6}]}, morePills.filter(Boolean)) : null,
+            showCats ? el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingHorizontal:14, paddingRight:24, paddingTop:2, paddingBottom:6}]}, catPills.filter(Boolean)) : null);
     }
     function FeatureListBar() { return null; }
     // A row's star (pin) and eye (hide) controls while editing.
@@ -3209,7 +3520,7 @@
         let header = null, built = null;
         return function BettercordFeaturesPage() {
             useFeatureSearch(); useSettings(); useLanguage();
-            React.useEffect(() => () => { featureSearch.query = ""; featureSearch.cache = null; featureList.edit = false; featureList.open = false; featureList.status = "all"; featureList.category = "all"; }, []);
+            React.useEffect(() => () => { featureSearch.query = ""; featureSearch.cache = null; featureList.edit = false; featureList.open = false; featureList.status = "all"; featureList.category = "all"; aiSearchState.running = false; }, []);
             const List = SettingsList || (SettingsList = inspectedExport(16752, "SettingsList"));
             if (!React || !List) return null;
             if (!header) header = el(RN.View, {key:"bettercord-header"}, el(SafeModeBanner, {key:"safemode"}), el(ReloadBanner, {key:"reload"}), el(FeatureSearchBar, {key:"search"}), el(FeatureFilterBar, {key:"filters"}), el(FeatureListBar, {key:"bar"}));
@@ -3218,9 +3529,18 @@
             const st = featureList.status, cat = featureList.category;
             const useAccordion = !edit && !ids && st === "all" && cat === "all";
             const expSig = useAccordion ? Array.from(featureList.expanded).sort().join(",") : "*";
-            const defMap = defaultSettings(), onSig = st === "on" || st === "off" || st === "modified" || (useAccordion && featureList.expanded.size > 0) ? Object.keys(FEATURE_ICONS).filter(k => settings[k]).join(",") : "";
-            const signature = (edit ? "e" : "v") + "|" + (query ? "q" : "") + "|" + st + "|" + cat + "|" + expSig + "|" + hidden.join(",") + "|" + pinned.join(",") + "|" + (st === "recent" ? recent.join(",") : "") + "|" + (open ? 1 : 0) + "|" + onSig;
+            const sortMode = featureList.sort || settings.featureSort || "recommended";
+            const defMap = defaultSettings(), onSig = st === "on" || st === "off" || st === "modified" || sortMode === "on" || sortMode === "modified" || (useAccordion && featureList.expanded.size > 0) ? Object.keys(FEATURE_ICONS).filter(k => settings[k]).join(",") : "";
+            const signature = (edit ? "e" : "v") + "|" + (query ? "q" : "") + "|" + st + "|" + cat + "|" + sortMode + "|" + expSig + "|" + hidden.join(",") + "|" + pinned.join(",") + "|" + (st === "recent" ? recent.join(",") : "") + "|" + (open ? 1 : 0) + "|" + onSig;
             if (built && built.signature === signature && built.ids === ids) return el(List, {node:built.node});
+            const sortIds = arr => {
+                if (sortMode === "recommended" || arr.length < 2) return arr;
+                const copy = arr.slice();
+                if (sortMode === "on") copy.sort((a, b) => (settings[keyOf[b]] ? 1 : 0) - (settings[keyOf[a]] ? 1 : 0));
+                else if (sortMode === "modified") copy.sort((a, b) => ((Boolean(settings[keyOf[b]]) !== Boolean(defMap[keyOf[b]])) ? 1 : 0) - ((Boolean(settings[keyOf[a]]) !== Boolean(defMap[keyOf[a]])) ? 1 : 0));
+                else if (sortMode === "az") copy.sort((a, b) => String(keyOf[a] || a).localeCompare(String(keyOf[b] || b)));
+                return copy;
+            };
             const matchesFilter = id => {
                 const k = keyOf[id];
                 if (ids && !ids.has(id)) return false;
@@ -3241,7 +3561,7 @@
             if (!edit && !ids && st === "all" && cat === "all" && pinned.length) {
                 const pinIds = [];
                 groups.forEach(([, list]) => list.forEach(id => { if (pinned.indexOf(keyOf[id]) >= 0) pinIds.push(id); }));
-                if (pinIds.length) sections.push(section("Favorites", pinIds));
+                if (pinIds.length) sections.push(section("Favorites", sortIds(pinIds)));
             }
             const groupKeyByLabel = {Messages:"messages", Sending:"sending", People:"people", Servers:"servers", Appearance:"appearance", Quests:"quests", Advanced:"advanced"};
             if (useAccordion) {
@@ -3251,7 +3571,7 @@
                     const visible = hidden.length ? list.filter(id => hidden.indexOf(keyOf[id]) < 0) : list;
                     if (!visible.length) return;
                     if (featureList.expanded.has(gKey)) {
-                        sections.push(section(label, ["BETTERCORD_CAT_" + gKey].concat(visible)));
+                        sections.push(section(label, ["BETTERCORD_CAT_" + gKey].concat(sortIds(visible))));
                     } else {
                         catRows.push("BETTERCORD_CAT_" + gKey);
                     }
@@ -3260,7 +3580,7 @@
             } else {
                 groups.forEach(([label, list]) => {
                     if (cat !== "all" && groupKeyByLabel[label] !== cat) return;
-                    let shown = list.filter(matchesFilter);
+                    let shown = sortIds(list.filter(matchesFilter));
                     if (edit) shown = shown.map(id => "BETTERCORD_EDIT_" + keyOf[id]);
                     if (shown.length) sections.push(section(label, shown));
                 });
@@ -3321,7 +3641,8 @@
         fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone."),
         typingSpoofer:() => tr("Sends repeated typing indicator events to Discord servers for testing. Includes a mandatory auto-stop timer."),
         alwaysOnline:() => tr("Sends presence keep-alive updates to resist going Idle. Discord may flag automated presence activity."),
-        autoReact:() => tr("Automatically reacts to messages matching your chosen channel rule (3s+ cooldown). Automating reactions violates Discord's ToS.")
+        autoReact:() => tr("Automatically reacts to messages matching your chosen channel rule (3s+ cooldown). Automating reactions violates Discord's ToS."),
+        ghostRead:() => tr("Suppresses read-receipt (ack) requests while viewing channels. Discord expects clients to sync read state, so use with caution.")
     };
     const CLIENT_ONLY_FEATURES = {nitroThemes:1, appIcons:1, forceKrisp:1, channelSummaries:1, losslessUploadV2:1, soundmojiUnlock:1, superReactionsUx:1, mediaVoiceExperiments:1, betterForwards:1};
     // #69 starter: compact non-blocking risk metadata distinguishing local/cosmetic tweaks from server-touching toggles.
@@ -3605,7 +3926,7 @@
             {borderColor:s.fgOn.color + "4d"};
         const honestTag = HONEST_STATUS_TAGS[key] || null;
         const chipTag = (ck, lbl, st, clr) => el(RN.View, {key:ck, style:st},
-            el(RN.Text, {style:{color:clr, fontSize:11, fontWeight:"700"}}, tr(lbl)));
+            el(RN.Text, {style:{color:clr, fontSize:12, fontWeight:"700"}}, tr(lbl)));
         const doReset = () => {
             if (!subDefs) return;
             const applyReset = () => {
@@ -3649,7 +3970,7 @@
                             accessibilityRole:"button", accessibilityLabel:tr("Reset options"), hitSlop:{top:8, bottom:8, left:8, right:8}},
                             el(bcIcon(13933, "RefreshIcon"), {size:"xs", color:s.fgMuted.color})) : null)),
                 (props.hint && scope) ? (Text ? el(Text, {variant:"text-xs/medium", color:"text-muted", style:{opacity:0.85}}, scope) :
-                    el(RN.Text, {style:{color:"#949ba4", fontSize:11, opacity:0.85}}, scope)) : null,
+                    el(RN.Text, {style:{color:"#949ba4", fontSize:12, opacity:0.85}}, scope)) : null,
                 honestTag ? (Text ? el(Text, {variant:"text-xs/medium", color:"text-muted", style:{opacity:0.85, fontStyle:"italic"}},
                     tr(honestTag[0] === "LOCAL LABEL" ? "Stored only on this phone — Discord's servers never see these labels." :
                        honestTag[0] === "BETA PILL" ? "Shows inside Bettercord Hub only — never draws over other apps." :
@@ -3946,7 +4267,7 @@
         toggle("appearance", "youBarSettings", "Bettercord button on profile bar", "A shortcut to Bettercord next to the notifications bell.");
         toggle("appearance", "appIcons", "Unlock app icons", "Use any Discord app icon without Nitro.");
         toggle("appearance", "landscapeFull", "Full-screen chat in landscape", "Chat fills the screen sideways. Swipe from the left for servers and channels.");
-        toggle("appearance", "nitroThemes", "Unlock Nitro themes", "Use Discord's gradient themes without Nitro, on this phone.");
+        toggle("appearance", "nitroThemes", "Unlock Nitro themes", "Use Discord's gradient themes locally without Nitro. Paid banners & profile effects stay server-side (use Custom themes for full palettes).");
         withOptions("appearance", "materialYou", "BETTERCORD_MATERIALYOU", "Material You colors", "Colors Discord to match your wallpaper, in light and dark.", "Material You", MaterialYouSettings);
         withOptions("appearance", "customThemes", "BETTERCORD_CUSTOMTHEMES", "Custom themes", "Install Revenge and Vendetta color themes from a link.", "Custom themes", CustomThemesSettings);
         withOptions("appearance", "iconPacks", "BETTERCORD_ICONPACKS", "Icon packs", "Replace Discord's icons with community icon packs or a custom pack.", "Icon packs", IconPacksSettings);
@@ -3990,6 +4311,15 @@
         withOptions("advanced", "typingSpoofer", "BETTERCORD_TYPINGSPOOFER", "Typing indicator spoofer (Risk)", "Account Risk: keeps the typing indicator alive for testing with a mandatory auto-stop timer.", "Typing spoofer", TypingSpooferSettings);
         withOptions("advanced", "alwaysOnline", "BETTERCORD_ALWAYSONLINE", "Always online keeper (Risk)", "Account Risk: resists Discord's automatic Idle switch while enabled. Pairs with Custom idle time.", "Always online", AlwaysOnlineSettings);
         withOptions("advanced", "autoReact", "BETTERCORD_AUTOREACT", "Rule-based auto-react (Risk)", "Account Risk: single-emoji auto-reaction for chosen channels with a configurable 3.5s+ cooldown.", "Auto-react", AutoReactSettings);
+        // lab105: Real native RecyclerView chat & styling patches (RowManager #8416)
+        withOptions("appearance", "ownMessageHighlight", "BETTERCORD_OWNMESSAGEHIGHLIGHT", "Highlight my messages", "Adds a subtle tinted card background and optional left accent bar on your own messages in chat.", "My messages", OwnMessageHighlightSettings);
+        withOptions("appearance", "roleColorGutter", "BETTERCORD_ROLECOLORGUTTER", "Role-color accent bars", "Draws a crisp left accent bar (and optional card tint) in each author's role color on chat messages.", "Role bars", RoleColorGutterSettings);
+        withOptions("appearance", "replyContextHighlight", "BETTERCORD_REPLYCONTEXTHIGHLIGHT", "Highlight replies to you", "Highlights messages replying directly to you even when the sender turned @ping off.", "Reply highlight", ReplyContextHighlightSettings);
+        withOptions("appearance", "zebraChatRows", "BETTERCORD_ZEBRACHATROWS", "Alternating message shade", "Adds subtle alternating row shading so long conversations are effortless to scan.", "Zebra shade", ZebraChatRowsSettings);
+        withOptions("appearance", "botMessageDim", "BETTERCORD_BOTMESSAGEDIM", "Dim bot & webhook rows", "Applies a subtle neutral tint to bot and webhook messages so human chats stand out.", "Dim bots", BotMessageDimSettings);
+        withOptions("appearance", "cleanEmbeds", "BETTERCORD_CLEANEMBEDS", "Clean / hide embeds", "Hides link preview cards, bot embeds, or all embeds in chat while optionally keeping media.", "Clean embeds", CleanEmbedsSettings);
+        withOptions("appearance", "hideChatReactions", "BETTERCORD_HIDECHATREACTIONS", "Clean reactions bar", "Caps noisy reaction bars (first 3 or 5) or hides reaction rows completely in chat.", "Clean reactions", HideChatReactionsSettings);
+        withOptions("messages", "attachmentInfo", "BETTERCORD_ATTACHMENTINFO", "Attachment size & specs", "Shows compact file size and image/video dimensions inline on messages with attachments.", "Attachment specs", AttachmentInfoSettings);
         const listed = [["Messages", groups.messages], ["Sending", groups.sending], ["People", groups.people],
             ["Servers", groups.servers], ["Appearance", groups.appearance], ["Quests", groups.quests], ["Advanced", groups.advanced]];
         const sections = listed.map(([label, ids]) => section(label, ids)).filter(entry => entry.settings.length);
@@ -3998,21 +4328,34 @@
         if (patchedKeys.length > 0) {
             route(P, "Features", sections, undefined, bcIcon(19818, "PuzzlePieceIcon", icon));
             // Edit list: each feature again, with an eye instead of its switch; tapping the row hides or shows it too.
+            const FEATURE_GROUP_COLORS = {
+                messages:"#6366f1", sending:"#14b8a6", people:"#f43f5e",
+                servers:"#f59e0b", appearance:"#a855f7", quests:"#22c55e", advanced:"#38bdf8"
+            };
             FEATURE_GROUPS.forEach(([gKey, gLabel, gIconId, gIconName]) => {
                 if (!(groups.keys[gKey] && groups.keys[gKey].length)) return;
-                next["BETTERCORD_CAT_" + gKey] = { type: "pressable", parent: P, unsearchable: true, IconComponent: bcIcon(gIconId, gIconName, icon),
+                const gColor = FEATURE_GROUP_COLORS[gKey] || "#6366f1";
+                const RawCatIcon = bcIcon(gIconId, gIconName, icon);
+                const JewelCatIcon = () => el(RN.View, {style:{width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center", backgroundColor:bcUiBlendHex("#13151b", gColor, 0.22), borderWidth:1, borderColor:gColor + "66"}},
+                    el(RawCatIcon, {size:"sm", color:bcUiMixWhite(gColor, 0.28)}));
+                const gKeys = (featureGroups && featureGroups[gKey]) || [];
+                next["BETTERCORD_CAT_" + gKey] = { type: "pressable", parent: P, unsearchable: true, IconComponent: JewelCatIcon,
                     useTitle: () => { useLanguage(); return tr(gLabel); },
                     useDescription: () => {
-                        useSettings();
-                        const gList = featureGroups && featureGroups[gKey] || [];
-                        const gOn = gList.filter(k => settings[k]).length;
-                        return tr("{on} of {total} active", {on:gOn, total:gList.length});
+                        if (gKeys.length) useSettings.apply(null, gKeys);
+                        const gOn = gKeys.filter(k => settings[k]).length;
+                        return tr("{on} of {total} active", {on:gOn, total:gKeys.length});
                     },
                     onPress: () => toggleFeatureCategoryExpand(gKey),
                     useTrailing: () => {
-                        useFeatureSearch();
+                        useFeatureSearch(); if (gKeys.length) useSettings.apply(null, gKeys);
+                        const gOn = gKeys.filter(k => settings[k]).length;
+                        const expanded = featureList.expanded.has(gKey);
                         const Chevron = bcIcon(12956, "ChevronSmallDownIcon");
-                        return el(RN.View, {style:{transform:[{rotate:featureList.expanded.has(gKey) ? "180deg" : "0deg"}]}}, el(Chevron, {size:"sm"}));
+                        return el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
+                            el(RN.View, {style:{paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:bcUiBlendHex("#13151b", gColor, expanded ? 0.28 : 0.16), borderWidth:1, borderColor:gColor + (expanded ? "99" : "55")}},
+                                el(RN.Text, {style:{color:bcUiMixWhite(gColor, 0.42), fontSize:11, fontWeight:"800"}}, gOn + "/" + gKeys.length)),
+                            el(RN.View, {style:{transform:[{rotate:expanded ? "180deg" : "0deg"}]}}, el(Chevron, {size:"sm", color:expanded ? gColor : "#949ba4"})));
                     } };
             });
             featureSearch.rows.forEach(row => {
@@ -4082,7 +4425,11 @@
         route("BETTERCORD_BACKUP", "Backup and restore", [], "BETTERCORD_GENERAL", bcIcon(13157, "ArrowsUpDownIcon", icon));
         next.BETTERCORD_BACKUP.screen.getComponent = () => BackupSettings;
         next.BETTERCORD_BACKUP.useDescription = function () { useSettings(); return backup.last ? backupAgo() : tr("Save your settings or bring them back."); };
+        route("BETTERCORD_HUB_CUSTOMIZE", "Customize Hub", [], "BETTERCORD_HUB", bcIcon(10750, "SettingsIcon", icon));
+        next.BETTERCORD_HUB_CUSTOMIZE.screen.getComponent = () => CustomizeHubPage;
+        next.BETTERCORD_HUB_CUSTOMIZE.useDescription = function () { useLanguage(); return tr("Choose, hide & reorder Hub studios, sections & quick chips."); };
         status.menu = true;
+        authGuard.bcMenuInjected = true;
         return next;
     }
     // Which patched features sit in which group of the Features list, for the About page.
@@ -4100,8 +4447,9 @@
     // Troubleshooting (About): the crash screen and Debug logging. Neither is a feature: Debug logging is on by default, so a
     // problem someone reports already has a log behind it, and records only on this phone. The crash catcher and the screen itself are
     // native (extensions/diag, Diagnostics.kt), reached through FileModule.clearFolder with a private prefix.
-    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", LAST_AUTH_FILE = "bettercord-last-auth.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 4000, DEBUG_LOG_EARLY = 400;
-    const labBuild = "lab85";
+    const DIAG_PREFIX = "bettercord-diag-v1:", DEBUG_LOG_FILE = "bettercord-log.txt", LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt", LAST_AUTH_FILE = "bettercord-last-auth.txt", BREADCRUMBS_FILE = "bettercord-breadcrumbs.json", DEBUG_LOG_MAX = 1500, DEBUG_LOG_EARLY = 250;
+    const DLOG_RANK = { E: 0, W: 1, I: 2, D: 3 };
+    const labBuild = "lab105";
     const bcWarned = {};
     const authEvents = [];
     function bcWarnOnce(tag, err) {
@@ -4114,9 +4462,13 @@
     function recordAuthEvent(kind, detail) {
         try {
             if (!kind) return;
+            const kStr = String(kind).slice(0, 32);
             const clean = String(detail || "").replace(/[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{24,}/g, "[redacted]").replace(/\s+/g, " ").trim().slice(0, 160);
+            if (/401/.test(kStr)) { authGuard.total401++; authGuard.lastCode = 401; authGuard.lastRoute = clean; if (settings.authCircuitBreaker !== false) authGuard.haltedUntil = Date.now() + 30000; }
+            else if (/403/.test(kStr)) { authGuard.total403++; authGuard.lastCode = 403; authGuard.lastRoute = clean; if (settings.authCircuitBreaker !== false) authGuard.haltedUntil = Date.now() + 15000; }
+            else if (/429/.test(kStr)) { authGuard.total429++; authGuard.lastCode = 429; authGuard.lastRoute = clean; }
             const ts = new Date().toISOString();
-            const line = ts + " [" + labBuild + "] " + String(kind).slice(0, 32) + (clean ? ": " + clean : "");
+            const line = ts + " [" + labBuild + "] " + kStr + (clean ? ": " + clean : "");
             authEvents.push(line);
             if (authEvents.length > 8) authEvents.splice(0, authEvents.length - 8);
             if (files && typeof files.writeFile === "function") {
@@ -4191,7 +4543,16 @@
     const diag = {last:null, busy:"", sentStrings:""};
     // Sent every second during calls and voice previews: 146 of a reporter's 550 lines, pushing out everything that mattered.
     const DLOG_TOAST_TEXT = new Set(["bettercord-toast", "bettercord-clone", "bettercord-voice-download"]);
-    const DLOG_QUIET_ACTIONS = new Set(["MEDIA_ENGINE_CONNECTION_STATS"]);
+    const DLOG_QUIET_ACTIONS = new Set([
+        "MEDIA_ENGINE_CONNECTION_STATS",
+        "QUESTS_VISIBLE_MOBILE_MESSAGES_CHANGED",
+        "PRESENCE_UPDATES",
+        "GUILD_MEMBER_ADD",
+        "TYPING_START",
+        "TYPING_STOP",
+        "UPDATE_CHANNEL_DIMENSIONS",
+        "MESSAGE_UPDATE",
+    ]);
     // Small values from Discord's actions that say what happened without saying what anyone wrote: which settings page, which
     // app state, which reason. Every key ending in Id with a Discord id (snowflake) is logged too. Never text, names or queries.
     const DLOG_ACTION_VALUES = new Set(["section", "subsection", "state", "status", "theme", "systemTheme", "reason", "source", "context", "location",
@@ -4314,14 +4675,18 @@
     // One line: time, level (E error, W warning, I info, D detail), where it came from and what happened.
     function dlog(level, tag) {
         if (!settings.debugLog && !debugLog.early) return;
+        const lv = settings.debugLogLevel || "normal";
+        const minRank = lv === "errors" ? 1 : lv === "verbose" ? 3 : 2;
+        if ((DLOG_RANK[level] !== undefined ? DLOG_RANK[level] : 3) > minRank) return;
+        const maxLen = lv === "verbose" ? 2000 : 1024;
         let text = "";
         for (let i = 2; i < arguments.length; i++) text += (i > 2 ? " " : "") + dlogText(arguments[i]);
-        const body = (level + " [" + tag + "] " + text).slice(0, 2360);
-        const line = (dlogStamp(Date.now()) + " " + body).slice(0, 2400);
+        const body = (level + " [" + tag + "] " + text).slice(0, maxLen - 40);
+        const line = (dlogStamp(Date.now()) + " " + body).slice(0, maxLen);
         if (!settings.debugLog) {
             if (debugLog.early.length && debugLog.lastEarlyKey === body && debugLog.lastEarlyCount < 500) {
                 debugLog.lastEarlyCount++;
-                debugLog.early[debugLog.early.length - 1] = (line + " (x" + debugLog.lastEarlyCount + ")").slice(0, 2400);
+                debugLog.early[debugLog.early.length - 1] = (line + " (x" + debugLog.lastEarlyCount + ")").slice(0, maxLen);
                 return;
             }
             debugLog.lastEarlyKey = body;
@@ -4331,8 +4696,8 @@
         }
         if (debugLog.lines.length && debugLog.lastKey === body && debugLog.lastCount < 500) {
             debugLog.lastCount++;
-            debugLog.lines[debugLog.lines.length - 1] = (line + " (x" + debugLog.lastCount + ")").slice(0, 2400);
-            debugLogSchedule(level === "E" ? 400 : 5000);
+            debugLog.lines[debugLog.lines.length - 1] = (line + " (x" + debugLog.lastCount + ")").slice(0, maxLen);
+            debugLogSchedule(level === "E" ? 400 : debugLog.state === "active" ? 10000 : 5000);
             return;
         }
         debugLog.lastKey = body;
@@ -4340,7 +4705,7 @@
         debugLog.lines.push(line);
         if (debugLog.counts[level] !== undefined) debugLog.counts[level]++;
         if (debugLog.lines.length > DEBUG_LOG_MAX + 200) { const extra = debugLog.lines.length - DEBUG_LOG_MAX; debugLog.lines.splice(0, extra); debugLog.dropped += extra; }
-        debugLogSchedule(level === "E" ? 400 : 5000);
+        debugLogSchedule(level === "E" ? 400 : debugLog.state === "active" ? 10000 : 5000);
     }
     function debugLogSchedule(ms) {
         debugLog.dirty = true;
@@ -4426,21 +4791,8 @@
     function dlogEnvironment() {
         const on = Object.keys(settings).filter(key => settings[key] === true);
         const patched = Object.keys(features).filter(key => features[key]);
-        const logChunked = (label, list, emptyText) => {
-            if (!list.length) { dlog("I", "bettercord", label + ": " + emptyText); return; }
-            const chunks = []; let cur = "";
-            for (let i = 0; i < list.length; i++) {
-                const item = list[i], add = cur ? ", " + item : item;
-                if (cur && cur.length + add.length > 220) { chunks.push(cur); cur = item; }
-                else { cur += add; }
-            }
-            if (cur) chunks.push(cur);
-            if (chunks.length === 1) dlog("I", "bettercord", label + ": " + chunks[0]);
-            else { for (let i = 0; i < chunks.length; i++) dlog("I", "bettercord", label + " (" + (i + 1) + "/" + chunks.length + "): " + chunks[i]); }
-        };
         dlog("I", "bettercord", "Bettercord " + revision + "+" + labBuild + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
-        logChunked("patched in", patched, "none");
-        logChunked("turned on", on, "nothing");
+        dlog("I", "bettercord", "patched in: " + patched.length + " features; turned on: " + on.length + " settings");
         try {
             const c = RN && RN.Platform && RN.Platform.constants || {};
             dlog("I", "device", (c.Manufacturer || "") + " " + (c.Model || "") + " (" + (c.Brand || "") + "), Android " + (c.Release || "?") + " API " + (RN.Platform.Version || "?") +
@@ -4491,8 +4843,9 @@
             const wanted = [];
             for (let i = 0; i < targetModules.length; i++) if (targetModules[i] === 1) wanted.push(i);
             const waiting = wanted.filter(id => !debugLog.hooked.has(id));
+            const waitingDetail = waiting.length && settings.debugLogLevel === "verbose" ? ": " + waiting.join(",") : "";
             dlog("I", "hooks", debugLog.hooked.size + " of the " + wanted.length + " Discord modules Bettercord changes have loaded" +
-                (waiting.length ? "; not loaded yet (normal for screens you haven't opened): " + waiting.join(",") : ""));
+                (waiting.length ? " (" + waiting.length + " waiting for unopened screens" + waitingDetail + ")" : ""));
             if (debugLog.hookFailed.size) dlog("E", "hooks", "couldn't change " + Array.from(debugLog.hookFailed).map(entry => "module " + entry[0] + " (" + entry[1].slice(0, 300) + ")").join("; "));
             if (debugLog.missing.size) dlog("I", "hooks", "Discord parts Bettercord looked for and didn't find (some are fallbacks Bettercord tries first, so not all are problems): " + Array.from(debugLog.missing).slice(0, 80).join(", "));
             const c = debugLog.counts;
@@ -4594,8 +4947,16 @@
         if (typeof global.fetch === "function" && !debugLog.fetchHook) {
             const original = global.fetch;
             const hook = function (input, init) {
-                const started = Date.now(), method = String(init && init.method || input && input.method || "GET").toUpperCase();
-                const url = dlogUrl(typeof input === "string" ? input : input && input.url);
+                const rawUrl = typeof input === "string" ? input : (input && input.url ? String(input.url) : "");
+                const method = String(init && init.method || input && input.method || "GET").toUpperCase();
+                if (settings.ghostRead === true && method === "POST" && rawUrl.indexOf("/ack") >= 0 && /\/channels\/\d+\/messages\/\d+\/ack(?:$|\?)/.test(rawUrl)) {
+                    dlog("D", "ghostRead", "suppressed ack " + dlogUrl(rawUrl));
+                    return Promise.resolve({ok:true, status:200, headers:{get:() => null}, clone:function () { return this; }, text:() => Promise.resolve("{}"), json:() => Promise.resolve({})});
+                }
+                const isStaticCdn = method === "GET" && (rawUrl.indexOf("cdn.discordapp.com/") >= 0 || rawUrl.indexOf("media.discordapp.net/") >= 0) && /\.(?:png|jpe?g|webp|gif|svg|woff2?)(?:$|\?)/i.test(rawUrl);
+                if (isStaticCdn && (settings.performanceBoost || !settings.debugLog)) return original.apply(this, arguments);
+                const started = Date.now();
+                const url = dlogUrl(rawUrl);
                 let result;
                 try { result = original.apply(this, arguments); } catch (error) { dlog("E", "net", "fetch " + method + " " + url + " threw " + dlogText(error)); throw error; }
                 if (settings.debugLog && result && typeof result.then === "function")
@@ -4611,9 +4972,21 @@
                             if (debugLog.netRing.length > debugLog.netRingMax) debugLog.netRing.shift();
                         } catch (_) { void _; }
                         if (st === 401 || st === 403) recordAuthEvent("fetch-" + st, method + " " + url);
+                        else if (st === 429) {
+                            let ra = 0;
+                            try { ra = parseFloat(r.headers && r.headers.get("retry-after") || "0") || 0; } catch (_) { void _; }
+                            if (ra > 0) { authGuard.retryAfterSec = Math.ceil(ra); if (settings.authCircuitBreaker !== false) authGuard.haltedUntil = Math.max(authGuard.haltedUntil, Date.now() + Math.min(120000, Math.ceil(ra * 1000))); }
+                            recordAuthEvent("fetch-429", method + " " + url + (ra > 0 ? " (retry " + Math.ceil(ra) + "s)" : ""));
+                        }
                         const line = "fetch " + method + " " + url + " -> " + st + " in " + ms + " ms" + size + (type ? " (" + String(type).split(";")[0] + ")" : "") + (ms > 5000 ? ", slow" : "");
-                        if (ok || !r || typeof r.clone !== "function" || !/json/.test(type)) { dlog(ok ? (ms > 5000 ? "W" : "D") : "W", "net", line); return; }
-                        r.clone().text().then(body => dlog("W", "net", line + dlogApiError(body)), () => dlog("W", "net", line));
+                        if (ok && ms <= 5000 && debugLog.xhrHooks) return;
+                        const benign404 = st === 404 && (/\/users\/@me\/saved-messages(?:\?|$)/.test(url) || /\/users\/@me\/notes\/\d+(?:\?|$)/.test(url) || /\/users\/\d+\/(?:badges|application-identities)(?:\?|$)/.test(url));
+                        if (ok || !r || typeof r.clone !== "function" || !/json/.test(type)) { dlog(ok ? (ms > 5000 ? "W" : "D") : (benign404 ? "D" : "W"), "net", line); return; }
+                        r.clone().text().then(body => {
+                            const apiErr = dlogApiError(body);
+                            const quiet = benign404 && (!apiErr || /10133|10013|code 0\b/.test(apiErr));
+                            dlog(quiet ? "D" : "W", "net", line + apiErr);
+                        }, () => dlog(benign404 ? "D" : "W", "net", line));
                     }, error => dlog("W", "net", "fetch " + method + " " + url + " failed after " + (Date.now() - started) + " ms: " + dlogText(error)));
                 return result;
             };
@@ -4642,7 +5015,8 @@
                             } catch (_) { void _; }
                             if (info.ended) extra += ", " + info.ended;
                             if (ms > 5000) extra += ", slow";
-                            dlog(ok ? (ms > 5000 ? "W" : "D") : "W", "net", info.method + " " + info.url + " -> " + (xhr.status || "no answer") + " in " + ms + " ms" + extra);
+                            const benign404 = xhr.status === 404 && ((/\/users\/@me\/saved-messages(?:\?|$)/.test(info.url) && (!extra || /10133/.test(extra))) || (/\/users\/@me\/notes\/\d+(?:\?|$)/.test(info.url) && (!extra || /10013/.test(extra))) || (/\/users\/\d+\/(?:badges|application-identities)(?:\?|$)/.test(info.url) && (!extra || /10013|code 0\b/.test(extra))));
+                            dlog(ok ? (ms > 5000 ? "W" : "D") : (benign404 ? "D" : "W"), "net", info.method + " " + info.url + " -> " + (xhr.status || "no answer") + " in " + ms + " ms" + extra);
                         });
                         xhr.addEventListener("timeout", () => { info.ended = "timed out after " + (xhr.timeout || "?") + " ms"; });
                         xhr.addEventListener("abort", () => { info.ended = "cancelled"; });
@@ -4659,9 +5033,14 @@
                 dispatcher.addInterceptor(action => {
                     if (!action || !action.type) return false;
                     if (action.type === "LOGOUT") recordAuthEvent("flux-logout", action.isSwitchingAccount ? "account-switch" : "session-logout");
-                    if (!settings.debugLog) return false;
+                    if (!settings.debugLog || settings.debugLogLevel !== "verbose") return false;
                     if (DLOG_QUIET_ACTIONS.has(action.type)) {
-                        const q = debugLog.quiet, now = Date.now();
+                        const now = Date.now(), qMap = debugLog.quietByType || (debugLog.quietByType = Object.create(null));
+                        let q = qMap[action.type];
+                        if (!q) {
+                            if (Object.keys(qMap).length >= 64) return false;
+                            q = qMap[action.type] = {count:0, since:now};
+                        }
                         if (!q.count) q.since = now;
                         if (++q.count >= 2 && now - q.since >= 60000) { dlog("D", "flux", action.type + " x" + q.count + " in the last " + dlogDuration(now - q.since) + " (counted, not written each time)"); q.count = 0; }
                         return false;
@@ -4744,9 +5123,10 @@
     }
     const readAllRowLayout = readAllTraceLayout("row"), readAllPillLayout = readAllTraceLayout("pill");
     function readAllViewsSoon() {
-        if (readAllTrace.viewsTimer !== undefined) return;
+        if (settings.debugLogLevel !== "verbose" || debugLog.state !== "active" || readAllTrace.viewsTimer !== undefined) return;
         readAllTrace.viewsTimer = later(() => {
             readAllTrace.viewsTimer = undefined;
+            if (settings.debugLogLevel !== "verbose" || debugLog.state !== "active") return;
             diagCall("views", tr("Read all")).then(text => dlog("I", "readAll", "on Android: " + text), error => dlog("W", "readAll", "couldn't look at Android's views: " + dlogText(error)));
         }, 1500, false);
     }
@@ -4840,8 +5220,21 @@
         if (!Row && !Switch) return null;
         return el(Group, {key:"troubleshooting", title:tr("Troubleshooting")},
             Switch ? el(Switch, {key:"debugLog", label:tr("Debug logging"),
-                subLabel:tr("Records what Discord and Bettercord do, so a problem can be tracked down. Discord runs a little slower while it's on."),
+                subLabel:tr("Records what Discord and Bettercord do, so a problem can be tracked down. Use Normal for low overhead, Verbose for full Flux/network traces."),
                 icon:rowIcon(6652, "ClipboardListIcon"), value:!!settings.debugLog, onValueChange:value => { animateLayout(); setSetting("debugLog", value); }}) : null,
+            settings.debugLog && RN && RN.Pressable ? el(RN.View, {key:"debugLogLevel", style:{flexDirection:"row", alignItems:"center", gap:8, paddingHorizontal:16, paddingVertical:10}},
+                ...[["errors", "Errors"], ["normal", "Normal"], ["verbose", "Verbose"]].map(([id, label]) => {
+                    const active = (settings.debugLogLevel || "normal") === id;
+                    const t = bcUiTokens(ui.colors);
+                    return el(RN.Pressable, {key:"lv-" + id, accessibilityRole:"button", accessibilityState:{selected:active},
+                        onPress:() => { haptic("SELECTION"); setSetting("debugLogLevel", id); },
+                        style:{flex:1, minHeight:40, borderRadius:Math.min(12, t.radius), alignItems:"center", justifyContent:"center",
+                            backgroundColor:active ? t.accent : t.subtleBg, borderWidth:1, borderColor:active ? t.accent : t.cardBorder}},
+                        el(RN.Text, {style:{color:active ? t.accentText : t.textMuted, fontSize:12, fontWeight:"700"}}, tr(label)));
+                })) : null,
+            Row ? el(Row, {key:"sessionHealth", label:tr("Session Health"),
+                subLabel:authGuard.total401 === 0 ? tr("OK") : tr("Last 401: {route} (paused)", {route:authGuard.lastRoute || "?"}),
+                icon:rowIcon(authGuard.total401 === 0 ? 7683 : 13482, authGuard.total401 === 0 ? "CircleCheckIcon" : "ChatWarningIcon")}) : null,
             Switch ? el(Switch, {key:"crashScreen", label:tr("Crash screen"), subLabel:tr("After Discord crashes, shows what went wrong, with Copy, Share and Export."),
                 icon:rowIcon(6980, "CircleXIcon"), value:!!settings.crashScreen, onValueChange:value => setSetting("crashScreen", value)}) : null,
             Row ? el(Row, {key:"crash", label:diag.last ? tr("View last crash") : tr("Preview crash screen"),
@@ -4883,10 +5276,14 @@
             tog("reportLogcatFilterNoise", "Strip Logcat driver spam", "Hides repetitive Kumiho, AdrenoVK, CCodec, VRI & PlayCore lines."),
             tog("reportLogcatBettercordOnly", "Bettercord-only Logcat", "Keep only Bettercord, Hermes, ReactNativeJS & crash lines."));
     }
-    // Pure-JS JPEG APP1 (EXIF/XMP/GPS) & APP13 (IPTC) segment stripper; safe pass-through on non-JPEG or error.
-    function stripJpegExifBytes(bytes) {
+    // Pure-JS JPEG APP1 (EXIF / XMP) & APP13 (IPTC) segment stripper; safe pass-through on non-JPEG or error.
+    function stripJpegExifBytes(bytes, opts) {
         try {
             if (!bytes || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return bytes;
+            const o = opts || {};
+            const dropExif = o.exif !== false;
+            const dropMeta = o.meta !== false;
+            if (!dropExif && !dropMeta) return bytes;
             const out = [0xFF, 0xD8];
             let i = 2;
             while (i + 3 < bytes.length && bytes[i] === 0xFF) {
@@ -4897,7 +5294,15 @@
                 }
                 const len = (bytes[i + 2] << 8) | bytes[i + 3];
                 if (len < 2 || i + 2 + len > bytes.length) return bytes;
-                if (marker !== 0xE1 && marker !== 0xED) {
+                let skip = false;
+                if (marker === 0xED) {
+                    skip = dropMeta;
+                } else if (marker === 0xE1) {
+                    const isExif = len >= 8 && bytes[i + 4] === 0x45 && bytes[i + 5] === 0x78 && bytes[i + 6] === 0x69 && bytes[i + 7] === 0x66;
+                    const isXmp = len >= 31 && bytes[i + 4] === 0x68 && bytes[i + 5] === 0x74 && bytes[i + 6] === 0x74 && bytes[i + 7] === 0x70;
+                    skip = isExif ? dropExif : isXmp ? dropMeta : (dropExif && dropMeta);
+                }
+                if (!skip) {
                     for (let j = i; j < i + 2 + len; j++) out.push(bytes[j]);
                 }
                 i += 2 + len;
@@ -4905,7 +5310,7 @@
             return bytes;
         } catch (_) { return bytes; }
     }
-    // Live CloudUpload hook for exifStrip: strips JPEG APP1/APP13 bytes when present and leaves PNG/GIF/WebP untouched.
+    // Live CloudUpload hook for exifStrip: strips JPEG EXIF/XMP/IPTC bytes per user toggles and leaves PNG/GIF/WebP untouched.
     const exifStripInstrumented = new WeakSet();
     function instrumentExifStripUpload(CloudUpload) {
         if (!CloudUpload || !CloudUpload.prototype || exifStripInstrumented.has(CloudUpload)) return;
@@ -4915,7 +5320,17 @@
         CloudUpload.prototype.upload = function () {
             try {
                 if (enabled("exifStrip") && this && this.file && this.file.bytes instanceof Uint8Array) {
-                    this.file.bytes = stripJpegExifBytes(this.file.bytes);
+                    const before = this.file.bytes.length;
+                    const cleaned = stripJpegExifBytes(this.file.bytes, { exif: settings.exifStripGps !== false, meta: settings.exifStripMeta !== false });
+                    this.file.bytes = cleaned;
+                    const removed = before - cleaned.length;
+                    if (removed > 0) {
+                        patchHit("exifStrip");
+                        if (settings.exifStripToast) {
+                            const label = removed >= 1024 ? ((removed / 1024).toFixed(1) + " KB") : (removed + " B");
+                            try { reviewToast(reviewUI(), tr("Stripped {s} EXIF metadata", {s:label}), bcIcon(10895, "ShieldIcon")); } catch (_) { void _; }
+                        }
+                    }
                 }
             } catch (_) { void _; }
             return origUpload.apply(this, arguments);
@@ -4949,22 +5364,30 @@
             undoSendState.pending.set(id, {timer, resolve, channelId:snap[0]});
         });
     }
-    // Auto-retry failed sends (offline / 429 / 5xx) with one automatic backoff retry.
+    // Auto-retry failed sends (offline / 429 / 5xx) honoring autoRetryMax, autoRetryDelaySec (exponential backoff <= 30s) & autoRetryNotify.
     function autoRetrySendHook(orig, self, args) {
         if (!enabled("autoRetrySend")) return orig.apply(self, args);
         const snap = Array.prototype.slice.call(args);
-        try {
-            return Promise.resolve(orig.apply(self, snap)).catch(err => {
-                const status = err && (err.status || (err.body && err.body.status)) || 0;
-                const retryable = status === 0 || status === 429 || status >= 500;
-                if (!retryable) throw err;
-                const waitMs = status === 429 ? 2000 : 1200;
-                if (settings.debugLog) dlog("I", "autoRetrySend", "Retrying failed send (status=" + status + ") in " + waitMs + "ms");
-                return new Promise((res, rej) => setTimeout(() => {
-                    try { Promise.resolve(orig.apply(self, snap)).then(res, rej); } catch (e2) { rej(e2); }
-                }, waitMs));
-            });
-        } catch (err) { throw err; }
+        const maxRetries = Math.max(1, Math.min(5, Number(settings.autoRetryMax) || 3));
+        const baseDelayMs = Math.max(1000, Math.min(10000, (Number(settings.autoRetryDelaySec) || 5) * 1000));
+        const attempt = retryNum => Promise.resolve().then(() => orig.apply(self, snap)).catch(err => {
+            const status = err && (err.status || (err.body && err.body.status)) || 0;
+            const authHalted = typeof authGuard !== "undefined" && authGuard.haltedUntil > Date.now();
+            const retryable = !authHalted && (status === 0 || status === 429 || status >= 500);
+            if (!retryable || retryNum >= maxRetries) throw err;
+            const ra = err && err.body && Number(err.body.retry_after);
+            const expMs = Math.min(30000, baseDelayMs * Math.pow(2, retryNum));
+            const waitMs = ra > 0 ? Math.min(30000, Math.ceil(ra * 1000)) : expMs;
+            patchHit("autoRetrySend");
+            if (settings.debugLog) dlog("I", "autoRetrySend", "Retry " + (retryNum + 1) + "/" + maxRetries + " (status=" + status + ") in " + waitMs + "ms");
+            if (settings.autoRetryNotify) {
+                try { reviewToast(reviewUI(), tr("Retrying send ({n}/{m})\u2026", {n:retryNum + 1, m:maxRetries}), bcIcon(13157, "ArrowsUpDownIcon")); } catch (_) { void _; }
+            }
+            return new Promise((res, rej) => later(() => {
+                attempt(retryNum + 1).then(res, rej);
+            }, waitMs, false));
+        });
+        return attempt(0);
     }
     function VoiceSpeedSettings() {
         useSettings("voiceSpeed"); useLanguage();
@@ -4983,29 +5406,363 @@
                 el(BettercordSegmented, {value:String(settings.voiceSpeedDefault || "1.0"), items,
                     onChange:v => { haptic("SELECTION"); setSetting("voiceSpeedDefault", v); }}))]);
     }
+    const bcUiState = { settingsOpen: 0, cacheKey: "", cacheVal: null };
+    const BC_UI_SWATCHES = [
+        ["brand", "Blurple", "#5865f2"],
+        ["indigo", "Tokyo Night", "#7aa2f7"],
+        ["violet", "Catppuccin", "#cba6f7"],
+        ["cosmic", "Cosmic", "#a855f7"],
+        ["cyan", "Cyan", "#06b6d4"],
+        ["emerald", "Emerald", "#22c55e"],
+        ["rose", "Rose", "#f43f5e"],
+        ["amber", "Amber", "#f0b232"]
+    ];
+    const BC_UI_JEWEL_PALETTE = {
+        violet: {bg:"#1a1430", border:"rgba(139,92,246,0.44)", label:"#c4b5fd", glow:"#8b5cf6"},
+        teal:   {bg:"#0b2220", border:"rgba(20,184,166,0.44)", label:"#5eead4", glow:"#14b8a6"},
+        amber:  {bg:"#231c0d", border:"rgba(245,158,11,0.44)", label:"#fcd34d", glow:"#f59e0b"},
+        rose:   {bg:"#24111c", border:"rgba(244,63,94,0.44)",  label:"#fda4af", glow:"#f43f5e"},
+        indigo: {bg:"#14172a", border:"rgba(99,102,241,0.46)", label:"#a5b4fc", glow:"#6366f1"},
+        sky:    {bg:"#0e1f2d", border:"rgba(56,189,248,0.44)", label:"#7dd3fc", glow:"#38bdf8"}
+    };
+    const BC_DEFAULT_ACCENT = "#5865f2";
+    function bcUiNormalizeHex(hex, fallback) {
+        const s = String(hex || "").trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+        if (/^[0-9a-fA-F]{6}$/.test(s)) return "#" + s.toLowerCase();
+        return fallback || BC_DEFAULT_ACCENT;
+    }
+    function bcUiContrastText(hex) {
+        const h = bcUiNormalizeHex(hex, BC_DEFAULT_ACCENT).slice(1);
+        const r = parseInt(h.slice(0, 2), 16) / 255;
+        const g = parseInt(h.slice(2, 4), 16) / 255;
+        const b = parseInt(h.slice(4, 6), 16) / 255;
+        const lin = v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        return lum > 0.42 ? "#0d0f12" : "#f2f3f5";
+    }
+    function bcUiHexRgba(hex, alpha) {
+        const h = bcUiNormalizeHex(hex, BC_DEFAULT_ACCENT).slice(1);
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    }
+    function bcUiColorStr(v, fallback) {
+        return (typeof v === "string" && v.trim() && (v[0] === "#" || /^rgba?\(/i.test(v))) ? v : fallback;
+    }
+    function bcUiMixWhite(hex, amt) {
+        const h = bcUiNormalizeHex(hex, BC_DEFAULT_ACCENT).slice(1);
+        const mix = v => Math.min(255, Math.round(v + (255 - v) * amt));
+        const r = mix(parseInt(h.slice(0, 2), 16));
+        const g = mix(parseInt(h.slice(2, 4), 16));
+        const b = mix(parseInt(h.slice(4, 6), 16));
+        return "#" + r.toString(16).padStart(2, "0") + g.toString(16).padStart(2, "0") + b.toString(16).padStart(2, "0");
+    }
+    function bcUiBlendHex(baseHex, tintHex, alpha) {
+        const bh = bcUiNormalizeHex(baseHex, "#13151b").slice(1);
+        const th = bcUiNormalizeHex(tintHex, BC_DEFAULT_ACCENT).slice(1);
+        const a = Math.max(0, Math.min(1, Number(alpha) || 0));
+        const mix = (bv, tv) => Math.max(0, Math.min(255, Math.round(bv * (1 - a) + tv * a)));
+        const r = mix(parseInt(bh.slice(0, 2), 16), parseInt(th.slice(0, 2), 16));
+        const g = mix(parseInt(bh.slice(2, 4), 16), parseInt(th.slice(2, 4), 16));
+        const b = mix(parseInt(bh.slice(4, 6), 16), parseInt(th.slice(4, 6), 16));
+        return "#" + r.toString(16).padStart(2, "0") + g.toString(16).padStart(2, "0") + b.toString(16).padStart(2, "0");
+    }
+    function bcUiTokens(c, overrideAccentHex) {
+        const rawAccent = String(settings.bcUiAccent || "brand");
+        const customHex = overrideAccentHex ? bcUiNormalizeHex(overrideAccentHex, "") : (rawAccent === "custom" ? bcUiNormalizeHex(settings.bcUiAccentHex, "") : "");
+        const swatch = BC_UI_SWATCHES.find(x => x[0] === rawAccent);
+        const accent = customHex || (swatch ? swatch[2] : BC_DEFAULT_ACCENT);
+        const surface = String(settings.bcUiSurface || "theme");
+        const corner = String(settings.bcUiCornerStyle || "balanced");
+        const density = String(settings.bcUiDensity || "balanced");
+        const cardStyle = String(settings.bcUiCardStyle || "outlined");
+        const glowMode = String(settings.bcUiGlow || "subtle");
+        const borderAlphaNum = Math.max(0, Math.min(40, Number(settings.bcUiBorderAlpha != null ? settings.bcUiBorderAlpha : 16) || 0));
+        const statusStyle = String(settings.bcUiStatusStyle || "subtle");
+        const buttonStyle = String(settings.bcUiButtonStyle || "tinted");
+        const showIcons = settings.bcUiShowIcons !== false;
+        const themeBg = bcUiColorStr(c && c.CARD_BACKGROUND_DEFAULT, "#1a1c22");
+        const cKey = [accent, surface, corner, density, cardStyle, glowMode, borderAlphaNum, statusStyle, buttonStyle, showIcons ? 1 : 0, themeBg].join("|");
+        if (bcUiState.cacheKey === cKey && bcUiState.cacheVal) return bcUiState.cacheVal;
+        const radius = corner === "sharp" ? 8 : corner === "soft" ? 22 : 16;
+        const pad = density === "compact" ? 10 : density === "cozy" ? 18 : 14;
+        const gap = density === "compact" ? 6 : density === "cozy" ? 12 : 8;
+        const bAlpha = (cardStyle === "flat" ? 0 : borderAlphaNum) / 100;
+        const opaqueBase = surface === "amoled" ? "#0e0f12" : surface === "obsidian" ? "#14171f" : surface === "slate" ? "#1d222e" : (themeBg[0] === "#" && themeBg.length === 7 ? themeBg : "#1a1c22");
+        const baseCard = surface === "amoled" ? "#0e0f12" : surface === "obsidian" ? "#151820" : surface === "slate" ? "#1d222e" : surface === "tinted" ? bcUiBlendHex("#13151b", accent, 0.14) : opaqueBase;
+        const cardElevated = surface === "amoled" ? "#17191f" : surface === "obsidian" ? "#1e222d" : surface === "slate" ? "#262d3d" : surface === "tinted" ? bcUiBlendHex("#181b23", accent, 0.20) : "#23262f";
+        const cardBg = cardStyle === "glass" ? bcUiBlendHex(opaqueBase, "#2a3040", 0.22) : baseCard;
+        const cardBgSolid = cardBg[0] === "#" && cardBg.length === 7 ? cardBg : opaqueBase;
+        const cardBorder = bAlpha <= 0 ? "transparent" : (surface === "tinted" ? bcUiHexRgba(accent, Math.min(0.50, bAlpha + 0.14)) : ("rgba(255,255,255," + bAlpha.toFixed(2) + ")"));
+        const accentSoft = bcUiHexRgba(accent, glowMode === "vivid" ? 0.24 : 0.18);
+        const accentBgSolid = bcUiBlendHex(opaqueBase, accent, glowMode === "vivid" ? 0.24 : 0.17);
+        const accentBorder = bcUiHexRgba(accent, glowMode === "vivid" ? 0.72 : glowMode === "off" ? 0.30 : 0.52);
+        const accentText = bcUiContrastText(accent);
+        const accentTextSoft = bcUiMixWhite(accent, 0.62);
+        // Never set Android elevation > 0 on custom tinted/glowing cards (draws muddy inner boxes behind child views).
+        const glowStyle = glowMode === "off" ? {} : glowMode === "vivid"
+            ? {shadowColor:accent, shadowOffset:{width:0, height:0}, shadowOpacity:0.42, shadowRadius:12, elevation:0}
+            : {shadowColor:accent, shadowOffset:{width:0, height:0}, shadowOpacity:0.24, shadowRadius:8, elevation:0};
+        const okHex = "#22c55e", warnHex = "#f59e0b", errHex = "#ef4444";
+        const val = {
+            accent, accentSoft, accentBgSolid, accentBorder, accentText, accentTextSoft, glowMode, glowStyle,
+            accentFg: accentTextSoft,
+            surface, radius, pad, gap, cardStyle, statusStyle, buttonStyle, showIcons, borderAlpha: borderAlphaNum,
+            cardBg, cardBgSolid, cardElevated, cardBorder,
+            textPrimary: bcUiColorStr(c && c.TEXT_STRONG, "#f5f6f8"),
+            textMuted: bcUiColorStr(c && c.TEXT_MUTED, "#a3acb8"),
+            subtleBg: "#22252e",
+            okBg: statusStyle === "solid" ? okHex : statusStyle === "dot" ? "#1d2028" : bcUiBlendHex(opaqueBase, okHex, 0.18),
+            okFg: statusStyle === "solid" ? bcUiContrastText(okHex) : "#4ade80",
+            okBorder: statusStyle === "solid" ? okHex : "rgba(34,197,94,0.42)",
+            okDot: okHex,
+            warnBg: statusStyle === "solid" ? warnHex : statusStyle === "dot" ? "#1d2028" : bcUiBlendHex(opaqueBase, warnHex, 0.18),
+            warnFg: statusStyle === "solid" ? bcUiContrastText(warnHex) : "#fcd34d",
+            warnBorder: statusStyle === "solid" ? warnHex : "rgba(245,158,11,0.44)",
+            warnDot: warnHex,
+            errBg: statusStyle === "solid" ? errHex : statusStyle === "dot" ? "#1d2028" : bcUiBlendHex(opaqueBase, errHex, 0.18),
+            errFg: statusStyle === "solid" ? bcUiContrastText(errHex) : "#fca5a5",
+            errBorder: statusStyle === "solid" ? errHex : "rgba(239,68,68,0.44)",
+            errDot: errHex
+        };
+        bcUiState.cacheKey = cKey;
+        bcUiState.cacheVal = val;
+        return val;
+    }
+    function bcUiSectionLabel(text, t) {
+        return el(RN.Text, {style:{color:(t && t.textMuted) || "#949ba4", fontSize:12, fontWeight:"700", letterSpacing:0.5, paddingHorizontal:4, marginTop:8, marginBottom:4}}, tr(text));
+    }
+    function bcUiSwatchRow(items, activeId, onPick, t) {
+        const Press = RN.Pressable || RN.View;
+        return el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:10, paddingHorizontal:12, paddingVertical:8}},
+            items.map(([id, label, hex]) => {
+                const active = activeId === id;
+                return el(Press, {key:"sw-" + id, accessibilityRole:"button", accessibilityLabel:tr(label), accessibilityState:{selected:active},
+                    onPress:() => { haptic("SELECTION"); onPick(id, hex); },
+                    style:{alignItems:"center", gap:4, minWidth:48}},
+                    el(RN.View, {style:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center",
+                        borderWidth:active ? 2.5 : 1, borderColor:active ? "#f2f3f5" : "rgba(255,255,255,0.18)", backgroundColor:hex}},
+                        active ? el(RN.Text, {style:{color:bcUiContrastText(hex), fontSize:14, fontWeight:"800"}}, "\u2713") : null),
+                    el(RN.Text, {style:{color:active ? (t && t.textPrimary || "#f2f3f5") : (t && t.textMuted || "#949ba4"), fontSize:12, fontWeight:active ? "700" : "500"}}, tr(label)));
+            }));
+    }
+    function bcUiBadge(key, label, tone, t, onPress) {
+        const bg = tone === "ok" ? t.okBg : tone === "warn" ? t.warnBg : tone === "err" ? t.errBg : tone === "accent" ? t.accentBgSolid : t.subtleBg;
+        const fg = tone === "ok" ? t.okFg : tone === "warn" ? t.warnFg : tone === "err" ? t.errFg : tone === "accent" ? t.accentTextSoft : t.textPrimary;
+        const bd = tone === "ok" ? t.okBorder : tone === "warn" ? t.warnBorder : tone === "err" ? t.errBorder : tone === "accent" ? t.accentBorder : t.cardBorder;
+        const dotColor = tone === "ok" ? t.okDot : tone === "warn" ? t.warnDot : tone === "err" ? t.errDot : tone === "accent" ? t.accent : t.textMuted;
+        const Press = onPress && RN.Pressable ? RN.Pressable : RN.View;
+        return el(Press, {key, onPress, accessibilityRole:onPress ? "button" : undefined,
+            style:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:5, minHeight:32, borderRadius:Math.min(16, t.radius),
+                backgroundColor:bg, borderWidth:1, borderColor:bd}},
+            t.statusStyle === "dot" || tone === "ok" || tone === "warn" || tone === "err" ? el(RN.View, {style:{width:7, height:7, borderRadius:4, backgroundColor:dotColor}}) : null,
+            el(RN.Text, {style:{color:fg, fontSize:12, fontWeight:"700"}}, label));
+    }
+    function BcReorderRow(props) {
+        const {item, idx, total, isHidden, isDragging, dragDy, canDrag, t, onToggle, move, onDragStart, onDragMove, onDragEnd} = props;
+        const Press = RN.Pressable || RN.View;
+        const cbRef = React.useRef(null);
+        cbRef.current = {idx, total, move, onDragStart, onDragMove, onDragEnd, id:item.id};
+        const responderRef = React.useRef(null);
+        if (!responderRef.current && canDrag) {
+            responderRef.current = RN.PanResponder.create({
+                onStartShouldSetPanResponder: () => true,
+                onStartShouldSetPanResponderCapture: () => false,
+                onMoveShouldSetPanResponder: (_e, g) => !!(g && Math.abs(g.dy) > 4),
+                onMoveShouldSetPanResponderCapture: (_e, g) => !!(g && Math.abs(g.dy) > 4),
+                onPanResponderTerminationRequest: () => false,
+                onPanResponderGrant: () => {
+                    const c = cbRef.current;
+                    haptic("IMPACT_LIGHT");
+                    c.onDragStart(c.id);
+                },
+                onPanResponderMove: (_evt, g) => {
+                    const c = cbRef.current;
+                    const dy = g && typeof g.dy === "number" ? g.dy : 0;
+                    if (dy > 36 && c.idx < c.total - 1) { c.move(c.idx, 1); c.onDragMove(0); }
+                    else if (dy < -36 && c.idx > 0) { c.move(c.idx, -1); c.onDragMove(0); }
+                    else c.onDragMove(dy);
+                },
+                onPanResponderRelease: () => { cbRef.current.onDragEnd(); },
+                onPanResponderTerminate: () => { cbRef.current.onDragEnd(); }
+            });
+        }
+        const panHandlers = responderRef.current ? responderRef.current.panHandlers : null;
+        const rowStyle = {
+            flexDirection:"row", alignItems:"center", gap:8, minHeight:48, paddingHorizontal:10, paddingVertical:8,
+            borderRadius:Math.min(14, t.radius),
+            backgroundColor:isDragging ? t.accentBgSolid : t.cardElevated,
+            borderWidth:isDragging ? 1.5 : 1,
+            borderColor:isDragging ? t.accentBorder : t.cardBorder,
+            opacity:isHidden ? 0.55 : 1,
+            transform:isDragging ? [{translateY:Math.max(-24, Math.min(24, dragDy))}] : undefined,
+            zIndex:isDragging ? 20 : 1,
+            elevation:0
+        };
+        const arrowStyle = disabled => ({width:34, height:34, borderRadius:10, alignItems:"center", justifyContent:"center",
+            backgroundColor:disabled ? "transparent" : t.subtleBg, borderWidth:1, borderColor:disabled ? "transparent" : t.cardBorder, opacity:disabled ? 0.32 : 1});
+        return el(RN.View, {style:rowStyle,
+            accessibilityActions:[{name:"moveUp", label:tr("Move up")}, {name:"moveDown", label:tr("Move down")}],
+            onAccessibilityAction:e => { const n = e && e.nativeEvent && e.nativeEvent.actionName; if (n === "moveUp") move(idx, -1); else if (n === "moveDown") move(idx, 1); }},
+            onToggle ? el(Press, {accessibilityRole:"checkbox", accessibilityState:{checked:!isHidden}, onPress:() => { haptic("SELECTION"); onToggle(item.id); },
+                style:{width:30, height:30, borderRadius:9, alignItems:"center", justifyContent:"center", backgroundColor:isHidden ? "transparent" : t.accentBgSolid, borderWidth:1, borderColor:isHidden ? t.cardBorder : t.accentBorder}},
+                el(RN.Text, {style:{color:isHidden ? t.textMuted : t.accentTextSoft, fontSize:13, fontWeight:"800"}}, isHidden ? "" : "\u2713")) : null,
+            el(RN.View, {style:{flex:1, gap:1}},
+                el(RN.Text, {numberOfLines:1, style:{color:t.textPrimary, fontSize:13, fontWeight:"700"}}, item.label),
+                item.sub ? el(RN.Text, {numberOfLines:1, style:{color:t.textMuted, fontSize:12}}, item.sub) : null),
+            el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:4}},
+                el(Press, {disabled:idx === 0, onPress:() => move(idx, -1), accessibilityRole:"button", accessibilityLabel:tr("Move up"), hitSlop:{top:4, bottom:4, left:2, right:2}, style:arrowStyle(idx === 0)},
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:13, fontWeight:"800"}}, "\u2191")),
+                el(Press, {disabled:idx === total - 1, onPress:() => move(idx, 1), accessibilityRole:"button", accessibilityLabel:tr("Move down"), hitSlop:{top:4, bottom:4, left:2, right:2}, style:arrowStyle(idx === total - 1)},
+                    el(RN.Text, {style:{color:t.textPrimary, fontSize:13, fontWeight:"800"}}, "\u2193")),
+                canDrag ? el(RN.View, cloneRecord(panHandlers || {}, {accessible:true, accessibilityRole:"adjustable", accessibilityLabel:tr("Drag to reorder {name}", {name:item.label}),
+                    style:{width:32, height:34, alignItems:"center", justifyContent:"center", borderRadius:9}}),
+                    el(RN.Text, {style:{color:isDragging ? t.accentTextSoft : t.textMuted, fontSize:17, fontWeight:"700"}}, "\u2261")) : null));
+    }
+    function BcReorderableList(props) {
+        const items = Array.isArray(props.items) ? props.items : [];
+        const hiddenSet = props.hiddenSet;
+        const onReorder = props.onReorder;
+        const onToggle = props.onToggle;
+        const t = props.tokens || bcUiTokens(null);
+        const canDrag = !settings.bcUiAccessibleReorder && !!(RN.PanResponder && typeof RN.PanResponder.create === "function");
+        const [dragId, setDragId] = React.useState(null);
+        const [dragDy, setDragDy] = React.useState(0);
+        const move = (idx, dir) => {
+            const target = idx + dir;
+            if (target < 0 || target >= items.length) return;
+            haptic("SELECTION");
+            animateLayout();
+            const next = items.slice();
+            const tmp = next[idx]; next[idx] = next[target]; next[target] = tmp;
+            onReorder(next);
+        };
+        const onDragStart = id => { setDragId(id); setDragDy(0); if (props.onDragStateChange) props.onDragStateChange(true); };
+        const onDragMove = dy => { setDragDy(dy); };
+        const onDragEnd = () => { setDragId(null); setDragDy(0); if (props.onDragStateChange) props.onDragStateChange(false); };
+        return el(RN.View, {style:{gap:6, paddingHorizontal:10, paddingVertical:8}},
+            items.map((item, idx) => el(BcReorderRow, {
+                key:"ro-" + item.id, item, idx, total:items.length,
+                isHidden:!!(hiddenSet && hiddenSet.has(item.id)),
+                isDragging:dragId === item.id, dragDy, canDrag, t,
+                onToggle, move, onDragStart, onDragMove, onDragEnd
+            })));
+    }
     function VoiceChangerSettings() {
-        useSettings("voiceChanger"); useSettings("voiceChangerPreset"); useLanguage();
-        const ui = reviewUI(); if (!React || !RN) return null;
+        useSettings("voiceChanger"); useSettings("voiceChangerPreset"); useSettings("voiceChangerBass"); useSettings("voiceChangerPitch"); useSettings("voiceChangerBands"); useSettings("voiceEqPresets"); useSettings("bcUiAccent"); useSettings("bcUiAccentHex"); useSettings("bcUiSurface"); useSettings("bcUiCornerStyle"); useSettings("bcUiDensity"); useSettings("bcUiCardStyle"); useLanguage();
+        const [bypass, setBypass] = React.useState(false);
+        const [presetName, setPresetName] = React.useState("");
+        const ui = reviewUI();
+        const t = bcUiTokens(ui.colors);
+        const vcAccent = t.accent;
+        const s = useThemed("vcPro", c => {
+            const bt = bcUiTokens(c);
+            return {
+                card:{backgroundColor:bt.cardBgSolid, borderRadius:bt.radius, padding:bt.pad, gap:10, borderWidth:1, borderColor:bt.cardBorder},
+                eqRow:{flexDirection:"row", justifyContent:"space-between", alignItems:"flex-end", gap:8, paddingVertical:6},
+                eqCol:{flex:1, alignItems:"center", gap:5},
+                eqTrack:{width:18, height:72, borderRadius:9, backgroundColor:bt.cardElevated, borderWidth:1, borderColor:bt.cardBorder, justifyContent:"flex-end", overflow:"hidden"},
+                eqFill:{width:18, borderRadius:9, backgroundColor:bt.accent},
+                lbl:{color:bt.textMuted, fontSize:12, fontWeight:"600"},
+                val:{color:bt.textPrimary, fontSize:12, fontWeight:"700"},
+                btn:{minHeight:38, minWidth:38, borderRadius:12, paddingHorizontal:10, alignItems:"center", justifyContent:"center", backgroundColor:bt.cardElevated, borderWidth:1, borderColor:bt.cardBorder},
+                btnOn:{minHeight:38, borderRadius:12, paddingHorizontal:12, alignItems:"center", justifyContent:"center", backgroundColor:bt.accent, borderWidth:1, borderColor:bt.accent},
+                input:{flex:1, minHeight:42, borderRadius:12, paddingHorizontal:12, color:bt.textPrimary, backgroundColor:bt.cardElevated, borderWidth:1, borderColor:bt.cardBorder, fontSize:13}
+            };
+        }, {card:{backgroundColor:"#1a1c22", borderRadius:16, padding:14, gap:10}, eqRow:{flexDirection:"row", justifyContent:"space-between", alignItems:"flex-end", gap:8, paddingVertical:6}, eqCol:{flex:1, alignItems:"center", gap:5}, eqTrack:{width:18, height:72, borderRadius:9, backgroundColor:"#23262f", justifyContent:"flex-end", overflow:"hidden"}, eqFill:{width:18, borderRadius:9, backgroundColor:vcAccent}, lbl:{color:"#a3acb8", fontSize:12, fontWeight:"600"}, val:{color:"#f5f6f8", fontSize:12, fontWeight:"700"}, btn:{minHeight:38, minWidth:38, borderRadius:12, paddingHorizontal:10, alignItems:"center", justifyContent:"center", backgroundColor:"#23262f"}, btnOn:{minHeight:38, borderRadius:12, paddingHorizontal:12, alignItems:"center", justifyContent:"center", backgroundColor:vcAccent}, input:{flex:1, minHeight:42, borderRadius:12, paddingHorizontal:12, color:"#f5f6f8", backgroundColor:"#23262f", fontSize:13}});
+        if (!React || !RN) return null;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Input = RN.TextInput || null;
         const presets = [
-            {value:"off", label:tr("Natural")},
-            {value:"deep", label:tr("Deep")},
-            {value:"chipmunk", label:tr("High")},
-            {value:"robot", label:tr("Robot")},
-            {value:"radio", label:tr("Radio")},
-            {value:"studio", label:tr("Studio")}
+            {value:"off", label:tr("Natural")}, {value:"deep", label:tr("Deep")}, {value:"chipmunk", label:tr("High")},
+            {value:"robot", label:tr("Robot")}, {value:"radio", label:tr("Radio")}, {value:"studio", label:tr("Studio")},
+            {value:"podcaster", label:tr("Podcaster")}, {value:"lofi", label:tr("Lo-Fi")}, {value:"megaphone", label:tr("Megaphone")},
+            {value:"cave", label:tr("Cave")}, {value:"bright", label:tr("Bright")}, {value:"custom", label:tr("Custom")}
         ];
+        const bandLabels = ["60Hz", "230Hz", "910Hz", "3.6k", "14k"];
+        const curPreset = String(settings.voiceChangerPreset || "off");
+        const curBass = Math.max(0, Math.min(100, Number(settings.voiceChangerBass) || 0));
+        const curPitch = Math.max(50, Math.min(180, Number(settings.voiceChangerPitch) || 100));
+        const curBands = String(settings.voiceChangerBands || "0,0,0,0,0").split(",").map(v => Math.max(-10, Math.min(10, parseInt(v, 10) || 0)));
+        while (curBands.length < 5) curBands.push(0);
+        const pushDsp = (preset, pitchPct, bassPct, bandsArr, isBypass) => {
+            if (!enabled("voiceChanger") || isBypass || preset === "off") { diagCall("dsp:clear", "").catch(() => {}); return; }
+            const payload = JSON.stringify({preset, pitch:(pitchPct / 100), bass:bassPct, bands:bandsArr.join(",")});
+            diagCall("dsp:set", payload).catch(() => {});
+        };
+        const savedMap = (() => { const o = parseJsonCached("voiceEqPresets", String(settings.voiceEqPresets || "{}"), {}); return o && typeof o === "object" ? o : {}; })();
+        const savePreset = () => {
+            const nm = presetName.trim();
+            if (!nm) { reviewToast(ui, tr("Enter a preset name first"), bcIcon(8104, "WarningIcon")); return; }
+            const next = cloneRecord(savedMap, {});
+            next[nm] = {bands:curBands.join(","), pitch:curPitch, bass:curBass};
+            setSetting("voiceEqPresets", JSON.stringify(next));
+            setSetting("voiceChangerPreset", "custom");
+            setPresetName("");
+            diagCall("dsp:save", JSON.stringify({name:nm, bands:curBands.join(","), pitch:curPitch / 100})).catch(() => {});
+            reviewToast(ui, tr("Saved EQ preset: {n}", {n:nm}), bcIcon(7636, "CheckmarkSmallIcon"));
+        };
+        const deletePreset = nm => {
+            const next = {};
+            Object.keys(savedMap).forEach(k => { if (k !== nm) next[k] = savedMap[k]; });
+            setSetting("voiceEqPresets", JSON.stringify(next));
+            diagCall("dsp:delete", nm).catch(() => {});
+            reviewToast(ui, tr("Deleted {n}", {n:nm}), bcIcon(5978, "TrashIcon"));
+        };
         return settingsBody(ui, [
-            BettercordStatusCard({key:"vc-hero", title:tr("Preset: {p}", {p:String(settings.voiceChangerPreset || "off").toUpperCase()}),
-                body:tr("Applies Android audio EQ and bass-boost presets on this phone."),
-                IconComponent:bcIcon(18032, "SparklesIcon"), accent:settings.voiceChangerPreset !== "off"}),
-            el(RN.View, {key:"vc-seg", style:{paddingHorizontal:16, paddingVertical:8}},
-                el(BettercordSegmented, {value:String(settings.voiceChangerPreset || "off"), items:presets, wrap:true,
-                    onChange:v => {
-                        haptic("SELECTION");
-                        setSetting("voiceChangerPreset", v);
-                        diagCall(!enabled("voiceChanger") || v === "off" ? "dsp:clear" : "dsp:set", v).catch(() => {});
-                    }})),
-            footnote("vc-note", "Beta: live WebRTC microphone pitch shifting requires a native audio hook.")]);
+            BettercordStatusCard({key:"vc-hero", title:bypass ? tr("A/B Bypass: Original") : tr("Preset: {p}", {p:curPreset.toUpperCase()}),
+                body:tr("Pitch {x}x \u00b7 Bass {b}% \u00b7 5-band Android EQ", {x:(curPitch / 100).toFixed(2), b:curBass}),
+                IconComponent:bcIcon(18032, "SparklesIcon"), accent:!bypass && curPreset !== "off"}),
+            el(RN.View, {key:"vc-ab", style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:4}},
+                el(Press, {key:"ab-tog", style:bypass ? s.btnOn : s.btn, onPress:() => { const n = !bypass; setBypass(n); pushDsp(curPreset, curPitch, curBass, curBands, n); }},
+                    el(RN.Text, {style:{color:bypass ? t.accentText : s.val.color, fontSize:12, fontWeight:"700"}}, bypass ? tr("Resume Preset") : tr("A/B Bypass"))),
+                el(Press, {key:"test-btn", style:s.btnOn, onPress:() => { haptic("SELECTION"); diagCall("dsp:test", "").catch(() => {}); reviewToast(ui, tr("Playing test tone"), bcIcon(18032, "SparklesIcon")); }},
+                    el(RN.Text, {style:{color:t.accentText, fontSize:12, fontWeight:"700"}}, tr("Test Tone")))),
+            el(RN.View, {key:"vc-seg", style:{paddingHorizontal:4, paddingVertical:4}},
+                el(BettercordSegmented, {value:curPreset, items:presets, wrap:true,
+                    onChange:v => { haptic("SELECTION"); setBypass(false); setSetting("voiceChangerPreset", v); pushDsp(v, curPitch, curBass, curBands, false); }})),
+            el(RN.View, {key:"vc-eq-card", style:s.card},
+                el(RN.Text, {style:s.val}, tr("5-Band Graphic EQ (Custom Curve)")),
+                el(RN.View, {style:s.eqRow}, curBands.slice(0, 5).map((db, idx) => {
+                    const pct = Math.max(8, Math.round(((db + 10) / 20) * 100));
+                    return el(RN.View, {key:"b-" + idx, style:s.eqCol},
+                        el(Press, {onPress:() => { const nb = curBands.slice(0, 5); nb[idx] = Math.min(10, nb[idx] + 2); setSetting("voiceChangerBands", nb.join(",")); setSetting("voiceChangerPreset", "custom"); pushDsp("custom", curPitch, curBass, nb, bypass); }, style:s.btn}, el(RN.Text, {style:s.val}, "+")),
+                        el(RN.View, {style:s.eqTrack}, el(RN.View, {style:[s.eqFill, {height:pct + "%"}]})),
+                        el(RN.Text, {style:s.val}, (db > 0 ? "+" : "") + db),
+                        el(RN.Text, {style:s.lbl}, bandLabels[idx]),
+                        el(Press, {onPress:() => { const nb = curBands.slice(0, 5); nb[idx] = Math.max(-10, nb[idx] - 2); setSetting("voiceChangerBands", nb.join(",")); setSetting("voiceChangerPreset", "custom"); pushDsp("custom", curPitch, curBass, nb, bypass); }, style:s.btn}, el(RN.Text, {style:s.val}, "\u2212")));
+                })),
+                el(RN.View, {style:{flexDirection:"row", justifyContent:"space-between", flexWrap:"wrap", gap:8, paddingTop:4}},
+                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                        el(RN.Text, {style:s.lbl}, tr("Bass {b}%", {b:curBass})),
+                        el(Press, {style:s.btn, onPress:() => { const nb = Math.max(0, curBass - 10); setSetting("voiceChangerBass", nb); pushDsp(curPreset, curPitch, nb, curBands, bypass); }}, el(RN.Text, {style:s.val}, "\u2212")),
+                        el(Press, {style:s.btn, onPress:() => { const nb = Math.min(100, curBass + 10); setSetting("voiceChangerBass", nb); pushDsp(curPreset, curPitch, nb, curBands, bypass); }}, el(RN.Text, {style:s.val}, "+"))),
+                    el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                        el(RN.Text, {style:s.lbl}, tr("Pitch {x}x", {x:(curPitch / 100).toFixed(2)})),
+                        el(Press, {style:s.btn, onPress:() => { const np = Math.max(50, curPitch - 10); setSetting("voiceChangerPitch", np); pushDsp(curPreset, np, curBass, curBands, bypass); }}, el(RN.Text, {style:s.val}, "\u2212")),
+                        el(Press, {style:s.btn, onPress:() => { const np = Math.min(180, curPitch + 10); setSetting("voiceChangerPitch", np); pushDsp(curPreset, np, curBass, curBands, bypass); }}, el(RN.Text, {style:s.val}, "+"))))),
+            el(RN.View, {key:"vc-mgr", style:s.card},
+                el(RN.Text, {style:s.val}, tr("Custom EQ Presets")),
+                Input ? el(RN.View, {style:{flexDirection:"row", gap:8, alignItems:"center"}},
+                    el(Input, {value:presetName, onChangeText:setPresetName, placeholder:tr("Preset name..."), placeholderTextColor:s.lbl.color, style:s.input}),
+                    el(Press, {style:s.btnOn, onPress:savePreset}, el(RN.Text, {style:{color:"#ffffff", fontSize:12, fontWeight:"700"}}, tr("Save")))) : null,
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8}},
+                    el(Press, {style:s.btn, onPress:() => { try { if (RN && RN.Clipboard) RN.Clipboard.setString(JSON.stringify(savedMap)); reviewToast(ui, tr("Copied EQ presets JSON"), bcIcon(5971, "CopyIcon")); } catch (_) { void _; } }}, el(RN.Text, {style:s.val}, tr("Copy JSON"))),
+                    el(Press, {style:s.btn, onPress:() => { try { if (RN && RN.Clipboard && typeof RN.Clipboard.getString === "function") Promise.resolve(RN.Clipboard.getString()).then(raw => { const txt = String(raw || ""); if (txt.length > 32768) { reviewToast(ui, tr("EQ presets JSON too large"), bcIcon(8104, "WarningIcon")); return; } const o = safeJsonParse(txt, null); if (!o || typeof o !== "object" || Array.isArray(o)) { reviewToast(ui, tr("Invalid JSON"), bcIcon(8104, "WarningIcon")); return; } const clean = JSON.stringify(o); setSetting("voiceEqPresets", clean); diagCall("dsp:import", clean).catch(() => {}); reviewToast(ui, tr("Imported EQ presets"), bcIcon(7636, "CheckmarkSmallIcon")); }).catch(() => reviewToast(ui, tr("Invalid JSON"), bcIcon(8104, "WarningIcon"))); } catch (_) { void _; } }}, el(RN.Text, {style:s.val}, tr("Import JSON"))))),
+            Object.keys(savedMap).length && Row ? el(Group, {key:"vc-saved", title:tr("Saved Presets")}, Object.keys(savedMap).map(nm => {
+                const it = savedMap[nm] || {};
+                return el(Row, {key:"eqp-" + nm, label:nm, subLabel:tr("Pitch {x}x \u00b7 Bass {b}%", {x:((Number(it.pitch) || 100) / 100).toFixed(2), b:Number(it.bass) || 0}),
+                    icon:rowIcon(18032, "SparklesIcon"),
+                    trailing:el(Press, {style:s.btn, onPress:() => deletePreset(nm)}, el(RN.Text, {style:s.val}, "\u2715")),
+                    onPress:() => {
+                        const nb = String(it.bands || "0,0,0,0,0").split(",").map(v => parseInt(v, 10) || 0);
+                        setSetting("voiceChangerBands", nb.join(",")); setSetting("voiceChangerPitch", Number(it.pitch) || 100); setSetting("voiceChangerBass", Number(it.bass) || 0); setSetting("voiceChangerPreset", "custom");
+                        pushDsp("custom", Number(it.pitch) || 100, Number(it.bass) || 0, nb, false);
+                        reviewToast(ui, tr("Loaded {n}", {n:nm}), bcIcon(7636, "CheckmarkSmallIcon"));
+                    }});
+            })) : null,
+            footnote("vc-note", "Note: Android AudioEffect applies to supported audio sessions. Live WebRTC mic PCM pitch shifting requires a native libwebrtc hook.")].filter(Boolean));
     }
     function UndoSendSettings() {
         useSettings("undoSend"); useSettings("undoSendDelaySec"); useLanguage();
@@ -5176,7 +5933,7 @@
                         subLabel:urlStr,
                         onPress:() => { haptic("SELECTION"); try { if (RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(urlStr); } catch (_) { void _; } reviewToast(ui, tr("Copied URL"), bcIcon(5971, "CopyIcon")); },
                         trailing:el(RN.View, {style:{paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:mc + "24"}},
-                            el(RN.Text, {style:{color:mc, fontSize:11, fontWeight:"700"}}, String((e.status || 0) >= 400 ? "ERR" : (e.method || "OK")).toUpperCase()))}) : null;
+                            el(RN.Text, {style:{color:mc, fontSize:12, fontWeight:"700"}}, String((e.status || 0) >= 400 ? "ERR" : (e.method || "OK")).toUpperCase()))}) : null;
                 })) : null]);
     }
     function StorageManagerSettings() {
@@ -5554,18 +6311,18 @@
         const raw = String(settings.betterSessionsLabels || "").trim();
         const items = raw ? raw.split(",").map(s => s.trim()).filter(Boolean) : [];
         return settingsBody(ui, [
-            BettercordStatusCard({key:"bs-hero", title:tr("Local device labels"),
-                body:items.length ? tr("{n} saved label(s) stored only on this phone.", {n:items.length}) :
-                    tr("Add friendly names so you can tell your phone, PC, and tablet apart. Labels never leave this device."),
+            BettercordStatusCard({key:"bs-hero", title:tr("Local device notes"),
+                body:items.length ? tr("{n} saved note(s) stored only on this phone.", {n:items.length}) :
+                    tr("Saves local reminder notes for your phone/PC devices. Does not rename rows in Discord's Devices screen."),
                 IconComponent:bcIcon(17045, "LaptopPhoneIcon"), accent:!!settings.betterSessions}),
-            el(Group, {key:"bs-list", title:tr("Manage labels")},
-                Row ? el(Row, {key:"bs-add", label:tr("Add current phone label"), subLabel:tr("Saves \"Primary phone\" locally"),
+            el(Group, {key:"bs-list", title:tr("Manage local notes")},
+                Row ? el(Row, {key:"bs-add", label:tr("Add current phone note"), subLabel:tr("Saves \"Primary phone\" locally"),
                     icon:rowIcon(17045, "LaptopPhoneIcon"),
                     onPress:() => { haptic("SELECTION"); if (items.indexOf("Primary phone") >= 0) { reviewToast(ui, tr("Label already saved"), bcIcon(5975, "CircleInformationIcon")); return; } setSetting("betterSessionsLabels", items.concat(["Primary phone"]).join(", ")); reviewToast(ui, tr("Saved local label"), bcIcon(7683, "CircleCheckIcon")); }}) : null,
-                Row ? el(Row, {key:"bs-copy", label:tr("Copy saved labels"), subLabel:items.length ? items.join(", ") : tr("Nothing saved yet"),
+                Row ? el(Row, {key:"bs-copy", label:tr("Copy saved notes"), subLabel:items.length ? items.join(", ") : tr("Nothing saved yet"),
                     icon:rowIcon(5971, "CopyIcon"),
                     onPress:() => { haptic("SELECTION"); try { if (RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(items.join(", ")); } catch (_) { void _; } reviewToast(ui, tr("Copied labels"), bcIcon(5971, "CopyIcon")); }}) : null,
-                items.length && Row ? el(Row, {key:"bs-clr", label:tr("Clear all labels"), subLabel:tr("Removes all saved device names"),
+                items.length && Row ? el(Row, {key:"bs-clr", label:tr("Clear all notes"), subLabel:tr("Removes all saved device notes"),
                     icon:rowIcon(5978, "TrashIcon"),
                     onPress:() => { haptic("IMPACT_LIGHT"); setSetting("betterSessionsLabels", ""); reviewToast(ui, tr("Cleared device labels"), bcIcon(5978, "TrashIcon")); }}) : null)]);
     }
@@ -5640,7 +6397,7 @@
         const delay = Number(settings.autoRetryDelaySec || 5);
         return settingsBody(ui, [
             BettercordStatusCard({key:"ar2-hero", title:tr("Auto-retry policy"),
-                body:tr("Retries failed sends up to {n} times with a {d}s starting delay.", {n:maxR, d:delay}),
+                body:tr("Retries failed sends up to {n} times with a {d}s starting delay (exponential backoff, max 30s).", {n:maxR, d:delay}),
                 IconComponent:bcIcon(13157, "ArrowsUpDownIcon"), accent:!!settings.autoRetrySend}),
             el(RN.View, {key:"ar2-seg", style:{paddingHorizontal:16, paddingVertical:8, gap:8}},
                 el(BettercordSegmented, {segKey:"ar-max", value:maxR, items:[{value:1, label:tr("1 retry")}, {value:3, label:tr("3 retries")}, {value:5, label:tr("5 retries")}],
@@ -5651,7 +6408,7 @@
                 switchRow(Switch, "autoRetryNotify", "Notify on retry", "Shows a brief toast when a queued message retries.", rowIcon(5975, "CircleInformationIcon")))]);
     }
     function ExifStripSettings() {
-        useSettings("exifStrip"); useSettings("exifStripGps"); useSettings("exifStripCamera"); useSettings("exifStripMeta"); useSettings("exifStripToast"); useLanguage();
+        useSettings("exifStrip"); useSettings("exifStripGps"); useSettings("exifStripMeta"); useSettings("exifStripToast"); useLanguage();
         const ui = reviewUI(); if (!React || !RN) return null;
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
@@ -5659,10 +6416,115 @@
                 body:tr("Strips hidden metadata segments from JPEGs right on your phone before upload."),
                 IconComponent:bcIcon(10895, "ShieldIcon"), accent:!!settings.exifStrip}),
             el(Group, {key:"ex-opts", title:tr("Metadata to remove")},
-                switchRow(Switch, "exifStripGps", "GPS location", "Removes latitude, longitude, and altitude tags.", rowIcon(10895, "ShieldIcon")),
-                switchRow(Switch, "exifStripCamera", "Camera & device info", "Removes phone model, lens, and software tags.", rowIcon(10895, "ShieldIcon")),
-                switchRow(Switch, "exifStripMeta", "XMP / IPTC tags", "Removes editing history and embedded author tags.", rowIcon(10895, "ShieldIcon")),
+                switchRow(Switch, "exifStripGps", "EXIF tags (GPS, camera & lens)", "Removes the JPEG APP1 EXIF segment (location, phone model, lens & software).", rowIcon(10895, "ShieldIcon")),
+                switchRow(Switch, "exifStripMeta", "XMP / IPTC tags", "Removes editing history and embedded author tags (APP1 XMP & APP13 IPTC).", rowIcon(10895, "ShieldIcon")),
                 switchRow(Switch, "exifStripToast", "Show toast summary", "Reports how many bytes were stripped.", rowIcon(5975, "CircleInformationIcon")))]);
+    }
+    function bcPillPickerRow(key, label, items, activeVal, onPick, t) {
+        return el(RN.View, {key, style:{gap:4, paddingHorizontal:12, paddingVertical:6}},
+            el(RN.Text, {style:{color:t.textMuted, fontSize:12, fontWeight:"700"}}, tr(label)),
+            el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8}},
+                items.map(([v, lbl]) => el(RN.Pressable, {
+                    key:key + "-" + String(v), accessibilityRole:"button", accessibilityState:{selected:activeVal === v},
+                    onPress:() => { haptic("SELECTION"); onPick(v); },
+                    style:{paddingHorizontal:12, paddingVertical:8, minHeight:38, borderRadius:Math.min(16, t.radius), justifyContent:"center",
+                        backgroundColor:activeVal === v ? t.accent : t.subtleBg, borderWidth:1, borderColor:activeVal === v ? t.accent : t.cardBorder}
+                }, el(RN.Text, {style:{color:activeVal === v ? t.accentText : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(lbl))))));
+    }
+    function OwnMessageHighlightSettings() {
+        useSettings("ownMessageHighlight", "ownMsgColor", "ownMsgAlpha", "ownMsgBar"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("ownMessageHighlight"), Group = ui.TableRowGroup || RN.View, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(18032, "SparklesIcon"), "ownMessageHighlight"),
+            el(Group, {key:"opts", title:tr("Your Message Card Style")},
+                bcPillPickerRow("om-c", "Color", [["accent", "Accent"], ["blurple", "Blurple"], ["emerald", "Emerald"], ["amber", "Amber"], ["rose", "Rose"]], String(settings.ownMsgColor || "accent"), v => setSetting("ownMsgColor", v), t),
+                bcPillPickerRow("om-a", "Tint Strength", [[10, "10%"], [20, "20%"], [35, "35%"]], Number(settings.ownMsgAlpha) || 20, v => setSetting("ownMsgAlpha", v), t),
+                bcPillPickerRow("om-b", "Left Accent Bar", [["off", "Off"], ["thin", "Thin"], ["normal", "Normal"], ["thick", "Thick"]], String(settings.ownMsgBar || "normal"), v => setSetting("ownMsgBar", v), t)),
+            footnote("note", "Uses Discord's native Android RecyclerView highlight row. Never overrides deleted or @mention highlights.")
+        ].filter(Boolean));
+    }
+    function RoleColorGutterSettings() {
+        useSettings("roleColorGutter", "roleGutterStyle", "roleGutterWidth", "roleGutterSkipBots"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("roleColorGutter"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(17445, "PaintPaletteIcon"), "roleColorGutter"),
+            el(Group, {key:"opts", title:tr("Role Accent Bar Style")},
+                bcPillPickerRow("rg-s", "Style", [["bar", "Bar Only"], ["soft", "Soft Tint"], ["card", "Card Tint"]], String(settings.roleGutterStyle || "soft"), v => setSetting("roleGutterStyle", v), t),
+                bcPillPickerRow("rg-w", "Bar Width", [[1, "Thin"], [2, "Normal"], [3, "Thick"]], Number(settings.roleGutterWidth) || 2, v => setSetting("roleGutterWidth", v), t),
+                Switch ? el(Switch, {key:"rg-bot", label:tr("Skip bots & webhooks"), subLabel:tr("Keep role bars focused on human members"), value:settings.roleGutterSkipBots !== false, onValueChange:v => setSetting("roleGutterSkipBots", v)}) : null),
+            footnote("note", "Reads each author's real role color from Discord's message row payload live.")
+        ].filter(Boolean));
+    }
+    function ReplyContextHighlightSettings() {
+        useSettings("replyContextHighlight", "replyCtxColor", "replyCtxAlpha"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("replyContextHighlight"), Group = ui.TableRowGroup || RN.View, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(6796, "ChatIcon"), "replyContextHighlight"),
+            el(Group, {key:"opts", title:tr("Silent Reply Highlight")},
+                bcPillPickerRow("rc-c", "Color", [["cyan", "Cyan"], ["blurple", "Blurple"], ["emerald", "Emerald"], ["amber", "Amber"], ["rose", "Rose"]], String(settings.replyCtxColor || "cyan"), v => setSetting("replyCtxColor", v), t),
+                bcPillPickerRow("rc-a", "Tint Strength", [[12, "12%"], [18, "18%"], [28, "28%"]], Number(settings.replyCtxAlpha) || 18, v => setSetting("replyCtxAlpha", v), t)),
+            footnote("note", "Highlights messages replying directly to you even when the sender turned @ping off.")
+        ].filter(Boolean));
+    }
+    function ZebraChatRowsSettings() {
+        useSettings("zebraChatRows", "zebraShade"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("zebraChatRows"), Group = ui.TableRowGroup || RN.View, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(12323, "SpeedometerIcon"), "zebraChatRows"),
+            el(Group, {key:"opts", title:tr("Alternating Row Shade")},
+                bcPillPickerRow("zb-s", "Contrast", [["subtle", "Subtle"], ["medium", "Medium"]], String(settings.zebraShade || "subtle"), v => setSetting("zebraShade", v), t)),
+            footnote("note", "Alternates subtle shading on unhighlighted chat rows so long walls of text scan faster.")
+        ].filter(Boolean));
+    }
+    function BotMessageDimSettings() {
+        useSettings("botMessageDim", "botDimStyle"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("botMessageDim"), Group = ui.TableRowGroup || RN.View, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(10686, "UserCircleIcon"), "botMessageDim"),
+            el(Group, {key:"opts", title:tr("Bot & Webhook Tint")},
+                bcPillPickerRow("bd-s", "Dim Strength", [["soft", "Soft"], ["strong", "Strong"]], String(settings.botDimStyle || "soft"), v => setSetting("botDimStyle", v), t)),
+            footnote("note", "Adds a subtle neutral card tint behind bot and webhook messages so human replies stand out.")
+        ].filter(Boolean));
+    }
+    function CleanEmbedsSettings() {
+        useSettings("cleanEmbeds", "cleanEmbedsMode", "cleanEmbedsKeepMedia"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("cleanEmbeds"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(6984, "EyeSlashIcon"), "cleanEmbeds"),
+            el(Group, {key:"opts", title:tr("Embed Filter Mode")},
+                bcPillPickerRow("ce-m", "Hide", [["links", "Link Previews"], ["bots", "Bot Embeds"], ["all", "All Embeds"]], String(settings.cleanEmbedsMode || "links"), v => setSetting("cleanEmbedsMode", v), t),
+                Switch ? el(Switch, {key:"ce-med", label:tr("Keep images, videos & GIFs"), subLabel:tr("Still displays image/video/gifv embeds when hiding links or bots"), value:settings.cleanEmbedsKeepMedia !== false, onValueChange:v => setSetting("cleanEmbedsKeepMedia", v)}) : null),
+            footnote("note", "Updates open chats live; turn off to restore all embeds instantly.")
+        ].filter(Boolean));
+    }
+    function HideChatReactionsSettings() {
+        useSettings("hideChatReactions", "hideReactionsMode"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("hideChatReactions"), Group = ui.TableRowGroup || RN.View, t = bcUiTokens(ui.colors);
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(15177, "ChatSmileIcon"), "hideChatReactions"),
+            el(Group, {key:"opts", title:tr("Reaction Bar Limit")},
+                bcPillPickerRow("hr-m", "Show", [["cap5", "Max 5"], ["cap3", "Max 3"], ["hide", "Hide All"]], String(settings.hideReactionsMode || "cap5"), v => setSetting("hideReactionsMode", v), t)),
+            footnote("note", "Reduces visual clutter and speeds up scrolling on high-activity servers.")
+        ].filter(Boolean));
+    }
+    function AttachmentInfoSettings() {
+        useSettings("attachmentInfo", "attachInfoSize", "attachInfoDims"); useLanguage();
+        const ui = reviewUI(); if (!React || !RN) return null;
+        const on = enabled("attachmentInfo"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(10984, "FileIcon"), "attachmentInfo"),
+            el(Group, {key:"opts", title:tr("Inline Metadata")},
+                Switch ? el(Switch, {key:"ai-sz", label:tr("Show file size"), subLabel:tr("Displays compact KB/MB size next to the message timestamp"), value:settings.attachInfoSize !== false, onValueChange:v => setSetting("attachInfoSize", v)}) : null,
+                Switch ? el(Switch, {key:"ai-dm", label:tr("Show resolution (W\u00d7H)"), subLabel:tr("Displays image and video pixel dimensions when available"), value:settings.attachInfoDims !== false, onValueChange:v => setSetting("attachInfoDims", v)}) : null),
+            footnote("note", "Computed offline from Discord's message payload with zero network requests.")
+        ].filter(Boolean));
     }
     function AlwaysOnlineSettings() {
         useSettings("alwaysOnline"); useSettings("customIdle"); useLanguage();
@@ -5722,10 +6584,10 @@
                     icon:rowIcon(5978, "TrashIcon"),
                     onPress:() => { haptic("IMPACT_LIGHT"); setSetting("autoReactChannels", ""); reviewToast(ui, tr("Cleared allowlist"), bcIcon(5978, "TrashIcon")); }}) : null)]);
     }
-    const ABOUT_DARK = {hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:20, alignItems:"center", gap:6},
+    const ABOUT_DARK = {hero:{backgroundColor:"#232428", borderRadius:16, padding:20, alignItems:"center", gap:6},
         logo:{width:64, height:64, borderRadius:32, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2", marginBottom:6},
         chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:6, borderRadius:14, backgroundColor:"#4e50584d"},
-        card:{backgroundColor:"#2b2d31", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:10}};
+        card:{backgroundColor:"#232428", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:10}};
     // About: who you're running, how much of it is on, whether it's healthy, and where to go next.
     function AboutSettings() {
         useSettings();
@@ -6053,10 +6915,46 @@
             what.language ? chip("language", 9628, "LanguageIcon", languageLabel(settings.language)) : null];
         const backupRow = (key, label, sub, id, name, onPress, disabled) => Row ? el(Row, {key, label:tr(label), subLabel:tr(sub), icon:rowIcon(id, name), arrow:true,
             onPress, disabled:!!busy || !!disabled}) : null;
+        const copySetupCode = () => {
+            try {
+                const payload = cloneRecord(settings, {aiReplyApiKey:"", aiReplyApiKeyMap:"", bettercordLockPin:""});
+                const json = JSON.stringify({v:1, hub:1, settings:payload});
+                const enc = bcUtf8ToB64(json);
+                const code = "BC1:" + enc;
+                if (RN && RN.Clipboard && typeof RN.Clipboard.setString === "function") RN.Clipboard.setString(code);
+                haptic("IMPACT_LIGHT");
+                reviewToast(ui, tr("Setup code copied (keys stripped)"), bcIcon(5971, "CopyIcon"));
+            } catch (e) { reviewToast(ui, tr("Could not build setup code"), bcIcon(8104, "WarningIcon")); }
+        };
+        const restoreSetupCode = () => {
+            try {
+                if (!RN || !RN.Clipboard || typeof RN.Clipboard.getString !== "function") return;
+                Promise.resolve(RN.Clipboard.getString()).then(raw => {
+                    const txt = String(raw || "").trim();
+                    if (txt.indexOf("BC1:") !== 0) { reviewToast(ui, tr("Clipboard does not contain a BC1: setup code"), bcIcon(8104, "WarningIcon")); return; }
+                    const json = bcB64ToUtf8(txt.slice(4));
+                    const data = safeJsonParse(json, null);
+                    if (!data || typeof data.settings !== "object" || !data.settings || Array.isArray(data.settings)) { reviewToast(ui, tr("Invalid setup code"), bcIcon(8104, "WarningIcon")); return; }
+                    const allowed = _bcDefSettingsCache || (_bcDefSettingsCache = defaultSettings());
+                    let applied = 0;
+                    Object.keys(data.settings).forEach(k => {
+                        if (k === "aiReplyApiKey" || k === "aiReplyApiKeyMap" || k === "bettercordLockPin") return;
+                        if (!Object.prototype.hasOwnProperty.call(allowed, k)) return;
+                        setSetting(k, data.settings[k]);
+                        applied++;
+                    });
+                    haptic("IMPACT_LIGHT");
+                    reviewToast(ui, tr("Applied setup code ({n} settings)", {n:applied}), bcIcon(7636, "CheckmarkSmallIcon"));
+                }).catch(() => reviewToast(ui, tr("Could not read setup code"), bcIcon(8104, "WarningIcon")));
+            } catch (_) { void _; }
+        };
         const groups = [
             statusCard("status", backup.last ? "Everything below goes into a backup." : "Save one now, so patching again or a new phone takes one tap to set up.",
                 {title:backup.last ? backupAgo() : tr("No backup yet"), IconComponent:bcIcon(13157, "ArrowsUpDownIcon"),
                  footer:el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, marginTop:10}}, chips)}),
+            el(Group, {key:"setup-code", title:tr("Shareable Setup Code (BC1)")},
+                backupRow("sc-copy", "Copy BC1: Setup Code", "Includes settings, Hub layout, themes & EQ (strips API keys).", 5971, "CopyIcon", copySetupCode),
+                backupRow("sc-paste", "Import BC1: Setup Code", "Restore a compact setup code from your clipboard.", 6652, "ClipboardListIcon", restoreSetupCode)),
             el(Group, {key:"save", title:tr("Back up")},
                 canFile ? backupRow("file", busy === "save" ? "Saving…" : "Save to a file", "Choose where to keep it, like Downloads or Drive.", 5973, "DownloadIcon", backupToFile) : null,
                 backupRow("copy", "Copy to clipboard", "Paste it into a note or a message to yourself.", 5971, "CopyIcon", backupToClipboard)),

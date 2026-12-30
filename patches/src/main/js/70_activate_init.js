@@ -134,7 +134,7 @@
             case 1253: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.default; return exports;
             case 5156: if (features.pastelize || features.roleMembers) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
             case 8416:
-                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators || features.readMoreCollapse || features.betterPolls || features.quickEditLast) && exports.default && exports.default.prototype)
+                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators || features.readMoreCollapse || features.betterPolls || features.quickEditLast || features.ownMessageHighlight || features.roleColorGutter || features.replyContextHighlight || features.zebraChatRows || features.botMessageDim || features.cleanEmbeds || features.hideChatReactions || features.attachmentInfo) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
             case 5623: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
@@ -259,14 +259,14 @@
                 const hideStyle = (orig, self, args) => {
                     const res = orig.apply(self, args);
                     if (hideFlairStripEnabled(false)) {
-                        patchHit(enabled("cleanUsernames") && settings.cleanUsernamesFlair ? "cleanUsernames" : "hideCosmetics");
+                        patchHit("hideCosmetics");
                         return undefined;
                     }
                     return res;
                 };
                 const hideFont = (orig, self, args) => {
                     const res = orig.apply(self, args);
-                    if (enabled("hideCosmetics") && settings.hideCosmeticsDisplayNameFonts) {
+                    if (enabled("hideCosmetics") && settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles) {
                         patchHit("hideCosmetics");
                         return undefined;
                     }
@@ -295,6 +295,7 @@
                 exports = hookExport(exports, "useMaxQuality", unlockStreamMaxQuality);
                 return hookExport(exports, "getPremiumRequirement", unlockStreamNull);
             case 12316:
+                if (!features.unlockStreamQuality) return exports;
                 exports = hookExport(exports, "startStream", screenshareStartStreamHook);
                 return hookExport(exports, "tryStartScreenShare", screenshareTryStartHook);
             case 14739:
@@ -483,10 +484,11 @@
             case 18096: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmarkAnchor) : exports;
             case 18097: return features.hideUpsells ? hookComponent(exports, hideUpsellsCoachmark) : exports;
             case 18749: case 18750: return features.hideUpsells ? hookExport(exports, "useIsCheckpointRelaunchCoachmarkEligible", hideUpsellsCoachmarkFalse) : exports;
-            case 8394: if (exports && exports.default) shopState.homeStore = exports.default; return exports;
-            case 8351: shopState.actions = exports; return exports;
-            case 10254: return hookComponent(exports, nitroScreenFallbackHook);
+            case 8394: if ((features.freeNitro || features.nitroThemes || features.hideUpsells) && exports && exports.default) shopState.homeStore = exports.default; return exports;
+            case 8351: if (features.freeNitro || features.nitroThemes || features.hideUpsells) shopState.actions = exports; return exports;
+            case 10254: return (features.freeNitro || features.nitroThemes || features.hideUpsells) ? hookComponent(exports, nitroScreenFallbackHook) : exports;
             case 6040:
+                if (!(features.freeNitro || features.nitroThemes || features.hideUpsells)) return exports;
                 if (exports && exports.default) {
                     shopState.iapStore = exports.default;
                     const patchedIap = hookExport(hookExport(exports.default, "isFetchingGoogleSkus", shopIapFetchingFix), "isFetchingProducts", shopIapFetchingFix);
@@ -494,13 +496,15 @@
                 }
                 return exports;
             case 9552:
+                if (!(features.freeNitro || features.nitroThemes || features.hideUpsells)) return exports;
                 exports = hookExport(exports, "getFormattedPriceForCollectiblesProduct", shopPriceFallbackHook);
                 exports = hookExport(exports, "extractPriceByPurchaseTypes", shopExtractPriceFallbackHook);
                 exports = hookExport(exports, "isGPlaySynced", shopGPlaySyncedHook);
                 return hookExport(exports, "filterGPlaySyncedCategories", shopFilterCategoriesHook);
-            case 17181: return hookExport(exports, "useAndroidUnsyncedFilter", shopUnsyncedFilterHook);
-            case 18084: case 18115: return hookComponent(exports, shopPageResilienceHook);
+            case 17181: return (features.freeNitro || features.nitroThemes || features.hideUpsells) ? hookExport(exports, "useAndroidUnsyncedFilter", shopUnsyncedFilterHook) : exports;
+            case 18084: case 18115: return (features.freeNitro || features.nitroThemes || features.hideUpsells) ? hookComponent(exports, shopPageResilienceHook) : exports;
             case 10132:
+                if (!(features.freeNitro || features.nitroThemes || features.hideUpsells)) return exports;
                 exports = hookExport(exports, "useGoogleSkuIds", shopBillingSafeObj);
                 exports = hookExport(exports, "useLoadedGoogleSkuIds", shopBillingSafeSet);
                 exports = hookExport(exports, "useMobileStoreFront", shopBillingSafeStoreFront);

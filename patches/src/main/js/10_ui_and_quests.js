@@ -423,7 +423,7 @@
         const combined = (content ? content + "\n" : "") + links.join("\n");
         if (combined.length > (user.premiumType === 2 ? 4000 : 2000)) return orig.apply(self, args);
         const next = Array.from(args); next[1] = keep;
-        next[2] = emojiMessage(Object.assign({}, typeof message === "object" ? message : null, { content: combined }), args[0]);
+        next[2] = emojiMessage(cloneRecord(typeof message === "object" && message ? message : {}, { content: combined }), args[0]);
         // Original sendStickers preserves replies, TTS, nonce, permissions and native stickers in one message.
         return orig.apply(self, next);
     }
@@ -849,14 +849,15 @@
             let restored = 0, changed = deleted.size > 0 || edits.size > 0 || !text, saved = null;
             if (text) {
                 if (text.length > ARCHIVE_BYTES) throw new Error("Archive too large");
-                try { saved = JSON.parse(text); } catch (_) { saved = null; changed = true; }
-                if (saved.version !== 1 || !Array.isArray(saved.messages) || saved.messages.length > MAX_DELETED) throw new Error("Invalid archive");
+                saved = safeJsonParse(text, null);
+                if (!saved) changed = true;
+                if (!saved || saved.version !== 1 || !Array.isArray(saved.messages) || saved.messages.length > MAX_DELETED) throw new Error("Invalid archive");
                 if (saved.accountId !== accountId) changed = true;
                 else saved.messages.forEach(entry => {
                     if (!entry || typeof entry.id !== "string" || typeof entry.channelId !== "string" || !entry.message || entry.message.id !== entry.id || entry.message.channel_id !== entry.channelId || !entry.message.author) { changed = true; return; }
                     const key = deletedKey(entry.channelId,entry.id);
                     if (deleted.size < keepCap() && !deleted.has(key)) {
-                        try { entry.message = Object.assign({},entry.message); keepDeleted(key,{type:"MESSAGE_DELETE",channelId:entry.channelId,id:entry.id,raw:entry.message,message:markDeleted(messageRecords.createMessageRecord(entry.message))}); restored++; }
+                        try { entry.message = cloneRecord(entry.message); keepDeleted(key,{type:"MESSAGE_DELETE",channelId:entry.channelId,id:entry.id,raw:entry.message,message:markDeleted(messageRecords.createMessageRecord(entry.message))}); restored++; }
                         catch (_) { changed = true; /* Invalid individual records do not poison the archive. */ }
                     } else changed = true;
                 });
@@ -1528,7 +1529,7 @@
     function realCan(bit, channel) {
         // Real permission result, bypassing our own global facade.
         // Honours the realCheck escape hatch.
-        if (channel && channel.realCheck) { channel = Object.assign({}, channel); delete channel.realCheck; }
+        if (channel && channel.realCheck) { channel = cloneRecord(channel); delete channel.realCheck; }
         // permissionsCanOrig is always set before permissions, so no second path is needed.
         try { return !!permissionsCanOrig && permissionsCanOrig(bit, channel); } catch (_) { return false; }
     }
@@ -2136,7 +2137,7 @@
     // The server bar is 72 dp wide (GUILD_LIST_WIDTH, 17429). One line and no width limit cut long labels off or ran
     // them past the bar's edges in Polish, Swedish, Italian, Bulgarian, Russian, Ukrainian, Lithuanian and Greek: the
     // pill now stays inside the bar, wraps to two lines and only then shrinks the text.
-    const READ_ALL_PILL_BASE = {minHeight:26,minWidth:48,maxWidth:68,paddingHorizontal:5,paddingVertical:3,borderRadius:13,alignItems:"center",justifyContent:"center"};
+    const READ_ALL_PILL_BASE = {minHeight:32,minWidth:48,maxWidth:68,paddingHorizontal:6,paddingVertical:4,borderRadius:16,alignItems:"center",justifyContent:"center"};
     const READ_ALL_PRESSED_SCALE = {transform:[{scale:0.96}]};
     // Discord's own bold face (Constants 1098), as its Text draws it: a plain RN.Text fell back to Roboto, and to
     // Arial in the UI preview, so the label measured and looked unlike everything around it.
@@ -2220,7 +2221,10 @@
                     return el(RN.View,{key:"bettercord-read-all",style:READ_ALL_WRAP_STYLE,collapsable:false},el(ReadAllButton,null),node);
                 }});
             readAllData.set(data, listDataProps);
-            if (settings.debugLog) dlog("I", "readAll", "added to the server bar's separator row (section " + separator + ", " + (enums ? "Discord's" : "fallback") + " section enum)");
+            if (settings.debugLog && !readAllTrace.attached) {
+                readAllTrace.attached = true;
+                dlog("I", "readAll", "added to the server bar's separator row (section " + separator + ", " + (enums ? "Discord's" : "fallback") + " section enum)");
+            }
         }
         const view=cloneRecord(result, {listDataProps});
         readAllViews.set(result, view);
@@ -2259,12 +2263,24 @@
     const haptics = {trigger:null, types:null};
     function haptic(kind) {
         try {
+            const pat = settings.notifHapticPattern || "default";
+            if (pat === "silent") return;
+            if (pat === "silent_call") {
+                try {
+                    const chStore = inspectedExport(4906, "default");
+                    if (chStore && typeof chStore.getVoiceChannelId === "function" && chStore.getVoiceChannelId()) return;
+                } catch (_) { void _; }
+            }
             const trigger = haptics.trigger || (haptics.trigger = inspectedExport(5673, "triggerHapticFeedback"));
             if (typeof trigger !== "function") return;
             const types = haptics.types || (haptics.types = inspectedExport(5674, "default") || inspectedExport(5673, "HapticFeedbackTypes"));
-            const type = types && types[kind || "IMPACT_LIGHT"];
-            if (type !== undefined) trigger(type);
-            else if (!kind || kind === "IMPACT_LIGHT") trigger(0);
+            const effective = pat === "gentle" ? "SELECTION" : pat === "crisp" ? "IMPACT_MEDIUM" : (kind || "IMPACT_LIGHT");
+            const type = types && types[effective];
+            const val = type !== undefined ? type : 0;
+            trigger(val);
+            if (pat === "double" && typeof global.setTimeout === "function") {
+                later(() => { try { trigger(val); } catch (_) { void _; } }, 65, false);
+            }
         } catch (_) { void _; }
     }
     function gestureHaptic() { haptic("IMPACT_LIGHT"); }
@@ -2373,8 +2389,32 @@
     // Where you can neither reply nor edit (an announcement channel you can't post in, a locked thread, a timeout), the
     // double-tap used to do nothing at all: it now does what Discord's own does there, add your double-tap reaction.
     function gestureOtherAct(message, channel, chatInputRef, fallback) {
-        const mode = settings.gestureOther || "reply";
+        const swipeOverride = (settings.swipeRightAction && settings.swipeRightAction !== "none" && settings.swipeRightAction !== "reply") ? settings.swipeRightAction : ((settings.swipeLeftAction && settings.swipeLeftAction !== "reply") ? settings.swipeLeftAction : "");
+        const mode = swipeOverride || settings.gestureOther || "reply";
         const ui = reviewUI();
+        if (mode === "none") {
+            if (fallback) try { fallback(); } catch (_) { void _; }
+            return;
+        }
+        if (mode === "edit") {
+            if (gestureEdit(message, channel, chatInputRef)) return;
+            reviewToast(ui, "You can only edit your own messages", bcIcon(8104, "WarningIcon"));
+            return;
+        }
+        if (mode === "read") {
+            try {
+                const ackMod = inspectedExport(6170, "ack") ? inspectedExport(6170) : inspectedExport(5093);
+                const chId = channel && channel.id || message.channel_id;
+                if (ackMod && typeof ackMod.ack === "function" && chId && message.id) {
+                    ackMod.ack(String(chId), true, true, String(message.id));
+                    if (settings.gestureHaptic) haptic("IMPACT_LIGHT");
+                    reviewToast(ui, "Marked channel read", bcIcon(7636, "CheckmarkSmallIcon"));
+                    return;
+                }
+            } catch (_) { void _; }
+            reviewToast(ui, "Couldn't mark channel read", bcIcon(8104, "WarningIcon"));
+            return;
+        }
         if (mode === "copy") {
             const txt = typeof message.content === "string" ? message.content : "";
             if (txt) {
@@ -2704,21 +2744,18 @@
         return questUuidText(digits.map(d => d.toString(16)).join(""));
     }
     function questBase64(text) {
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", bytes = [];
-        for (const c of unescape(encodeURIComponent(text))) bytes.push(c.charCodeAt(0));
-        let out = "";
-        for (let i = 0; i < bytes.length; i += 3) {
-            const n = bytes[i] << 16 | (bytes[i + 1] || 0) << 8 | (bytes[i + 2] || 0);
-            out += chars[n >> 18 & 63] + chars[n >> 12 & 63] + (i + 1 < bytes.length ? chars[n >> 6 & 63] : "=") + (i + 2 < bytes.length ? chars[n & 63] : "=");
-        }
-        return out;
+        return bcUtf8ToB64(text);
     }
+    let _questLocaleBusy = false;
     function questLocale() {
+        if (_questLocaleBusy) return "en-US";
+        _questLocaleBusy = true;
         try {
             const read = inspectedExport(1351, "getSuperProperties"), own = typeof read === "function" ? read() : null;
             const locale = own && own.system_locale;
             if (typeof locale === "string" && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale)) return locale;
         } catch (_) { void _; }
+        finally { _questLocaleBusy = false; }
         return "en-US";
     }
     // One desktop launch per Discord launch: its launch id and signature stay the same, and the analytics
@@ -3086,6 +3123,7 @@
             : pacing === "brisk" ? questHumanMs(4500, 7500)
             : questHumanMs(7000, 12000);
         let next = Math.min(target, done + nextPollMs() / 1000);
+        let lastEmittedProgress = done, stalledTicks = 0, reqFails = 0;
         while (questActive(entry) && done < target) {
             const now = Date.now();
             if (!isAppActive()) { entry.paused = true; return false; }
@@ -3103,11 +3141,43 @@
             }
             // Never report ahead of real elapsed time since enrollment (#45): keep leeway = 0 regardless of Human Mode.
             const playing = Math.min((now - safeEnrolled) / 1000, from + played / 1000);
-            questProgressed(entry, Math.min(target, playing));
-            if (playing < next) { await questSleep(Math.min(QUEST_VIDEO_POLL_MS, Math.max(250, Math.ceil((next - playing) * 1000)))); continue; }
+            const clamped = Math.min(target, Math.max(0, playing));
+            if (clamped - lastEmittedProgress >= 0.25) {
+                lastEmittedProgress = clamped;
+                stalledTicks = 0;
+                questProgressed(entry, clamped);
+            } else {
+                stalledTicks++;
+                if (stalledTicks >= 12) {
+                    entry.paused = true;
+                    dlog("W", "quests", "video loop paused after 12 stalled ticks on " + entry.name);
+                    return false;
+                }
+            }
+            if (playing < next) { await questSleep(Math.min(QUEST_VIDEO_POLL_MS, Math.max(1000, Math.ceil((next - playing) * 1000)))); continue; }
             const timestamp = Math.min(target, Math.floor(playing * 10) / 10);
             questOptimisticProgress(entry.id, entry.task.type, timestamp);
-            const response = await questRequest("/quests/" + entry.id + "/video-progress", {timestamp}, false);
+            let response;
+            try {
+                response = await questRequest("/quests/" + entry.id + "/video-progress", {timestamp}, false);
+                reqFails = 0;
+            } catch (err) {
+                reqFails++;
+                const retryMs = questRetryAfter(err);
+                if (retryMs > 0 && retryMs <= 120000 && reqFails <= 3 && questActive(entry)) {
+                    await questSleep(retryMs + questHumanMs(1000, 3500));
+                    tick = Date.now();
+                    continue;
+                }
+                if (reqFails >= 3) {
+                    entry.paused = true;
+                    dlog("W", "quests", "video loop paused after 3 request errors on " + entry.name + ": " + dlogText(err));
+                    return false;
+                }
+                await questSleep(3000);
+                tick = Date.now();
+                continue;
+            }
             if (!questActive(entry)) return false;
             completed = questVideoStatus(response);
             done = timestamp;
@@ -3115,13 +3185,18 @@
             if (quest.videoAt.size >= 64) quest.videoAt.delete(quest.videoAt.keys().next().value);
             quest.videoAt.set(entry.id, done);
             questProgressed(entry, done);
-            if (completed) break;
+            if (completed || done >= target) break;
         }
         if (!questActive(entry)) return false;
         if (!completed) {
             if (!isAppActive()) { entry.paused = true; return false; }
             questOptimisticProgress(entry.id, entry.task.type, target);
-            completed = questVideoStatus(await questRequest("/quests/" + entry.id + "/video-progress", {timestamp:target}, false));
+            try {
+                completed = questVideoStatus(await questRequest("/quests/" + entry.id + "/video-progress", {timestamp:target}, false));
+            } catch (err) {
+                dlog("W", "quests", "final video-progress failed on " + entry.name + ": " + dlogText(err));
+                return false;
+            }
         }
         return completed;
     }
@@ -3224,7 +3299,7 @@
             // A Quest Discord stops counting used to get a heartbeat every minute for as long as Discord stayed open.
             if (beat.value > best) { best = beat.value; stalled = 0; }
             else if (++stalled >= QUEST_STALLED_BEATS) throw new Error("Discord stopped counting time");
-            await questSleep(Math.max(0, wait - (Date.now() - sentAt)));
+            await questSleep(Math.max(3000, wait - (Date.now() - sentAt)));
         }
         return false;
     }
@@ -3501,7 +3576,7 @@
         "function isStrongRest(m){return isRest(m)&&typeof m.get==='function'&&typeof m.post==='function'&&typeof m.put==='function'&&typeof m.patch==='function'&&typeof m.del==='function';}" +
         "function isGoodToken(t){if(typeof t!=='string')return false;var s=t.replace(/^\"|\"$/g,'').trim();if(!s||s==='null'||s==='undefined'||/\\s/.test(s))return false;return (s.split('.').length===3&&s.length>=40)||s.length>=50;}" +
         "function readToken(req){try{var auth=findAny(req,function(m){return typeof m.getToken==='function'&&(typeof m.setToken==='function'||typeof m.removeToken==='function'||typeof m.getTokenForAnalytics==='function'||typeof m.getId==='function');});if(auth){var t=auth.getToken();if(isGoodToken(t))return String(t).replace(/^\"|\"$/g,'').trim();}}catch(_){void _;}try{var raw=window.localStorage&&window.localStorage.getItem('token');if(isGoodToken(raw))return String(raw).replace(/^\"|\"$/g,'').trim();}catch(_){void _;}return '';}" +
-        "function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=btoa(unescape(encodeURIComponent(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'" + QUEST_DESKTOP.version + "',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}))));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
+        "function utf8B64(s){var out='';var b=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<128)b.push(c);else if(c<2048)b.push(192|(c>>6),128|(c&63));else if(c>=55296&&c<=56319&&i+1<s.length){var c2=s.charCodeAt(++i);var cp=65536+(((c&1023)<<10)|(c2&1023));b.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63));}else b.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}for(var j=0;j<b.length;j++)out+=String.fromCharCode(b[j]);return btoa(out);}function makeFetchApi(req){var tok=readToken(req);if(!tok||typeof window.fetch!=='function')return null;function call(method,opts){var u=opts&&opts.url||'';var full=u.indexOf('http')===0?u:('/api/v9'+u);var sp='';try{sp=utf8B64(JSON.stringify({os:'Windows',browser:'Chrome',release_channel:'stable',client_version:'" + QUEST_DESKTOP.version + "',os_version:'10.0.22631',browser_user_agent:(typeof navigator!=='undefined'&&navigator.userAgent)||'',system_locale:(typeof navigator!=='undefined'&&navigator.language)||'en-US',has_client_mods:false}));}catch(_){void _;}var hdrs={'Authorization':tok,'Content-Type':'application/json','X-Discord-Locale':(typeof navigator!=='undefined'&&navigator.language)||'en-US'};if(sp)hdrs['X-Super-Properties']=sp;var init={method:method,credentials:'include',headers:hdrs};if(method!=='GET'&&opts&&opts.body!==undefined)init.body=JSON.stringify(opts.body);return window.fetch(full,init).then(function(r){return r.text().then(function(txt){var b=null;try{b=txt?JSON.parse(txt):null;}catch(_){b={message:txt};}if(!r.ok){var err=new Error('HTTP '+r.status);err.status=r.status;err.body=b;throw err;}return {status:r.status,body:b};});});}return {get:function(o){return call('GET',o);},post:function(o){return call('POST',o);},patch:function(o){return call('PATCH',o);},del:function(o){return call('DELETE',o);}};}" +
         "function findAll(req,fn){var out=[],seen=[];var mods=req&&req.c?Object.values(req.c):[];for(var i=0;i<mods.length;i++){var ex=mods[i]&&mods[i].exports;if(!ex)continue;try{if(fn(ex)&&seen.indexOf(ex)<0){seen.push(ex);out.push(ex);}}catch(_){void _;}var keys=[];try{keys=Object.keys(ex);}catch(_){keys=[];}for(var k=0;k<keys.length;k++){try{var v=ex[keys[k]];if(v&&(typeof v==='object'||typeof v==='function')&&fn(v)&&seen.indexOf(v)<0){seen.push(v);out.push(v);}}catch(_){void _;}}}return out;}" +
         "function findApi(req){var exact=findAny(req,function(m){return isRest(m)&&(typeof m.getAPIBaseURL==='function'||typeof m.setToken==='function');});if(exact)return exact;var httpWrap=findAny(req,function(m){return m&&m.HTTP&&isRest(m.HTTP);});if(httpWrap)return httpWrap.HTTP;var strong=findAny(req,isStrongRest);if(strong)return strong;var any=findAny(req,isRest);return any||makeFetchApi(req);}" +
         "async function postQuestApi(st,payload){if(st&&st.preferFetch&&st.fetchApi){var fr0=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);return {res:fr0,via:'fetch'};}var gBad=window.__bcQuestBadApi||(window.__bcQuestBadApi=[]);var bad=st?(st.badApi||(st.badApi=gBad)):gBad;var cands=[];if(st&&st.api&&typeof st.api.post==='function'&&bad.indexOf(st.api)<0)cands.push(st.api);if(st&&st.req){var all=findAll(st.req,function(m){return isStrongRest(m)||isRest(m);});for(var i=0;i<all.length;i++){if(cands.indexOf(all[i])<0&&bad.indexOf(all[i])<0)cands.push(all[i]);}}var lastRes=null,lastErr=null,skippedBad=0;for(var c=0;c<cands.length;c++){var cand=cands[c];var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;try{var r=await withTimeout(cand.post(payload),pMs,'api#'+c+' '+payload.url);if(isBadRestResult(r)){lastRes=r;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);skippedBad++;continue;}if(st){st.api=cand;st.apiVerified=true;}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);return {res:r,via:'api'};}catch(err){lastErr=err;var es=err&&(err.status!=null?err.status:err.statusCode);if(es===401||es===403)throw err;if(bad.indexOf(cand)<0&&bad.length<128)bad.push(cand);post('checkpoint','api#'+c+' failed ('+describe(err)+') for '+payload.url);}}if(skippedBad)post('checkpoint','skipped '+skippedBad+' non-REST candidates for '+payload.url);if(st&&st.fetchApi){var fr=await withTimeout(st.fetchApi.post(payload),12000,'fetch '+payload.url);st.preferFetch=true;st.api=st.fetchApi;st.apiVerified=true;post('checkpoint','switched to fetchApi for '+payload.url);return {res:fr,via:'fetch'};}if(lastErr)throw lastErr;return {res:lastRes,via:'api'};}" +
@@ -3569,7 +3644,7 @@
         btnDanger:{minHeight:40, justifyContent:"center", paddingHorizontal:14, paddingVertical:8, borderRadius:18, backgroundColor:"#da373c"},
         btnSecondaryText:{color:"#ffffff", fontWeight:"600", fontSize:13},
         statusText:{color:"#b5bac1", fontSize:12, lineHeight:17},
-        taskCard:{backgroundColor:"#2b2d31", borderRadius:12, paddingHorizontal:12, paddingVertical:10, gap:4, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
+        taskCard:{backgroundColor:"#232428", borderRadius:12, paddingHorizontal:12, paddingVertical:10, gap:4, borderWidth:1, borderColor:"rgba(255,255,255,0.06)"},
         taskTitle:{flex:1, color:"#f2f3f5", fontSize:12, fontWeight:"600"},
         taskNote:{color:"#f23f43", fontSize:12},
         badgeText:{color:"#ffffff", fontSize:12, fontWeight:"700"},
@@ -3588,7 +3663,7 @@
             btnDanger:cloneRecord(QUEST_WEB_DARK.btnDanger, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#da373c"}),
             btnSecondaryText:{color:c.TEXT_STRONG || "#f2f3f5", fontWeight:"600", fontSize:13},
             statusText:cloneRecord(QUEST_WEB_DARK.statusText, {color:c.TEXT_MUTED || "#b5bac1"}),
-            taskCard:cloneRecord(QUEST_WEB_DARK.taskCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
+            taskCard:cloneRecord(QUEST_WEB_DARK.taskCard, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#232428", borderColor:c.BORDER_SUBTLE || c.BACKGROUND_MOD_SUBTLE || "rgba(255,255,255,0.06)"}),
             taskTitle:cloneRecord(QUEST_WEB_DARK.taskTitle, {color:c.TEXT_STRONG || "#f2f3f5"}),
             taskNote:cloneRecord(QUEST_WEB_DARK.taskNote, {color:c.TEXT_DANGER || "#f23f43"}),
             badgeText:QUEST_WEB_DARK.badgeText,
@@ -3913,9 +3988,9 @@
                         items:[["short", tr("15\u201345s")], ["medium", tr("1\u20133m")], ["long", tr("3\u20138m")], ["custom", tr("Custom")]].map(([v, lbl]) => ({value:v, label:lbl}))})),
                 (settings.questsHumanMode && settings.questsHumanBreakPreset === "custom") ? el(RN.View, {key:"hcustom", style:{paddingHorizontal:12, paddingBottom:10, gap:8}},
                     ui.TextInput ? el(ui.TextInput, {key:"hmin", value:minDraft, onChange:t => setMinDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Min seconds (e.g. 20)"), maxLength:4}) :
-                        el(RN.TextInput, {key:"hmin", value:minDraft, onChangeText:t => setMinDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Min seconds (e.g. 20)"), maxLength:4, style:{fontSize:16, padding:10, color:"#f2f3f5"}}),
+                        el(RN.TextInput, {key:"hmin", value:minDraft, onChangeText:t => setMinDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Min seconds (e.g. 20)"), maxLength:4, placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{fontSize:16, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}}),
                     ui.TextInput ? el(ui.TextInput, {key:"hmax", value:maxDraft, onChange:t => setMaxDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Max seconds (e.g. 60)"), maxLength:4}) :
-                        el(RN.TextInput, {key:"hmax", value:maxDraft, onChangeText:t => setMaxDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Max seconds (e.g. 60)"), maxLength:4, style:{fontSize:16, padding:10, color:"#f2f3f5"}}),
+                        el(RN.TextInput, {key:"hmax", value:maxDraft, onChangeText:t => setMaxDraft(String(t || "").replace(/[^\d]/g, "")), keyboardType:"numeric", placeholder:tr("Max seconds (e.g. 60)"), maxLength:4, placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{fontSize:16, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}}),
                     el(Press, {key:"happly", onPress:() => {
                         const lo = Math.max(5, Math.min(1800, Math.floor(Number(minDraft) || 20)));
                         const hi = Math.max(lo + 5, Math.min(3600, Math.floor(Number(maxDraft) || 60)));
@@ -4403,6 +4478,10 @@
     function badgePausedForAuth() {
         return badges.error === "SAFE_MODE_BLOCKED" || badges.error === 401 || badges.error === 403;
     }
+    function badgesTransportMode() {
+        const m = settings.badgesTransport;
+        return m === "full_mobile" || m === "full_desktop" ? m : "science_only";
+    }
     async function badgeScience(events, user) {
         user = user || badges.user;
         if (settings.questsSafeMode) {
@@ -4410,17 +4489,18 @@
             err.code = "SAFE_MODE_BLOCKED";
             throw err;
         }
-        if (badgePausedForAuth()) {
+        if (badgePausedForAuth() || authGuard.haltedUntil > Date.now()) {
             const err = new Error("Badges paused after auth/Safe Mode failure");
             err.code = badges.error === "SAFE_MODE_BLOCKED" ? "SAFE_MODE_BLOCKED" : undefined;
-            err.status = typeof badges.error === "number" ? badges.error : undefined;
+            err.status = typeof badges.error === "number" ? badges.error : (authGuard.lastCode || undefined);
             throw err;
         }
         // Taken before anything waits, so a switch that starts meanwhile can't hand these to the next account.
         const authorization = badgeAuth(user);
         if (!authorization) throw badgeAuthError();
+        const mode = badgesTransportMode();
         const token = await badgeAnalyticsToken(user, authorization);
-        await questRequest("/science", {token, events}, true, "post", undefined, {authorization});
+        await questRequest("/science", {token, events}, mode === "full_desktop", "post", undefined, {authorization});
     }
     // Terminal 401/403/Safe Mode pauses timers immediately; transient errors retry on next heartbeat.
     function badgeProblem(error) {
@@ -4429,6 +4509,8 @@
     // Play time on your game stats, the same POST /activities body as ActivityTrackingStore.updateActivity.
     const badgeActivity404 = new Set();
     async function badgeActivity(entry, closed) {
+        const mode = badgesTransportMode();
+        if (mode === "science_only" || authGuard.haltedUntil > Date.now()) return false;
         const user = entry.user, authorization = badgeAuth(user);
         if (!authorization || !closed && user !== badges.user) return false;
         const gId = entry.game && entry.game.id != null ? String(entry.game.id) : "";
@@ -4438,13 +4520,13 @@
         entry.activityAt = now;
         const ids = {sessionId:null, mediaSessionId:null, voiceChannelId:null};
         // Avoid linking mobile gateway session_id unless user explicitly mimics a desktop session.
-        if (enabled("platformSpoof") && settings.platformSpoofDevice === "desktop") {
+        if (mode === "full_desktop" || (enabled("platformSpoof") && settings.platformSpoofDevice === "desktop")) {
             try { const auth = inspectedExport(502, "default"); if (auth && auth.getId() === user) ids.sessionId = auth.getSessionId() || null; } catch (_) { void _; }
         }
         try {
             const res = await questRequest("/activities", {application_id:entry.game.id, distributor:entry.game.distributor || "steam", share_activity:true,
                 token:entry.token || null, duration, closed:!!closed, exePath:entry.game.exePath, voice_channel_id:ids.voiceChannelId,
-                session_id:ids.sessionId, media_session_id:ids.mediaSessionId}, true, "post",
+                session_id:ids.sessionId, media_session_id:ids.mediaSessionId}, mode === "full_desktop", "post",
                 () => closed || entry.generation === badges.generation && entry.user === badges.user && badgeEntries().includes(entry), {authorization});
             const token = res && res.body && res.body.token;
             if (typeof token === "string" && token) entry.token = token;
@@ -4924,7 +5006,7 @@
             key === "GAME_VARIETY" ? tr("{current} of {goal} games", vars) : tr("{current} of {goal} days", vars);
         return {title, amount};
     }
-    const BADGE_CARD_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:12},
+    const BADGE_CARD_DARK = {card:{backgroundColor:"#232428", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:12},
         row:{flexDirection:"row", alignItems:"center", gap:12}, icon:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"},
         art:{width:40, height:40, borderRadius:10, backgroundColor:"#4e50584d"}, divider:{height:1, backgroundColor:"#ffffff0f"}};
     function badgeCardStyles() {
@@ -4970,6 +5052,9 @@
         else lines.push(tr("Starts a game as soon as Discord is connected."));
         if (badges.played.size) lines.push(pl(badges.played.size, "{n} game played so far.", "{n} games played so far."));
         if (badges.granting) lines.push(tr("Adding {done} of {total} hours.", {done:badges.granting.done, total:badges.granting.total}));
+        const tMode = badgesTransportMode();
+        const tLabel = tMode === "full_desktop" ? tr("Mode: Desktop spoof (high 401 risk)") : tMode === "full_mobile" ? tr("Mode: Mobile API (/science + /activities)") : tr("Mode: Science only (skips /activities)");
+        lines.push(tLabel);
         if (badges.error === "SAFE_MODE_BLOCKED") lines.push(tr("Paused by Quest Safe Mode (blocks desktop /activities and /science requests on a mobile token to reduce 401/40001 logout risk)."));
         else if (badges.error === 401 || badges.error === 403) lines.push(tr("Paused for sign-in ({code}). Re-toggle after signing in.", {code:badges.error}));
         else if (badges.error) lines.push(tr("Couldn't report to Discord. Will retry on the next heartbeat."));
@@ -5054,7 +5139,7 @@
                 title(tr("Type {word} to continue", {word:keyword})),
                 body(tr("This makes sure you read the warning.")),
                 ui.TextInput ? el(ui.TextInput, {value:word, onChange:text => setWord(String(text || "")), autoCapitalize:"characters", autoCorrect:false, placeholder:keyword, maxLength:20}) :
-                    el(RN.TextInput, {value:word, onChangeText:setWord, autoCapitalize:"characters", autoCorrect:false, placeholder:keyword, maxLength:20, style:{fontSize:16, padding:12, color:"#f2f3f5"}}),
+                    el(RN.TextInput, {value:word, onChangeText:setWord, autoCapitalize:"characters", autoCorrect:false, placeholder:keyword, maxLength:20, placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{fontSize:16, padding:12, color:bcUiTokens(ui && ui.colors).textPrimary}}),
                 button("next", tr("Continue"), () => setStep(2), !typed, "destructive"),
                 button("cancel", tr("Cancel"), props.onClose, false, "secondary"));
         }
@@ -5087,7 +5172,7 @@
         };
         const searchField = ui.TextInput
             ? el(ui.TextInput, {value:query, onChange:v => setQuery(String(v || "")), placeholder:tr("Search {n} games", {n:BADGE_FALLBACK_GAMES.length}), autoCorrect:false, autoCapitalize:"none"})
-            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search {n} games", {n:BADGE_FALLBACK_GAMES.length}), autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:"#f2f3f5"}});
+            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search {n} games", {n:BADGE_FALLBACK_GAMES.length}), autoCorrect:false, autoCapitalize:"none", placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{fontSize:15, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}});
         const header = ui.Header ? el(ui.Header, {title:tr("Pinned game"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
             el(Group, {key:"search"},
@@ -5159,6 +5244,23 @@
                 groupTitle("atOnceTitle", "Games at once"),
                 bettercordSegmented({key:"atOnceSeg", value:badgeAtOnce(settings.badgesGamesAtOnce), disabled:!on, onChange:value => setSetting("badgesGamesAtOnce", value),
                     items:BADGE_AT_ONCE.map(n => ({value:n, label:pl(n, "{n} game", "{n} games")}))})) : null,
+            el(RN.View, {key:"transport", style:{gap:10}},
+                groupTitle("transportTitle", "Reporting mode"),
+                bettercordSegmented({key:"transportSeg", value:badgesTransportMode(), onChange:value => {
+                    haptic("SELECTION");
+                    if (value === "full_desktop") {
+                        confirmAction("Use Desktop spoof headers?",
+                            "Sending POST /activities with desktop Electron headers on a mobile token caused a 401 instant logout on Discord 359.24 (lab93). Test on an alt account first.",
+                            "Use Desktop spoof", () => setSetting("badgesTransport", "full_desktop"));
+                    } else {
+                        setSetting("badgesTransport", value);
+                    }
+                }, items:[
+                    {value:"science_only", label:tr("Science only")},
+                    {value:"full_mobile", label:tr("Mobile API")},
+                    {value:"full_desktop", label:tr("Desktop spoof")}
+                ]}),
+                footnote("transportNote", "Science only (default) uses native Android headers and skips /activities to avoid the 401 logout. Mobile API sends both /science and /activities with native Android headers.")),
             settings.badgesUniqueGames ? el(PresetOrCustom, {key:"cycle", title:"Switch games every", value:settings.badgesCycleMinutes, disabled:!on,
                 min:BADGE_CYCLE_MIN, max:BADGE_CYCLE_MAX, placeholder:15,
                 inputLabel:tr("Minutes, {min} to {max}", {min:BADGE_CYCLE_MIN, max:BADGE_CYCLE_MAX}),
@@ -5329,24 +5431,24 @@
     function clockText(ms) { const sec = Math.round(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
     const PREVIEW_CHROME_DARK = {
         header:{flexDirection:"row", alignItems:"center", gap:8, paddingHorizontal:8, height:48, borderBottomWidth:1, borderBottomColor:"#ffffff0f"},
-        headerPill:{width:32, height:32, borderRadius:16, alignItems:"center", justifyContent:"center", backgroundColor:"#2b2d31"},
+        headerPill:{width:32, height:32, borderRadius:16, alignItems:"center", justifyContent:"center", backgroundColor:"#232428"},
         title:{color:"#f2f3f5", fontSize:16, fontWeight:"700"}, sub:{color:"#949ba4", fontSize:12}, icon:{color:"#b5bac1"}, iconMuted:{color:"#80848e"},
         inputRow:{flexDirection:"row", alignItems:"center", gap:8, paddingHorizontal:8, paddingTop:8, paddingBottom:8},
-        round:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#2b2d31"},
-        emojiBtn:{width:44, height:44, borderRadius:22, alignItems:"center", justifyContent:"center", backgroundColor:"#2b2d31"},
-        pill:{flex:1, minHeight:40, borderRadius:20, paddingHorizontal:14, flexDirection:"row", alignItems:"center", gap:10, backgroundColor:"#2b2d31"},
+        round:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#232428"},
+        emojiBtn:{width:44, height:44, borderRadius:22, alignItems:"center", justifyContent:"center", backgroundColor:"#232428"},
+        pill:{flex:1, minHeight:40, borderRadius:20, paddingHorizontal:14, flexDirection:"row", alignItems:"center", gap:10, backgroundColor:"#232428"},
         send:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2"},
         bar:{flexDirection:"row", alignItems:"center", gap:8, paddingHorizontal:16, paddingVertical:8, backgroundColor:"#232428", borderTopWidth:1, borderTopColor:"#ffffff0f", borderBottomWidth:1, borderBottomColor:"#ffffff0f"},
         barDivider:{width:1, height:16, backgroundColor:"#ffffff14"},
         brand:{backgroundColor:"#5865f2"}, brandText:{color:"#ffffff"}, brandFg:{color:"#5865f2"},
         secondary:{backgroundColor:"#4e505899"}, secondaryText:{color:"#f2f3f5"},
         segTrack:{backgroundColor:"#1e1f22"}, segIndicator:{backgroundColor:"#4e5058"},
-        searchField:{backgroundColor:"#111214"}, pickerCatBar:{backgroundColor:"#2b2d31", borderTopColor:"#ffffff0f"},
+        searchField:{backgroundColor:"#111214"}, pickerCatBar:{backgroundColor:"#232428", borderTopColor:"#ffffff0f"},
         sheet:{backgroundColor:"#232428", borderTopLeftRadius:16, borderTopRightRadius:16, paddingTop:8, paddingBottom:4},
-        sheetRow:{backgroundColor:"#2b2d31", borderColor:"#ffffff0f"}, modal:{backgroundColor:"#313338", borderRadius:16, padding:16, gap:12}, scrim:{backgroundColor:"#000000a6"},
+        sheetRow:{backgroundColor:"#232428", borderColor:"#ffffff0f"}, modal:{backgroundColor:"#313338", borderRadius:16, padding:16, gap:12}, scrim:{backgroundColor:"#000000a6"},
         strip:{backgroundColor:"#4e50581a", borderTopWidth:1, borderTopColor:"#ffffff0f"}, track:{backgroundColor:"#4e505899"}, fill:{backgroundColor:"#5865f2"},
         mention:{backgroundColor:"#5865f23d", color:"#c9cdfb"}, category:{color:"#949ba4", fontSize:13, fontWeight:"600"},
-        channel:{color:"#949ba4"}, selected:{backgroundColor:"#4e505866"}, card:{backgroundColor:"#2b2d31", borderColor:"#ffffff14"}};
+        channel:{color:"#949ba4"}, selected:{backgroundColor:"#4e505866"}, card:{backgroundColor:"#232428", borderColor:"#ffffff14"}};
     function usePreviewChrome() {
         return useThemed("previewChrome", c => ({
             header:cloneRecord(PREVIEW_CHROME_DARK.header, {borderBottomColor:c.MOBILE_HEADER_BORDER || c.BORDER_SUBTLE}),
@@ -5481,12 +5583,48 @@
         const kids=[].concat(group.props.children);
         return kids.length>0 && kids.every(kid => !kid);
     }
+    function bcMultilineInputProps(t, opts) {
+        const o = opts || {};
+        const minH = o.minHeight || 96;
+        const style = {
+            color:t && t.textPrimary || "#f2f3f5",
+            backgroundColor:t && t.cardElevated || "#1e1f22",
+            borderColor:t && t.cardBorder || "rgba(255,255,255,0.12)",
+            borderWidth:1,
+            borderRadius:Math.min(14, t && t.radius || 12),
+            paddingHorizontal:12,
+            paddingVertical:10,
+            fontSize:14,
+            lineHeight:20,
+            minHeight:minH,
+            textAlignVertical:"top"
+        };
+        if (o.maxHeight) style.maxHeight = o.maxHeight;
+        const out = {
+            value:o.value,
+            onChangeText:o.onChangeText,
+            placeholder:o.placeholder,
+            placeholderTextColor:t && t.textMuted || "#949ba4",
+            multiline:true,
+            numberOfLines:o.numberOfLines || 4,
+            textAlignVertical:"top",
+            blurOnSubmit:false,
+            submitBehavior:"newline",
+            style
+        };
+        if (o.maxLength != null) out.maxLength = o.maxLength;
+        if (o.editable != null) out.editable = o.editable;
+        if (o.autoCorrect != null) out.autoCorrect = o.autoCorrect;
+        if (o.autoCapitalize != null) out.autoCapitalize = o.autoCapitalize;
+        return out;
+    }
     function settingsBody(ui,groups,scroll) {
         const shown=groups.filter(group => group && !emptyGroup(group)).map((group,i) => typeof group==="object" ?
             el(BettercordReveal,{key:group.key != null ? group.key : group.props && group.props.key != null ? group.props.key : "group"+i,index:i},group) : group);
-        const body=ui.Stack ? el(ui.Stack,{style:{paddingTop:24,paddingBottom:36,paddingHorizontal:12},spacing:24},shown) :
-            el(RN.View,{style:{paddingTop:24,paddingBottom:36,paddingHorizontal:12,gap:24}},shown);
-        return RN.ScrollView ? el(RN.ScrollView,scroll || null,body) : body;
+        const body=ui.Stack ? el(ui.Stack,{style:{paddingTop:24,paddingBottom:64,paddingHorizontal:12},spacing:24},shown) :
+            el(RN.View,{style:{paddingTop:24,paddingBottom:64,paddingHorizontal:12,gap:24}},shown);
+        const scrollProps = Object.assign({keyboardShouldPersistTaps:"handled", keyboardDismissMode:"interactive", automaticallyAdjustKeyboardInsets:true}, scroll || null);
+        return RN.ScrollView ? el(RN.ScrollView,scrollProps,body) : body;
     }
     // Greyed out while the main switch is off, like the options on the Settings list.
     function switchRow(Switch,key,label,subLabel,icon) {
@@ -5530,16 +5668,21 @@
         if (hook) try { styles = hook(); } catch (_) { styles = null; }
         return styles || fallback;
     }
-    const STATUS_CARD_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, paddingHorizontal:16, paddingVertical:14, flexDirection:"row", alignItems:"center", gap:14},
+    const STATUS_CARD_DARK = {card:{backgroundColor:"#232428", borderRadius:16, paddingHorizontal:16, paddingVertical:14, flexDirection:"row", alignItems:"center", gap:14},
         badge:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"},
         accent:{width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f229"}, accentIcon:{color:"#94a8ff"}};
     // The card at the top of an option page: an optional icon or avatars, a bold title line and the details under it.
     function BettercordStatusCard(props) {
         // Called straight from a page render (not as its own component), so its texts stay part of the page.
-        const s = useThemed("statusCard", c => ({card:cloneRecord(STATUS_CARD_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
-            badge:cloneRecord(STATUS_CARD_DARK.badge, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
-            accent:cloneRecord(STATUS_CARD_DARK.accent, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND}),
-            accentIcon:{color:c.ICON_BRAND || c.TEXT_BRAND}}), STATUS_CARD_DARK);
+        const s = useThemed("statusCard", c => {
+            const bt = bcUiTokens(c);
+            return {
+                card:cloneRecord(STATUS_CARD_DARK.card, {backgroundColor:bt.cardBg, borderRadius:bt.radius, borderWidth:1, borderColor:props.accent ? bt.accentBorder : bt.cardBorder}),
+                badge:cloneRecord(STATUS_CARD_DARK.badge, {backgroundColor:bt.subtleBg, borderWidth:1, borderColor:bt.cardBorder}),
+                accent:cloneRecord(STATUS_CARD_DARK.accent, {backgroundColor:bt.accentSoft, borderWidth:1, borderColor:bt.accentBorder}),
+                accentIcon:{color:bt.accentTextSoft}
+            };
+        }, STATUS_CARD_DARK);
         const Text = inspectedExport(5762, "Text"), Icon = props.IconComponent, title = props.title, body = props.body;
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
         return el(RN.View, {key:props.key, style:s.card, accessible:true},
@@ -5554,9 +5697,13 @@
     }
     // A thin rounded progress bar in the theme's brand color that glides to each new value.
     function BettercordProgress(props) {
-        const s = useThemed("progress", c => ({track:{height:6, borderRadius:3, overflow:"hidden", backgroundColor:c.BACKGROUND_MOD_STRONG || c.BACKGROUND_MOD_NORMAL},
-            fill:{height:6, borderRadius:3, backgroundColor:c.BACKGROUND_BRAND || c.TEXT_BRAND}}),
-            {track:{height:6, borderRadius:3, overflow:"hidden", backgroundColor:"#4e505899"}, fill:{height:6, borderRadius:3, backgroundColor:"#5865f2"}});
+        const s = useThemed("progress", c => {
+            const bt = bcUiTokens(c);
+            return {
+                track:{height:6, borderRadius:3, overflow:"hidden", backgroundColor:bt.subtleBg, borderWidth:0.5, borderColor:bt.cardBorder},
+                fill:cloneRecord({height:6, borderRadius:3, backgroundColor:bt.accent}, bt.glowMode !== "off" ? bt.glowStyle : {})
+            };
+        }, {track:{height:6, borderRadius:3, overflow:"hidden", backgroundColor:"rgba(255,255,255,0.08)"}, fill:{height:6, borderRadius:3, backgroundColor:"#5865f2"}});
         const A = motion(), ref = React.useRef(null), share = Math.max(0, Math.min(1, Number(props.value) || 0));
         if (!ref.current && A) ref.current = new A.Value(reduceMotion ? share : 0);
         React.useEffect(() => {
@@ -5656,18 +5803,20 @@
         const pick=i => { const item=props.items[i]; if (!item || props.disabled) return;
             if (item.value===props.value) { if (props.onReselect) props.onReselect(item.value); return; }
             haptic("IMPACT_MEDIUM"); if (!sliding) animateLayout(); props.onChange(item.value); };
-        const pill={flex:1,minWidth:0,paddingVertical:9,paddingHorizontal:8,borderRadius:20,alignItems:"center",justifyContent:"center"};
-        const wrapPill={paddingVertical:8,paddingHorizontal:12,borderRadius:16,alignItems:"center",justifyContent:"center"};
-        const s=useThemed("segmented",c => ({wrap:{flexDirection:"row",padding:4,gap:4,borderRadius:24,backgroundColor:c.MOBILE_SEGMENTED_CONTROL_BACKGROUND},
-            chipWrap:{flexDirection:"row",flexWrap:"wrap",padding:6,gap:6,borderRadius:16,backgroundColor:c.MOBILE_SEGMENTED_CONTROL_BACKGROUND},
-            on:cloneRecord(pill, {backgroundColor:c.MOBILE_SEGMENTED_CONTROL_INDICATOR_BACKGROUND}),off:pill,
-            chipOn:cloneRecord(wrapPill, {backgroundColor:c.MOBILE_SEGMENTED_CONTROL_INDICATOR_BACKGROUND}),chipOff:cloneRecord(wrapPill, {backgroundColor:"rgba(255,255,255,0.05)"}),
-            label:{on:c.INTERACTIVE_TEXT_ACTIVE,off:c.TEXT_MUTED}}),
-            {wrap:{flexDirection:"row",padding:4,gap:4,borderRadius:24,backgroundColor:"#1e1f22"},
-             chipWrap:{flexDirection:"row",flexWrap:"wrap",padding:6,gap:6,borderRadius:16,backgroundColor:"#1e1f22"},
-             on:cloneRecord(pill, {backgroundColor:"#4e5058"}),off:pill,
-             chipOn:cloneRecord(wrapPill, {backgroundColor:"#5865f2"}),chipOff:cloneRecord(wrapPill, {backgroundColor:"rgba(255,255,255,0.06)"}),
-             label:{on:"#ffffff",off:"#949ba4"}});
+        const pill={flex:1,minWidth:0,paddingVertical:9,paddingHorizontal:8,borderRadius:14,alignItems:"center",justifyContent:"center"};
+        const wrapPill={paddingVertical:8,paddingHorizontal:12,borderRadius:12,alignItems:"center",justifyContent:"center"};
+        const s=useThemed("segmented",c => {
+            const bt=bcUiTokens(c);
+            return {wrap:{flexDirection:"row",padding:4,gap:4,borderRadius:18,backgroundColor:bt.cardBg,borderWidth:1,borderColor:bt.cardBorder},
+                chipWrap:{flexDirection:"row",flexWrap:"wrap",padding:6,gap:6,borderRadius:16,backgroundColor:bt.cardBg,borderWidth:1,borderColor:bt.cardBorder},
+                on:cloneRecord(pill, {backgroundColor:bt.accentSoft,borderWidth:1,borderColor:bt.accentBorder}),off:pill,
+                chipOn:cloneRecord(wrapPill, {backgroundColor:bt.accentSoft,borderWidth:1,borderColor:bt.accentBorder}),chipOff:cloneRecord(wrapPill, {backgroundColor:bt.subtleBg,borderWidth:1,borderColor:bt.cardBorder}),
+                label:{on:bt.accentTextSoft,off:bt.textMuted}};
+        }, {wrap:{flexDirection:"row",padding:4,gap:4,borderRadius:18,backgroundColor:"#1a1c22",borderWidth:1,borderColor:"rgba(255,255,255,0.12)"},
+            chipWrap:{flexDirection:"row",flexWrap:"wrap",padding:6,gap:6,borderRadius:16,backgroundColor:"#1a1c22",borderWidth:1,borderColor:"rgba(255,255,255,0.12)"},
+            on:cloneRecord(pill, {backgroundColor:"rgba(88,101,242,0.22)",borderWidth:1,borderColor:"rgba(88,101,242,0.50)"}),off:pill,
+            chipOn:cloneRecord(wrapPill, {backgroundColor:"rgba(88,101,242,0.22)",borderWidth:1,borderColor:"rgba(88,101,242,0.50)"}),chipOff:cloneRecord(wrapPill, {backgroundColor:"rgba(255,255,255,0.06)"}),
+            label:{on:"#e0e7ff",off:"#a3acb8"}});
         const Text=inspectedExport(5762,"Text"), Press=RN.Pressable || RN.View;
         const indicator=s.on && s.on.backgroundColor;
         return el(RN.View,{style:[wrapMode ? s.chipWrap : s.wrap,{opacity:props.disabled ? 0.5 : 1}],accessibilityRole:"tablist"},
@@ -5675,8 +5824,8 @@
             props.items.map((item,i) => el(Press,{key:String(item.value),style:wrapMode ? (i===index ? s.chipOn : s.chipOff) : (i===index && !sliding ? s.on : s.off),accessibilityRole:"tab",accessibilityLabel:item.label,
                 accessibilityState:{selected:i===index,disabled:!!props.disabled},disabled:!!props.disabled,onPress:() => pick(i)},
                 item.icon && !item.text ? el(item.icon,{size:"xs",color:i===index ? s.label.on : s.label.off}) :
-                Text ? el(Text,{variant:"text-sm/semibold",color:i===index ? "interactive-text-active" : "text-muted",lineClamp:1,style:{textAlign:"center"}},item.text || item.label) :
-                    el(RN.Text,{numberOfLines:1,style:{color:i===index ? "#ffffff" : "#949ba4",fontWeight:"600",textAlign:"center"}},item.text || item.label))));
+                Text ? el(Text,{variant:"text-sm/semibold",lineClamp:1,style:{color:i===index ? s.label.on : s.label.off,textAlign:"center",fontWeight:i===index ? "700" : "600"}},item.text || item.label) :
+                    el(RN.Text,{numberOfLines:1,style:{color:i===index ? s.label.on : s.label.off,fontWeight:i===index ? "700" : "600",textAlign:"center"}},item.text || item.label))));
     }
     function bettercordSegmented(props) {
         return el(BettercordSegmented, cloneRecord(props, {segKey:props.key}));
@@ -5704,12 +5853,16 @@
     // A text box with Discord's button (Button 5479) beside it, wrapping cleanly on compact screens.
     function inputWithButton(ui,key,inputProps,onChange,buttonText,onPress,disabled) {
         const Button=inspectedExport(5776,"Button");
-        const input=ui.TextInput ? el(ui.TextInput,Object.assign({onChange},inputProps)) :
-            el(RN.TextInput,Object.assign({onChangeText:onChange,style:{fontSize:16,padding:12}},inputProps));
+        const t = bcUiTokens(ui && ui.colors);
+        const isMulti = !!(inputProps && inputProps.multiline);
+        const input = (isMulti && RN.TextInput)
+            ? el(RN.TextInput, bcMultilineInputProps(t, {value:inputProps.value, onChangeText:onChange, placeholder:inputProps.placeholder || inputProps.label, editable:inputProps.editable !== false, maxLength:inputProps.maxLength, numberOfLines:inputProps.numberOfLines || 4, minHeight:inputProps.minHeight || 96}))
+            : ui.TextInput ? el(ui.TextInput,Object.assign({onChange},inputProps))
+            : el(RN.TextInput,Object.assign({onChangeText:onChange,placeholderTextColor:t.textMuted,style:{fontSize:16,padding:12,color:t.textPrimary}},inputProps));
         const button=Button ? el(Button,{text:tr(buttonText),size:"md",variant:"primary",disabled:!!disabled,onPress}) :
             el(RN.Pressable || RN.View,{onPress:disabled ? undefined : onPress,accessibilityRole:"button",accessibilityLabel:tr(buttonText),disabled:!!disabled,
-                style:{paddingHorizontal:16,height:40,borderRadius:20,justifyContent:"center",backgroundColor:"#5865f2",opacity:disabled ? 0.5 : 1}},
-                el(RN.Text,{style:{color:"#ffffff",fontWeight:"600"}},tr(buttonText)));
+                style:{paddingHorizontal:16,height:40,borderRadius:Math.min(20, t.radius),justifyContent:"center",backgroundColor:t.accent,opacity:disabled ? 0.5 : 1}},
+                el(RN.Text,{style:{color:t.accentText,fontWeight:"600"}},tr(buttonText)));
         return el(RN.View,{key,style:{flexDirection:"row",flexWrap:"wrap",alignItems:inputProps && inputProps.label ? "flex-end" : "center",gap:8}},
             el(RN.View,{style:{flex:1,minWidth:180}},input),
             el(RN.View,{style:{flexShrink:0}},button));
@@ -5812,7 +5965,8 @@
             el(HiddenChannelsPreview,{key:"preview",on}),
             el(Group,{key:"tap",title:tr("When you tap a locked channel")},
                 switchRow(Switch,"hiddenChannelsMenu","Show its details","Shows when it was created, its last message and last pin, with View Anyway.",rowIcon(5975,"CircleInformationIcon"))),
-            footnote("note","Only a tap opens it: scrolling past a locked channel, opening a server or opening Discord never does.")];
+            footnote("note","Only a tap opens it: scrolling past a locked channel, opening a server or opening Discord never does."),
+            footnote("visibility","Note: Discord only exposes hidden channel names when sent by the server. Private channels filtered out server-side for backup or non-mod accounts won't appear here.")];
         return settingsBody(ui,groups);
     }
     // Server info's preview is the server list as Discord draws it: hold a server's icon, its menu opens with Server info
@@ -6023,14 +6177,15 @@
             font ? tr("The font your phone uses everywhere else.") : tr("The emojis your phone's keyboard shows."), rowIcon(7341, "MobilePhoneIcon")]];
         if (info || settings[k.source] === "file") choices.push(["file", font ? tr("Imported font") : tr("Imported emoji font"),
             info ? fileLabel : tr("The file is missing. Import it again."), rowIcon(14719, "PaperIcon")]);
+        const pt = bcUiTokens(ui.colors);
         const previewCard = font && Row ? el(Group, {key:"preview", title:tr("Live preview")},
             el(RN.View, {style:{padding:12, gap:6}},
-                el(RN.Text, {style:{fontSize:14, color:"#f2f3f5"}}, tr("Regular: The quick brown fox jumps over the lazy dog.")),
-                el(RN.Text, {style:{fontSize:14, fontWeight:"700", color:"#f2f3f5"}}, tr("Bold: Bettercord looks sharp on every screen.")),
-                el(RN.Text, {style:{fontSize:13, fontStyle:"italic", color:"#b5bac1"}}, tr("Italic: Custom Display Name Style fonts stay untouched.")),
-                el(RN.Text, {style:{fontSize:12, fontFamily:"monospace", color:"#8ea1e1"}}, "const mono = \"ggmono keeps code aligned\";"))) : null;
-        const legacyFontWarn = font && enabled("hideCosmetics") && settings.hideCosmeticsDisplayNameFonts
-            ? footnote("legacy-warn", "Heads up: Hide profile cosmetics → Display name fonts is currently ON and hides custom profile fonts.") : null;
+                el(RN.Text, {style:{fontSize:14, color:pt.textPrimary}}, tr("Regular: The quick brown fox jumps over the lazy dog.")),
+                el(RN.Text, {style:{fontSize:14, fontWeight:"700", color:pt.textPrimary}}, tr("Bold: Bettercord looks sharp on every screen.")),
+                el(RN.Text, {style:{fontSize:13, fontStyle:"italic", color:pt.textMuted}}, tr("Italic: Custom Display Name Style fonts stay untouched.")),
+                el(RN.Text, {style:{fontSize:12, fontFamily:"monospace", color:pt.accent}}, "const mono = \"ggmono keeps code aligned\";"))) : null;
+        const legacyFontWarn = font && enabled("hideCosmetics") && settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles
+            ? footnote("legacy-warn", "Heads up: Hide profile cosmetics \u2192 Display name fonts is currently ON and hides custom profile fonts.") : null;
         const groups = [
             el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(font ? 17868 : 15177, font ? "LettersIcon" : "ChatSmileIcon"), owner),
@@ -6207,7 +6362,7 @@
         deviantart:"/wumpus/art/Final-Boss-1093497633", furaffinity:"/view/42140481", pinterest:"/pin/424605071145119869/",
         imgur:"/gallery/chCWdcH", newgrounds:"/portal/view/59593"};
     const FIX_VIDEO = {x:true, instagram:true, tiktok:true, facebook:true, bilibili:true, youtube:true, twitch:true, spotify:true};
-    const FIX_PREVIEW_DARK = {link:{color:"#00a8fc"}, embed:{backgroundColor:"#2b2d31", borderColor:"#ffffff14"}, ring:{borderColor:"#5865f2"}};
+    const FIX_PREVIEW_DARK = {link:{color:"#00a8fc"}, embed:{backgroundColor:"#232428", borderColor:"#ffffff14"}, ring:{borderColor:"#5865f2"}};
     function useFixStyles() {
         return useThemed("fixEmbeds", c => ({link:{color:c.TEXT_LINK || "#00a8fc"}, embed:{backgroundColor:c.BACKGROUND_SURFACE_HIGH || c.CARD_BACKGROUND_DEFAULT, borderColor:c.BORDER_SUBTLE},
             ring:{borderColor:c.BACKGROUND_BRAND || "#5865f2"}}), FIX_PREVIEW_DARK);
@@ -6285,7 +6440,7 @@
     // Sites in three cards by what's shared (posts, videos and music, art): each row has the site's mark, where its links go,
     // a settings button and a switch. Tapping a site that's on opens its own sheet (FixSiteSheet): which service, and the
     // post style, translation, dark posts and tracking that service can do. Sites that start off say why: Discord's own preview works.
-    const FIX_LIST_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, overflow:"hidden"}, divider:{height:1, marginLeft:68, backgroundColor:"#ffffff0f"},
+    const FIX_LIST_DARK = {card:{backgroundColor:"#232428", borderRadius:16, overflow:"hidden"}, divider:{height:1, marginLeft:68, backgroundColor:"#ffffff0f"},
         gear:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#ffffff0f"}};
     function FixSiteList(props) {
         useSettings("fixEmbeds");
@@ -6975,6 +7130,133 @@
             return message;
         }
     }
+    const BC_ROW_COLORS = { blurple:"#5865f2", emerald:"#23a55a", amber:"#f0b232", rose:"#da373c", cyan:"#06b6d4" };
+    function bcRowMyId() {
+        try {
+            const uStore = userStore || inspectedExport(1389, "default");
+            const me = uStore && typeof uStore.getCurrentUser === "function" ? uStore.getCurrentUser() : null;
+            return me && me.id ? String(me.id) : "";
+        } catch (_) { return ""; }
+    }
+    function bcRowHex(colorKey, fallback) {
+        if (colorKey === "accent") {
+            const rawAccent = String(settings.bcUiAccent || "brand");
+            if (rawAccent === "custom") {
+                const norm = bcUiNormalizeHex(settings.bcUiAccentHex, "");
+                if (norm) return norm;
+            }
+            const sw = typeof BC_UI_SWATCHES !== "undefined" ? BC_UI_SWATCHES.find(x => x[0] === rawAccent) : null;
+            return sw ? sw[2] : fallback;
+        }
+        return BC_ROW_COLORS[colorKey] || fallback;
+    }
+    function bcRowIntToHex(v) {
+        if (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v)) return v;
+        if (typeof v === "number" && Number.isFinite(v) && (v & 0xffffff) > 0) return "#" + (v & 0xffffff).toString(16).padStart(6, "0");
+        return "";
+    }
+    function bcRowFormatBytes(n) {
+        const b = Number(n) || 0;
+        if (b <= 0) return "";
+        if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(b >= 10 * 1024 * 1024 ? 0 : 1) + " MB";
+        if (b >= 1024) return Math.round(b / 1024) + " KB";
+        return b + " B";
+    }
+    function cleanEmbedsRow(message, source) {
+        if (!Array.isArray(message.embeds) || !message.embeds.length) return message;
+        const mode = String(settings.cleanEmbedsMode || "links");
+        const keepMedia = settings.cleanEmbedsKeepMedia !== false;
+        const isBot = !!(source && ((source.author && source.author.bot) || source.webhook_id || source.webhookId));
+        if (mode === "bots" && !isBot) return message;
+        const filtered = mode === "all" ? [] : message.embeds.filter(e => {
+            if (!e) return false;
+            const kind = String(e.type || "").toLowerCase();
+            if (keepMedia && (kind === "image" || kind === "video" || kind === "gifv")) return true;
+            if (mode === "links") return kind !== "link" && kind !== "article";
+            return false;
+        });
+        if (filtered.length === message.embeds.length) return message;
+        patchHit("cleanEmbeds");
+        return cloneRecord(message, {embeds:filtered});
+    }
+    function hideChatReactionsRow(message) {
+        if (!Array.isArray(message.reactions) || !message.reactions.length) return message;
+        const mode = String(settings.hideReactionsMode || "cap5");
+        const nextList = mode === "hide" ? [] : mode === "cap3" ? message.reactions.slice(0, 3) : message.reactions.slice(0, 5);
+        if (nextList.length === message.reactions.length) return message;
+        patchHit("hideChatReactions");
+        return cloneRecord(message, {reactions:nextList});
+    }
+    function attachmentInfoRow(message, source) {
+        const list = (source && Array.isArray(source.attachments) && source.attachments.length) ? source.attachments : (Array.isArray(message.attachments) ? message.attachments : null);
+        if (!list || !list.length) return message;
+        const wantSize = settings.attachInfoSize !== false, wantDims = settings.attachInfoDims !== false;
+        if (!wantSize && !wantDims) return message;
+        const parts = [];
+        for (let i = 0; i < Math.min(3, list.length); i++) {
+            const a = list[i];
+            if (!a) continue;
+            const seg = [];
+            if (wantSize && a.size) { const sz = bcRowFormatBytes(a.size); if (sz) seg.push(sz); }
+            if (wantDims && a.width > 0 && a.height > 0) seg.push(a.width + "\u00d7" + a.height);
+            if (seg.length) parts.push(seg.join(" "));
+        }
+        if (!parts.length) return message;
+        const tag = " [" + parts.join(" \u00b7 ") + (list.length > 3 ? " +" + (list.length - 3) : "") + "]";
+        if (typeof message.timestamp === "string" && message.timestamp.indexOf(tag) < 0) {
+            patchHit("attachmentInfo");
+            return cloneRecord(message, {timestamp:message.timestamp + tag});
+        }
+        return message;
+    }
+    function bcRowComputeStyleHighlight(source, message, myId) {
+        if (!RN || typeof RN.processColor !== "function") return null;
+        const srcAuthor = source && source.author;
+        const authorId = (srcAuthor && srcAuthor.id) || (message && message.authorId) || "";
+        const isBot = !!(srcAuthor && srcAuthor.bot || source && (source.webhook_id || source.webhookId));
+        if (features.replyContextHighlight && enabled("replyContextHighlight") && myId) {
+            const ref = source && (source.referenced_message || (source.referencedMessage && source.referencedMessage.message));
+            const refAuthor = ref && ref.author;
+            const refAuthorId = (refAuthor && refAuthor.id) || (message && message.referencedMessage && message.referencedMessage.message && message.referencedMessage.message.authorId) || "";
+            if (refAuthorId && String(refAuthorId) === myId && String(authorId) !== myId) {
+                const hex = bcRowHex(settings.replyCtxColor, "#06b6d4");
+                const alpha = highlightAlpha(Math.max(10, Math.min(80, Number(settings.replyCtxAlpha) || 18)));
+                const pair = highlightCustomPair(hex, hex, 2, alpha);
+                if (pair) { patchHit("replyContextHighlight"); return pair; }
+            }
+        }
+        if (features.ownMessageHighlight && enabled("ownMessageHighlight") && myId && String(authorId) === myId) {
+            const hex = bcRowHex(settings.ownMsgColor, "#5865f2");
+            const bar = settings.ownMsgBar === "off" ? 0 : settings.ownMsgBar === "thin" ? 1 : settings.ownMsgBar === "thick" ? 3 : 2;
+            const alpha = highlightAlpha(Math.max(5, Math.min(70, Number(settings.ownMsgAlpha) || 20)));
+            const pair = highlightCustomPair(hex, hex, bar, alpha);
+            if (pair) { patchHit("ownMessageHighlight"); return pair; }
+        }
+        if (features.botMessageDim && enabled("botMessageDim") && isBot) {
+            const a = settings.botDimStyle === "strong" ? "26" : "12";
+            const bg = highlightProcess("#000000" + a);
+            if (bg != null) { patchHit("botMessageDim"); return {backgroundColor:bg, gutterColor:0}; }
+        }
+        if (features.roleColorGutter && enabled("roleColorGutter") && !(settings.roleGutterSkipBots !== false && isBot)) {
+            const hex = bcRowIntToHex(source && source.colorString) || bcRowIntToHex(message && message.roleColor) || bcRowIntToHex(message && message.usernameColor);
+            if (hex) {
+                const st = String(settings.roleGutterStyle || "soft");
+                const w = Math.max(1, Math.min(4, Number(settings.roleGutterWidth) || 2));
+                const alpha = st === "bar" ? 0 : st === "card" ? highlightAlpha(24) : highlightAlpha(10);
+                const pair = highlightCustomPair(hex, hex, w, alpha);
+                if (pair) { patchHit("roleColorGutter"); return pair; }
+            }
+        }
+        if (features.zebraChatRows && enabled("zebraChatRows")) {
+            const idStr = String((source && source.id) || (message && message.id) || "");
+            const last = idStr.length ? (idStr.charCodeAt(idStr.length - 1) - 48) : -1;
+            if (last >= 0 && (last % 2) === 1) {
+                const bg = highlightProcess(settings.zebraShade === "medium" ? "#ffffff12" : "#ffffff08");
+                if (bg != null) { patchHit("zebraChatRows"); return {backgroundColor:bg, gutterColor:0}; }
+            }
+        }
+        return null;
+    }
     function messageRowResult(result, row) {
         if (!result || !row || row.rowType !== 1 || !result.message) return result;
         const pastelOn = enabled("pastelize"), translateOn = enabled("translate"), noDeleteOn = enabled("noDelete"), highlightOn = enabled("messageHighlight"), bulkOn = features.bulkDelete && bulkDelete.active;
@@ -6998,6 +7280,9 @@
         if (features.noteIndicators && enabled("noteIndicators")) message = safeRow("noteIndicators", noteIndicatorsRow, message, row.message);
         if (features.readMoreCollapse && enabled("readMoreCollapse")) message = safeRow("readMoreCollapse", readMoreCollapseRow, message, row.message);
         if (features.betterPolls && enabled("betterPolls")) message = safeRow("betterPolls", betterPollsRow, message, row.message);
+        if (features.cleanEmbeds && enabled("cleanEmbeds")) message = safeRow("cleanEmbeds", cleanEmbedsRow, message, row.message);
+        if (features.hideChatReactions && enabled("hideChatReactions")) message = safeRow("hideChatReactions", hideChatReactionsRow, message, row.message);
+        if (features.attachmentInfo && enabled("attachmentInfo")) message = safeRow("attachmentInfo", attachmentInfoRow, message, row.message);
         if (features.quickEditLast && enabled("quickEditLast")) { try { quickEditRemember(row.message || message); } catch (_) { void _; } }
         if (message.referencedMessage && message.referencedMessage.message && ((features.localNicknames && enabled("localNicknames")) || (features.userTimezones && enabled("userTimezones")))) {
             let refMsg = message.referencedMessage.message;
@@ -7019,7 +7304,12 @@
             const kwHighlight = highlightCustomPair("#5865f2", "#5865f2", 2, highlightAlpha(65));
             if (kwHighlight && !next.backgroundHighlight) next = cloneRecord(next, {backgroundHighlight:kwHighlight});
         }
-        if (!translateOn && !features.translate && !(noDeleteOn && (edits.size || deleted.size)) && !highlightOn && !features.messageHighlight && !bulkOn) return next;
+        const needStyleHl = (features.ownMessageHighlight && enabled("ownMessageHighlight")) ||
+            (features.roleColorGutter && enabled("roleColorGutter")) ||
+            (features.replyContextHighlight && enabled("replyContextHighlight")) ||
+            (features.zebraChatRows && enabled("zebraChatRows")) ||
+            (features.botMessageDim && enabled("botMessageDim"));
+        if (!translateOn && !features.translate && !(noDeleteOn && (edits.size || deleted.size)) && !highlightOn && !features.messageHighlight && !bulkOn && !needStyleHl) return next;
         const source = row.message || message;
         const channelId = source.channel_id || source.channelId || message.channelId;
         const id = source.id || message.id;
@@ -7058,6 +7348,12 @@
             } else if (existing && typeof existing.gutterColor === "number" && mult !== 1) {
                 next = cloneRecord(next, {backgroundHighlight:cloneRecord(existing, {gutterColor:highlightEncodeGutter(existing.gutterColor, mult)})});
             }
+        }
+        if (needStyleHl && !isDeletedRow && !isMentionRow && !next.backgroundHighlight) {
+            try {
+                const styleHl = bcRowComputeStyleHighlight(source, next.message, bcRowMyId());
+                if (styleHl) next = cloneRecord(next, {backgroundHighlight:styleHl});
+            } catch (err) { recordRuntimeError("row:styleHighlight", err); }
         }
         if (bulkOn && RN && typeof RN.processColor === "function" &&
             bulkDeleteCanSelect(source, channelId, isDeletedRow, bulkDeleteManageCached(channelId))) {
@@ -7169,9 +7465,9 @@
         const colors = PLATFORM_COLORS, labels = PLATFORM_LABELS;
         // One icon per reported client, in presence order.
         const icons = Object.keys(clients).filter(key => key !== "unknown" && colors[clients[key]]).map(key =>
-            el(RN.View,{key,accessible:true,accessibilityRole:"image",accessibilityLabel:tr(labels[key] || key)+": "+tr(PLATFORM_STATUS[clients[key]] || clients[key])},
+            el(RN.View,{key,accessible:true,accessibilityRole:"image",accessibilityLabel:tr(labels[key] || key)+": "+tr(PLATFORM_STATUS[clients[key]] || clients[key]),style:{minWidth:16,alignItems:"center",justifyContent:"center",overflow:"visible"}},
                 el(PlatformPng,{platform:key,color:colors[clients[key]]})));
-        return icons.length ? el(RN.View,{key:"bettercord-platforms",style:{flexDirection:"row",gap:2,alignItems:"center"}},icons) : null;
+        return icons.length ? el(RN.View,{key:"bettercord-platforms",style:{flexDirection:"row",gap:3,paddingHorizontal:2,flexShrink:0,alignItems:"center",overflow:"visible"}},icons) : null;
     }
     // DisplayName renders for every name on screen as (props) or (props, ref): those calls skip the arguments object and
     // apply (Hermes HBC98: 82.0 -> 62.5 us per 100 renders, 1.31x). wrapProfileTree still calls it with arguments.

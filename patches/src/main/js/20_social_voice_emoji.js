@@ -219,7 +219,7 @@
     }
     // --- The log pages: newest first, by day, each day one rounded card like Discord's own lists.
     const LOG_PAGE = 50;
-    const LOG_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, overflow:"hidden"}, divider:{height:1, marginLeft:64, backgroundColor:"#ffffff0f"},
+    const LOG_DARK = {card:{backgroundColor:"#232428", borderRadius:16, overflow:"hidden"}, divider:{height:1, marginLeft:64, backgroundColor:"#ffffff0f"},
         pill:{flexDirection:"row", alignItems:"center", gap:5, paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#4e50584d"},
         quote:{borderLeftWidth:3, borderColor:"#4e5058", paddingLeft:10, marginTop:6}, pressed:{backgroundColor:"#ffffff0a"}};
     function useLogStyles() {
@@ -731,7 +731,7 @@
         const roles = serverCall(serverStore(5150), "getNumRoles", guildId);
         const events = serverCall(serverStore(5872), "getGuildScheduledEventsForGuild", guildId);
         const me = currentUser(), joined = serverCall(members, "getSelfMemberJoinedAt", guildId);
-        const memberCount = serverCall(counts, "getMemberCount", guildId), online = serverCall(counts, "getOnlineCount", guildId);
+        const memberCount = serverCall(counts, "getMemberCount", guildId), online = resolveGuildOnlineCount(guildId, guild, counts);
         return {guild, id:guildId, name:guild.name || "", description:typeof guild.description === "string" ? guild.description.trim() : "",
             members:typeof memberCount === "number" ? memberCount : typeof guild.memberCount === "number" ? guild.memberCount : null,
             online:typeof online === "number" ? online : null,
@@ -828,7 +828,7 @@
                 if (pending !== undefined && global.clearTimeout) global.clearTimeout(pending); };
         }, [guildId]);
     }
-    const SERVER_INFO_DARK = {banner:{height:112, backgroundColor:"#4e50584d"}, ring:{borderColor:"#232428", backgroundColor:"#2b2d31"},
+    const SERVER_INFO_DARK = {banner:{height:112, backgroundColor:"#4e50584d"}, ring:{borderColor:"#232428", backgroundColor:"#232428"},
         card:{backgroundColor:"#97979f1f", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:10},
         tile:{flexGrow:1, flexBasis:"30%", minWidth:96, backgroundColor:"#97979f1f", borderRadius:16, paddingHorizontal:12, paddingVertical:12, gap:4},
         chip:{flexDirection:"row", alignItems:"center", gap:4, paddingHorizontal:8, paddingVertical:3, borderRadius:10, backgroundColor:"#4e50584d"},
@@ -1157,7 +1157,7 @@
     }
     const SERVER_EDIT_DARK = {hero:{alignItems:"center", gap:10, paddingVertical:20, paddingHorizontal:16, borderRadius:20, backgroundColor:"#97979f1f"},
         chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:4, borderRadius:12, backgroundColor:"#4e50584d"},
-        ring:{padding:4, borderRadius:34, backgroundColor:"#2b2d31"}, acronym:{backgroundColor:"#5865f2"}, error:{color:"#f23f43"}};
+        ring:{padding:4, borderRadius:34, backgroundColor:"#232428"}, acronym:{backgroundColor:"#5865f2"}, error:{color:"#f23f43"}};
     function useServerEditStyles() {
         return useThemed("serverEdit", c => ({hero:cloneRecord(SERVER_EDIT_DARK.hero, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             chip:cloneRecord(SERVER_EDIT_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_NORMAL || c.BACKGROUND_MOD_SUBTLE}),
@@ -1173,10 +1173,10 @@
                 onError:() => { setBroken(uri); if (props.onError) props.onError(uri); }}) :
             el(RN.View, {style:[box, s.acronym]}, el(RN.Text, {style:{color:"#ffffff", fontSize:Math.round(size * 0.34), fontWeight:"700"}, numberOfLines:1}, serverAcronym(props.name)));
     }
-    function serverEditScroll(ui, header, content) {
+    function serverEditScroll(ui, header, content, scrollOpts) {
         const Scroll = inspectedExport(6996, "BottomSheetScrollView");
-        return Scroll ? el(ui.ActionSheet || RN.View, {header, scrollable:true}, el(Scroll, null, content)) :
-            el(ui.ActionSheet || RN.View, {header}, RN.ScrollView ? el(RN.ScrollView, {keyboardShouldPersistTaps:"handled"}, content) : content);
+        return Scroll ? el(ui.ActionSheet || RN.View, {header, scrollable:true}, el(Scroll, scrollOpts || null, content)) :
+            el(ui.ActionSheet || RN.View, {header}, RN.ScrollView ? el(RN.ScrollView, cloneRecord({keyboardShouldPersistTaps:"handled"}, scrollOpts || {}), content) : content);
     }
     // The sheet: the server as it will look at the top, then its name and icon. Nothing changes until Save.
     function ServerEditSheet(props) {
@@ -1233,7 +1233,7 @@
                 groupTitle("nameTitle", "Name"),
                 ui.TextInput ? el(ui.TextInput, {value:name, onChange:text => setName(String(text || "")), placeholder:realName, maxLength:SERVER_EDIT_NAME,
                     autoCorrect:false, returnKeyType:"done", accessibilityLabel:tr("Name")}) :
-                    el(RN.TextInput, {value:name, onChangeText:setName, placeholder:realName, maxLength:SERVER_EDIT_NAME, style:{fontSize:16, padding:12, color:"#f2f3f5"}})),
+                    el(RN.TextInput, {value:name, onChangeText:setName, placeholder:realName, maxLength:SERVER_EDIT_NAME, placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, style:{fontSize:16, padding:12, color:bcUiTokens(ui && ui.colors).textPrimary}})),
             el(RN.View, {key:"icon", style:{gap:8}},
                 el(Group, {key:"iconRows", title:tr("Icon")},
                     Row ? el(Row, {key:"phone", label:tr(busy ? "Opening\u2026" : "Choose from your phone"), subLabel:serverEditFile(icon) ? tr("Using a picture from your phone") : tr("PNG, JPG, WebP or GIF, up to 8 MB."),
@@ -1677,12 +1677,13 @@
             return orig.apply(self, args);
         }
         patchHit("nitroThemes");
-        const patched = Object.assign({}, props);
-        if (fixSel) patched.themeSelector = "nitro";
-        if ("isNitroGated" in props) patched.isNitroGated = false;
-        if ("locked" in props) patched.locked = false;
-        if ("isLocked" in props) patched.isLocked = false;
-        if ("showUpsell" in props) patched.showUpsell = false;
+        const patch = {};
+        if (fixSel) patch.themeSelector = "nitro";
+        if ("isNitroGated" in props) patch.isNitroGated = false;
+        if ("locked" in props) patch.locked = false;
+        if ("isLocked" in props) patch.isLocked = false;
+        if ("showUpsell" in props) patch.showUpsell = false;
+        const patched = cloneRecord(props, patch);
         const next = Array.from(args); next[0] = patched;
         return orig.apply(self, next);
     }
@@ -1896,7 +1897,7 @@
         if (!hideSpotCache || hideSpotCache.text !== text) hideSpotCache = {text, set:new Set(text ? text.split(",") : [])};
         return hideSpotCache.set;
     }
-    function spotHidden(key) { const hit = !!settings.hideAnythingSpots && enabled("hideAnything") && hiddenSpots().has(key); if (hit) patchHit("hideAnything"); return hit; }
+    function spotHidden(key) { if (!settings.hideAnything || !settings.hideAnythingSpots) return false; const hit = enabled("hideAnything") && hiddenSpots().has(key); if (hit) patchHit("hideAnything"); return hit; }
     function hideEditing() { return hideEdit.on && enabled("hideAnything"); }
     function setHideEdit(on) {
         on = !!on && enabled("hideAnything");
@@ -2126,11 +2127,11 @@
             } catch (e) { recordRuntimeError("hideWhole:" + key, e); return rendered; }
         };
         // React calls a component as (props) or (props, ref): those calls skip the arguments object and apply
-        // (Hermes HBC98: 84.0 -> 63.5 us per 100 renders, 1.32x).
-        const operation = function (orig, self, args) { useSettings("hideAnything"); return finish(orig.apply(self, args)); };
+        // (Hermes HBC98: 84.0 -> 63.5 us per 100 renders, 1.32x). Hook-free so plain-function helpers never throw Invalid hook call.
+        const operation = function (orig, self, args) { return finish(orig.apply(self, args)); };
         operation.bcName = "hideWhole:" + String(key);
-        operation.call1 = (orig, self, a) => { useSettings("hideAnything"); return finish(orig.call(self, a)); };
-        operation.call2 = (orig, self, a, b) => { useSettings("hideAnything"); return finish(orig.call(self, a, b)); };
+        operation.call1 = (orig, self, a) => finish(orig.call(self, a));
+        operation.call2 = (orig, self, a, b) => finish(orig.call(self, a, b));
         return operation;
     }
     // A component holding several spots: classify(node) names the spot an element is. Removed ones are left out, and a
@@ -2171,20 +2172,18 @@
             } catch (e) { recordRuntimeError("hideTree:" + (classify && classify.name || "spot"), e); return rendered; }
         };
         // Same (props) / (props, ref) fast paths as hideWhole (Hermes HBC98: 56.6 -> 36.1 us per 100 renders, 1.57x).
+        // Hook-free outside prepare() so plain-function helpers never throw Invalid hook call.
         const operation = function (orig, self, args) {
-            useSettings("hideAnything");
             let gone = null;
             if (prepare) try { gone = prepare(); } catch (e) { recordRuntimeError("hideTree:prepare", e); }
             return finish(orig.apply(self, args), gone);
         };
         operation.call1 = (orig, self, a) => {
-            useSettings("hideAnything");
             let gone = null;
             if (prepare) try { gone = prepare(); } catch (e) { recordRuntimeError("hideTree:prepare", e); }
             return finish(orig.call(self, a), gone);
         };
         operation.call2 = (orig, self, a, b) => {
-            useSettings("hideAnything");
             let gone = null;
             if (prepare) try { gone = prepare(); } catch (e) { recordRuntimeError("hideTree:prepare", e); }
             return finish(orig.call(self, a, b), gone);
@@ -2964,7 +2963,7 @@
             if (route && /settings/i.test(String(route.name))) nav.dispatch({type:"POP", payload:{count:1}, target:state.key});
         } catch (_) { void _; }
     }
-    const HIDE_HERO_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, padding:16, gap:14},
+    const HIDE_HERO_DARK = {card:{backgroundColor:"#232428", borderRadius:16, padding:16, gap:14},
         badge:{width:44, height:44, borderRadius:22, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}, icon:{color:"#f23f43"}};
     function HideAnythingHero(props) {
         const s = useThemed("hideHero", c => ({card:cloneRecord(HIDE_HERO_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
@@ -3744,9 +3743,17 @@
         userNotif.last = {text, vars};
         const content = tr(text, vars);
         const ui = reviewUI(), Icon = bcIcon(9269, "BellIcon");
-        try {
-            showToast(ui, "bettercord-user-notif:" + userNotif.shown, content, Icon);
-        } catch (_) { void _; }
+        const toastPos = String(settings.bcUiToastPosition || "quiet_settings");
+        const suppress = toastPos === "quiet_settings" && bcUiState.settingsOpen > 0;
+        if (!suppress) {
+            try {
+                if (toastPos === "bottom" && ui.toasts && typeof ui.toasts.open === "function") {
+                    ui.toasts.open("bettercord-user-notif:" + userNotif.shown, Icon ? {text:content, icon:Icon, position:"bottom"} : {text:content, position:"bottom"});
+                } else {
+                    showToast(ui, "bettercord-user-notif:" + userNotif.shown, content, Icon);
+                }
+            } catch (_) { void _; }
+        }
         userNotifPushSend(content, vars && typeof vars.name === "string" ? vars.name : "");
         notify("userNotif");
     }
@@ -3959,7 +3966,7 @@
         const dot = Math.max(10, Math.round(size * 0.34));
         return el(RN.View, {style:{width:size, height:size}}, face,
             el(RN.View, {style:{position:"absolute", right:-2, bottom:-2, width:dot + 4, height:dot + 4, borderRadius:(dot + 4) / 2,
-                backgroundColor:ringColor || "#2b2d31", alignItems:"center", justifyContent:"center"}},
+                backgroundColor:ringColor || "#232428", alignItems:"center", justifyContent:"center"}},
                 el(RN.View, {style:{width:dot, height:dot, borderRadius:dot / 2, backgroundColor:STATUS_HEX[statusValue] || STATUS_HEX.offline}})));
     }
     // Up to four overlapping avatars of the people being watched, like Discord's avatar piles.
@@ -3967,7 +3974,7 @@
         if (!users.length || !RN) return null;
         const shown = users.slice(0, 4);
         return el(RN.View, {style:{flexDirection:"row", alignItems:"center"}},
-            shown.map((user, i) => el(RN.View, {key:user.id || String(i), style:{marginLeft:i ? -10 : 0, borderRadius:15, borderWidth:2, borderColor:ringColor || "#2b2d31"}},
+            shown.map((user, i) => el(RN.View, {key:user.id || String(i), style:{marginLeft:i ? -10 : 0, borderRadius:15, borderWidth:2, borderColor:ringColor || "#232428"}},
                 avatarBubble(user, 26))));
     }
     // Who is watched right now: every friend while All friends is on, plus the people picked or added by ID.
@@ -3995,7 +4002,7 @@
             tr("No notifications since Discord opened.");
         return userNotif.last ? countLine + "\n" + tr("Last: {name}", {name:tr(userNotif.last.text, userNotif.last.vars)}) : countLine;
     }
-    const USER_NOTIF_DARK = {ring:{backgroundColor:"#2b2d31"}, row:{backgroundColor:"#2b2d31"},
+    const USER_NOTIF_DARK = {ring:{backgroundColor:"#232428"}, row:{backgroundColor:"#232428"},
         button:{width:32, height:32, borderRadius:16, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"}};
     function UserNotifSettings() {
         useSettings("userNotif");
@@ -5757,7 +5764,7 @@
     // you picked opens a sheet over the page with a search box, a strip of servers and a grid of sounds with their emoji.
     // Tapping a sound picks it and closes the sheet; tapping the picked one again clears it.
     const VOICE_SHEET = "BettercordVoiceSounds", VOICE_TILE_MIN = 150, VOICE_GAP = 8, VOICE_PEEK = 3;
-    const VOICE_SOUND_DARK = {top:{backgroundColor:"#2b2d31", paddingHorizontal:16, paddingBottom:12},
+    const VOICE_SOUND_DARK = {top:{backgroundColor:"#232428", paddingHorizontal:16, paddingBottom:12},
         chip:{height:44, borderRadius:14, alignItems:"center", justifyContent:"center", overflow:"hidden", borderWidth:2, borderColor:"transparent", backgroundColor:"#35373c"},
         chipOn:{borderColor:"#5865f2"}, initials:{color:"#dbdee1", fontSize:14, fontWeight:"700"},
         tile:{flexDirection:"row", alignItems:"center", gap:8, height:46, paddingHorizontal:10, borderRadius:10, borderWidth:2, borderColor:"transparent", backgroundColor:"#35373c"},
@@ -6413,7 +6420,7 @@
             } else {
                 if (stack.length < 2) return null;
                 const done = stack.pop();
-                stack[stack.length - 1].children.push(Object.assign({}, layout.nodes[done.index], {content:done.children}));
+                stack[stack.length - 1].children.push(cloneRecord(layout.nodes[done.index], {content:done.children}));
             }
         }
         text(unescapeTranslate(translated.slice(last)));
@@ -6433,6 +6440,7 @@
         if (Array.isArray(snapshots) && snapshots[0] && snapshots[0].message && typeof snapshots[0].message === "object") return snapshots[0].message;
         return message;
     }
+    const TRANSLATE_TRIVIAL_RE = /^(?:\s|<a?:\w+:\d+>|<@!?\d+>|<#\d+>|<t:\d+(?::[a-zA-Z])?>|https?:\/\/\S+|[\d\s.,!?;:'"()\-_/*+=@#$%^&[\]{}|\\<>~`])+$/;
     // MessageRowGenerator hook: a translated message's content, note and (if asked) original, or the message as it is.
     // Translations are kept by text, but drawn per message: "hi @A" and "hi @B" share one translation, not one mention.
     function translateRow(message, source, channelId, id) {
@@ -6440,6 +6448,10 @@
         if (!message || !Array.isArray(message.content) || !contentSource || typeof contentSource.content !== "string" || !channelId || !id) return message;
         // Not wanted (most rows in "Only when you ask") needs no user lookup (1.44x).
         const choice = translate.choice.get(id);
+        if (choice !== true) {
+            const rawText = contentSource.content;
+            if (rawText.length < 2 || TRANSLATE_TRIVIAL_RE.test(rawText)) return message;
+        }
         if (choice === false || choice === undefined && settings.translateMode === "manual" && !translateChatOn(channelId)) {
             translateSeen(source, channelId, id, null);
             // Your own messages never count: you wrote them in a language you read.
@@ -6906,7 +6918,7 @@
         // pill always sits just under whatever Discord shows there instead of on top of it (#82).
         // Only a header Discord already passes is wrapped: StickyWrapper (10380) fills the chat with its header box on Android,
         // so adding one where there was none could take touches from the messages.
-        return Object.assign({}, props, props.stickyHeader ? {children, stickyHeader:el(TranslateHeaderMeasure, {channelId:props.channelId}, props.stickyHeader)} : {children});
+        return cloneRecord(props, props.stickyHeader ? {children, stickyHeader:el(TranslateHeaderMeasure, {channelId:props.channelId}, props.stickyHeader)} : {children});
     }
     function translateBarHeader(orig, self, args) {
         const props = args[0];
@@ -6942,7 +6954,7 @@
     // A floating pill, centered, 36 dp: a round brand badge with the language icon, what a tap does, and a cog.
     // Once the chat is translated the badge turns quiet and the label says how to go back.
     const TRANSLATE_BAR_DARK = {bar:{flexDirection:"row", alignItems:"center", height:36, paddingLeft:4, paddingRight:4, borderRadius:18,
-        backgroundColor:"#2b2d31", borderWidth:1, borderColor:"#ffffff14",
+        backgroundColor:"#232428", borderWidth:1, borderColor:"#ffffff14",
         shadowColor:"#000000", shadowOpacity:0.28, shadowRadius:10, shadowOffset:{width:0, height:4}, elevation:8},
         badge:{width:28, height:28, borderRadius:14, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2"},
         badgeOn:{width:28, height:28, borderRadius:14, alignItems:"center", justifyContent:"center", backgroundColor:"#4e505899"},
@@ -8088,35 +8100,113 @@
             }
         });
     }
+    // Real Android Battery Saver state (DiagVoiceSfx.isPowerSaveMode via power:saver bridge, polled on init + AppState resume).
+    const powerSaverState = { active: false, wired: false, busy: false };
+    function powerSaverPoll() {
+        if (powerSaverState.busy || typeof diagCall !== "function") return;
+        powerSaverState.busy = true;
+        diagCall("power:saver", "").then(res => {
+            powerSaverState.busy = false;
+            const next = String(res || "").trim() === "1";
+            if (next !== powerSaverState.active) {
+                powerSaverState.active = next;
+                if (settings.oledAutoBatterySaver) customThemesApply();
+            }
+        }).catch(() => { powerSaverState.busy = false; });
+    }
+    function powerSaverEnsureWired() {
+        if (powerSaverState.wired) return;
+        powerSaverState.wired = true;
+        powerSaverPoll();
+        try {
+            if (RN && RN.AppState && typeof RN.AppState.addEventListener === "function") {
+                RN.AppState.addEventListener("change", nextState => {
+                    if (nextState === "active" && settings.oledAutoBatterySaver) powerSaverPoll();
+                });
+            }
+        } catch (_) { void _; }
+    }
+    const THEME_SURFACE_OVERRIDES = {
+        slate: {
+            BACKGROUND_PRIMARY:["#12161f"], BACKGROUND_SECONDARY:["#0d1018"], BACKGROUND_TERTIARY:["#090c12"],
+            BACKGROUND_MOBILE_PRIMARY:["#12161f"], BACKGROUND_MOBILE_SECONDARY:["#0d1018"], CHAT_BACKGROUND:["#12161f"],
+            CARD_BACKGROUND_DEFAULT:["#181d29"], BG_BASE_SECONDARY:["#0d1018"], BACKGROUND_MOD_SUBTLE:["#1d2433"]
+        },
+        amoled: {
+            BACKGROUND_PRIMARY:["#000000"], BACKGROUND_SECONDARY:["#050507"], BACKGROUND_TERTIARY:["#000000"],
+            BACKGROUND_MOBILE_PRIMARY:["#000000"], BACKGROUND_MOBILE_SECONDARY:["#050507"], CHAT_BACKGROUND:["#000000"],
+            CARD_BACKGROUND_DEFAULT:["#0a0a0d"], BG_BASE_SECONDARY:["#000000"], BACKGROUND_MOD_SUBTLE:["#121318"]
+        }
+    };
+    function applyThemeSurfaceOverride(spec) {
+        const forceAmoled = !!settings.oledAutoBatterySaver && powerSaverState.active;
+        const ovrKey = forceAmoled ? "amoled" : (settings.themeOverrides === "slate" || settings.themeOverrides === "amoled" ? settings.themeOverrides : "");
+        if (!ovrKey) return spec;
+        const ovr = THEME_SURFACE_OVERRIDES[ovrKey];
+        if (!spec) return {id:"bc-ovr-" + ovrKey, name:ovrKey === "amoled" ? "Pure AMOLED" : "OLED Slate", semanticColors:ovr};
+        return cloneRecord(spec, {
+            id:spec.id + "+" + ovrKey,
+            semanticColors:cloneRecord(spec.semanticColors || {}, ovr)
+        });
+    }
     // The theme the color tables follow: an installed custom theme wins (you picked it on purpose), then built-in AMOLED, then Material You.
     function colorThemeEntry() {
-        const base = customThemesActiveEntry() || (features.amoledPreset && enabled("amoledPreset") ? amoledThemeSpec() : null) || (features.materialYou ? myThemeSpec() : null);
+        powerSaverEnsureWired();
+        let base = customThemesActiveEntry() || (features.amoledPreset && enabled("amoledPreset") ? amoledThemeSpec() : null) || (features.materialYou ? myThemeSpec() : null);
         if (features.customWallpaper && enabled("customWallpaper") && customWallpaperActiveForCurrent()) {
             const wp = customWallpaperThemeSpec();
-            if (!base) return wp;
-            if (!(base.background && base.background.url)) {
-                return cloneRecord(base, {
+            if (!base) base = wp;
+            else if (!(base.background && base.background.url)) {
+                base = cloneRecord(base, {
                     id:base.id + "+wp",
-                    semanticColors:Object.assign({}, base.semanticColors || {}, wp.semanticColors)
+                    semanticColors:cloneRecord(base.semanticColors || {}, wp.semanticColors)
                 });
             }
         }
-        return base;
+        return applyThemeSurfaceOverride(base);
     }
     const BUILTIN_THEMES = [
-        {id:"builtin-catppuccin", name:"Catppuccin Mocha", authors:"Bettercord", rawColors:{PRIMARY_600:"#1e1e2e", PRIMARY_630:"#181825", PRIMARY_660:"#11111b", PRIMARY_700:"#11111b", BRAND_500:"#cba6f7"},
+        {id:"builtin-obsidian-oled", category:"oled", name:"Obsidian OLED", authors:"Bettercord", rawColors:{PRIMARY_600:"#000000", PRIMARY_630:"#0a0a0c", PRIMARY_660:"#000000", PRIMARY_700:"#000000", BRAND_500:"#5865f2"},
+            semanticColors:{BACKGROUND_PRIMARY:["#000000"], BACKGROUND_SECONDARY:["#0a0a0c"], BACKGROUND_TERTIARY:["#000000"], BACKGROUND_MOBILE_PRIMARY:["#000000"], BACKGROUND_MOBILE_SECONDARY:["#0a0a0c"], CHAT_BACKGROUND:["#000000"], CARD_BACKGROUND_DEFAULT:["#0c0c10"], BG_BASE_SECONDARY:["#08080b"], BACKGROUND_MOD_SUBTLE:["#16161c"], TEXT_NORMAL:["#f2f3f5"], TEXT_MUTED:["#8e9297"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-midnight-amoled", category:"oled", name:"Midnight AMOLED", authors:"Bettercord", rawColors:{PRIMARY_600:"#000000", PRIMARY_630:"#060812", PRIMARY_660:"#000000", PRIMARY_700:"#000000", BRAND_500:"#7aa2f7"},
+            semanticColors:{BACKGROUND_PRIMARY:["#000000"], BACKGROUND_SECONDARY:["#060812"], BACKGROUND_TERTIARY:["#000000"], BACKGROUND_MOBILE_PRIMARY:["#000000"], BACKGROUND_MOBILE_SECONDARY:["#060812"], CHAT_BACKGROUND:["#000000"], CARD_BACKGROUND_DEFAULT:["#0c1020"], BG_BASE_SECONDARY:["#060812"], BACKGROUND_MOD_SUBTLE:["#141b33"], TEXT_NORMAL:["#e2e8f0"], TEXT_MUTED:["#8fa0bd"], HEADER_PRIMARY:["#f8fafc"]}},
+        {id:"builtin-catppuccin", category:"dark", name:"Catppuccin Mocha", authors:"Bettercord", rawColors:{PRIMARY_600:"#1e1e2e", PRIMARY_630:"#181825", PRIMARY_660:"#11111b", PRIMARY_700:"#11111b", BRAND_500:"#cba6f7"},
             semanticColors:{BACKGROUND_PRIMARY:["#1e1e2e"], BACKGROUND_SECONDARY:["#181825"], BACKGROUND_TERTIARY:["#11111b"], BACKGROUND_MOBILE_PRIMARY:["#1e1e2e"], BACKGROUND_MOBILE_SECONDARY:["#181825"], CHAT_BACKGROUND:["#1e1e2e"], CARD_BACKGROUND_DEFAULT:["#181825"], TEXT_NORMAL:["#cdd6f4"], TEXT_MUTED:["#a6adc8"], HEADER_PRIMARY:["#cdd6f4"]}},
-        {id:"builtin-nord", name:"Nord Frost", authors:"Bettercord", rawColors:{PRIMARY_600:"#2e3440", PRIMARY_630:"#272c36", PRIMARY_660:"#242933", PRIMARY_700:"#242933", BRAND_500:"#88c0d0"},
+        {id:"builtin-nord", category:"dark", name:"Nord Frost", authors:"Bettercord", rawColors:{PRIMARY_600:"#2e3440", PRIMARY_630:"#272c36", PRIMARY_660:"#242933", PRIMARY_700:"#242933", BRAND_500:"#88c0d0"},
             semanticColors:{BACKGROUND_PRIMARY:["#2e3440"], BACKGROUND_SECONDARY:["#272c36"], BACKGROUND_TERTIARY:["#242933"], BACKGROUND_MOBILE_PRIMARY:["#2e3440"], BACKGROUND_MOBILE_SECONDARY:["#272c36"], CHAT_BACKGROUND:["#2e3440"], CARD_BACKGROUND_DEFAULT:["#3b4252"], TEXT_NORMAL:["#eceff4"], TEXT_MUTED:["#d8dee9"], HEADER_PRIMARY:["#eceff4"]}},
-        {id:"builtin-tokyo", name:"Tokyo Night", authors:"Bettercord", rawColors:{PRIMARY_600:"#1a1b26", PRIMARY_630:"#16161e", PRIMARY_660:"#13131a", PRIMARY_700:"#13131a", BRAND_500:"#7aa2f7"},
+        {id:"builtin-tokyo", category:"dark", name:"Tokyo Night", authors:"Bettercord", rawColors:{PRIMARY_600:"#1a1b26", PRIMARY_630:"#16161e", PRIMARY_660:"#13131a", PRIMARY_700:"#13131a", BRAND_500:"#7aa2f7"},
             semanticColors:{BACKGROUND_PRIMARY:["#1a1b26"], BACKGROUND_SECONDARY:["#16161e"], BACKGROUND_TERTIARY:["#13131a"], BACKGROUND_MOBILE_PRIMARY:["#1a1b26"], BACKGROUND_MOBILE_SECONDARY:["#16161e"], CHAT_BACKGROUND:["#1a1b26"], CARD_BACKGROUND_DEFAULT:["#24283b"], TEXT_NORMAL:["#c0caf5"], TEXT_MUTED:["#9aa5ce"], HEADER_PRIMARY:["#c0caf5"]}},
-        {id:"builtin-rosepine", name:"Rose Pine", authors:"Bettercord", rawColors:{PRIMARY_600:"#191724", PRIMARY_630:"#1f1d2e", PRIMARY_660:"#14121d", PRIMARY_700:"#14121d", BRAND_500:"#ebbcba"},
+        {id:"builtin-rosepine", category:"dark", name:"Rose Pine", authors:"Bettercord", rawColors:{PRIMARY_600:"#191724", PRIMARY_630:"#1f1d2e", PRIMARY_660:"#14121d", PRIMARY_700:"#14121d", BRAND_500:"#ebbcba"},
             semanticColors:{BACKGROUND_PRIMARY:["#191724"], BACKGROUND_SECONDARY:["#1f1d2e"], BACKGROUND_TERTIARY:["#14121d"], BACKGROUND_MOBILE_PRIMARY:["#191724"], BACKGROUND_MOBILE_SECONDARY:["#1f1d2e"], CHAT_BACKGROUND:["#191724"], CARD_BACKGROUND_DEFAULT:["#26233a"], TEXT_NORMAL:["#e0def4"], TEXT_MUTED:["#908caa"], HEADER_PRIMARY:["#e0def4"]}},
-        {id:"builtin-gruvbox", name:"Gruvbox Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#1d2021", PRIMARY_630:"#282828", PRIMARY_660:"#17191a", PRIMARY_700:"#17191a", BRAND_500:"#fabd2f"},
+        {id:"builtin-gruvbox", category:"dark", name:"Gruvbox Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#1d2021", PRIMARY_630:"#282828", PRIMARY_660:"#17191a", PRIMARY_700:"#17191a", BRAND_500:"#fabd2f"},
             semanticColors:{BACKGROUND_PRIMARY:["#1d2021"], BACKGROUND_SECONDARY:["#282828"], BACKGROUND_TERTIARY:["#17191a"], BACKGROUND_MOBILE_PRIMARY:["#1d2021"], BACKGROUND_MOBILE_SECONDARY:["#282828"], CHAT_BACKGROUND:["#1d2021"], CARD_BACKGROUND_DEFAULT:["#32302f"], TEXT_NORMAL:["#ebdbb2"], TEXT_MUTED:["#a89984"], HEADER_PRIMARY:["#fbf1c7"]}},
-        {id:"builtin-solarized", name:"Solarized Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#002b36", PRIMARY_630:"#073642", PRIMARY_660:"#00212b", PRIMARY_700:"#00212b", BRAND_500:"#268bd2"},
-            semanticColors:{BACKGROUND_PRIMARY:["#002b36"], BACKGROUND_SECONDARY:["#073642"], BACKGROUND_TERTIARY:["#00212b"], BACKGROUND_MOBILE_PRIMARY:["#002b36"], BACKGROUND_MOBILE_SECONDARY:["#073642"], CHAT_BACKGROUND:["#002b36"], CARD_BACKGROUND_DEFAULT:["#073642"], TEXT_NORMAL:["#93a1a1"], TEXT_MUTED:["#839496"], HEADER_PRIMARY:["#eee8d5"]}}
+        {id:"builtin-solarized", category:"dark", name:"Solarized Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#002b36", PRIMARY_630:"#073642", PRIMARY_660:"#00212b", PRIMARY_700:"#00212b", BRAND_500:"#268bd2"},
+            semanticColors:{BACKGROUND_PRIMARY:["#002b36"], BACKGROUND_SECONDARY:["#073642"], BACKGROUND_TERTIARY:["#00212b"], BACKGROUND_MOBILE_PRIMARY:["#002b36"], BACKGROUND_MOBILE_SECONDARY:["#073642"], CHAT_BACKGROUND:["#002b36"], CARD_BACKGROUND_DEFAULT:["#073642"], TEXT_NORMAL:["#93a1a1"], TEXT_MUTED:["#839496"], HEADER_PRIMARY:["#eee8d5"]}},
+        {id:"builtin-dracula", category:"dark", name:"Dracula Classic", authors:"Bettercord", rawColors:{PRIMARY_600:"#282a36", PRIMARY_630:"#21222c", PRIMARY_660:"#191a21", PRIMARY_700:"#191a21", BRAND_500:"#bd93f9"},
+            semanticColors:{BACKGROUND_PRIMARY:["#282a36"], BACKGROUND_SECONDARY:["#21222c"], BACKGROUND_TERTIARY:["#191a21"], BACKGROUND_MOBILE_PRIMARY:["#282a36"], BACKGROUND_MOBILE_SECONDARY:["#21222c"], CHAT_BACKGROUND:["#282a36"], CARD_BACKGROUND_DEFAULT:["#343746"], TEXT_NORMAL:["#f8f8f2"], TEXT_MUTED:["#9ea8d6"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-midnight-blurple", category:"dark", name:"Midnight Blurple", authors:"Bettercord", rawColors:{PRIMARY_600:"#181b2c", PRIMARY_630:"#121524", PRIMARY_660:"#0d101b", PRIMARY_700:"#0d101b", BRAND_500:"#5865f2"},
+            semanticColors:{BACKGROUND_PRIMARY:["#181b2c"], BACKGROUND_SECONDARY:["#121524"], BACKGROUND_TERTIARY:["#0d101b"], BACKGROUND_MOBILE_PRIMARY:["#181b2c"], BACKGROUND_MOBILE_SECONDARY:["#121524"], CHAT_BACKGROUND:["#181b2c"], CARD_BACKGROUND_DEFAULT:["#1e2238"], TEXT_NORMAL:["#e2e8f0"], TEXT_MUTED:["#94a3b8"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-cyberpunk", category:"dark", name:"Cyberpunk Neon", authors:"Bettercord", rawColors:{PRIMARY_600:"#0e0a1a", PRIMARY_630:"#150f29", PRIMARY_660:"#090612", PRIMARY_700:"#090612", BRAND_500:"#00e5ff"},
+            semanticColors:{BACKGROUND_PRIMARY:["#0e0a1a"], BACKGROUND_SECONDARY:["#150f29"], BACKGROUND_TERTIARY:["#090612"], BACKGROUND_MOBILE_PRIMARY:["#0e0a1a"], BACKGROUND_MOBILE_SECONDARY:["#150f29"], CHAT_BACKGROUND:["#0e0a1a"], CARD_BACKGROUND_DEFAULT:["#1a1333"], TEXT_NORMAL:["#f5f0ff"], TEXT_MUTED:["#b39ddb"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-sakura", category:"dark", name:"Sakura Rose", authors:"Bettercord", rawColors:{PRIMARY_600:"#231924", PRIMARY_630:"#1b131c", PRIMARY_660:"#130d14", PRIMARY_700:"#130d14", BRAND_500:"#eb459e"},
+            semanticColors:{BACKGROUND_PRIMARY:["#231924"], BACKGROUND_SECONDARY:["#1b131c"], BACKGROUND_TERTIARY:["#130d14"], BACKGROUND_MOBILE_PRIMARY:["#231924"], BACKGROUND_MOBILE_SECONDARY:["#1b131c"], CHAT_BACKGROUND:["#231924"], CARD_BACKGROUND_DEFAULT:["#2c1f2e"], TEXT_NORMAL:["#f7e7ef"], TEXT_MUTED:["#c49eb2"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-emerald", category:"dark", name:"Emerald Terminal", authors:"Bettercord", rawColors:{PRIMARY_600:"#0d1712", PRIMARY_630:"#08110d", PRIMARY_660:"#050b08", PRIMARY_700:"#050b08", BRAND_500:"#23a55a"},
+            semanticColors:{BACKGROUND_PRIMARY:["#0d1712"], BACKGROUND_SECONDARY:["#08110d"], BACKGROUND_TERTIARY:["#050b08"], BACKGROUND_MOBILE_PRIMARY:["#0d1712"], BACKGROUND_MOBILE_SECONDARY:["#08110d"], CHAT_BACKGROUND:["#0d1712"], CARD_BACKGROUND_DEFAULT:["#12211a"], TEXT_NORMAL:["#d8f5e3"], TEXT_MUTED:["#78b38d"], HEADER_PRIMARY:["#ffffff"]}},
+        {id:"builtin-catppuccin-latte", category:"light", name:"Catppuccin Latte", authors:"Bettercord", rawColors:{PRIMARY_600:"#eff1f5", PRIMARY_630:"#e6e9ef", PRIMARY_660:"#dce0e8", PRIMARY_700:"#dce0e8", BRAND_500:"#8839ef"},
+            semanticColors:{BACKGROUND_PRIMARY:["#eff1f5"], BACKGROUND_SECONDARY:["#e6e9ef"], BACKGROUND_TERTIARY:["#dce0e8"], BACKGROUND_MOBILE_PRIMARY:["#eff1f5"], BACKGROUND_MOBILE_SECONDARY:["#e6e9ef"], CHAT_BACKGROUND:["#eff1f5"], CARD_BACKGROUND_DEFAULT:["#ffffff"], BG_BASE_SECONDARY:["#e6e9ef"], BACKGROUND_MOD_SUBTLE:["#dce0e8"], TEXT_NORMAL:["#4c4f69"], TEXT_MUTED:["#6c6f85"], HEADER_PRIMARY:["#1e1e2e"], TEXT_LINK:["#1e66f5"]}},
+        {id:"builtin-gruvbox-light", category:"light", name:"Gruvbox Light", authors:"Bettercord", rawColors:{PRIMARY_600:"#fbf1c7", PRIMARY_630:"#f2e5bc", PRIMARY_660:"#ebdbb2", PRIMARY_700:"#ebdbb2", BRAND_500:"#d65d0e"},
+            semanticColors:{BACKGROUND_PRIMARY:["#fbf1c7"], BACKGROUND_SECONDARY:["#f2e5bc"], BACKGROUND_TERTIARY:["#ebdbb2"], BACKGROUND_MOBILE_PRIMARY:["#fbf1c7"], BACKGROUND_MOBILE_SECONDARY:["#f2e5bc"], CHAT_BACKGROUND:["#fbf1c7"], CARD_BACKGROUND_DEFAULT:["#f9f5d7"], BG_BASE_SECONDARY:["#f2e5bc"], BACKGROUND_MOD_SUBTLE:["#ebdbb2"], TEXT_NORMAL:["#3c3836"], TEXT_MUTED:["#665c54"], HEADER_PRIMARY:["#282828"], TEXT_LINK:["#076678"]}}
     ];
+    function customThemesEncodeCode(spec) {
+        try { return "BCT1:" + bcUtf8ToB64(JSON.stringify(spec)); } catch (_) { return ""; }
+    }
+    function customThemesDecodeCode(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return null;
+        if (s.startsWith("BCT1:")) return safeJsonParse(bcB64ToUtf8(s.slice(5)), null);
+        if (s.startsWith("{")) return safeJsonParse(s, null);
+        return null;
+    }
     function customThemesActiveEntry() {
         if (!features.customThemes || !enabled("customThemes") || !customThemes.active) return null;
         return customThemes.list.find(t => t && t.id === customThemes.active) ||
@@ -8142,7 +8232,7 @@
         if (!customThemes.rawTable || !customThemes.semTable) return;
         snapshotColorTables();
         const active = colorThemeEntry();
-        const nextKey = active ? active.id + ":" + customThemes.editCounter + ":" + (settings.customThemesBackground ? "1" : "0") + ":" + (settings.amoledPresetPalette || "") + ":" + (settings.amoledPresetAccent || "") + ":" + (settings.amoledPresetCustomHex || "") + ":" + (settings.amoledPresetElevation || "") + ":" + (settings.amoledPresetStatusStyle || "") + ":" + (settings.customWallpaper ? settings.customWallpaperScope + ":" + settings.customWallpaperBrightness + ":" + settings.customWallpaperTint + ":" + (settings.customWallpaperTintHex || "") : "") + ":" + (active === materialYou.spec ? materialYou.specKey : "") : "";
+        const nextKey = active ? active.id + ":" + customThemes.editCounter + ":" + (settings.customThemesBackground ? "1" : "0") + ":" + (settings.amoledPresetPalette || "") + ":" + (settings.amoledPresetAccent || "") + ":" + (settings.amoledPresetCustomHex || "") + ":" + (settings.amoledPresetElevation || "") + ":" + (settings.amoledPresetStatusStyle || "") + ":" + (settings.themeOverrides || "") + ":" + (settings.oledAutoBatterySaver ? "1" : "0") + ":" + (settings.customWallpaper ? settings.customWallpaperScope + ":" + settings.customWallpaperBrightness + ":" + settings.customWallpaperTint + ":" + (settings.customWallpaperTintHex || "") : "") + ":" + (active === materialYou.spec ? materialYou.specKey : "") : "";
         if (nextKey === customThemes.appliedKey && (nextKey !== "" || customThemes.origRaw)) return;
         customThemes.appliedKey = nextKey;
         compileThemeIntoTables(active);
@@ -8403,23 +8493,8 @@
         customThemes.installing = true;
         customThemes.error = "";
         notify("customThemes");
-        let timer;
-        const timeout = new Promise((_, reject) => {
-            timer = later(() => reject(new Error(tr("Theme download timed out."))), THEMES_TIMEOUT_MS, false);
-        });
-        return Promise.race([
-            Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
-                if (!res || !res.ok) throw new Error(tr("Couldn't download theme (HTTP {status}).", {status:res && res.status || "error"}));
-                return res.text();
-            }),
-            timeout
-        ]).then(text => {
-            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
-            if (typeof text !== "string" || !text.trim()) throw new Error(tr("The link returned an empty file."));
-            if (text.length > THEMES_MAX_BYTES) throw new Error(tr("That theme file is too large."));
-            let json;
-            try { json = JSON.parse(text); } catch (_) { throw new Error(tr("That link didn't return valid JSON.")); }
-            const spec = sanitizeThemeSpec(json, url);
+        const commitSpec = (json, srcUrl) => {
+            const spec = sanitizeThemeSpec(json, srcUrl);
             customThemes.loaded = true;
             customThemes.editCounter++;
             const existingIdx = customThemes.list.findIndex(t => t.id === spec.id || t.url && t.url === spec.url);
@@ -8436,8 +8511,25 @@
             reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), bcIcon(7683, "CircleCheckIcon"));
             if (typeof onDone === "function") onDone();
             return true;
+        };
+        const inlineSpec = customThemesDecodeCode(url);
+        if (inlineSpec && (inlineSpec.semanticColors || inlineSpec.rawColors)) {
+            try { return Promise.resolve(commitSpec(inlineSpec, "inline:" + (inlineSpec.name || "theme"))); }
+            catch (err) {
+                customThemes.installing = false;
+                customThemes.error = String(err && err.message || err).slice(0, 160);
+                notify("customThemes");
+                return Promise.resolve(false);
+            }
+        }
+        return bcFetchJson(url, {timeoutMs:THEMES_TIMEOUT_MS, maxBytes:THEMES_MAX_BYTES,
+            timeoutMessage:tr("Theme download timed out."), tooLargeMessage:tr("That theme file is too large.")}).then(res => {
+            if (!res.ok) throw new Error(tr("Couldn't download theme (HTTP {status}).", {status:res.status || "error"}));
+            if (!res.text || !res.text.trim()) throw new Error(tr("The link returned an empty file."));
+            const json = res.json || customThemesDecodeCode(res.text);
+            if (!json) throw new Error(tr("That link didn't return valid JSON."));
+            return commitSpec(json, url);
         }).catch(err => {
-            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
             customThemes.installing = false;
             customThemes.error = String(err && err.message || err);
             notify("customThemes");
@@ -8474,7 +8566,7 @@
         return null;
     }
     // Discord's own dark colors, fixed: a theme rewrites the live tokens in place, so they can't be read back here.
-    const THEME_DISCORD_COLORS = {bg:"#313338", card:"#2b2d31", accent:"#5865f2", text:"#dbdee1", strong:"#f2f3f5"};
+    const THEME_DISCORD_COLORS = {bg:"#313338", card:"#232428", accent:"#5865f2", text:"#dbdee1", strong:"#f2f3f5"};
     function themePalette(item) {
         if (!item) return THEME_DISCORD_COLORS;
         const D = THEME_DISCORD_COLORS;
@@ -8495,15 +8587,18 @@
                 el(RN.View, {style:{flex:1, height:16, borderRadius:8, backgroundColor:p.card}}),
                 el(RN.View, {style:{width:16, height:16, borderRadius:8, backgroundColor:p.accent}})));
     }
-    const THEME_TILE_DARK = {tile:{width:"48%", borderRadius:16, padding:4, borderWidth:2, borderColor:"transparent", backgroundColor:"#2b2d31"},
+    const THEME_TILE_DARK = {tile:{width:"48%", borderRadius:16, padding:4, borderWidth:2, borderColor:"transparent", backgroundColor:"#232428"},
         on:{borderColor:"#5865f2"}, check:{position:"absolute", top:10, right:10, width:22, height:22, borderRadius:11, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2"},
         add:{width:"48%", borderRadius:16, borderWidth:2, borderStyle:"dashed", borderColor:"#4e5058", alignItems:"center", justifyContent:"center", padding:12, gap:8, minHeight:132},
         addIcon:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#4e50584d"}};
     function useThemeTileStyles() {
-        return useThemed("themeTile", c => ({tile:cloneRecord(THEME_TILE_DARK.tile, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
-            on:{borderColor:c.BACKGROUND_BRAND || "#5865f2"}, check:cloneRecord(THEME_TILE_DARK.check, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
-            add:cloneRecord(THEME_TILE_DARK.add, {borderColor:c.BORDER_STRONG || c.BACKGROUND_MOD_STRONG || "#4e5058"}),
-            addIcon:cloneRecord(THEME_TILE_DARK.addIcon, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), THEME_TILE_DARK);
+        return useThemed("themeTile", c => {
+            const bt = bcUiTokens(c);
+            return {tile:cloneRecord(THEME_TILE_DARK.tile, {backgroundColor:bt.cardBgSolid, borderRadius:Math.min(18, bt.radius), borderColor:bt.cardBorder}),
+                on:{borderColor:bt.accent}, check:cloneRecord(THEME_TILE_DARK.check, {backgroundColor:bt.accent}),
+                add:cloneRecord(THEME_TILE_DARK.add, {borderColor:bt.accentBorder, borderRadius:Math.min(18, bt.radius), backgroundColor:bt.cardBgSolid}),
+                addIcon:cloneRecord(THEME_TILE_DARK.addIcon, {backgroundColor:bt.accentBgSolid})};
+        }, THEME_TILE_DARK);
     }
     // One theme in the gallery: its mini chat, its name and one short line. The one in use has a ring and a check.
     function themeTile(s, opts) {
@@ -8583,7 +8678,7 @@
     }
     const THEME_EDITOR_GROUPS = [
         {key:"bg", label:"Backgrounds", slots:[["BACKGROUND_PRIMARY", "Primary surface", "#1e1e2e"], ["BACKGROUND_SECONDARY", "Sidebar & tabs", "#181825"], ["BACKGROUND_TERTIARY", "Base / Behind bars", "#11111b"], ["CHAT_BACKGROUND", "Chat canvas", "#1e1e2e"]]},
-        {key:"surface", label:"Surfaces & Cards", slots:[["CARD_BACKGROUND_DEFAULT", "Cards & rows", "#181825"], ["BG_BASE_SECONDARY", "Modals & drawers", "#14141f"], ["BACKGROUND_MOD_SUBTLE", "Inputs & chips", "#2b2d31"], ["BACKGROUND_MENTIONED", "Mention tint", "#f0b232"]]},
+        {key:"surface", label:"Surfaces & Cards", slots:[["CARD_BACKGROUND_DEFAULT", "Cards & rows", "#181825"], ["BG_BASE_SECONDARY", "Modals & drawers", "#14141f"], ["BACKGROUND_MOD_SUBTLE", "Inputs & chips", "#232428"], ["BACKGROUND_MENTIONED", "Mention tint", "#f0b232"]]},
         {key:"text", label:"Text & Headers", slots:[["TEXT_NORMAL", "Body text", "#cdd6f4"], ["TEXT_MUTED", "Muted & meta", "#a6adc8"], ["HEADER_PRIMARY", "Channel & screen headers", "#ffffff"]]},
         {key:"accent", label:"Accents & Status", slots:[["BRAND_500", "Primary Blurple / Accent", "#5865f2"], ["TEXT_LINK", "Links & mentions", "#7983f5"], ["TEXT_POSITIVE", "Positive / Online", "#23a55a"], ["TEXT_DANGER", "Danger / Errors", "#f23f43"]]}
     ];

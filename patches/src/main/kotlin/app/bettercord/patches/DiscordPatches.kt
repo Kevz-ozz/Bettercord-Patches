@@ -87,7 +87,10 @@ private val recommendedDefaults = setOf(
     "noteIndicators", "callVibration", "quietHours", "chatExport", "localNicknames",
     "userTimezones", "messageReminders", "questRewardsBadge", "imageEditor",
     // #56: chat translation enabled by default
-    "translate", "translateOutgoing"
+    "translate", "translateOutgoing",
+    // lab105: 8 real native RecyclerView chat & styling patches (OFF in-app until enabled)
+    "ownMessageHighlight", "roleColorGutter", "replyContextHighlight", "zebraChatRows",
+    "botMessageDim", "cleanEmbeds", "hideChatReactions", "attachmentInfo"
 )
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE, "customAddons" to CORE,
@@ -105,6 +108,8 @@ private val pluginCategories = mapOf(
     "hideUpsells" to APPEARANCE, "appIcons" to APPEARANCE, "nitroThemes" to APPEARANCE,
     "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE, "smoothAnimations" to APPEARANCE,
     "customWallpaper" to APPEARANCE,
+    "ownMessageHighlight" to APPEARANCE, "roleColorGutter" to APPEARANCE, "replyContextHighlight" to APPEARANCE,
+    "zebraChatRows" to APPEARANCE, "botMessageDim" to APPEARANCE, "cleanEmbeds" to APPEARANCE, "hideChatReactions" to APPEARANCE,
     "hideSystemMessages" to APPEARANCE, "hideBlocked" to APPEARANCE, "hideAnything" to APPEARANCE,
     "cleanChannels" to APPEARANCE, "cleanComposer" to APPEARANCE, "dndBanners" to APPEARANCE,
     "expandBar" to APPEARANCE, "disableStickerAutopreview" to APPEARANCE,
@@ -574,6 +579,73 @@ internal val biometricManifest = resourcePatch {
     }
 }
 
+/**
+ * MediaTek Android 17 screenshare fix (#118): Discord's KNOWN_BAD_ENCODERS blocklist excludes
+ * "c2.mtk.hevc.encoder" and "omx.mtk.video.encoder.hevc" but misses "c2.mtk.hevc.encoder.secure",
+ * causing 0 FPS / Error 2012 on MediaTek devices. Resolves the HashSet register dynamically before
+ * sput-object in <clinit> and warns/skips cleanly if Discord changes the class in a future release.
+ */
+private val mediatekScreenshareEncoderFix = bytecodePatch {
+    execute {
+        val method = Fingerprint(
+            definingClass = "Lco/discord/media_engine/DiscordVideoEncoderFactory;",
+            name = "<clinit>",
+            returnType = "V",
+            parameters = emptyList(),
+            strings = listOf("c2.mtk.hevc.encoder", "omx.mtk.video.encoder.hevc")
+        ).methodOrNull
+        if (method == null) {
+            java.util.logging.Logger.getLogger("Bettercord").warning(
+                "mediatekScreenshareEncoderFix target DiscordVideoEncoderFactory.<clinit> not matched; skipping"
+            )
+            return@execute
+        }
+        val insns = method.implementation?.instructions?.toList()
+        if (insns == null) {
+            java.util.logging.Logger.getLogger("Bettercord").warning(
+                "DiscordVideoEncoderFactory.<clinit> has no implementation; skipping"
+            )
+            return@execute
+        }
+        if (insns.any {
+                (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                    ((it as ReferenceInstruction).reference as? StringReference)?.string == "c2.mtk.hevc.encoder.secure"
+            }
+        ) {
+            return@execute
+        }
+        val sputIdx = insns.indexOfFirst {
+            it.opcode == Opcode.SPUT_OBJECT &&
+                ((it as ReferenceInstruction).reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference)?.type == "Ljava/util/HashSet;"
+        }
+        val strIdx = insns.indexOfFirst {
+            (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                ((it as ReferenceInstruction).reference as? StringReference)?.string == "c2.mtk.hevc.encoder"
+        }
+        if (sputIdx < 0 || strIdx < 0) {
+            java.util.logging.Logger.getLogger("Bettercord").warning(
+                "mediatekScreenshareEncoderFix HashSet sput-object or seed string not found; skipping"
+            )
+            return@execute
+        }
+        val setReg = (insns[sputIdx] as OneRegisterInstruction).registerA
+        val tmpReg = (insns[strIdx] as OneRegisterInstruction).registerA
+        if (setReg == tmpReg || setReg > 15 || tmpReg > 15) {
+            java.util.logging.Logger.getLogger("Bettercord").warning(
+                "mediatekScreenshareEncoderFix unexpected registers set=v$setReg tmp=v$tmpReg; skipping"
+            )
+            return@execute
+        }
+        method.addInstructions(
+            sputIdx,
+            """
+                const-string v$tmpReg, "c2.mtk.hevc.encoder.secure"
+                invoke-virtual {v$setReg, v$tmpReg}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+            """.trimIndent()
+        )
+    }
+}
+
 @Suppress("unused")
 val bettercordSettings = bytecodePatch(
     name = "Bettercord settings",
@@ -581,7 +653,7 @@ val bettercordSettings = bytecodePatch(
 ) {
     compatibleWith(discord)
     section(CORE)
-    dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics, screenshareForegroundServiceFix, biometricManifest)
+    dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics, screenshareForegroundServiceFix, mediatekScreenshareEncoderFix, biometricManifest)
 }
 
 
@@ -2475,6 +2547,39 @@ val showPronouns = bundledPlugin("showPronouns", "Show pronouns helper",
 @Suppress("unused")
 val betterPolls = bundledPlugin("betterPolls", "Better poll details",
     "Cleaner poll leader indicators, totals, and countdown display (#8455/#12127).")
+
+// --- lab105: Real native RecyclerView chat & styling patches (RowManager #8416) ---
+@Suppress("unused")
+val ownMessageHighlight = bundledPlugin("ownMessageHighlight", "Highlight my messages",
+    "Adds a subtle tinted card background and optional accent bar on your own messages in chat.")
+
+@Suppress("unused")
+val roleColorGutter = bundledPlugin("roleColorGutter", "Role-color accent bars",
+    "Draws a left accent bar (and optional card tint) in each author's role color on chat messages.")
+
+@Suppress("unused")
+val replyContextHighlight = bundledPlugin("replyContextHighlight", "Highlight replies to you",
+    "Highlights messages replying directly to you even when the sender turned @ping off.")
+
+@Suppress("unused")
+val zebraChatRows = bundledPlugin("zebraChatRows", "Alternating message shade",
+    "Adds subtle alternating row shading so long conversations are faster to scan.")
+
+@Suppress("unused")
+val botMessageDim = bundledPlugin("botMessageDim", "Dim bot & webhook rows",
+    "Applies a subtle neutral tint to bot and webhook messages so human chats stand out.")
+
+@Suppress("unused")
+val cleanEmbeds = bundledPlugin("cleanEmbeds", "Clean / hide embeds",
+    "Hides link preview cards, bot embeds, or all embeds in chat while optionally keeping media.")
+
+@Suppress("unused")
+val hideChatReactions = bundledPlugin("hideChatReactions", "Clean reactions bar",
+    "Caps noisy reaction bars (first 3 or 5) or hides reaction rows completely in chat.")
+
+@Suppress("unused")
+val attachmentInfo = bundledPlugin("attachmentInfo", "Attachment size & specs",
+    "Shows compact file size and image/video dimensions inline on messages with attachments.")
 
 // --- lab78: Opt-in Account Risk / testing (OFF by default, coral warning modal) ---
 @Suppress("unused")

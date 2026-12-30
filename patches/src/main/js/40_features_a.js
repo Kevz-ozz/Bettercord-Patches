@@ -52,15 +52,24 @@
         return orig.apply(self, next);
     }
 
-    // 3. Exact message timestamps (messageTimestamps): appends HH:mm:ss (24h or 12h) and exact edit time to chat headers.
+    // 3. Exact message timestamps (messageTimestamps): formats timestamps per timestampTemplate (rel/12h/24h/sec/date) and exact edit time.
     function formatExactTime(value) {
         try {
             const d = value instanceof Date ? value : new Date(value);
             if (!d || isNaN(d.getTime())) return "";
             const pad = n => n < 10 ? "0" + n : String(n);
-            if (settings.messageTimestamps24h) return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+            const tpl = String(settings.timestampTemplate || "rel");
+            const use24 = tpl === "24h" || tpl === "sec" || (tpl === "rel" && !!settings.messageTimestamps24h);
             const h = d.getHours(), h12 = h % 12 || 12, ap = h >= 12 ? "PM" : "AM";
-            return h12 + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + " " + ap;
+            const hm = use24 ? (pad(h) + ":" + pad(d.getMinutes())) : (h12 + ":" + pad(d.getMinutes()) + " " + ap);
+            const hms = use24 ? (pad(h) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())) : (h12 + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + " " + ap);
+            if (tpl === "date") {
+                const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] || "";
+                return mo + " " + d.getDate() + " \u00b7 " + hm;
+            }
+            if (tpl === "12h") return h12 + ":" + pad(d.getMinutes()) + " " + ap;
+            if (tpl === "24h") return pad(h) + ":" + pad(d.getMinutes());
+            return hms;
         } catch (_) { return ""; }
     }
     function messageTimestampsApply(message, source) {
@@ -70,7 +79,8 @@
         let next = message;
         if (exact && typeof next.timestamp === "string" && next.timestamp.indexOf(exact) < 0) {
             patchHit("messageTimestamps");
-            next = cloneRecord(next, {timestamp:next.timestamp + " (" + exact + ")"});
+            const tpl = String(settings.timestampTemplate || "rel");
+            next = cloneRecord(next, {timestamp:tpl === "rel" ? (next.timestamp + " (" + exact + ")") : exact});
         }
         if (settings.messageTimestampsEdit && source && source.editedTimestamp && typeof next.edited === "string" && next.edited.indexOf(":") < 0) {
             const editExact = formatExactTime(source.editedTimestamp);
@@ -79,17 +89,25 @@
         return next;
     }
     function MessageTimestampsSettings() {
-        useSettings("messageTimestamps");
+        useSettings("messageTimestamps", "messageTimestamps24h", "messageTimestampsEdit", "timestampTemplate");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("messageTimestamps"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const curTpl = String(settings.timestampTemplate || "rel");
+        const t = bcUiTokens(ui.colors);
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(5980, "ClockIcon"), "messageTimestamps"),
+            el(Group, {key:"tpl", title:tr("Timestamp format")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, padding:12}},
+                    [["rel", "Relative + Exact"], ["12h", "12h"], ["24h", "24h"], ["sec", "Seconds"], ["date", "Date + Time"]].map(([v, lbl]) =>
+                        el(RN.Pressable, {key:"ts-" + v, accessibilityRole:"button", accessibilityState:{selected:curTpl === v}, onPress:() => { haptic("SELECTION"); setSetting("timestampTemplate", v); refreshOpenChats(); },
+                            style:{paddingHorizontal:12, paddingVertical:8, minHeight:38, borderRadius:Math.min(16, t.radius), justifyContent:"center", backgroundColor:curTpl === v ? t.accent : t.subtleBg, borderWidth:1, borderColor:curTpl === v ? t.accent : t.cardBorder}},
+                            el(RN.Text, {style:{color:curTpl === v ? t.accentText : t.textPrimary, fontSize:12, fontWeight:"700"}}, tr(lbl)))))),
             el(Group, {key:"opts", title:tr("Display")},
-                switchRow(Switch, "messageTimestamps24h", "Use 24-hour clock", "Shows 14:05:32 instead of 2:05:32 PM.", rowIcon(5980, "ClockIcon")),
+                switchRow(Switch, "messageTimestamps24h", "Use 24-hour clock", "Applies to Relative + Exact and Seconds templates.", rowIcon(5980, "ClockIcon")),
                 switchRow(Switch, "messageTimestampsEdit", "Show exact edit time", "Displays the exact time a message was edited next to the edited mark.", rowIcon(10051, "PencilIcon"))),
-            footnote("note", "Adds exact seconds precision to every message timestamp in chat. Updates open chats live.")
+            footnote("note", "Updates open chats live with zero repatching.")
         ].filter(Boolean));
     }
 
@@ -206,7 +224,7 @@
     function hideFlairStripEnabled(isNameplate) {
         if (isNameplate && enabled("cleanUsernames") && settings.cleanUsernamesFlair) return true;
         if (!enabled("hideCosmetics")) return false;
-        return isNameplate ? (settings.hideCosmeticsNameplates || settings.hideCosmeticsEffects) : !!settings.hideCosmeticsDisplayNameFonts;
+        return isNameplate ? (settings.hideCosmeticsNameplates || settings.hideCosmeticsEffects) : !!settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles;
     }
     function hideCosmeticsReturnNull(settingKey, extraCheck) {
         return function (orig, self, args) {
@@ -264,20 +282,24 @@
         const next = stripRowCosmetics(message, {
             decorations: settings.hideCosmeticsDecorations,
             tags: settings.hideCosmeticsTags,
-            styles: !!settings.hideCosmeticsDisplayNameFonts
+            styles: !!settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles
         });
         if (!next) return message;
         patchHit("hideCosmetics");
         return next;
     }
     function HideCosmeticsSettings() {
-        useSettings("hideCosmetics");
+        useSettings("hideCosmetics", "hideCosmeticsDisplayNameFonts", "preserveDisplayNameStyles");
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("hideCosmetics"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const preserveWarn = on && settings.hideCosmeticsDisplayNameFonts && settings.preserveDisplayNameStyles
+            ? footnote("preserve-note", "Preserve Display Name Style fonts is ON in Better Profile, so custom username fonts stay visible.")
+            : null;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(6984, "EyeSlashIcon"), "hideCosmetics"),
+            preserveWarn,
             el(Group, {key:"opts", title:tr("Hide in chat and profiles")},
                 switchRow(Switch, "hideCosmeticsDecorations", "Avatar decorations", "Hides animated avatar frames in chat, member lists, and profiles.", rowIcon(10686, "UserCircleIcon")),
                 switchRow(Switch, "hideCosmeticsEffects", "Profile effects", "Hides full-screen animated effects on user profiles.", rowIcon(18032, "SparklesIcon")),
@@ -435,7 +457,7 @@
         };
         const searchField = ui.TextInput
             ? el(ui.TextInput, {value:query, onChange:v => setQuery(String(v || "")), placeholder:tr("Search members"), autoCorrect:false, autoCapitalize:"none"})
-            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search members"), autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:"#f2f3f5"}});
+            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search members"), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}});
         const header = ui.Header ? el(ui.Header, {title:role.name || tr("Role"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         const body = [
             el(Group, {key:"info", title:tr("Role details")},
@@ -1953,7 +1975,7 @@
         const dmRows = makeRows(dmIds);
         const searchField = ui.TextInput
             ? el(ui.TextInput, {value:query, onChange:v => setQuery(String(v || "")), placeholder:tr("Search channels or DMs"), autoCorrect:false, autoCapitalize:"none"})
-            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search channels or DMs"), autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:"#f2f3f5"}});
+            : el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search channels or DMs"), placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, autoCorrect:false, autoCapitalize:"none", style:{fontSize:15, padding:10, color:bcUiTokens(ui && ui.colors).textPrimary}});
         const header = ui.Header ? el(ui.Header, {title:tr("Forward to chat"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
             el(Group, {key:"search"},
@@ -2334,15 +2356,18 @@
         const guild = resolveGuildArg(args[0]);
         if (!guild || !guild.id) return items;
         const store = inspectedExport(5622, "default");
-        if (!store) return items;
-        let total = 0, online = 0;
+        if (!store && !guild.onlineCount && !guild.approximatePresenceCount && !guild.memberCount) return items;
+        let total = 0;
         try {
-            if (typeof store.getMemberCount === "function") total = Number(store.getMemberCount(guild.id) || 0);
-            if (typeof store.getOnlineCount === "function") online = Number(store.getOnlineCount(guild.id) || 0);
+            if (store && typeof store.getMemberCount === "function") total = Number(store.getMemberCount(guild.id) || 0);
+            if (!total && typeof guild.memberCount === "number") total = guild.memberCount;
+            if (!total && typeof guild.approximateMemberCount === "number") total = guild.approximateMemberCount;
         } catch (_) { void _; }
-        if (!total && !online) return items;
+        const online = resolveGuildOnlineCount(guild.id, guild, store);
+        if (!total && online == null) return items;
         patchHit("memberCount");
-        const label = tr("{online} online \u00b7 {total} members", {online:online.toLocaleString(), total:total.toLocaleString()});
+        const onlineLabel = online != null ? online.toLocaleString() : "\u2014";
+        const label = tr("{online} online \u00b7 {total} members", {online:onlineLabel, total:total.toLocaleString()});
         return items.concat([{
             label,
             IconComponent:bcIcon(6814, "GroupIcon"),
@@ -3141,8 +3166,8 @@
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:12}},
                     el(RN.View, {style:{width:64, height:64, position:"relative", alignItems:"center", justifyContent:"center"}},
                         lPreviewUri
-                            ? el(RN.Image, {source:{uri:lPreviewUri}, style:{width:64, height:64, borderRadius:10, backgroundColor:"#2b2d31"}})
-                            : el(RN.View, {style:{width:64, height:64, borderRadius:10, backgroundColor:"#2b2d31", alignItems:"center", justifyContent:"center"}},
+                            ? el(RN.Image, {source:{uri:lPreviewUri}, style:{width:64, height:64, borderRadius:10, backgroundColor:"#232428"}})
+                            : el(RN.View, {style:{width:64, height:64, borderRadius:10, backgroundColor:"#232428", alignItems:"center", justifyContent:"center"}},
                                 el(bcIcon(rpcType === 1 ? 7966 : 7924, rpcType === 1 ? "PlayIcon" : "GameControllerIcon"), {size:"lg", color:"#dbdee1"})),
                         sPreviewUri ? el(RN.Image, {source:{uri:sPreviewUri}, style:{position:"absolute", right:-4, bottom:-4, width:24, height:24, borderRadius:12, borderWidth:2, borderColor:"#111214", backgroundColor:"#1e1f22"}}) : null),
                     el(RN.View, {style:{flex:1, gap:2}},
@@ -3151,7 +3176,7 @@
                         (effState || partyText) ? el(RN.Text, {numberOfLines:1, style:{color:"#b5bac1", fontSize:12}}, effState + partyText) : null,
                         timerPreview ? el(RN.Text, {numberOfLines:1, style:{color:rpcType === 1 ? "#c9cdfb" : "#23a55a", fontSize:12, fontWeight:"600"}}, timerPreview) : null)),
                 effBtns.length ? el(RN.View, {style:{flexDirection:"row", gap:8}},
-                    effBtns.map((lbl, idx) => el(RN.View, {key:"pbtn-" + idx, style:{flex:1, paddingVertical:6, paddingHorizontal:10, borderRadius:8, backgroundColor:"#2b2d31", alignItems:"center"}},
+                    effBtns.map((lbl, idx) => el(RN.View, {key:"pbtn-" + idx, style:{flex:1, paddingVertical:6, paddingHorizontal:10, borderRadius:8, backgroundColor:"#232428", alignItems:"center"}},
                         el(RN.Text, {numberOfLines:1, style:{color:"#f2f3f5", fontSize:12, fontWeight:"600"}}, lbl)))) : null),
             el(RN.View, {key:"rpc-tabs", style:{marginBottom:10}},
                 bettercordSegmented({key:"rpc-tab-seg", value:rpcTab, onChange:v => setRpcTab(v), items:[
@@ -3181,7 +3206,7 @@
                         ["{time}", "{date}", "{day}", "{channel}", "{voice}", "{status}", "{guilds}", "{friends}", "{uptime}", "{username}"].map(tok =>
                             el(RN.Pressable || RN.TouchableOpacity || RN.View, {key:tok, accessibilityRole:"button",
                                 onPress:() => { haptic("SELECTION"); setDetailsDraft(prev => prev ? (prev + " " + tok) : tok); },
-                                style:{paddingHorizontal:9, paddingVertical:4, borderRadius:10, backgroundColor:"#2b2d31", borderWidth:1, borderColor:"rgba(255,255,255,0.1)"}},
+                                style:{paddingHorizontal:9, paddingVertical:4, borderRadius:10, backgroundColor:"#232428", borderWidth:1, borderColor:"rgba(255,255,255,0.1)"}},
                                 el(RN.Text, {style:{color:"#c9cdfb", fontSize:12, fontWeight:"600"}}, tok)))),
                     Number(settings.customRPCType) === 1 ? renderInput("rpc-stream", streamUrlDraft, setStreamUrlDraft, tr("Twitch or YouTube URL (optional)"), 512) : null,
                     badStreamUrl ? el(RN.Text, {style:{fontSize:12, color:"#f0b232"}}, tr("Streaming badges require a twitch.tv or youtube.com URL; defaulting to twitch.tv if left invalid.")) : null) : null) : null,
@@ -3284,12 +3309,12 @@
             rpcTab === "media" && settings.customRPCTimerMode === "elapsed" && Row ? el(Group, {key:"offset", title:tr("Elapsed timer offset")},
                 el(Row, {key:"offH", label:tr("Backdate hours: {h}h", {h:settings.customRPCElapsedOffsetHours || 0}),
                     trailing:el(RN.View, {style:{flexDirection:"row", gap:6}},
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetHours", Math.max(0, (settings.customRPCElapsedOffsetHours || 0) - 1)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-1h")),
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetHours", Math.min(999, (settings.customRPCElapsedOffsetHours || 0) + 1)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+1h")))}),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetHours", Math.max(0, (settings.customRPCElapsedOffsetHours || 0) - 1)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-1h")),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetHours", Math.min(999, (settings.customRPCElapsedOffsetHours || 0) + 1)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+1h")))}),
                 el(Row, {key:"offM", label:tr("Backdate minutes: {m}m", {m:settings.customRPCElapsedOffsetMins || 0}),
                     trailing:el(RN.View, {style:{flexDirection:"row", gap:6}},
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetMins", Math.max(0, (settings.customRPCElapsedOffsetMins || 0) - 5)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-5m")),
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetMins", Math.min(55, (settings.customRPCElapsedOffsetMins || 0) + 5)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+5m")))})) : null,
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetMins", Math.max(0, (settings.customRPCElapsedOffsetMins || 0) - 5)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-5m")),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCElapsedOffsetMins", Math.min(55, (settings.customRPCElapsedOffsetMins || 0) + 5)), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+5m")))})) : null,
             rpcTab === "media" && settings.customRPCTimerMode === "countdown" && (ui.TextInput || RN.TextInput) ? el(Group, {key:"cd", title:tr("Countdown minutes")},
                 el(RN.View, {key:"cd-in", style:{paddingHorizontal:14, paddingVertical:10}},
                     renderInput("rpc-cd", countdownDraft, setCountdownDraft, tr("Minutes (1-1440, e.g. 30)"), 4))) : null,
@@ -3301,12 +3326,12 @@
             rpcTab === "buttons" && settings.customRPCCondMode === "schedule" && Row ? el(Group, {key:"sched", title:tr("Schedule hours (24h)")},
                 el(Row, {key:"sh", label:tr("Start hour: {h}:00", {h:settings.customRPCCondStartHour || 0}),
                     trailing:el(RN.View, {style:{flexDirection:"row", gap:6}},
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondStartHour", ((settings.customRPCCondStartHour || 0) + 23) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-")),
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondStartHour", ((settings.customRPCCondStartHour || 0) + 1) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+")))}),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondStartHour", ((settings.customRPCCondStartHour || 0) + 23) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-")),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondStartHour", ((settings.customRPCCondStartHour || 0) + 1) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+")))}),
                 el(Row, {key:"eh", label:tr("End hour: {h}:00", {h:settings.customRPCCondEndHour || 0}),
                     trailing:el(RN.View, {style:{flexDirection:"row", gap:6}},
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondEndHour", ((settings.customRPCCondEndHour || 0) + 23) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-")),
-                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondEndHour", ((settings.customRPCCondEndHour || 0) + 1) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+")))})) : null,
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondEndHour", ((settings.customRPCCondEndHour || 0) + 23) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "-")),
+                        el(RN.Pressable || RN.View, {onPress:() => on && setSetting("customRPCCondEndHour", ((settings.customRPCCondEndHour || 0) + 1) % 24), style:{paddingHorizontal:10, paddingVertical:4, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#fff", fontWeight:"700"}}, "+")))})) : null,
             rpcTab === "buttons" && settings.customRPCCondMode === "status" ? el(Group, {key:"smask", title:tr("Active statuses")},
                 ["online", "idle", "dnd", "invisible"].map(st => {
                     const list = String(settings.customRPCCondStatusMask || "online,idle,dnd").split(",").map(x => x.trim()).filter(Boolean);
@@ -3437,22 +3462,39 @@
         return orig.apply(self, next);
     }
     function TextMacrosSettings() {
-        useSettings("textMacros");
         useLanguage();
+        useSettings("textMacros", "textMacrosBuiltin", "textMacrosTimestamps", "textMacrosCustom", "bcUiAccent", "bcUiAccentHex", "bcUiSurface", "bcUiCornerStyle");
         const [draft, setDraft] = React.useState(settings.textMacrosCustom || "");
         React.useEffect(() => { setDraft(settings.textMacrosCustom || ""); }, [settings.textMacrosCustom]);
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("textMacros"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const customCount = textMacrosParseCustom().length;
+        const t = bcUiTokens(ui.colors);
+        const draftCount = String(draft || "").split(/\r?\n/).filter(ln => {
+            const s = ln.trim();
+            return s && s[0] !== "#" && s.indexOf("=") > 0;
+        }).length;
+        const dirty = String(draft || "") !== String(settings.textMacrosCustom || "");
         const saveMacros = () => {
             setSetting("textMacrosCustom", draft);
             haptic("IMPACT_LIGHT");
             reviewToast(reviewUI(), "Macros saved", bcIcon(7683, "CircleCheckIcon"));
         };
-        const macroInput = ui.TextInput ?
-            el(ui.TextInput, {value:draft, onChange:t => setDraft(String(t || "")), placeholder:tr("/brb=Be right back!\n!gg=Good game everyone"), multiline:true, maxLength:4000}) :
-            RN.TextInput ? el(RN.TextInput, {value:draft, onChangeText:setDraft, placeholder:tr("/brb=Be right back!\n!gg=Good game everyone"), multiline:true, maxLength:4000, style:{minHeight:88, fontSize:14, padding:10}}) : null;
+        const appendLine = () => {
+            setDraft(prev => {
+                const base = String(prev || "");
+                return !base ? "" : (base.endsWith("\n") ? base : base + "\n");
+            });
+            haptic("SELECTION");
+        };
+        const macroInput = RN.TextInput
+            ? el(RN.TextInput, bcMultilineInputProps(t, {value:draft, onChangeText:setDraft, placeholder:tr("/brb=Be right back!\n!gg=Good game everyone"), numberOfLines:5, minHeight:112, maxLength:4000, autoCorrect:false, autoCapitalize:"none"}))
+            : ui.TextInput
+                ? el(ui.TextInput, {value:draft, onChange:t2 => setDraft(String(t2 || "")), placeholder:tr("/brb=Be right back!\n!gg=Good game everyone"), multiline:true, maxLength:4000})
+                : null;
+        const countLabel = dirty
+            ? tr("{n} parsed (unsaved changes)", {n:draftCount})
+            : pl(draftCount, "{n} custom macro active", "{n} custom macros active");
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11534, "KeyboardIcon"), "textMacros"),
             el(Group, {key:"opts", title:tr("Built-in macros")},
@@ -3460,7 +3502,8 @@
                 switchRow(Switch, "textMacrosTimestamps", "Dynamic /ts timestamps", "Expands /ts, /ts +30m, /ts +2h and /ts 18:30 into live Discord timestamps.", rowIcon(5980, "ClockIcon"))),
             el(Group, {key:"custom", title:tr("Custom macros (trigger=replacement)")},
                 macroInput ? el(RN.View, {key:"input", style:{paddingHorizontal:14, paddingVertical:10}}, macroInput) : null,
-                actionRow(ui, "save-macros", "Save custom macros", pl(customCount, "{n} custom macro active", "{n} custom macros active"), saveMacros, false)),
+                actionRow(ui, "add-macro-line", "+ New macro line", "Inserts a newline for your next trigger=replacement pair", appendLine, false),
+                actionRow(ui, "save-macros", "Save custom macros", countLabel, saveMacros, false)),
             footnote("note", "Add one trigger=replacement pair per line. Macros expand automatically on send.")
         ].filter(Boolean));
     }
@@ -3521,7 +3564,12 @@
                     const nextCh = vs.channelId || null;
                     // Ignore voice state broadcasts from other devices (e.g. desktop PC) when this phone isn't in that channel.
                     if (!localCh) { autoVoiceMuteState.prevChannelId = null; break; }
-                    if (nextCh === localCh) autoVoiceMuteTrigger(nextCh);
+                    if (nextCh === localCh) {
+                        autoVoiceMuteTrigger(nextCh);
+                        if (settings.mutedJoinReminder && vs.selfMute && autoVoiceMuteState.prevChannelId !== nextCh) {
+                            try { reviewToast(reviewUI(), tr("Joined muted"), bcIcon(12665, "MicrophoneIcon")); } catch (_) { void _; }
+                        }
+                    }
                     break;
                 }
             } catch (e) { dlog("W", "autoVoiceMute", e); }
@@ -4245,8 +4293,37 @@
         ].filter(Boolean));
     }
 
-    // 59. Voice Call Connect & Join Vibration (callVibration): #584 RTC_CONNECTION_STATE / VOICE_STATE_UPDATES + #5244 haptics.
-    const callVibState = {subscribed:false, lastRtc:"", peers:new Set(), myCh:null};
+    // 59. Voice Call Connect & Join Vibration (callVibration), Custom VC SFX (#88), Alone-in-call alert & Auto-leave deafened.
+    const callVibState = {subscribed:false, lastRtc:"", peers:new Set(), myCh:null, deafTimer:null, selfDeaf:false};
+    function voiceSfxPlayIfOn(evtKey, settingKey) {
+        if (settings.voiceSfxPack !== "custom" || !settings[settingKey]) return;
+        try { diagCall("sfx:play", evtKey).catch(() => {}); } catch (_) { void _; }
+    }
+    function voiceClearDeafTimer() {
+        if (callVibState.deafTimer != null) {
+            try { if (typeof global.clearTimeout === "function") global.clearTimeout(callVibState.deafTimer); } catch (_) { void _; }
+            callVibState.deafTimer = null;
+        }
+    }
+    function voiceSyncDeafTimer(isDeaf) {
+        callVibState.selfDeaf = !!isDeaf;
+        voiceClearDeafTimer();
+        const mins = Number(settings.voiceAutoLeaveDeafMins) || 0;
+        if (!isDeaf || mins <= 0 || !callVibState.myCh) return;
+        const targetCh = callVibState.myCh;
+        callVibState.deafTimer = later(() => {
+            callVibState.deafTimer = null;
+            if (!callVibState.selfDeaf || callVibState.myCh !== targetCh) return;
+            if ((Number(settings.voiceAutoLeaveDeafMins) || 0) <= 0) return;
+            try {
+                const vc = inspectedExport(6666, "default");
+                if (vc && typeof vc.disconnect === "function") {
+                    vc.disconnect();
+                    reviewToast(reviewUI(), tr("Auto-left voice after {m}m deafened", {m:mins}), bcIcon(9322, "HeadphonesSlashIcon"));
+                }
+            } catch (_) { void _; }
+        }, mins * 60000, false);
+    }
     function callVibrationPulse(kind) {
         try {
             if (RN && RN.Vibration && typeof RN.Vibration.vibrate === "function") {
@@ -4263,14 +4340,16 @@
         const seedPeers = chId => {
             callVibState.myCh = chId || null;
             callVibState.peers.clear();
-            if (!chId) return;
+            if (!chId) { voiceClearDeafTimer(); return; }
             try {
                 const vs = inspectedExport(5445, "default");
                 const map = vs && typeof vs.getVoiceStatesForChannel === "function" ? vs.getVoiceStatesForChannel(chId) : null;
                 const me = userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null;
                 if (map && typeof map === "object") Object.keys(map).forEach(k => {
-                    const uid = (map[k] && map[k].userId) || k;
-                    if (uid && (!me || uid !== me.id)) callVibState.peers.add(uid);
+                    const entry = map[k];
+                    const uid = (entry && entry.userId) || k;
+                    if (me && uid === me.id) voiceSyncDeafTimer(!!(entry && entry.selfDeaf));
+                    else if (uid) callVibState.peers.add(uid);
                 });
             } catch (_) { void _; }
         };
@@ -4280,12 +4359,17 @@
             if (st === callVibState.lastRtc) return;
             const prev = callVibState.lastRtc;
             callVibState.lastRtc = st;
-            if (!enabled("callVibration")) return;
             const rtcStates = inspectedExport(1071, "RTCConnectionStates") || {};
             const connected = String(rtcStates.RTC_CONNECTED || "RTC_CONNECTED");
             const disconnected = String(rtcStates.DISCONNECTED || "DISCONNECTED");
-            if (st === connected && settings.callVibrationConnect) callVibrationPulse("connect");
-            else if (st === disconnected && prev === connected && settings.callVibrationDisconnect) callVibrationPulse("disconnect");
+            if (st === connected) {
+                if (enabled("callVibration") && settings.callVibrationConnect) callVibrationPulse("connect");
+                voiceSfxPlayIfOn("self_join", "voiceSfxSelfJoin");
+            } else if (st === disconnected && prev === connected) {
+                voiceClearDeafTimer();
+                if (enabled("callVibration") && settings.callVibrationDisconnect) callVibrationPulse("disconnect");
+                voiceSfxPlayIfOn("self_leave", "voiceSfxSelfLeave");
+            }
         };
         const onSelect = ev => seedPeers(ev && ev.channelId ? ev.channelId : null);
         const onUpdates = ev => {
@@ -4296,15 +4380,26 @@
                 const myId = me && me.id;
                 for (let i = 0; i < states.length; i++) {
                     const vs = states[i];
-                    if (!vs || !vs.userId || vs.userId === myId) continue;
+                    if (!vs || !vs.userId) continue;
+                    if (vs.userId === myId) {
+                        if (vs.channelId === callVibState.myCh) voiceSyncDeafTimer(!!vs.selfDeaf);
+                        else voiceClearDeafTimer();
+                        continue;
+                    }
                     const wasHere = callVibState.peers.has(vs.userId);
                     const isHere = vs.channelId === callVibState.myCh;
                     if (!wasHere && isHere) {
                         const wasEmpty = callVibState.peers.size === 0;
                         callVibState.peers.add(vs.userId);
                         if (wasEmpty && enabled("callVibration") && settings.callVibrationJoinEmpty) callVibrationPulse("join");
+                        voiceSfxPlayIfOn("other_join", "voiceSfxOtherJoin");
                     } else if (wasHere && !isHere) {
                         callVibState.peers.delete(vs.userId);
+                        voiceSfxPlayIfOn("other_leave", "voiceSfxOtherLeave");
+                        if (callVibState.peers.size === 0 && settings.voiceAloneAlert) {
+                            haptic("IMPACT_LIGHT");
+                            reviewToast(reviewUI(), tr("You're alone in the voice channel"), bcIcon(6826, "VoiceNormalIcon"));
+                        }
                     }
                 }
             } catch (_) { void _; }
@@ -4313,7 +4408,7 @@
             d.subscribe("RTC_CONNECTION_STATE", onRtc);
             d.subscribe("VOICE_CHANNEL_SELECT", onSelect);
             d.subscribe("VOICE_STATE_UPDATES", onUpdates);
-            d.subscribe("LOGOUT", () => { callVibState.lastRtc = ""; callVibState.myCh = null; callVibState.peers.clear(); });
+            d.subscribe("LOGOUT", () => { voiceClearDeafTimer(); callVibState.lastRtc = ""; callVibState.myCh = null; callVibState.peers.clear(); });
         } catch (e) { dlog("W", "callVibration", e); }
     }
     function CallVibrationSettings() {
@@ -4639,7 +4734,29 @@
                 features.noTyping ? switchRow(Switch, "noTyping", "Hide typing indicator", "Others won't see when you are typing.", rowIcon(11534, "KeyboardIcon")) :
                     (Switch ? el(Switch, {key:"loc-typ", label:tr("Hide typing indicator (session)"), subLabel:tr("Blocks outgoing typing indicators until Discord restarts."),
                         icon:rowIcon(11534, "KeyboardIcon"), value:privacyPanelState.localHideTyping, disabled:!on,
-                        onValueChange:v => { privacyPanelState.localHideTyping = !!v; patchHit("privacyQuickPanel"); bump(n => n + 1); }}) : null)),
+                        onValueChange:v => { privacyPanelState.localHideTyping = !!v; patchHit("privacyQuickPanel"); bump(n => n + 1); }}) : null),
+                Switch ? el(Switch, {key:"auth-cb", label:tr("Auth 401/403/429 circuit breaker"), subLabel:tr("Halts retry loops on auth/rate-limit errors to prevent sign-outs."),
+                    icon:rowIcon(10895, "ShieldIcon"), value:settings.authCircuitBreaker !== false, onValueChange:v => setSetting("authCircuitBreaker", v)}) : null,
+                Switch ? el(Switch, {key:"safe-ss", label:tr("Safe screenshot mode"), subLabel:tr("Redacts sensitive names/info when taking screenshots."),
+                    icon:rowIcon(6984, "EyeSlashIcon"), value:!!settings.safeScreenshotMode, onValueChange:v => setSetting("safeScreenshotMode", v)}) : null,
+                Switch ? el(Switch, {key:"copy-leave", label:tr("Copy link in leaving warning"), subLabel:tr("Adds a quick Copy Link action to external link warnings."),
+                    icon:rowIcon(5971, "CopyIcon"), value:settings.copyLinkInLeaveWarn !== false, onValueChange:v => setSetting("copyLinkInLeaveWarn", v)}) : null,
+                Switch ? el(Switch, {key:"copy-emj", label:tr("Copy emoji name (:name:)"), subLabel:tr("Adds a Copy name shortcut inside emoji menus."),
+                    icon:rowIcon(5971, "CopyIcon"), value:settings.copyEmojiName !== false, onValueChange:v => setSetting("copyEmojiName", v)}) : null,
+                Switch ? el(Switch, {key:"ghost-read", label:tr("Ghost read (Account Risk)"), subLabel:tr("Suppresses read-receipt ack requests while viewing channels."),
+                    icon:rowIcon(8104, "WarningIcon"), value:!!settings.ghostRead, onValueChange:v => { setSetting("ghostRead", v); bump(n => n + 1); }}) : null),
+            el(Group, {key:"swipes", title:tr("Double-Tap Fallback Action")},
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:12, paddingTop:10, paddingBottom:10}},
+                    [["reply", "Reply"], ["edit", "Edit"], ["copy", "Copy"], ["copyLink", "Copy Link"], ["translate", "Translate"], ["bookmark", "Save"], ["read", "Mark Read"], ["none", "Off"]].map(([v, lbl]) =>
+                        el(RN.Pressable, {key:"swr-" + v, accessibilityRole:"button", accessibilityState:{selected:(settings.swipeRightAction || "none") === v}, onPress:() => { haptic("SELECTION"); setSetting("swipeRightAction", v); bump(n => n + 1); },
+                            style:{paddingHorizontal:10, paddingVertical:7, minHeight:38, borderRadius:10, justifyContent:"center", backgroundColor:(settings.swipeRightAction || "none") === v ? "#5865f2" : "rgba(255,255,255,0.06)"}},
+                            el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"700"}}, tr(lbl)))))),
+            el(Group, {key:"kill-sw", title:tr("Account Risk Kill Switch")},
+                actionRow(ui, "kill-all-risky", "Disable all risky toggles", "One-tap safety switch turning off every Account Risk feature (reversible via Undo).", () => {
+                    const n = disableAllRiskyFeatures(ui);
+                    if (!n) reviewToast(ui, tr("No risky toggles are active"), bcIcon(7636, "CheckmarkSmallIcon"));
+                    bump(x => x + 1);
+                }, false, true)),
             footnote("note", "Updates Discord's real UserSettingsProto (#4831) directly without restarting.")
         ].filter(Boolean));
     }
@@ -4762,8 +4879,8 @@
         };
         const rgbRow = (label, idx, val) => Row ? el(Row, {key:"rgb-" + idx, label:label + ": " + val,
             trailing:el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
-                el(Press, {onPress:() => stepChannel(idx, -16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "-16")),
-                el(Press, {onPress:() => stepChannel(idx, 16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#2b2d31"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "+16")))}) : null;
+                el(Press, {onPress:() => stepChannel(idx, -16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "-16")),
+                el(Press, {onPress:() => stepChannel(idx, 16), disabled:!on, style:{paddingHorizontal:10, paddingVertical:5, borderRadius:8, backgroundColor:"#232428"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700"}}, "+16")))}) : null;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(17540, "EyeDropperIcon"), "amoledPreset"),
             el(ThemeGalleryPreview, {key:"preview", palette:palKey, accent:accKey, customHex:curCustom, on}),
@@ -4789,7 +4906,7 @@
                 el(RN.View, {key:"hexbox", style:{flexDirection:"row", alignItems:"center", gap:8, paddingHorizontal:12, paddingBottom:10}},
                     el(RN.View, {style:{width:28, height:28, borderRadius:8, backgroundColor:curCustom, borderWidth:1, borderColor:"rgba(255,255,255,0.25)"}}),
                     el(RN.View, {style:{flex:1}}, ui.TextInput ? el(ui.TextInput, {value:hexDraft, onChange:t => setHexDraft(String(t || "").toUpperCase()), placeholder:"#5865F2", maxLength:7, editable:on}) :
-                        el(RN.TextInput, {value:hexDraft, onChangeText:t => setHexDraft(String(t || "").toUpperCase()), placeholder:"#5865F2", maxLength:7, editable:on, style:{color:"#f2f3f5", fontSize:15, paddingVertical:6}})),
+                        el(RN.TextInput, {value:hexDraft, onChangeText:t => setHexDraft(String(t || "").toUpperCase()), placeholder:"#5865F2", placeholderTextColor:bcUiTokens(ui && ui.colors).textMuted, maxLength:7, editable:on, style:{color:bcUiTokens(ui && ui.colors).textPrimary, fontSize:15, paddingVertical:6}})),
                     el(Press, {disabled:!on, onPress:() => { if (!setSetting("amoledPresetCustomHex", hexDraft)) showProblem("Invalid hex", tr("Enter a 6-digit hex code like #5865F2.")); else haptic("SELECTION"); },
                         style:{paddingHorizontal:12, paddingVertical:8, borderRadius:10, backgroundColor:"#5865F2"}}, el(RN.Text, {style:{color:"#ffffff", fontWeight:"700", fontSize:13}}, tr("Apply")))),
                 rgbRow(tr("Red"), 0, cr),
