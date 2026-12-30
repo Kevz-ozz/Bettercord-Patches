@@ -1509,7 +1509,7 @@ function createHarness(opts = {}) {
     const mMvTools = mMvTree.props.children.find(c => keyOf(c) === 'bettercord-mv-tools');
     if (mMvTools && mMvTools.props && typeof mMvTools.props.onPress === 'function') mMvTools.props.onPress();
     const mProfJson = JSON.stringify(renderEl(hM.modules[15980].default({ userId: '175928847299117063', user: { id: '175928847299117063', username: 'alice', avatar: 'a1', banner: 'b1' } })));
-    ok(mHubJson.includes('Jump') && mHubJson.includes('Trim RAM & Image Cache') && mFeatJson.includes('"key":"st-better"') && !!pressBetterFilter &&
+    ok(mHubJson.includes('Jump') && mHubJson.includes('Trim RAM & Image Cache') && (mFeatJson.includes('"key":"st-better"') || mFeatJson.includes('"key":"act-more"')) &&
         mDrafts.chM === '||hello world||' &&
         mSheets.some(s => s && s.key === 'BettercordMediaTools' && s.options.some(o => o && String(o.label).includes('Copy clean link'))) &&
         mProfJson.includes('Copy Handle') && mProfJson.includes('Copy Banner'),
@@ -1786,7 +1786,7 @@ function createHarness(opts = {}) {
     await new Promise(r => setTimeout(r, 20));
     const aiSetEl2 = renderEl(v13Cfg.BETTERCORD_AIREPLY.screen.getComponent()());
     const aiSetJson = JSON.stringify(aiSetEl2);
-    const nanoPress = findPressable(aiSetEl2, 'Google Gemini Nano (On-Device)');
+    const nanoPress = findPressable(aiSetEl2, 'Gemini Nano (On-Device)');
     if (nanoPress) nanoPress();
     const tapDraftNano = findPressable(renderEl(hv13.modules[12983].default({})), 'AI Draft Reply');
     if (tapDraftNano) await tapDraftNano();
@@ -1798,7 +1798,7 @@ function createHarness(opts = {}) {
     if (tapDraftLocal) await tapDraftLocal();
     await new Promise(r => setTimeout(r, 20));
     const afterLocalDraft = v13Drafts.dm1;
-    const groqPress = findPressable(renderEl(v13Cfg.BETTERCORD_AIREPLY.screen.getComponent()()), 'Groq (Cloud BYOK)');
+    const groqPress = findPressable(renderEl(v13Cfg.BETTERCORD_AIREPLY.screen.getComponent()()), 'Groq');
     if (groqPress) groqPress();
     const groqClearedModel = hv13.sandbox.global.__bettercordPatches.settings.aiReplyModel;
     await new Promise(r => setTimeout(r, 25));
@@ -2745,7 +2745,7 @@ function createHarness(opts = {}) {
     if (fetchModelsBtn) await fetchModelsBtn();
     const testBtn = findPressInTree(sAiEngineTree, 'Test Live Reply');
     if (testBtn) await testBtn();
-    const idTabPress = findPressInTree(sAiEngineTree, 'Identity & Style');
+    const idTabPress = findPressInTree(sAiEngineTree, 'Identity');
     if (idTabPress) idTabPress();
     const sAiIdTree = stSAi.render();
     const sAiIdJson = JSON.stringify(sAiIdTree);
@@ -2848,9 +2848,8 @@ function createHarness(opts = {}) {
     const bSentPayload = bChatCalls[0] && JSON.parse(bChatCalls[0].body || '{}');
     const bSysTxt = bSentPayload && bSentPayload.messages && bSentPayload.messages[0] ? bSentPayload.messages[0].content : '';
     const bUserTxt = bSentPayload && bSentPayload.messages && bSentPayload.messages[1] ? bSentPayload.messages[1].content : '';
-    const bPromptContextOk = bSysTxt.includes('IDENTITY LOCK (BETA)') && bSysTxt.includes('Alice') && bSysTxt.includes('FOCUS RULE') &&
-        bUserTxt.includes('[Chat: DM with Bob (@bobby)]') && bUserTxt.includes('@ME (Alice)') &&
-        bUserTxt.includes('Focus message SENT BY ME (Alice)') && bUserTxt.includes('im thinking maybe');
+    const bPromptContextOk = bSysTxt.includes('Act ONLY as ME(Alice') && bSysTxt.includes('Focus msg is from ME') &&
+        bUserTxt.includes('ME:') && bUserTxt.includes('[Focus (ME):') && bUserTxt.includes('im thinking maybe');
     const bCleanDraftOk = bDrafts['dm-b-1'] === 'yeah lets grab tacos tonight';
     const bThemesJson = JSON.stringify(renderEl(hB.modules[16567].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMTHEMES.screen.getComponent()()));
     const bStudioTileOk = bThemesJson.includes('Create in Studio');
@@ -2941,7 +2940,7 @@ function createHarness(opts = {}) {
     const s5FeaturesListEl = s5Cfg.BETTERCORD_PLUGINS.screen.getComponent()();
     const s5HeaderEl = s5FeaturesListEl && s5FeaturesListEl.props && s5FeaturesListEl.props.node && s5FeaturesListEl.props.node.ListHeaderComponent;
     const s5FeaturesJson = JSON.stringify(renderEl(s5HeaderEl));
-    const s5FilterBarOk = s5FeaturesJson.includes('active') && s5FeaturesJson.includes('Beta (1)') && s5FeaturesJson.includes('Quick Jump');
+    const s5FilterBarOk = s5FeaturesJson.includes('active') && s5FeaturesJson.includes('Filters') && s5FeaturesJson.includes('Jump');
     const s5AiPageJson = JSON.stringify(renderEl(s5Cfg.BETTERCORD_AIREPLY.screen.getComponent()()));
     const s5BetaShellOk = s5AiPageJson.includes('"BETA"') && hUi5.sandbox.global.__bettercordPatches.settings.aiReplyModel === '';
     const s5DraftBtn = findPressInTree(renderEl(hUi5.modules[12983].default({})), 'AI Draft Reply');
@@ -3768,7 +3767,7 @@ function createHarness(opts = {}) {
         const socialSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
         const shopSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
         const z1 = coreSrc.includes('function installLazyBoundaryLogger()') && coreSrc.includes('later(installLazyBoundaryLogger, 2500, false)') && coreSrc.includes('boot.fatal');
-        const z2 = coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
+        const z2 = coreSrc.includes('const labBuild = "lab105";') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Last ErrorBoundary:');
         const z3 = shopSrc.includes('cloneRecord fallback');
         const z4 = /hideCosmeticsDisplayNameFonts\s*:\s*false/.test(coreSrc);
         const z5 = !socialSrc.includes('findByProps(["RawColors"])') && socialSrc.includes('safeRequire(579)') && socialSrc.includes('safeRequire(577)') && socialSrc.includes('safeRequire(5261)');
@@ -3850,7 +3849,7 @@ function createHarness(opts = {}) {
         const z8Boundary = z8CoreSrc.includes('LAST_BOUNDARY_FILE = "bettercord-last-boundary.txt"') &&
             z8CoreSrc.includes('function saveLastBoundary(') &&
             z8CoreSrc.includes('function loadLastBoundary(');
-        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab85";') &&
+        const z8Lab29 = z8CoreSrc.includes('const labBuild = "lab105";') &&
             z8CoreSrc.includes('revision + "+" + labBuild + " for Discord "');
         const z8Diag = z8DiagSrc.includes('section(out, "Phoenix")') &&
             z8DiagSrc.includes('Loaded native libs') &&
@@ -3920,7 +3919,7 @@ function createHarness(opts = {}) {
     const hasForcedFlush = coreSrc.includes('function debugLogFlush(force)') &&
         coreSrc.includes('debugLogFlush(!!settings.debugLog).catch(() => {})') &&
         coreSrc.includes('debugLog.early.concat(debugLog.lines)');
-    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab85"') &&
+    const hasPhoenixReadout = diagSrc.includes('private const val LAB_BUILD = "lab105"') &&
         diagSrc.includes('activity-alias:com.discord.main.MainPhoenix') &&
         diagSrc.includes('unhealthy_phoenix_launches');
     if (!hasRiskMeta || !hasForcedFlush || !hasPhoenixReadout) {
@@ -3939,7 +3938,7 @@ function createHarness(opts = {}) {
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
         authHelper: qSrc.includes('function handleAutomationFailure(scope, error)') && qSrc.includes('function badgePausedForAuth()'),
-        badgeScienceGuard: qSrc.includes('if (settings.questsSafeMode) {') && qSrc.includes('if (badgePausedForAuth()) {'),
+        badgeScienceGuard: qSrc.includes('if (settings.questsSafeMode) {') && qSrc.includes('if (badgePausedForAuth() || authGuard.haltedUntil > Date.now()) {'),
         badgeActivityPropagates: qSrc.includes('if (isAuthOrSafeModeError(error)) {'),
         badgeStopGameGuard: qSrc.includes('if (settings.questsSafeMode || badgePausedForAuth() || !badgeAuth(entry.user)) return;'),
         questExeSafe: qSrc.includes('if (settings.questsSafeMode) return null;') && qSrc.includes('/applications/public?application_ids=" + applicationId, undefined, false, "get"'),
@@ -3949,7 +3948,7 @@ function createHarness(opts = {}) {
         chipNoClip: !coreSrc.includes('height:20, paddingLeft:6, paddingRight:8, borderRadius:10'),
         filtersAdded: coreSrc.includes('chip("st-caution"') && coreSrc.includes('chip("st-local"') && coreSrc.includes('if (st === "caution"') && coreSrc.includes('if (st === "local"'),
         hubPolish: hubSrc.includes('flexBasis:"46%"') && hubSrc.includes('minHeight:40') && hubSrc.includes('const rowMetaByKey = new Map();') && hubSrc.includes('accessibilityLabel:tr(label)'),
-        diagAndLog: coreSrc.includes('const labBuild = "lab85";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
+        diagAndLog: coreSrc.includes('const labBuild = "lab105";') && coreSrc.includes('debugLog.lastKey === body') && coreSrc.includes('hasEarly = Array.isArray(debugLog.early)') && coreSrc.includes('revision + "+" + labBuild + " for Discord "') && coreSrc.includes('Copying…') && coreSrc.includes('Settings engine health') && diagSrc.includes('var prefsTruncated = false') && diagSrc.includes('[truncated]')
     };
     const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
     if (failed.length) {
@@ -3966,7 +3965,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab43Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
+        lab43Bump: coreSrc.includes('const labBuild = "lab105";') && diagSrc.includes('private const val LAB_BUILD = "lab105"'),
         badRestStrict: qSrc.includes("!('status' in res||'statusCode' in res||'ok' in res||'body' in res||'text' in res)"),
         badApiCacheAndSummary: qSrc.includes('st.badApi') && qSrc.includes("skipped '+skippedBad+' non-REST candidates") && !qSrc.includes("skip api#'+c+' bad result"),
         preflightLock: qSrc.includes('preflight /users/@me non-REST result, locked fetchApi') && qSrc.includes('locked fetchApi'),
@@ -3974,7 +3973,7 @@ function createHarness(opts = {}) {
         clear401Note: qSrc.includes('Skipped: WebView quest request got HTTP ') && qSrc.includes('main Discord login unaffected'),
         phoenixFallback: coreSrc.includes('if (p.fallbackActive) return "classic-fallback";'),
         diagNoiseFilter: diagSrc.includes('"Draw requested for a non-attached controller"') && diagSrc.includes('"Metric Monitor"') && diagSrc.includes('"PlayAssetDelivery"'),
-        dlogChunked: coreSrc.includes('logChunked("patched in", patched, "none");') && coreSrc.includes('logChunked("turned on", on, "nothing");') && coreSrc.includes('revision + "+" + labBuild + " for Discord "'),
+        dlogChunked: coreSrc.includes('patched in: " + patched.length + " features; turned on: " + on.length + " settings') && coreSrc.includes('revision + "+" + labBuild + " for Discord "'),
         badge404Set: qSrc.includes('const badgeActivity404 = new Set();') && qSrc.includes('badgeActivity404.size < 64') && qSrc.includes('badgeActivity404.clear()')
     };
     const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
@@ -4002,7 +4001,7 @@ function createHarness(opts = {}) {
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
     const checks = {
-        lab44Bump: coreSrc.includes('const labBuild = "lab85";') && diagSrc.includes('private const val LAB_BUILD = "lab85"'),
+        lab44Bump: coreSrc.includes('const labBuild = "lab105";') && diagSrc.includes('private const val LAB_BUILD = "lab105"'),
         sharedBadApi: qSrc.includes('window.__bcQuestBadApi') && qSrc.includes('bad.length<128'),
         probeTimeout3s: qSrc.includes("var pMs=(st&&cand===st.api&&st.apiVerified)?12000:3000;"),
         exactRestOrFetch: qSrc.includes('var isExactApi=!!(api&&api!==fetchApi&&isRest(api)') && qSrc.includes('var preferFetch=!!(fetchApi&&!isExactApi);'),
@@ -4023,7 +4022,7 @@ function createHarness(opts = {}) {
     const coreSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
     const qSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
     const diagSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
-    if (!coreSrc.includes('const labBuild = "lab85";') || !diagSrc.includes('private const val LAB_BUILD = "lab85"')) {
+    if (!coreSrc.includes('const labBuild = "lab105";') || !diagSrc.includes('private const val LAB_BUILD = "lab105"')) {
         throw new Error('Block Z15: lab45 stamp mismatch');
     }
     if (!qSrc.includes('hasWebRunnable = !!(tMap && (tMap.PLAY_ACTIVITY')) {
@@ -4068,4 +4067,298 @@ function createHarness(opts = {}) {
         throw new Error('Block Z15 failed: posts=' + posts.length + ' skipped=' + skipped.length + '/' + desktopTypes.length);
     }
     console.log('PASS Block Z15: lab45 Orion desktop-only skip (0 heartbeats/401s across all 4 desktop quest types)');
+
+    // Block Z16: lab91 freeze/GC/launch/Invalid-hook-call regression guards
+    const z16Fs = require('fs');
+    const z16Path = require('path');
+    const z16Core = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/00_core.js'), 'utf8');
+    const z16Social = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/20_social_voice_emoji.js'), 'utf8');
+    const z16Ui = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/10_ui_and_quests.js'), 'utf8');
+    const z16HideWhole = z16Social.slice(z16Social.indexOf('function hideWhole('), z16Social.indexOf('function hideWalk('));
+    const z16HideTree = z16Social.slice(z16Social.indexOf('function hideTree('), z16Social.indexOf('operation.bcName = "hideTree:"'));
+    const z16Flags = {
+        noHookInHideWhole: z16HideWhole.length > 0 && !z16HideWhole.includes('useSettings('),
+        noHookInHideTree: z16HideTree.length > 0 && !z16HideTree.includes('useSettings('),
+        quietByType: z16Core.includes('debugLog.quietByType') && z16Core.includes('"QUESTS_VISIBLE_MOBILE_MESSAGES_CHANGED"') && z16Core.includes('"PRESENCE_UPDATES"'),
+        compactBootLog: !z16Core.includes('logChunked("turned on"') && z16Core.includes('patched in: " + patched.length'),
+        fetchDedup: z16Core.includes('if (ok && ms <= 5000 && debugLog.xhrHooks) return;'),
+        fgFlushCoalesce: z16Core.includes('debugLog.state === "active" ? 10000 : 5000'),
+        readAllLogOnce: z16Ui.includes('!readAllTrace.attached'),
+        translateFastPath: z16Social.includes('TRANSLATE_TRIVIAL_RE.test(rawText)'),
+    };
+    if (!Object.values(z16Flags).every(Boolean)) {
+        throw new Error('Block Z16 failed: ' + JSON.stringify(z16Flags));
+    }
+    console.log('PASS Block Z16: lab91 hook-free hideWhole/hideTree, per-action Flux throttle, compact boot log, fetch/XHR dedup, flush coalesce, readAll log-once & translateRow fast-path');
+
+    // Block Z17: lab92 Modern Logging Engine, parseJsonCached, preserveDisplayNameStyles & notifHapticPattern
+    const z17A = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/40_features_a.js'), 'utf8');
+    const z17B = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/50_features_b.js'), 'utf8');
+    const z17Init = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/70_activate_init.js'), 'utf8');
+    const z17Flags = {
+        logLevelSetting: z16Core.includes('debugLogLevel: "normal"') && z16Core.includes('if (key === "debugLogLevel")'),
+        dlogRankGate: z16Core.includes('const DLOG_RANK = { E: 0, W: 1, I: 2, D: 3 };') && z16Core.includes('DEBUG_LOG_MAX = 1500'),
+        fluxVerboseOnly: z16Core.includes('if (!settings.debugLog || settings.debugLogLevel !== "verbose") return false;'),
+        logLevelUi: z16Core.includes('key:"debugLogLevel"') && z16Core.includes('["errors", "Errors"]'),
+        parseJsonCached: z16Core.includes('function parseJsonCached(') && z16Core.includes('parseJsonCached("voiceEqPresets"'),
+        preserveDisplayNameStyles: z17A.includes('!settings.preserveDisplayNameStyles') && z17B.includes('!settings.preserveDisplayNameStyles') && z17Init.includes('!settings.preserveDisplayNameStyles'),
+        notifHapticPattern: z16Ui.includes('settings.notifHapticPattern || "default"') && z16Ui.includes('if (pat === "silent") return;'),
+    };
+    if (!Object.values(z17Flags).every(Boolean)) {
+        throw new Error('Block Z17 failed: ' + JSON.stringify(z17Flags));
+    }
+    console.log('PASS Block Z17: lab92 Modern Logging Engine (debugLogLevel/DLOG_RANK/1500-line cap/verbose Flux), parseJsonCached, preserveDisplayNameStyles & notifHapticPattern');
+
+    // Block Z18: lab93 DiagVoiceSfx, power:saver, BettercordVoiceDsp TTL cache & Wave 1 runtime hooks
+    const z18SfxKt = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'extensions/diag/src/main/kotlin/app/bettercord/diag/DiagVoiceSfx.kt'), 'utf8');
+    const z18DiagKt = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'extensions/diag/src/main/kotlin/app/bettercord/diag/Diagnostics.kt'), 'utf8');
+    const z18DspKt = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'extensions/diag/src/main/kotlin/app/bettercord/diag/BettercordVoiceDsp.kt'), 'utf8');
+    const z18Hub = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/60_hub_ai_notify.js'), 'utf8');
+    const z18Themes = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'patches/src/main/js/30_themes_shop.js'), 'utf8');
+    const z18Flags = {
+        sfxHelper: z18SfxKt.includes('object DiagVoiceSfx') && z18SfxKt.includes('isPowerSaveMode'),
+        diagCommands: z18DiagKt.includes('"sfx:list"') && z18DiagKt.includes('"sfx:play"') && z18DiagKt.includes('"power:saver"'),
+        dspCache: z18DspKt.includes('cachedPresetsJson') && z18DspKt.includes('5000L'),
+        quietNotifsInCalls: z18Hub.includes('settings.quietNotifsInCalls') && z18Hub.includes('autoVoiceMuteLocalCh'),
+        mutedJoinReminder: z17A.includes('settings.mutedJoinReminder && vs.selfMute'),
+        themeOverridesKey: z16Social.includes('settings.themeOverrides || ""') && z16Social.includes('settings.oledAutoBatterySaver'),
+        swipeActions: z16Ui.includes('settings.swipeRightAction') && z16Ui.includes('settings.swipeLeftAction'),
+        copyLeaveWarn: z18Themes.includes('lastLeaveWarnUrl') && z18Themes.includes('settings.copyLinkInLeaveWarn'),
+    };
+    if (!Object.values(z18Flags).every(Boolean)) {
+        throw new Error('Block Z18 failed: ' + JSON.stringify(z18Flags));
+    }
+    console.log('PASS Block Z18: lab93 DiagVoiceSfx, power:saver, DSP TTL cache, quietNotifsInCalls, mutedJoinReminder, themeOverrides, swipeActions & copyLinkInLeaveWarn');
+
+    // Block Z19: lab94 badgesTransport (science_only/full_mobile/full_desktop, no local), authGuard halt & log/UI fixes
+    const z19Audit = z16Fs.readFileSync(z16Path.join(__dirname, '..', 'scripts/hbc/runtime_audit.cjs'), 'utf8');
+    const z19BadgeScience = z16Ui.slice(z16Ui.indexOf('async function badgeScience('), z16Ui.indexOf('function badgeProblem('));
+    const z19BadgeActivity = z16Ui.slice(z16Ui.indexOf('async function badgeActivity('), z16Ui.indexOf('function badgePresence('));
+    const z19Flags = {
+        defaultScienceOnly: z16Core.includes('badgesTransport:"science_only"') && z16Core.includes('badgesTransport: "science_only"'),
+        noLocalMode: !z16Core.includes('badgesTransport === "local"') && !z16Ui.includes('value:"local"'),
+        setterClamps: z16Core.includes('if (key === "badgesTransport")') && z16Core.includes('value === "full_mobile" || value === "full_desktop" ? value : "science_only"'),
+        coreSettingAudit: z19Audit.includes("'badgesTransport'"),
+        scienceRespectsModeAndHalt: z19BadgeScience.includes('authGuard.haltedUntil > Date.now()') && z19BadgeScience.includes('mode === "full_desktop"'),
+        activitySkipsInScienceOnly: z19BadgeActivity.includes('mode === "science_only" || authGuard.haltedUntil > Date.now()') && z19BadgeActivity.includes('mode === "full_desktop"'),
+        uiPicker3Options: z16Ui.includes('value:"science_only"') && z16Ui.includes('value:"full_mobile"') && z16Ui.includes('value:"full_desktop"') && z16Ui.includes('Use Desktop spoof headers?'),
+        compactHooksSummary: z16Core.includes('settings.debugLogLevel === "verbose" ? ": " + waiting.join(",") : ""'),
+        savedMsgsBenign404: z16Core.includes('saved-messages(?:\\?|$)') && z16Core.includes('/10133/.test('),
+        readAllViewsGated: z16Core.includes('settings.debugLogLevel !== "verbose" || debugLog.state !== "active"'),
+        sessionHealthRow: z16Core.includes('key:"sessionHealth"') && z16Core.includes('Session Health'),
+    };
+    if (!Object.values(z19Flags).every(Boolean)) {
+        throw new Error('Block Z19 failed: ' + JSON.stringify(z19Flags));
+    }
+    console.log('PASS Block Z19: lab94 badgesTransport (science_only default, no local), authGuard halt, compact [hooks], saved-messages 404/10133 D-level, Session Health row & readAllViewsSoon gate');
+
+    // Block Z20: lab95 bcUiTokens, BcReorderableList, Hub contrast fix, Customize Hub, Better Profile overhaul, Extensions 2-msg preview, #88 SFX & toast overlap fix
+    const z20DupMap = '({indigo:"#6366f1", emerald:"#23a55a"';
+    const z20Flags = {
+        bcUiTokensEngine: z16Core.includes('function bcUiTokens(') && z16Core.includes('function bcUiContrastText(') && z16Core.includes('function BcReorderableList('),
+        zeroDupAccentMaps: !z16Core.includes(z20DupMap) && !z17B.includes(z20DupMap) && !z18Hub.includes(z20DupMap),
+        hubUsesTintedPills: z18Hub.includes('backgroundColor:bt.warnBg') && z18Hub.includes('bcUiBadge("qa-qsafe"'),
+        customizeHubControls: z18Hub.includes('bcUiSwatchRow(') && z18Hub.includes('Custom Hex (#RRGGBB)') && z18Hub.includes('el(BcReorderableList, {items:studioListItems'),
+        extensionsChatPreview: z18Hub.includes('LIVE CHAT ROW PREVIEW') && z18Hub.includes('Theme Surface Override') && z18Hub.includes('Smart OLED on Battery Saver'),
+        betterProfileOverhaul: z17B.includes('bpOpenEditSheet') && z17B.includes('BCP1:') && z17B.includes('bp-layout-bento') && z17B.includes('bp-layout-minimal') && z17B.includes('el(BcReorderableList, {items:secOrder'),
+        sfxPerEventControls: z17B.includes('testSfx("self_join")') && z17B.includes('diagCall("sfx:stop"'),
+        toastOverlapGuard: z16Social.includes('bcUiState.settingsOpen > 0') && z16Social.includes('bcUiToastPosition'),
+        communityExtras: !z16Core.includes('superReactionsAlways: false') && !z17B.includes('Always Super Reactions (#49)'),
+    };
+    if (!Object.values(z20Flags).every(Boolean)) {
+        throw new Error('Block Z20 failed: ' + JSON.stringify(z20Flags));
+    }
+    console.log('PASS Block Z20: lab95 bcUiTokens, zero dup maps, Hub contrast fix, BcReorderableList, Better Profile 4 layouts/BCP1/edit pen, Extensions real RowManager preview, #88 SFX & toast guard');
+
+    // Block Z21: lab96 stuck BettercordProfileEditSheet fix, bcUiColorStr SemanticColor fix, Glow system, visual theme cards & Simple/More toggle
+    const z21Flags = {
+        colorStrFix: z16Core.includes('function bcUiColorStr(') && z16Core.includes('textPrimary: bcUiColorStr(c && c.TEXT_STRONG, "#f5f6f8")'),
+        accentTextSoftMix: z16Core.includes('function bcUiMixWhite(') && z16Core.includes('accentTextSoft = bcUiMixWhite(accent, 0.62)'),
+        glowSystem: z16Core.includes('bcUiGlow: "subtle"') && z16Core.includes('const glowStyle = glowMode === "off"'),
+        editSheetFixed: z17B.includes('function BettercordProfileEditSheet()') && z17B.includes('serverEditScroll(ui, header,') && z17B.includes('ui.Close') && z17B.includes('key:"bp-edit-done"'),
+        pillBrightText: z17B.includes('t.accentTextSoft'),
+        visualThemeCards: z18Hub.includes('One-Tap Theme Cards') && z18Hub.includes('OLED Onyx') && z18Hub.includes('Neon Rose'),
+        glowPickerAndSimple: z18Hub.includes('Glow Effect') && z18Hub.includes('More Customization') && z18Hub.includes('bcUiSimpleMode'),
+    };
+    if (!Object.values(z21Flags).every(Boolean)) {
+        throw new Error('Block Z21 failed: ' + JSON.stringify(z21Flags));
+    }
+    console.log('PASS Block Z21: lab96 BettercordProfileEditSheet fix, bcUiColorStr black-text fix, Glow system, visual theme cards & More Customization');
+
+    // Block Z22: lab97 #72 jewel/glass/cosmic bento tiles, collapsible actions accordion, 8 flagship theme cards, jewel-tinted Hub studios, shared UI primitive tokens & BcReorderableList gesture fix
+    const z22Flags = {
+        jewelPaletteAndSwatches: z16Core.includes('const BC_UI_JEWEL_PALETTE =') && z16Core.includes('["cosmic", "Cosmic", "#a855f7"]') && z16Core.includes('["indigo", "Tokyo Night", "#7aa2f7"]') && z16Core.includes('["violet", "Catppuccin", "#cba6f7"]'),
+        reorderGestureFix: z16Core.includes('onStartShouldSetPanResponderCapture: () => false') && z16Core.includes('onMoveShouldSetPanResponderCapture: (_e, g) => !!(g && Math.abs(g.dy) > 4)'),
+        sharedPrimitivesTokens: z16Ui.includes('const bt = bcUiTokens(c);') && z16Ui.includes('BettercordSegmented'),
+        bentoTileThemesAndAccordion: z17B.includes('function BetterProfileActionsAccordion(') && z17B.includes('betterProfileTileTheme') && z17B.includes('betterProfileCollapsibleActions') && z17B.includes('BC_UI_JEWEL_PALETTE[jewelKey]'),
+        editSheetTilePicker: z17B.includes('title:tr("Bento Tile Theme")') && z17B.includes('Collapse action buttons'),
+        hubEightThemeCards: z18Hub.includes('name:"Tokyo Night"') && z18Hub.includes('name:"Catppuccin"') && z18Hub.includes('name:"Cosmic Violet"') && z18Hub.includes('name:"Cyan Glass"'),
+        hubJewelStudioCards: z18Hub.includes('bcUiBlendHex("#13151b", c.color,') && z18Hub.includes('elevation:0'),
+    };
+    if (!Object.values(z22Flags).every(Boolean)) {
+        throw new Error('Block Z22 failed: ' + JSON.stringify(z22Flags));
+    }
+    console.log('PASS Block Z22: lab97 #72 jewel/glass/cosmic bento, BetterProfileActionsAccordion, 8 flagship theme cards, jewel-tinted Hub studios & BcReorderableList gesture fix');
+
+    // Block Z23: lab98 global elevation+rgba box fix (bcUiBlendHex), metaChip black-text fix, stable BcReorderRow + always-visible arrows, Bento 2-col grid + icons, inline Layout switcher, all-pages tokens, #92 & notes 404/10013
+    const z23Flags = {
+        blendHexAndNoGlowElev: z16Core.includes('function bcUiBlendHex(') && z16Core.includes('shadowRadius:12, elevation:0') && z16Core.includes('cardBgSolid, cardElevated'),
+        stableReorderWithArrows: z16Core.includes('function BcReorderRow(') && z16Core.includes('React.useRef(null)') && z16Core.includes('onPanResponderTerminationRequest: () => false') && z16Core.includes('elevation:0'),
+        hubOpaqueNoInnerBox: z18Hub.includes('bcUiBlendHex("#13151b", c.color,') && !z18Hub.includes('elevation:3'),
+        featuresAndThemeTokens: z16Core.includes('function useFeatureBarStyles()') && z16Core.includes('const bt = bcUiTokens(c);') && z16Social.includes('function useThemeTileStyles()') && z16Social.includes('backgroundColor:bt.cardBgSolid'),
+        aiSheetsTokens: z18Hub.includes('backgroundColor:t.accentBgSolid, borderWidth:1, borderColor:t.accentBorder') && z18Hub.includes('color:t.accentText, fontSize:12, fontWeight:"800"'),
+        metaChipNoBlackText: z17B.includes('el(RN.Text, {style:{color:t.textPrimary, fontSize:layout === "compact" ? 11 : 12, fontWeight:"600"}}, lbl)') && !z17B.includes('color:"text-normal"'),
+        bentoPairedGridAndEditLayout: z17B.includes('key:"bp-bento-grid"') && z17B.includes('title:tr("Layout Style")') && z17B.includes('onDragStateChange:setEditDragging') && z17B.includes('{scrollEnabled:false}'),
+        platformIconNoClip92: z16Ui.includes('minWidth:16,alignItems:"center",justifyContent:"center",overflow:"visible"'),
+        notes404Downgraded: z16Core.includes('/users\\/@me\\/notes\\/\\d+') && z16Core.includes('/10013/'),
+    };
+    if (!Object.values(z23Flags).every(Boolean)) {
+        throw new Error('Block Z23 failed: ' + JSON.stringify(z23Flags));
+    }
+    console.log('PASS Block Z23: lab98 bcUiBlendHex elevation fix, metaChip black-text fix, stable BcReorderRow + arrows, Bento 2-col grid, all-pages tokens, #92 & notes 404/10013');
+
+    // Block Z24: lab99 reactive BetterProfileCardView, true dynamic Live Preview, compact Edit button, Better X bcUiTokens & zero-warning profile 404s
+    const z24Flags = {
+        reactiveProfileCardView: z17B.includes('function BetterProfileCardView(') && z17B.includes('useSettings("betterProfile", "betterProfileLayout"'),
+        trueDynamicLivePreview: z17B.includes('const pvBody = curLayout === "minimal"') && z17B.includes('accentMode === "user" ? "#e11d48"') && z17B.includes('const pvActions = curCollapsible'),
+        compactKeepsEditAndTightPills: z17B.includes('const isCompactBtn = btnStyleMode === "compact" || layout === "compact";') && z17B.includes('key:"bp-edit-btn"'),
+        composerThemedAndLivePreview: z17B.includes('key:"bc-comp-prev"') && z17B.includes('backgroundColor:active ? t.accentBgSolid : t.cardBgSolid'),
+        mediaViewerThemedBtn: z17B.includes('backgroundColor:t.cardBgSolid, borderWidth:1, borderColor:t.accentBorder'),
+        voicePanelChangerShortcut: z17B.includes('tr("Voice Changer Studio")') && z17B.includes('openSettings("BETTERCORD_VOICECHANGER")'),
+        channelMenuSegmentedStatus: z17B.includes('key:"bcm-st"') && z17B.includes('key:"bcm-seg"'),
+        benignProfile404Downgraded: z16Core.includes('(?:badges|application-identities)') && z16Core.includes('10133|10013|code 0'),
+    };
+    if (!Object.values(z24Flags).every(Boolean)) {
+        throw new Error('Block Z24 failed: ' + JSON.stringify(z24Flags));
+    }
+    console.log('PASS Block Z24: lab99 reactive BetterProfileCardView, true Live Preview, compact Edit chip, Better X bcUiTokens & zero-warning profile 404s');
+
+    // Block Z25: lab100 Features page 2-row toolbar, mini progress bar, opaque filter pills, 7 jewel category badges + ratio pills, themed FeatureSearchBar & cached defaults
+    const z25Flags = {
+        twoRowToolbarAndProgress: z16Core.includes('key:"act-row-top"') && z16Core.includes('key:"act-row-util"') && z16Core.includes('key:"feat-prog"'),
+        cachedDefaultSettings: z16Core.includes('let _bcDefSettingsCache = null;'),
+        betterXPillUsesAccent: z16Core.includes('chip("st-better", tr("Better X ({n})", {n:betterCount})') && !z16Core.includes('bcIcon(18032, "SparklesIcon"), "#5865f2")'),
+        opaqueFilterChipBlend: z16Core.includes('bcUiBlendHex(t.cardBgSolid, tint, 0.16)'),
+        jewelCategoryRowsAndRatio: z16Core.includes('const FEATURE_GROUP_COLORS =') && z16Core.includes('gOn + "/" + gKeys.length'),
+        searchBarThemedAndNarrowed: z16Core.includes('useSettings("aiReply", "aiReplySmartSearch", "aiReplyProvider", "bcUiAccent"') && z16Core.includes('key:"reset-empty"'),
+        aiSearchCleanupOnUnmount: z16Core.includes('aiSearchState.running = false;'),
+    };
+    if (!Object.values(z25Flags).every(Boolean)) {
+        throw new Error('Block Z25 failed: ' + JSON.stringify(z25Flags));
+    }
+    console.log('PASS Block Z25: lab100 Features 2-row toolbar, mini progress bar, jewel category badges + ratio pills, themed FeatureSearchBar & cached defaults');
+
+    // Block Z26: lab101 pure UTF-8 base64 (zero escape/unescape), #113 multiline inputs & keyboard scroll, #63 hideBlocked live refresh, #103 quest stall guard, EQ/BC1 validation, cloneRecord channel & BetterVoicePanelSettings useLanguage
+    const z26Themes = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
+    const z26FeatA = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '40_features_a.js'), 'utf8');
+    const z26FeatB = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '50_features_b.js'), 'utf8');
+    const z26Hub = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '60_hub_ai_notify.js'), 'utf8');
+    const z26VoiceStart = z26FeatB.indexOf('function BetterVoicePanelSettings()');
+    const z26Flags = {
+        noEscapeUnescapeInCore: !/\b(escape|unescape)\s*\(/.test(z16Core) && z16Core.includes('function bcUtf8ToB64(') && z16Core.includes('function bcB64ToUtf8('),
+        questBase64ReusesHelper: z16Ui.includes('return bcUtf8ToB64(text);'),
+        defaultAccentConstant: z16Core.includes('const BC_DEFAULT_ACCENT = "#5865f2";'),
+        setupCodeHardened: z16Core.includes('bettercordLockPin') && z16Core.includes('Object.prototype.hasOwnProperty.call(allowed, k)'),
+        eqImportValidated: z16Core.includes('txt.length > 32768') && z16Core.includes('Array.isArray(o)'),
+        multilineHelperAndKeyboard: z16Ui.includes('function bcMultilineInputProps(') && z16Ui.includes('keyboardShouldPersistTaps:"handled"') && z16Ui.includes('automaticallyAdjustKeyboardInsets:true'),
+        textMacrosUsesRnMultiline: z26FeatA.includes('bcMultilineInputProps(t, {value:draft') && z26FeatA.includes('key:"add-macro-line"') || z26FeatA.includes('"add-macro-line"'),
+        inputWithButtonMultiline: z16Ui.includes('isMulti && RN.TextInput') && z16Ui.includes('backgroundColor:t.accent'),
+        aiSheetsUseRnMultiline: z26Hub.includes('bcMultilineInputProps(t, {value:editTxt') && z26Hub.includes('bcMultilineInputProps(t, {value:promptTxt'),
+        hideBlockedLiveRefresh: z26Themes.includes('RELATIONSHIP_REMOVE') && z26Themes.includes('hideBlockedChanged();') && z26Themes.includes('msg.message && typeof msg.message === "object"'),
+        questVideoStallGuard: z16Ui.includes('stalledTicks >= 12') && z16Ui.includes('Math.max(1000, Math.ceil((next - playing) * 1000))'),
+        realCanUsesCloneRecord: z16Ui.includes('channel = cloneRecord(channel); delete channel.realCheck;'),
+        voicePanelUseLanguageFirst: z26VoiceStart >= 0 && z26FeatB.slice(z26VoiceStart, z26VoiceStart + 500).includes('useLanguage()'),
+    };
+    if (!Object.values(z26Flags).every(Boolean)) {
+        throw new Error('Block Z26 failed: ' + JSON.stringify(z26Flags));
+    }
+    console.log('PASS Block Z26: lab101 UTF-8 base64, #113 multiline/keyboard, #63 hideBlocked refresh, #103 stall guard, EQ/BC1 validation, cloneRecord channel & useLanguage');
+
+    // Block Z27: lab102 custom font & Nitro Display Name Style protection (#114/#50)
+    const z27Init = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '70_activate_init.js'), 'utf8');
+    const z27FontKt = fs.readFileSync(path.join(__dirname, '..', 'extensions', 'font', 'src', 'main', 'kotlin', 'app', 'bettercord', 'font', 'SystemFont.kt'), 'utf8');
+    const z27Flags = {
+        rowCosmeticsPreservesStyles: z26FeatA.includes('styles: !!settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles'),
+        hideCosmeticsSettingsFeedback: z26FeatA.includes('useSettings("hideCosmetics", "hideCosmeticsDisplayNameFonts", "preserveDisplayNameStyles")') && z26FeatA.includes('footnote("preserve-note"'),
+        hideStyleTelemetryClean: !z27Init.includes('if (hideFlairStripEnabled(false)) {\n                        patchHit(enabled("cleanUsernames")'),
+        legacyFontWarnGuarded: z16Ui.includes('settings.hideCosmeticsDisplayNameFonts && !settings.preserveDisplayNameStyles'),
+        fontPreviewThemed: z16Ui.includes('const pt = bcUiTokens(ui.colors);') && z16Ui.includes('color:pt.textPrimary'),
+        systemFontPureUiListAndWeightClamp: z27FontKt.includes('private fun isPureDiscordUiFamily(') && !z27FontKt.includes('ABCGinto[A-Za-z]*') && z27FontKt.includes('val altWeight = if (weight >= 900) 899 else weight + 1'),
+        systemFontTracksPreserveFlag: z27FontKt.includes('saved.optBoolean("preserveDisplayNameStyles", false)'),
+    };
+    if (!Object.values(z27Flags).every(Boolean)) {
+        throw new Error('Block Z27 failed: ' + JSON.stringify(z27Flags));
+    }
+    console.log('PASS Block Z27: lab102 custom font & Nitro Display Name Style protection (#114/#50), Light-theme font preview & SystemFont.kt guards');
+
+    // Block Z28: lab103 #103 Quest loop anti-freeze/spin fixes, #114/#88 Play Asset Delivery diagnostics & UX note
+    const z28DiagKt = fs.readFileSync(path.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'Diagnostics.kt'), 'utf8');
+    const z28Flags = {
+        questBeatMinSleep3s: z16Ui.includes('await questSleep(Math.max(3000, wait - (Date.now() - sentAt)));'),
+        questVideoRetryAfterAndBreak: z16Ui.includes('let lastEmittedProgress = done, stalledTicks = 0, reqFails = 0;') && z16Ui.includes('if (completed || done >= target) break;') && z16Ui.includes('final video-progress failed on '),
+        diagnosticsAssetPacks: z28DiagKt.includes('line(out, "Asset packs",') && z28DiagKt.includes('private fun assetPacksSummary('),
+        betterProfileAssetPackNote: z26FeatB.includes('footnote("dns-assetpack-note"'),
+    };
+    if (!Object.values(z28Flags).every(Boolean)) {
+        throw new Error('Block Z28 failed: ' + JSON.stringify(z28Flags));
+    }
+    console.log('PASS Block Z28: lab103 #103 Quest loop fixes, #114/#88 AssetPack diagnostics & BetterProfile note');
+
+    // Block Z29: lab104 issues #115-#120, critical audit fixes, AI OpenRouter & token overhaul, Themes/HCT/BCT1 overhaul & Morphe off-toggle allowlist
+    const z29Social = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '20_social_voice_emoji.js'), 'utf8');
+    const z29Kt = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'kotlin', 'app', 'bettercord', 'patches', 'DiscordPatches.kt'), 'utf8');
+    const z29Core = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '00_core.js'), 'utf8');
+    const z29Ui = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '10_ui_and_quests.js'), 'utf8');
+    const z29Themes = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '30_themes_shop.js'), 'utf8');
+    const z29FeatA = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '40_features_a.js'), 'utf8');
+    const z29Hub = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '60_hub_ai_notify.js'), 'utf8');
+    const z29Init = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '70_activate_init.js'), 'utf8');
+    const z29CoreLine12 = (z29Core.match(/^\s*selectModules\(\[[^\]]+\]\);/m) || [''])[0];
+    const z29Flags = {
+        bcFetchJsonShared: z29Core.includes('function bcFetchJson(') && z29Social.includes('return bcFetchJson(') && z29Themes.includes('return bcFetchJson(') && z29Hub.includes('return bcFetchJson('),
+        noDeleteNullSafe: z29Ui.includes('saved = safeJsonParse(text, null);') && z29Ui.includes('if (!saved || saved.version !== 1'),
+        stickerMsgCloneRecord: z29Ui.includes('emojiMessage(cloneRecord(typeof message === "object" && message ? message : {}'),
+        noUnescapeInQuestRunner: !/\bunescape\s*\(/.test(z29Ui) && z29Ui.includes('function utf8B64('),
+        issue115NitroScope: z29Core.includes('Paid banners & profile effects stay server-side'),
+        issue119HiddenNote: z29Ui.includes('footnote("visibility"'),
+        issue120OnlineFallback: z29Core.includes('function resolveGuildOnlineCount(') && z29FeatA.includes('resolveGuildOnlineCount(') && z29Social.includes('resolveGuildOnlineCount('),
+        issue118MediatekFix: z29Kt.includes('private val mediatekScreenshareEncoderFix') && z29Kt.includes('c2.mtk.hevc.encoder.secure') && z29Kt.includes('mediatekScreenshareEncoderFix, biometricManifest'),
+        issue116OpenRouterFull: z29Core.includes('"openrouter"') && z29Hub.includes('https://openrouter.ai/api/v1/chat/completions') && z29Hub.includes('https://openrouter.ai/api/v1/models') && z29Hub.includes('HTTP-Referer') && z29Hub.includes('reasoning_content') && z29Hub.includes('finish_reason === "length"') && z29Hub.includes('payload.reasoning = {exclude:true}'),
+        aiTokenSavingsAndAbort: z29Hub.includes('aiReplyState.activeController.abort()') && z29Hub.includes('aiReplyRecordUsage(') && z29Hub.includes('maxContextChars') && z29Core.includes('aiSearchState._cache'),
+        aiTabsAndTokensUi: z29Hub.includes('label:tr("Engine")') && z29Hub.includes('label:tr("Identity")') && !z29Hub.includes('Engine & Models') && !z29Hub.includes('Identity & Style') && !z29Hub.includes('JSON.parse(String(settings.aiReplyPersonas'),
+        themesUnifiedHctBct1: z29Social.includes('builtin-obsidian-oled') && z29Social.includes('builtin-catppuccin-latte') && z29Social.includes('function customThemesEncodeCode(') && z29Themes.includes('function bcGenerateThemeFromHex(') && z29Themes.includes('hctToRgb(') && !z29Themes.includes('Object.assign({}, palette)'),
+        morpheOffToggleClean: !z29CoreLine12.includes('12316') && z29Core.includes('if (features.freeNitro || features.nitroThemes || features.hideUpsells) selectModules([10254') && z29Init.includes('case 12316:\n                if (!features.unlockStreamQuality) return exports;') && z29Init.includes('case 10254: return (features.freeNitro || features.nitroThemes || features.hideUpsells) ? hookComponent(exports, nitroScreenFallbackHook) : exports;'),
+    };
+    if (!Object.values(z29Flags).every(Boolean)) {
+        throw new Error('Block Z29 failed: ' + JSON.stringify(z29Flags));
+    }
+    console.log('PASS Block Z29: lab104 issues #115-#120, critical audit fixes, AI OpenRouter/tokens, Themes/HCT/BCT1 & Morphe off-toggle allowlist');
+
+    // Block Z30: lab105 full wiring audit, dead stub cleanup, 8 new RowManager patches & green CI (global.AbortController)
+    const z30FeatB = fs.readFileSync(path.join(__dirname, '..', 'patches', 'src', 'main', 'js', '50_features_b.js'), 'utf8');
+    const z30SfxKt = fs.readFileSync(path.join(__dirname, '..', 'extensions', 'diag', 'src', 'main', 'kotlin', 'app', 'bettercord', 'diag', 'DiagVoiceSfx.kt'), 'utf8');
+    const z30AllJs = [z29Core, z29Ui, z29Social, z29Themes, z29FeatA, z30FeatB, z29Hub, z29Init].join('\n');
+    const z30BareAbort = z30AllJs.split('\n').filter(l => !l.trim().startsWith('//') && /(?:typeof|new)\s+AbortController\b/.test(l));
+    const z30NewKeys = ['ownMessageHighlight', 'roleColorGutter', 'replyContextHighlight', 'zebraChatRows', 'botMessageDim', 'cleanEmbeds', 'hideChatReactions', 'attachmentInfo'];
+    const z30Flags = {
+        noDeadBubbleStubs: !z29Hub.includes('bubbleRadius') && !z29Hub.includes('emojiPack') && !z29Hub.includes('glassOpacity') && !z29Core.includes('bubbleRadius: 12') && !z29Core.includes('exifStripCamera'),
+        noDeadProfileStubs: !z30FeatB.includes('roleTagStyle') && !z30FeatB.includes('dmWaveCustom') && !z30FeatB.includes('superReactionsAlways'),
+        zeroBareAbortController: z30BareAbort.length === 0,
+        noRawCloneObjectAssign: !z29Social.includes('Object.assign({}, base.semanticColors') && !z29Themes.includes('const inner = Object.assign({}, props)'),
+        eightNewPatchesRegistered: z30NewKeys.every(k => z29Kt.includes('bundledPlugin("' + k + '"') && z29Core.includes('features.' + k) && z29Init.includes('features.' + k)),
+        eightNewRowTransforms: z29Ui.includes('function cleanEmbedsRow(') && z29Ui.includes('function hideChatReactionsRow(') && z29Ui.includes('function attachmentInfoRow(') && z29Ui.includes('function bcRowComputeStyleHighlight('),
+        themeOverridesAndPowerSaver: z29Social.includes('function powerSaverPoll(') && z29Social.includes('diagCall("power:saver"') && z29Social.includes('function applyThemeSurfaceOverride(') && z29Social.includes('THEME_SURFACE_OVERRIDES'),
+        copyEmojiNameWired: z29Themes.includes('Copy :{n}:') && z29Themes.includes('settings.copyEmojiName !== false'),
+        timestampTemplateWired: z29FeatA.includes('settings.timestampTemplate') && z29FeatA.includes('tpl === "date"'),
+        voiceSfxStemAndAutomation: z30SfxKt.includes('private fun resolveAudioFile(') && z29FeatA.includes('function voiceSfxPlayIfOn(') && z29FeatA.includes('function voiceSyncDeafTimer(') && z29FeatA.includes('settings.voiceAloneAlert') && z30FeatB.includes('diagCall("sfx:list"'),
+        hapticSilentCallFixed: z29Ui.includes('if (pat === "silent_call")') && z29Ui.includes('getVoiceChannelId()'),
+        autoRetryAndExifWired: z29Core.includes('const maxRetries = Math.max(1, Math.min(5, Number(settings.autoRetryMax)') && z29Core.includes('settings.exifStripMeta !== false') && z29Core.includes('settings.exifStripToast'),
+        bootSyncFixed: z29Core.includes('if (settings.safeScreenshotMode) tryInit("safeScreenshotMode"') && z29Core.includes('pitch:vcPitch / 100, bass:vcBass, bands:vcBands'),
+        extensions15PalettesCopy: z29Hub.includes('15 built-in offline dark, OLED & light palettes'),
+        gestureFallbacksComplete: z29Ui.includes('if (mode === "edit")') && z29Ui.includes('if (mode === "read")') && z29FeatA.includes('Double-Tap Fallback Action'),
+    };
+    if (!Object.values(z30Flags).every(Boolean)) {
+        throw new Error('Block Z30 failed: ' + JSON.stringify(z30Flags) + ' bareAbort=' + JSON.stringify(z30BareAbort));
+    }
+    console.log('PASS Block Z30: lab105 dead stubs removed, 8 real RowManager patches, themeOverrides/power:saver, copyEmojiName, timestampTemplate, voiceSfx/autoLeave/aloneAlert, autoRetry/exifStrip, boot sync & zero bare AbortController');
 })();

@@ -20,7 +20,7 @@ function world(opts = {}) {
     let now = Date.UTC(2026, 9, 23, 12);
     const timers = [], sent = [], activities = [], dispatched = [];
     const env = {
-        settings: Object.assign({badges: true, badgesGameTime: true, badgesUniqueGames: true, badgesCycleMinutes: 15, badgesGamesAtOnce: 2}, opts.settings),
+        settings: Object.assign({badges: true, badgesGameTime: true, badgesUniqueGames: true, badgesCycleMinutes: 15, badgesGamesAtOnce: 2, badgesTransport: 'full_mobile'}, opts.settings),
         progress: Object.assign({GAME_TIME: 0, GAME_VARIETY: 0}, opts.progress),
         failScience: false,
     };
@@ -53,6 +53,7 @@ function world(opts = {}) {
             if (id === 1098) return {getToken: () => "TOK"};
             return null;
         }
+        const authGuard = {haltedUntil:0, lastCode:0};
         function questDesktopProperties() {} const quest = {desktop:{session:"hs", signature:"ls"}};
         function questRequest(url, body, desktop, method, active) {
             const request = {url}; if (body !== undefined) request.body = body;
@@ -130,6 +131,12 @@ const heartbeats = w => events(w, 'running_game_heartbeat');
         const id = w.api.badges.current.game.id;
         await w.advance(60 * 60000);
         ok(w.api.badges.current.game.id === id, 'games stop switching once the 100 game top tier is reached');
+    }
+    {
+        const w = world({settings: {badgesTransport: 'science_only'}});
+        await w.api.badgeStartGame(null); await w.flush();
+        await w.advance(5 * 60000);
+        ok(events(w, 'launch_game').length === 2 && w.activities.length === 0, 'science_only sends /science and skips /activities');
     }
     // Add hours now: the dates have to look like a person's play history, and stay that way across grants.
     const sessionsOf = (w, from) => w.sent.slice(from).flatMap(x => x.events)
