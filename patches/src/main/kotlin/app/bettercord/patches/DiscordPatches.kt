@@ -62,36 +62,6 @@ private var freeNitroSelected = false
 private var questAgentGuarded = false
 private var messageGutterGuarded = false
 private val additionalSelections = mutableSetOf<String>()
-private val recommendedDefaults = setOf(
-    "fixEmbeds", "cleanLinks", "noDelete", "copyCodeBlocks", "messageLinkPreview", "shareAsQuote",
-    "viewRaw", "charCounter", "persistentDrafts", "noTyping", "jumpToTop", "partialCopy",
-    "copyEmbeds", "revealMaskedLinks", "whoReacted", "tenorGifs",
-    "voiceDownload", "unlockStreamQuality", "unlockSoundboard", "voiceVolumeBoost", "voiceSleepTimer",
-    "hideUpsells", "appIcons", "nitroThemes",
-    "saveMediaAssets", "saveExpressions", "serverEmojiBrowser", "creationDate", "hiddenChannels",
-    "favoriteChannels", "recentChannels", "youBarSettings", "experiments", "alwaysDeveloperMode",
-    "performanceBoost", "privacyQuickPanel", "achievements", "amoledPreset", "autoMuteNewGuilds",
-    "messageHighlight", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
-    "cleanUsernames", "guardLeaveGroup", "noBandwidthKick", "timestampBuilder",
-    "customWallpaper", "customAddons",
-    // #52: 59 additional safe bundledPlugin JS patches (5 native/DEX patches remain opt-in)
-    "anonFiles", "staffTag", "removedAlerts", "fullImages", "clickableMentions", "expandBar",
-    "hypeSquad", "customIdle", "mutualGroupDMs", "pauseInvites", "quietReplies", "timeoutDuration",
-    "cloneExpressions", "dndBanners", "landscapeFull", "localBookmarks", "messageTimestamps",
-    "textTransforms", "roleMembers", "noVoiceCancel", "typingNames", "pinDMs", "keywordAlerts",
-    "friendInvites", "copyProfileDetails", "showMeYourName", "permissionsViewer", "callTimer",
-    "memberCount", "voiceChannelStatus", "startupTimings", "platformIndicators", "readAll",
-    "serverInfo", "serverEdit", "gestures", "validUser", "splitMessages", "userNotif",
-    "accountSwitcher", "iconPacks", "voiceOptions", "customRPC", "textMacros", "voiceLogger",
-    "inAppBranding", "statusPresets", "keepScreenAwake", "spotifyShare", "expandBios",
-    "noteIndicators", "callVibration", "quietHours", "chatExport", "localNicknames",
-    "userTimezones", "messageReminders", "questRewardsBadge", "imageEditor",
-    // #56: chat translation enabled by default
-    "translate", "translateOutgoing",
-    // lab105: 8 real native RecyclerView chat & styling patches (OFF in-app until enabled)
-    "ownMessageHighlight", "roleColorGutter", "replyContextHighlight", "zebraChatRows",
-    "botMessageDim", "cleanEmbeds", "hideChatReactions", "attachmentInfo"
-)
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE, "customAddons" to CORE,
     "privacyQuickPanel" to CORE, "youBarSettings" to CORE, "inAppBranding" to CORE, "keepScreenAwake" to CORE,
@@ -1118,13 +1088,13 @@ internal fun requireUnpatched(method: app.morphe.patcher.util.proxy.mutableTypes
         throw PatchException("${method.definingClass}->${method.name} already has a Bettercord guard; each method may only get one")
 }
 
-// Each feature is its own selectable patch, bundled offline in the Bettercord runtime.
+// Bundle every feature offline; its individual in-app setting still controls whether it runs.
 private fun bundledPlugin(key: String, title: String, summary: String): app.morphe.patcher.patch.RawResourcePatch {
     knownRuntimeFeatures += key
     return rawResourcePatch(
         name = title,
         description = summary,
-        default = key in recommendedDefaults,
+        default = true,
     ) {
         compatibleWith(discord)
         section(pluginCategories[key] ?: CHAT)
