@@ -71,7 +71,7 @@ jobs:
 
       - name: Cache cross-compiled 4-ABI libbcphoenix.so
         id: cache-phoenix-so
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: patches/src/main/resources/phoenix/lib
           key: bcphoenix-4abi-${{ runner.os }}-${{ hashFiles('phoenix/native/**') }}
@@ -99,7 +99,7 @@ jobs:
           "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -l patches/src/main/resources/phoenix/lib/x86_64/libbcphoenix.so | grep LOAD
 
       - name: Cache build toolchains & hermesc
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: work/tools
           key: bettercord-tools-hbc98-v1-${{ hashFiles('scripts/build.py') }}
